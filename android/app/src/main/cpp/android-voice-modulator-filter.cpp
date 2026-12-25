@@ -242,7 +242,7 @@ void voice_defaults(obs_data_t *settings) {
 obs_properties_t *voice_properties(void *) {
   obs_properties_t *props = obs_properties_create();
   obs_property_t *mode = obs_properties_add_list(
-      props, "mode", "Modo", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+      props, "mode", "Mode", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
   obs_property_list_add_int(mode, "Cambio de tono",
                             static_cast<int>(VoiceMode::Pitch));
   obs_property_list_add_int(mode, "Robot", static_cast<int>(VoiceMode::Robot));

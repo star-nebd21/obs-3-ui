@@ -1,35 +1,35 @@
-# Capturas Android: verificación de fase 4
+# Android capture: Phase 4 verification
 
-23/11/2026, Samsung SM-S931B ARM64, Android SDK 37, ADB Wi-Fi autorizado. APK verificado: SHA256 `530D633260B9EAC9559ABFA856CEADD7E78A7A1E7466DA1CC6CB1A904A9EC56B`, conservado en `artifacts/phase4/obs-android-capture-arm64-debug.apk`.
+November 23, 2026; Samsung SM-S931B ARM64; Android SDK 37; authorized ADB over Wi-Fi. Verified APK: SHA256 `530D633260B9EAC9559ABFA856CEADD7E78A7A1E7466DA1CC6CB1A904A9EC56B`, retained at `artifacts/phase4/obs-android-capture-arm64-debug.apk`.
 
-## Resultado observado
+## Observed results
 
-- Camera2 frontal/trasera abrieron salidas YUV 1280×720. En la prueba de 16 segundos llegaron 485 fotogramas, mientras otra Activity cubría StudioActivity. El cambio frontal/trasera y regreso a Inicio se comprobaron también en la versión final.
-- AudioRecord capturó micrófono mono a 48 kHz; el contador de muestras y el nivel no nulo se observaron en el motor. No se guardó una grabación del micrófono.
-- MediaProjection se inició con consentimiento real nuevo del usuario. Generó RGBA 590×1280, ajustado al lienzo 1280×720 dentro de las escenas originales. La fuente de cámara permanece como superposición.
-- Una Activity **solo del build debug** mostró un patrón RGB(200,20,180) y reprodujo un tono PCM 440 Hz mediante AudioTrack, marcado USAGE_MEDIA y capturable. Se comprobó la salida final de OBS mediante su callback de video y lectura GPU: **478 coincidencias en 483 frames**.
-- AudioPlaybackCapture capturó ese tono. Pico PCM = **0,25**; pico de salida del mezclador OBS = **0,25**. Al silenciar la fuente real de OBS, la salida fue **0**, mientras la entrada siguió conteniendo el tono. El micrófono se silenció durante esta comprobación para aislar la mezcla.
-- Servicio en primer plano con tipos camera/microphone/mediaProjection y wake lock parcial activo durante captura. Tras «Detener todas las capturas», las cuatro fuentes quedaron deshabilitadas, el servicio liberó el wake lock y el compositor siguió disponible.
-- La primera versión registró EGL_BAD_SURFACE al ocultar StudioActivity. Se corrigió esperando la destrucción del display OBS dentro de `surfaceDestroyed`, antes de que Android abandone la cola. Repetida prueba de ocultar/volver y captura en segundo plano en el APK final: no se observaron errores EGL ni excepciones Android del proceso.
+- The front and rear Camera2 cameras opened YUV 1280×720 outputs. The 16-second test delivered 485 frames while another Activity covered StudioActivity. Switching between the front and rear cameras and returning to the starting view were also checked in the final build.
+- AudioRecord captured mono microphone input at 48 kHz; the engine reported a nonzero sample counter and level. No microphone recording was saved.
+- MediaProjection started after fresh user consent. It generated RGBA 590×1280, fitted to the 1280×720 canvas within the original scenes. The camera source remained overlaid.
+- An Activity **available only in the debug build** displayed an RGB(200,20,180) pattern and played a 440 Hz PCM tone using AudioTrack, marked USAGE_MEDIA and available for capture. OBS output was checked through its video callback and GPU readback: **478 matches in 483 frames**.
+- AudioPlaybackCapture captured the tone. PCM peak = **0,25**; OBS mixer output peak = **0,25**. After muting the real OBS source, output was **0** while the input still contained the tone. The microphone was muted during this check to isolate the mix.
+- A foreground service with camera/microphone/mediaProjection types and a partial wake lock stayed active during capture. After **Stop all captures**, all four sources were disabled, the service released the wake lock, and the compositor remained available.
+- The first build logged EGL_BAD_SURFACE when StudioActivity was hidden. This was fixed by waiting for OBS display destruction inside `surfaceDestroyed` before Android released the queue. Repeating hide/show and background-capture tests on the final APK produced no EGL errors or process-level Android exceptions.
 
-Las adaptaciones están en `android/app/src/main/cpp/android-sources.cpp`, `obs-session.cpp`, los controladores Java CameraController/AudioCaptureController/ScreenController, CaptureService, StudioActivity y el manifest. El audio y el video entran en las fuentes originales de libobs; la composición y la mezcla no se sustituyen por otro motor.
+The adaptations are in `android/app/src/main/cpp/android-sources.cpp`, `obs-session.cpp`, the Java CameraController/AudioCaptureController/ScreenController, CaptureService, StudioActivity, and the manifest. Audio and video enter the original libobs sources; compositing and mixing are not replaced by another engine.
 
-## Reproducir
+## play
 
 ```powershell
 & .\scripts\build-apk.ps1
 adb -s '<serial>' install -r android/app/build/outputs/apk/debug/app-debug.apk
 adb -s '<serial>' shell am start -n org.obsandroid.port/.StudioActivity
-# En Fuentes: cámara, micrófono y pantalla + audio interno; aprobar en el teléfono.
+# In Sources, add camera, microphone, and screen + internal audio; grant permissions on the phone.
 & .\scripts\test-capture-device.ps1 -Serial '<serial>'
 ```
 
-Evidencia: `out/phase4/report.json`, `capture-probe.json`, `logs/capture-device.log`, `lifecycle-before-stop.log`, `stopped-state.log`. La prueba reproduce un tono breve; usa audio interno de la propia aplicación con política compatible y no depende de internet. CaptureProbeActivity está excluida del build release.
+Evidence: `out/phase4/report.json`, `capture-probe.json`, `logs/capture-device.log`, `lifecycle-before-stop.log`, `stopped-state.log`. The test plays a short tone using the app's own internal audio, which has a compatible capture policy and does not require internet access. CaptureProbeActivity is excluded from Release builds.
 
-## Límites de esta fase
+## Phase limitations
 
-Se aprueba la integración mínima de capturas en este dispositivo. No se han medido sincronía labial, latencia audiovisual exacta, deriva prolongada, estabilidad térmica/batería ni otros fabricantes. No se prueba captura de audio de aplicaciones que la impiden, DRM o contenido protegido. Los timestamps de Camera2 se convierten desde BOOTTIME a MONOTONIC; AudioRecord usa su timestamp MONOTONIC; pantalla usa llegada monotónica hasta medir su latencia específica.
+This verifies the minimum capture integration on this device. Lip sync, exact audiovisual latency, long-term drift, thermal/battery stability, and other manufacturers were not tested. Audio capture from apps that disallow it, DRM, and protected content were not tested. Camera2 timestamps are converted from BOOTTIME to MONOTONIC; AudioRecord uses MONOTONIC timestamps; screen capture uses monotonic arrival time until its specific latency is measured.
 
-La primera ruta hace copias de planos YUV/RGBA hacia fuentes asíncronas y limita pantalla a un máximo de 30 FPS. No es una ruta OES sin copias. Cámara selecciona el formato más cercano a 720p/30 dentro de 1080p; selección manual de resolución/FPS, gestos sobre cámara/pantalla, foco manual y orientación de cámara durante giro siguen pendientes de la interfaz completa. Zoom y compensación de exposición se envían a Camera2 según capacidades, pero su efecto óptico no se midió. Monitoreo AAudio/Oboe, filtros y recuperación avanzada pertenecen a fases posteriores.
+The initial path copies YUV/RGBA planes to asynchronous sources and limits screen capture to a maximum of 30 FPS. It is not a copy-free OES path. The camera selects the format closest to 720p/30 within 1080p; manual resolution/FPS selection, camera/screen gestures, manual focus, and camera orientation during rotation remain pending in the full interface. Zoom and exposure compensation are sent to Camera2 when supported, but their optical effect was not measured. AAudio/Oboe monitoring, filters, and advanced recovery belong to later phases.
 
-La fase 5 puede comenzar con estas capturas mínimas comprobadas; no se declara aprobado ningún encoder, protocolo ni grabación.
+Phase 5 can proceed using these verified baseline captures; no encoder, protocol, or recording capability is declared approved here.

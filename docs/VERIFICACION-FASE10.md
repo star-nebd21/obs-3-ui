@@ -1,46 +1,46 @@
-# Fuente de vídeo VLC (`vlc_source`) y Fuente NDI™ (`ndi_source`): fase 10 verificada
+# VLC video source (`vlc_source`) and NDI™ source (`ndi_source`): Phase 10 verification
 
-23/11/2026, Samsung SM-S931B (`RFCY71VX7YV`, Adreno 830, Android 17 / API 37, SELinux `Enforcing`) conectado por ADB Wi-Fi.
+November 23, 2026; Samsung SM-S931B (`RFCY71VX7YV`, Adreno 830, Android 17 / API 37, SELinux `Enforcing`) connected over ADB Wi-Fi.
 - APK archivado: `artifacts/phase10/obs-android-phase10-arm64-debug.apk` (88.549.181 bytes / 84,45 MB), SHA256 `594F0677CEB337081EC4E4341E4B779FF8243DF81F3AEE7EF39B579D2BAE8773`.
 
-## 1. Fuente de vídeo VLC (`vlc_source`) — Plugin oficial `plugins/vlc-video` + LibVLC 3.7.8
+## 1. VLC video source (`vlc_source`) — official `plugins/vlc-video` plugin + LibVLC 3.7.8
 
-- **Runtime LibVLC real de VideoLAN:** `org.videolan.android:libvlc-all:3.7.8` (Maven Central, `libvlc.so` ARM64, 45,88 MB), con **3/3 segmentos `LOAD` alineados a 16 KB (`0x4000`)** y **46/46 símbolos ABI** requeridos por `plugins/vlc-video`.
-- **Encabezados oficiales VLC 3.0.x (LGPL):** instalados en `out/deps/arm64-v8a/include/vlc/`.
-- **Parche reproducible (`patches/obs-studio/0008-android-vlc-video.patch`, 2.477 bytes):**
-  - `CMakeLists.txt`: habilita `plugins/vlc-video` como módulo oficial Android (`libvlc-video.so`) cuando `OBS_ANDROID_EDITOR=ON`.
-  - `plugins/vlc-video/vlc-video-plugin.c`: carga `libvlc.so` en Android (con respaldo a `obs_android_libraries_path()`).
-  - `plugins/vlc-video/vlc-video-source.c`: resuelve URIs `content://` de Android mediante `obs_android_resolve_content_uri` en `create_media_from_file()`.
-- `scripts/build-libobs.ps1` y `scripts/build-apk.ps1`: compilan `vlc-video`, empaquetan `libvlc-video.so`, sus archivos de idioma `data/locale/*` y `libvlc.so` dentro del APK (sello de extracción actualizado a `.obs-qt-assets-v3`).
-- Incluye listas de reproducción de archivos/carpetas/URLs, bucle, aleatorio, pista de audio, subtítulos y la barra nativa de controles multimedia (`MediaControls`) de OBS Studio.
+- **Real VideoLAN LibVLC runtime:** `org.videolan.android:libvlc-all:3.7.8` (Maven Central, ARM64 `libvlc.so`, 45,88 MB), with **all 3 `LOAD` segments aligned to 16 KB (`0x4000`)** and **all 46 ABI symbols** required by `plugins/vlc-video`.
+- **Official VLC 3.0.x headers (LGPL):** installed in `out/deps/arm64-v8a/include/vlc/`.
+- **Reproducible patch (`patches/obs-studio/0008-android-vlc-video.patch`, 2.477 bytes):**
+  - `CMakeLists.txt`: enables `plugins/vlc-video` as an official Android module (`libvlc-video.so`) when `OBS_ANDROID_EDITOR=ON`.
+  - `plugins/vlc-video/vlc-video-plugin.c`: loads `libvlc.so` on Android (with fallback to `obs_android_libraries_path()`).
+  - `plugins/vlc-video/vlc-video-source.c`: resolves Android `content://` URIs through `obs_android_resolve_content_uri` in `create_media_from_file()`.
+- `scripts/build-libobs.ps1` and `scripts/build-apk.ps1`: build `vlc-video` and package `libvlc-video.so`, its `data/locale/*` language files, and `libvlc.so` into the APK (extraction marker updated to `.obs-qt-assets-v3`).
+- Includes the OBS Studio native media-control bar (`MediaControls`) and playlists for files/folders/URLs, looping, shuffle, audio tracks, and captions.
 
-## 2. Fuente NDI™ (`ndi_source`) — Descubrimiento mDNS + Receptor NDI v5/v6 ABI + Instalador de `libndi.so`
+## 2. NDI™ source (`ndi_source`) — mDNS discovery + NDI v5/v6 ABI receiver + `libndi.so` installer
 
-- **Descubrimiento mDNS nativo (`android/app/src/main/java/org/obsandroid/port/NdiDiscoveryManager.java`):**
-  - Añade permisos `ACCESS_WIFI_STATE` y `CHANGE_WIFI_MULTICAST_STATE` en `AndroidManifest.xml`.
-  - Adquiere `WifiManager.MulticastLock` (`obs-ndi-mdns`) y descubre emisores `_ndi._tcp.` mediante `android.net.nsd.NsdManager`, resolviendo nombre, IP y puerto.
-- **Receptor NDI nativo (`android/app/src/main/cpp/android-ndi.h` y `android-ndi.cpp`):**
-  - Registrado en OBS con ID **`ndi_source`** (`"Fuente NDI™"`, `OBS_SOURCE_ASYNC_VIDEO | OBS_SOURCE_AUDIO | OBS_SOURCE_DO_NOT_DUPLICATE`).
-  - Carga dinámicamente los símbolos C planos `NDIlib_*` (`NDIlib_initialize`, `NDIlib_find_create_v2`, `NDIlib_recv_create_v3`, `NDIlib_recv_capture_v2`, etc.) desde `libndi.so` (compatible con NDI v5/v6).
-  - Soporta recepción de video `UYVY`, `UYVA`, `BGRA`, `BGRX`, `RGBA`, `RGBX`, `NV12`, `I420`/`YV12` y audio planar `AUDIO_FORMAT_FLOAT_PLANAR` (1 a 8 canales), modos de ancho de banda (*Alta calidad*, *Baja calidad / Proxy*, *Solo audio*) y sincronización (*Interna* / *Red*).
-- **Instalador integrado de `libndi.so` (ARM64):**
-  - Debido a que `libndi.so` es una biblioteca propietaria sujeta al EULA del **NDI SDK for Android** de Vizrt, no se redistribuye dentro del APK.
-  - En las Propiedades de `Fuente NDI™`, el botón **"Instalar librería libndi.so (ARM64)..."** (o copiar el archivo a `/storage/emulated/0/Android/media/org.obsandroid.port/ndi/libndi.so`) valida que el binario sea ELF64 `arm64-v8a` (incluso extrayéndolo desde un `.zip`/`.aar`/`.apk`), lo instala con permisos `0444` y recarga el runtime NDI en caliente (`NativeBridge.reloadNdiRuntime`) sin recompilar ni reiniciar OBS.
+- **Native mDNS discovery (`android/app/src/main/java/org/obsandroid/port/NdiDiscoveryManager.java`):**
+  - Adds `ACCESS_WIFI_STATE` and `CHANGE_WIFI_MULTICAST_STATE` permissions to `AndroidManifest.xml`.
+  - Acquires `WifiManager.MulticastLock` (`obs-ndi-mdns`) and discovers `_ndi._tcp.` senders through `android.net.nsd.NsdManager`, resolving their names, IP addresses, and ports.
+- **Native NDI receiver (`android/app/src/main/cpp/android-ndi.h` and `android-ndi.cpp`):**
+  - Registered in OBS with ID **`ndi_source`** (`"NDI™ Source"`, `OBS_SOURCE_ASYNC_VIDEO | OBS_SOURCE_AUDIO | OBS_SOURCE_DO_NOT_DUPLICATE`).
+  - Dynamically loads the plain C `NDIlib_*` symbols (`NDIlib_initialize`, `NDIlib_find_create_v2`, `NDIlib_recv_create_v3`, `NDIlib_recv_capture_v2`, etc.) from `libndi.so` (compatible with NDI v5/v6).
+  - Supports video receive formats `UYVY`, `UYVA`, `BGRA`, `BGRX`, `RGBA`, `RGBX`, `NV12`, `I420`/`YV12`, and planar `AUDIO_FORMAT_FLOAT_PLANAR` audio (1 to 8 channels); bandwidth modes (*High Quality*, *Low Quality / Proxy*, *Audio Only*); and synchronization modes (*Internal* / *Network*).
+- **Integrated ARM64 `libndi.so` installer:**
+  - Because `libndi.so` is a proprietary library subject to Vizrt's **NDI SDK for Android** EULA, it is not redistributed in the APK.
+  - In **NDI™ Source** properties, **"Install libndi.so Library (ARM64)..."** (or copy the file to `/storage/emulated/0/Android/media/org.obsandroid.port/ndi/libndi.so`) validates that the binary is ELF64 `arm64-v8a` (including when extracted from `.zip`/`.aar`/`.apk`), installs it with `0444` permissions, and reloads the NDI runtime at runtime (`NativeBridge.reloadNdiRuntime`) without rebuilding or restarting OBS.
 
-## Evidencia verificada
+## Verified evidence
 
-- **Alineación ELF 16 KB (`0x4000`)**: `llvm-readelf -l` confirmó **28/28 bibliotecas `.so` empaquetadas alineadas a `0x4000`** (`unaligned: 0`), incluyendo `libvlc.so` y `libvlc-video.so`.
-- **Arranque real en Samsung SM-S931B (`files/obs-studio/logs/2026-11-23 15-51-00.txt`):**
+- **16 KB ELF alignment (`0x4000`)**: `llvm-readelf -l` confirmed that **28/28 packaged `.so` libraries** are aligned to `0x4000` (`unaligned: 0`), including `libvlc.so` and `libvlc-video.so`.
+- **Launch on Samsung SM-S931B (`files/obs-studio/logs/2026-11-23 15-51-00.txt`):**
   - `[vlc-video]: VLC 3.0.25 Vetinari found, VLC video source enabled`
-  - `Loaded Modules:` incluye `libvlc-video.so`, `libobs-colorbars.so`, `libobs-android-jni.so`, `libobs-ffmpeg.so`, `libobs-filters.so`, `libobs-outputs.so`, `libobs-transitions.so` y `libimage-source.so`.
-  - Logcat confirmó `ObsNdiDiscovery: mDNS NDI discovery started: _ndi._tcp.`.
-  - Captura de pantalla real en dispositivo: `out/phase10/p10_add_source.png`.
-- **Cadena de parches y reproducibilidad:**
-  - `patches/obs-studio/0001`–`0008` aplicados limpiamente desde cero sobre un clon temporal de `upstream/obs-studio`.
-  - `upstream/obs-studio` intacto (`git status --porcelain` vacío).
-  - `android/source-manifest.json` actualizado con **67 archivos** y validado por `scripts/prepare-source.ps1`.
+  - `Loaded Modules:` includes `libvlc-video.so`, `libobs-colorbars.so`, `libobs-android-jni.so`, `libobs-ffmpeg.so`, `libobs-filters.so`, `libobs-outputs.so`, `libobs-transitions.so` and `libimage-source.so`.
+- Logcat confirmed `ObsNdiDiscovery: mDNS NDI discovery started: _ndi._tcp.`.
+- Physical-device screenshot: `out/phase10/p10_add_source.png`.
+- **Patch series and reproducibility:**
+  - `patches/obs-studio/0001`–`0008` applied cleanly from scratch to a temporary clone of `upstream/obs-studio`.
+  - `upstream/obs-studio` remains unchanged (`git status --porcelain` empty).
+  - `android/source-manifest.json` was updated with **67 files** and verified by `scripts/prepare-source.ps1`.
 
-## Comandos de compilación reproducible
+## Reproducible build commands
 
 ```powershell
 & .\scripts\prepare-source.ps1

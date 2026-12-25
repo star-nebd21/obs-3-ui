@@ -609,7 +609,7 @@ extern "C" __attribute__((visibility("default"))) bool obs_android_pick_director
     } else if (status != JNI_OK) {
         return false;
     }
-    jstring jTitle = env->NewStringUTF(title ? title : "Seleccionar carpeta");
+    jstring jTitle = env->NewStringUTF(title ? title : "Select folder");
     jstring jInit = env->NewStringUTF(initial ? initial : "");
     env->CallStaticVoidMethod(cls, mid, jlong(req_id), jTitle, jInit);
     if (env->ExceptionCheck()) env->ExceptionClear();
@@ -648,7 +648,7 @@ extern "C" __attribute__((visibility("default"))) bool obs_android_request_text_
     } else if (status != JNI_OK) {
         return false;
     }
-    jstring jTitle = env->NewStringUTF(title ? title : "Editar texto");
+    jstring jTitle = env->NewStringUTF(title ? title : "Edit text");
     jstring jInit = env->NewStringUTF(initial ? initial : "");
     env->CallStaticVoidMethod(cls, mid, jlong(req_id), jTitle, jInit, jboolean(is_password));
     if (env->ExceptionCheck()) env->ExceptionClear();
@@ -808,7 +808,7 @@ extern "C" __attribute__((visibility("default"))) char *obs_android_pc_remote_ca
         std::lock_guard<std::mutex> lock(g_text_host_mutex);
         jvm = g_activity_jvm; cls = g_activity_class; mid = g_pc_remote_call_method;
     }
-    if (!jvm || !cls || !mid) return strdup("{\"ok\":false,\"error\":\"Puente PC remoto no listo\"}");
+    if (!jvm || !cls || !mid) return strdup("{\"ok\":false,\"error\":\"PC remote bridge is not ready\"}");
     JNIEnv *env = nullptr; bool detach = false;
     int st = jvm->GetEnv(reinterpret_cast<void **>(&env), JNI_VERSION_1_6);
     if (st == JNI_EDETACHED) {

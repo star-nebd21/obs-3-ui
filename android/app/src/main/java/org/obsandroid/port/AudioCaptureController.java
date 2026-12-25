@@ -131,15 +131,15 @@ final class AudioCaptureController {
     }
 
     private static String describeInputType(int type, boolean isWebcam) {
-        if (isWebcam) return "Micrófono Webcam USB";
+        if (isWebcam) return "USB webcam microphone";
         if (type == AudioDeviceInfo.TYPE_USB_DEVICE || type == AudioDeviceInfo.TYPE_USB_ACCESSORY) return "Interfaz Audio USB";
         if (type == AudioDeviceInfo.TYPE_USB_HEADSET) return "Audio USB";
-        if (type == AudioDeviceInfo.TYPE_LINE_ANALOG || type == AudioDeviceInfo.TYPE_LINE_DIGITAL || type == AudioDeviceInfo.TYPE_AUX_LINE) return "Entrada de Línea";
+        if (type == AudioDeviceInfo.TYPE_LINE_ANALOG || type == AudioDeviceInfo.TYPE_LINE_DIGITAL || type == AudioDeviceInfo.TYPE_AUX_LINE) return "Line input";
         if (type == AudioDeviceInfo.TYPE_HDMI || type == AudioDeviceInfo.TYPE_HDMI_ARC) return "Audio HDMI";
-        if (type == AudioDeviceInfo.TYPE_WIRED_HEADSET) return "Micrófono con cable";
-        if (type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || type == AudioDeviceInfo.TYPE_BLE_HEADSET) return "Micrófono Bluetooth";
-        if (type == AudioDeviceInfo.TYPE_BUILTIN_MIC) return "Micrófono integrado";
-        return "Entrada externa";
+        if (type == AudioDeviceInfo.TYPE_WIRED_HEADSET) return "Wired microphone";
+        if (type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO || type == AudioDeviceInfo.TYPE_BLE_HEADSET) return "Bluetooth microphone";
+        if (type == AudioDeviceInfo.TYPE_BUILTIN_MIC) return "Built-in microphone";
+        return "External input";
     }
 
     private static String makeDeviceToken(AudioDeviceInfo dev) {
@@ -191,7 +191,7 @@ final class AudioCaptureController {
                 if (isIgnoredInputType(type)) continue;
                 boolean webcam = isWebcamAudioDevice(context, dev);
                 String name = normalizeName(dev.getProductName());
-                if (name.isEmpty()) name = "Dispositivo " + dev.getId();
+                if (name.isEmpty()) name = "Device " + dev.getId();
                 String prefix = describeInputType(type, webcam);
                 String addr = "";
                 if (type == AudioDeviceInfo.TYPE_BUILTIN_MIC) {

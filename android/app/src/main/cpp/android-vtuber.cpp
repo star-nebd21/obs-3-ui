@@ -244,81 +244,81 @@ bool on_install_cubism_clicked(obs_properties_t *, obs_property_t *, void *)
 obs_properties_t *vtuber_get_properties(void *data)
 {
     obs_properties_t *props = obs_properties_create();
-    obs_property_t *mode = obs_properties_add_list(props, "vt_mode", "Modo VTuber", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-    obs_property_list_add_string(mode, "PNGTuber (.veadomini o imágenes PNG)", "png");
-    obs_property_list_add_string(mode, "Live2D (.zip / .model3.json + seguimiento 52 ARKit)", "live2d");
-    obs_property_list_add_string(mode, "VRM 3D (.vrm + .vrma + manos/52 ARKit WebGL)", "vrm");
-    obs_property_list_add_string(mode, "Inochi2D (.inp / .inx · 2D libre sin Cubism)", "inochi2d");
+    obs_property_t *mode = obs_properties_add_list(props, "vt_mode", "VTuber mode", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+    obs_property_list_add_string(mode, "PNGTuber (.veadomini or PNG images)", "png");
+    obs_property_list_add_string(mode, "Live2D (.zip / .model3.json + 52 ARKit tracking)", "live2d");
+    obs_property_list_add_string(mode, "3D VRM (.vrm + .vrma + hands/52 ARKit WebGL)", "vrm");
+    obs_property_list_add_string(mode, "Inochi2D (.inp / .inx · open 2D format without Cubism)", "inochi2d");
     obs_property_set_modified_callback(mode, on_vt_mode_modified);
 
-    obs_properties_add_path(props, "veadomini_file", "Archivo .veadomini (Veadotube Mini)", OBS_PATH_FILE, "Todos los archivos (*);;Veadotube Mini (*.veadomini *.zip)", nullptr);
-    obs_properties_add_int(props, "veadomini_state", "Estado / Expresión (.veadomini, 0=principal)", 0, 15, 1);
-    obs_properties_add_bool(props, "veadomini_auto_emotion", "Cambiar estado automáticamente con expresiones (MediaPipe / VMC)");
+    obs_properties_add_path(props, "veadomini_file", ".veadomini file (Veadotube Mini)", OBS_PATH_FILE, "All files (*);;Veadotube Mini (*.veadomini *.zip)", nullptr);
+    obs_properties_add_int(props, "veadomini_state", "State / Expression (.veadomini, 0=default)", 0, 15, 1);
+    obs_properties_add_bool(props, "veadomini_auto_emotion", "Change state automatically based on expressions (MediaPipe / VMC)");
     obs_properties_add_text(props, "veadomini_emotion_info",
-        "Detecta alegría, tristeza, enojo o sorpresa localmente con MediaPipe (52 ARKit) o por VMC/OSC UDP (puerto 39539).",
+        "Detects happiness, sadness, anger, or surprise locally with MediaPipe (52 ARKit) or via VMC/OSC UDP (port 39539).",
         OBS_TEXT_INFO);
-    obs_properties_add_int(props, "veadomini_happy_state", "Estado para alegría (índice .veadomini)", 0, 15, 1);
-    obs_properties_add_int(props, "veadomini_sad_state", "Estado para tristeza (índice .veadomini)", 0, 15, 1);
-    obs_properties_add_int(props, "veadomini_angry_state", "Estado para enojo (índice .veadomini)", 0, 15, 1);
-    obs_properties_add_int(props, "veadomini_surprised_state", "Estado para sorpresa (índice .veadomini)", 0, 15, 1);
+    obs_properties_add_int(props, "veadomini_happy_state", "State for happiness (.veadomini index)", 0, 15, 1);
+    obs_properties_add_int(props, "veadomini_sad_state", "State for sadness (.veadomini index)", 0, 15, 1);
+    obs_properties_add_int(props, "veadomini_angry_state", "State for anger (.veadomini index)", 0, 15, 1);
+    obs_properties_add_int(props, "veadomini_surprised_state", "State for surprise (.veadomini index)", 0, 15, 1);
     if (auto *autoEmotion = obs_properties_get(props, "veadomini_auto_emotion"))
         obs_property_set_modified_callback(autoEmotion, on_veado_auto_modified);
-    obs_properties_add_path(props, "png_idle", "PNG Reposo (si no usas .veadomini)", OBS_PATH_FILE, "Todos los archivos (*);;Imágenes (*.png *.webp *.gif)", nullptr);
-    obs_properties_add_path(props, "png_talk", "PNG Hablando (boca abierta)", OBS_PATH_FILE, "Todos los archivos (*);;Imágenes (*.png *.webp *.gif)", nullptr);
-    obs_properties_add_path(props, "png_blink", "PNG Parpadeo (opcional)", OBS_PATH_FILE, "Todos los archivos (*);;Imágenes (*.png *.webp *.gif)", nullptr);
-    obs_properties_add_path(props, "png_blink_talk", "PNG Hablando + parpadeo (opcional)", OBS_PATH_FILE, "Todos los archivos (*);;Imágenes (*.png *.webp *.gif)", nullptr);
-    obs_properties_add_bool(props, "png_bounce", "Rebote suave al hablar");
+    obs_properties_add_path(props, "png_idle", "PNG Idle (if not using .veadomini)", OBS_PATH_FILE, "All files (*);;Images (*.png *.webp *.gif)", nullptr);
+    obs_properties_add_path(props, "png_talk", "PNG Talking (mouth open)", OBS_PATH_FILE, "All files (*);;Images (*.png *.webp *.gif)", nullptr);
+    obs_properties_add_path(props, "png_blink", "PNG Blink (optional)", OBS_PATH_FILE, "All files (*);;Images (*.png *.webp *.gif)", nullptr);
+    obs_properties_add_path(props, "png_blink_talk", "PNG Talking + blink (optional)", OBS_PATH_FILE, "All files (*);;Images (*.png *.webp *.gif)", nullptr);
+    obs_properties_add_bool(props, "png_bounce", "Subtle bounce while talking");
 
     obs_properties_add_text(props, "live2d_info",
-        "Por licencia, importa una vez live2dcubismcore.min.js con el botón de abajo y luego selecciona el .zip completo del modelo (o .model3.json).",
+        "Due to licensing, import live2dcubismcore.min.js once using the button below, then select the complete model .zip (or .model3.json).",
         OBS_TEXT_INFO);
-    obs_properties_add_button(props, "install_cubism", "Importar Live2D Cubism Core (live2dcubismcore.min.js)...", on_install_cubism_clicked);
-    obs_properties_add_path(props, "live2d_file", "Modelo Live2D (.zip / .model3.json / .moc3)", OBS_PATH_FILE, "Todos los archivos (*);;Live2D (*.zip *.json *.moc3)", nullptr);
-    obs_property_t *l2dFrame = obs_properties_add_list(props, "live2d_framing", "Encuadre (parte superior / cuerpo)", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-    obs_property_list_add_string(l2dFrame, "Parte superior / Busto (sin pies · Recomendado)", "bust");
-    obs_property_list_add_string(l2dFrame, "Primer plano (rostro y hombros)", "closeup");
-    obs_property_list_add_string(l2dFrame, "Cuerpo completo (con pies)", "full");
-    obs_properties_add_float_slider(props, "live2d_zoom", "Zoom / Agrandar avatar 2D", 0.5, 3.5, 0.05);
-    obs_properties_add_float_slider(props, "live2d_offset_y", "Posición vertical 2D (arriba / abajo)", -1.0, 1.0, 0.02);
+    obs_properties_add_button(props, "install_cubism", "Import Live2D Cubism Core (live2dcubismcore.min.js)...", on_install_cubism_clicked);
+    obs_properties_add_path(props, "live2d_file", "Live2D model (.zip / .model3.json / .moc3)", OBS_PATH_FILE, "All files (*);;Live2D (*.zip *.json *.moc3)", nullptr);
+    obs_property_t *l2dFrame = obs_properties_add_list(props, "live2d_framing", "Framing (upper body / full body)", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+    obs_property_list_add_string(l2dFrame, "Upper body / bust (no feet · Recommended)", "bust");
+    obs_property_list_add_string(l2dFrame, "Close-up (face and shoulders)", "closeup");
+    obs_property_list_add_string(l2dFrame, "Full body (with feet)", "full");
+    obs_properties_add_float_slider(props, "live2d_zoom", "Zoom / Enlarge 2D avatar", 0.5, 3.5, 0.05);
+    obs_properties_add_float_slider(props, "live2d_offset_y", "2D vertical position (up / down)", -1.0, 1.0, 0.02);
 
     obs_properties_add_text(props, "vrm_info",
-        "Usa modelos .vrm (VRoid Studio → 'Export as VRM'). Opcionalmente carga una animación .vrma (gesto o pose continua).",
+        "Use .vrm models (VRoid Studio → 'Export as VRM'). Optionally load a .vrma animation (gesture or continuous pose).",
         OBS_TEXT_INFO);
-    obs_properties_add_path(props, "vrm_file", "Modelo 3D VRM (.vrm)", OBS_PATH_FILE, "Todos los archivos (*);;Modelos VRM (*.vrm *.glb)", nullptr);
-    obs_properties_add_path(props, "vrma_file", "Animación VRMA opcional (.vrma)", OBS_PATH_FILE, "Todos los archivos (*);;Animaciones VRMA (*.vrma *.glb)", nullptr);
-    obs_properties_add_bool(props, "vrma_loop", "Repetir animación VRMA en bucle");
-    obs_properties_add_float_slider(props, "vrm_cam_dist", "Distancia de cámara VRM", 0.4, 3.0, 0.05);
-    obs_properties_add_float_slider(props, "vrm_cam_y", "Altura de cámara VRM", 0.5, 2.0, 0.02);
+    obs_properties_add_path(props, "vrm_file", "3D VRM model (.vrm)", OBS_PATH_FILE, "All files (*);;VRM models (*.vrm *.glb)", nullptr);
+    obs_properties_add_path(props, "vrma_file", "Optional VRMA animation (.vrma)", OBS_PATH_FILE, "All files (*);;VRMA animations (*.vrma *.glb)", nullptr);
+    obs_properties_add_bool(props, "vrma_loop", "Loop VRMA animation");
+    obs_properties_add_float_slider(props, "vrm_cam_dist", "VRM camera distance", 0.4, 3.0, 0.05);
+    obs_properties_add_float_slider(props, "vrm_cam_y", "VRM camera height", 0.5, 2.0, 0.02);
 
     obs_properties_add_text(props, "inochi_info",
-        "Inochi2D es un formato 2D abierto (sin SDK propietario Cubism). Carga cualquier marioneta exportada como .inp o .inx.",
+        "Inochi2D is an open 2D format (without the proprietary Cubism SDK). Load any puppet exported as .inp or .inx.",
         OBS_TEXT_INFO);
-    obs_properties_add_path(props, "inochi_file", "Marioneta Inochi2D (.inp / .inx)", OBS_PATH_FILE, "Todos los archivos (*);;Inochi2D (*.inp *.inx)", nullptr);
+    obs_properties_add_path(props, "inochi_file", "Inochi2D puppet (.inp / .inx)", OBS_PATH_FILE, "All files (*);;Inochi2D (*.inp *.inx)", nullptr);
 
-    obs_property_t *gest = obs_properties_add_list(props, "vt_gesture", "Gesto / Animación rápida", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-    obs_property_list_add_string(gest, "Ninguno (seguimiento normal)", "");
-    obs_property_list_add_string(gest, "Saludar con la mano", "wave");
-    obs_property_list_add_string(gest, "Feliz / Sonrisa", "happy");
-    obs_property_list_add_string(gest, "Victoria (✌️)", "peace");
-    obs_property_list_add_string(gest, "Aplaudir", "clap");
-    obs_property_list_add_string(gest, "Pensando", "think");
-    obs_property_list_add_string(gest, "Baile suave", "dance");
+    obs_property_t *gest = obs_properties_add_list(props, "vt_gesture", "Gesture / Quick animation", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+    obs_property_list_add_string(gest, "None (normal tracking)", "");
+    obs_property_list_add_string(gest, "Wave", "wave");
+    obs_property_list_add_string(gest, "Happy / Smile", "happy");
+    obs_property_list_add_string(gest, "Victory (✌️)", "peace");
+    obs_property_list_add_string(gest, "Clap", "clap");
+    obs_property_list_add_string(gest, "Thinking", "think");
+    obs_property_list_add_string(gest, "Gentle dance", "dance");
 
-    obs_properties_add_bool(props, "face_tracking", "Seguimiento facial 52 ARKit (MediaPipe GPU + VMC UDP :39539)");
-    obs_properties_add_float_slider(props, "head_sensitivity", "Sensibilidad movimiento cabeza", 0.5, 2.5, 0.1);
-    obs_properties_add_bool(props, "vt_invert_x", "Invertir movimiento izquierda / derecha");
-    obs_properties_add_bool(props, "vt_invert_y", "Invertir movimiento arriba / abajo");
-    obs_properties_add_bool(props, "hand_tracking", "Seguimiento de manos y dedos (MediaPipe Hands)");
-    obs_properties_add_bool(props, "lip_sync", "Sincronización labial 5 vocales + Micrófono");
-    obs_properties_add_float_slider(props, "voice_threshold", "Umbral de voz (sensibilidad)", 0.01, 0.30, 0.01);
+    obs_properties_add_bool(props, "face_tracking", "52 ARKit face tracking (MediaPipe GPU + VMC UDP :39539)");
+    obs_properties_add_float_slider(props, "head_sensitivity", "Head movement sensitivity", 0.5, 2.5, 0.1);
+    obs_properties_add_bool(props, "vt_invert_x", "Invert left / right movement");
+    obs_properties_add_bool(props, "vt_invert_y", "Invert up / down movement");
+    obs_properties_add_bool(props, "hand_tracking", "Hand and finger tracking (MediaPipe Hands)");
+    obs_properties_add_bool(props, "lip_sync", "5-vowel lip sync + microphone");
+    obs_properties_add_float_slider(props, "voice_threshold", "Voice threshold (sensitivity)", 0.01, 0.30, 0.01);
     obs_properties_add_bool(props, "vts_api", "API VTube Studio (WebSocket :8001) y VMC completo");
-    obs_properties_add_bool(props, "vt_zero_copy", "Captura GPU Zero-Copy (HardwareBuffer 60 FPS)");
-    obs_property_t *qual = obs_properties_add_list(props, "vt_quality", "Calidad de renderizado (VRM / Live2D / Inochi2D)", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-    obs_property_list_add_string(qual, "Alta (768p · Recomendada)", "high");
-    obs_property_list_add_string(qual, "Ultra HD (1024p · Máxima nitidez)", "ultra");
-    obs_property_list_add_string(qual, "Estándar (512p · Menor CPU)", "standard");
-    obs_properties_add_int(props, "width", "Ancho", 256, 1280, 16);
-    obs_properties_add_int(props, "height", "Alto", 256, 1280, 16);
+    obs_properties_add_bool(props, "vt_zero_copy", "Zero-copy GPU capture (HardwareBuffer 60 FPS)");
+    obs_property_t *qual = obs_properties_add_list(props, "vt_quality", "Render quality (VRM / Live2D / Inochi2D)", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+    obs_property_list_add_string(qual, "High (768p · Recommended)", "high");
+    obs_property_list_add_string(qual, "Ultra HD (1024p · Maximum sharpness)", "ultra");
+    obs_property_list_add_string(qual, "Standard (512p · Lower CPU usage)", "standard");
+    obs_properties_add_int(props, "width", "Width", 256, 1280, 16);
+    obs_properties_add_int(props, "height", "Height", 256, 1280, 16);
     obs_properties_add_int(props, "fps", "FPS", 10, 60, 1);
 
     auto *holder = static_cast<std::shared_ptr<VtuberInstance> *>(data);

@@ -130,7 +130,7 @@ final class ExternalDisplayManager {
                 d.getRealSize(size);
                 JSONObject o = new JSONObject();
                 o.put("id", d.getDisplayId());
-                String name = d.getName() != null ? d.getName() : ("Pantalla " + d.getDisplayId());
+                String name = d.getName() != null ? d.getName() : ("Display " + d.getDisplayId());
                 o.put("name", name);
                 o.put("width", size.x);
                 o.put("height", size.y);

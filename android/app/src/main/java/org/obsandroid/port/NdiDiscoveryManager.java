@@ -267,20 +267,20 @@ public final class NdiDiscoveryManager {
     private static final long MAX_NDI_LIB_BYTES = 64L * 1024L * 1024L;
 
     static String checkArm64Elf(byte[] data) {
-        if (data == null || data.length < 64) return "Archivo demasiado pequeño para ser libndi.so.";
+        if (data == null || data.length < 64) return "File is too small to be libndi.so.";
         if (data[0] == 'M' && data[1] == 'Z') return "Es un binario de Windows (.dll), no libndi.so para Android ARM64.";
-        if (data[0] != 0x7F || data[1] != 'E' || data[2] != 'L' || data[3] != 'F') return "El archivo no es un binario ELF (.so) válido.";
-        if ((data[4] & 0xFF) != 2 || (data[5] & 0xFF) != 1) return "Se requiere un ELF de 64 bits (arm64-v8a).";
+        if (data[0] != 0x7F || data[1] != 'E' || data[2] != 'L' || data[3] != 'F') return "The file is not a valid ELF (.so) binary.";
+        if ((data[4] & 0xFF) != 2 || (data[5] & 0xFF) != 1) return "A 64-bit ELF (arm64-v8a) is required.";
         ByteBuffer bb = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN);
         int type = bb.getShort(16) & 0xFFFF;
-        if (type != 3) return "El binario ELF no es una biblioteca compartida (ET_DYN).";
+        if (type != 3) return "The ELF binary is not a shared library (ET_DYN).";
         int machine = bb.getShort(18) & 0xFFFF;
-        if (machine != 183) return "Arquitectura incompatible (e_machine=" + machine + "); se requiere libndi.so para Android ARM64 (arm64-v8a).";
+        if (machine != 183) return "Incompatible architecture (e_machine=" + machine + "); libndi.so for Android ARM64 (arm64-v8a) is required.";
         long phoff = bb.getLong(32);
         int phentsize = bb.getShort(54) & 0xFFFF;
         int phnum = bb.getShort(56) & 0xFFFF;
         if (phoff < 64 || phentsize < 56 || phnum <= 0 || phnum > 64) {
-            return "Cabecera de segmentos ELF inválida.";
+            return "Invalid ELF segment header.";
         }
         long phEnd = phoff + (long) phentsize * phnum;
         if (phEnd <= data.length) {
@@ -290,7 +290,7 @@ public final class NdiDiscoveryManager {
                 int pFlags = bb.getInt(off + 4);
                 // Reject PT_LOAD segments that are both writable and executable (W+X).
                 if (pType == 1 && (pFlags & 0x3) == 0x3) {
-                    return "El binario ELF contiene segmentos W+X no permitidos.";
+                    return "The ELF binary contains prohibited W+X segments.";
                 }
             }
         }
@@ -319,7 +319,7 @@ public final class NdiDiscoveryManager {
 
     private static String validateStagedNdiFile(File staged) throws IOException {
         if (staged.length() < 64 || staged.length() > MAX_NDI_LIB_BYTES) {
-            return "Tamaño de libndi.so fuera de rango permitido (máx. 64 MiB).";
+            return "libndi.so size is outside the allowed range (max. 64 MiB).";
         }
         byte[] head = new byte[(int) Math.min(staged.length(), 8192)];
         try (InputStream in = new FileInputStream(staged)) {
@@ -330,18 +330,18 @@ public final class NdiDiscoveryManager {
         if (elfErr != null) return elfErr;
         if (!containsAsciiToken(staged, "NDIlib_initialize")
                 || !containsAsciiToken(staged, "NDIlib_find_create")) {
-            return "El binario ELF no exporta los símbolos requeridos del runtime NDI (NDIlib_initialize).";
+            return "The ELF binary does not export the required NDI runtime symbols (NDIlib_initialize).";
         }
         return null;
     }
 
     public static String installNdiLibrary(Context ctx, String sourcePath) {
         if (ctx == null || sourcePath == null || sourcePath.isEmpty()) {
-            return "ERR\tRuta de archivo vacía.";
+            return "ERR\tFile path is empty.";
         }
         File src = new File(sourcePath);
         if (!src.isFile() || !src.canRead()) {
-            return "ERR\tNo se puede leer el archivo: " + sourcePath;
+            return "ERR\tCannot read the file: " + sourcePath;
         }
         File dst = getInternalNdiLibFile(ctx);
         File tmp = new File(dst.getParentFile(), "libndi.so.tmp." + System.nanoTime());
@@ -354,7 +354,7 @@ public final class NdiDiscoveryManager {
                     int entries = 0;
                     while ((e = zis.getNextEntry()) != null) {
                         if (++entries > MAX_NDI_ZIP_ENTRIES) {
-                            return "ERR\tArchivo comprimido excede el límite de entradas (" + MAX_NDI_ZIP_ENTRIES + ").";
+                            return "ERR\tArchive exceeds the entry limit (" + MAX_NDI_ZIP_ENTRIES + ").";
                         }
                         String n = e.getName().replace('\\', '/');
                         if (e.isDirectory() || n.contains("..") || !n.toLowerCase(Locale.US).endsWith("libndi.so")) continue;
@@ -373,7 +373,7 @@ public final class NdiDiscoveryManager {
                     }
                 }
                 if (matchEntry == null) {
-                    return "ERR\tEl paquete no contiene ningún libndi.so válido para Android ARM64 (arm64-v8a).";
+                    return "ERR\tThe package does not contain a valid libndi.so for Android ARM64 (arm64-v8a).";
                 }
                 try (ZipInputStream zis = new ZipInputStream(new BufferedInputStream(new FileInputStream(src)))) {
                     ZipEntry e;
@@ -381,7 +381,7 @@ public final class NdiDiscoveryManager {
                     int entries = 0;
                     while ((e = zis.getNextEntry()) != null) {
                         if (++entries > MAX_NDI_ZIP_ENTRIES) {
-                            return "ERR\tArchivo comprimido excede el límite de entradas.";
+                            return "ERR\tArchive exceeds the entry limit.";
                         }
                         if (e.getName().replace('\\', '/').equals(matchEntry)) {
                             long written = 0L;
@@ -390,7 +390,7 @@ public final class NdiDiscoveryManager {
                                 while ((r = zis.read(buf)) != -1) {
                                     written += r;
                                     if (written > MAX_NDI_LIB_BYTES) {
-                                        return "ERR\tlibndi.so excede el límite de 64 MiB.";
+                                        return "ERR\tlibndi.so exceeds the 64 MiB limit.";
                                     }
                                     out.write(buf, 0, r);
                                 }
@@ -401,7 +401,7 @@ public final class NdiDiscoveryManager {
                 }
             } else {
                 if (src.length() > MAX_NDI_LIB_BYTES) {
-                    return "ERR\tlibndi.so excede el límite de 64 MiB.";
+                    return "ERR\tlibndi.so exceeds the 64 MiB limit.";
                 }
                 try (InputStream in = new FileInputStream(src); FileOutputStream out = new FileOutputStream(tmp)) {
                     byte[] buf = new byte[65536];
@@ -410,7 +410,7 @@ public final class NdiDiscoveryManager {
                     while ((r = in.read(buf)) != -1) {
                         written += r;
                         if (written > MAX_NDI_LIB_BYTES) {
-                            return "ERR\tlibndi.so excede el límite de 64 MiB.";
+                            return "ERR\tlibndi.so exceeds the 64 MiB limit.";
                         }
                         out.write(buf, 0, r);
                     }
@@ -428,7 +428,7 @@ public final class NdiDiscoveryManager {
             tmp.setWritable(false, false);
             if (!tmp.renameTo(dst)) {
                 tmp.delete();
-                return "ERR\tNo se pudo reemplazar libndi.so de forma atómica.";
+                return "ERR\tCould not atomically replace libndi.so.";
             }
             Log.i(TAG, "Installed libndi.so -> " + dst.getAbsolutePath() + " (" + dst.length() + " bytes)");
             return "OK\t" + dst.getAbsolutePath();

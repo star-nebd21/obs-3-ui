@@ -1,40 +1,40 @@
-# Mejoras de rendimiento inspiradas en ports de juegos
+# Performance improvements inspired by game ports
 
-Fecha: 3 de diciembre de 2026. Cambios locales sobre `a182c22`, sin publicar.
+Date: December 3, 2026. Local changes on `a182c22`; not published.
 
-## Captura de overlays transparentes
+## Transparent overlay capture
 
-Las fuentes de navegador tienen la opción **Optimizar captura según tamaño y carga**, activada por defecto y desactivable en sus propiedades. El renderizador observa el mayor tamaño usado por la fuente durante ventanas de dos segundos. Considera el escalado de salida y usa pasos conservadores de 25%, 50%, 75% y 100%; un uso mayor aumenta inmediatamente la indicación y solicita otro cuadro incluso si la página está quieta. Java la consulta cada 100 ms cuando hay cuadros para capturar. Los filtros que renderizan a tamaño completo mantienen la captura completa.
+Browser sources have **Optimize captures based on size and workload**, enabled by default and configurable in source properties. The renderer tracks the largest size used by a source over two-second windows. It accounts for output scaling and uses conservative steps of 25%, 50%, 75%, and 100%; higher usage immediately raises the requested size and asks for another frame even when the page is static. Java checks every 100 ms when capture frames are available. Filters that render at full size retain full-size capture.
 
-`PixelCopy` escala únicamente el bitmap de destino. El WebView conserva su tamaño y viewport CSS; la fuente OBS conserva sus dimensiones y transformaciones. El bitmap conserva RGBA con alfa premultiplicado y el shader existente. Interactuar y VTuber no usan esta reducción. Las fuentes opacas conservan su ruta HardwareBuffer existente.
+`PixelCopy` scales only the destination bitmap. WebView retains its size and CSS viewport; the OBS source retains its dimensions and transforms. The bitmap retains RGBA with premultiplied alpha and the existing shader. Interact and VTuber do not use this reduction. Opaque sources retain their existing HardwareBuffer path.
 
-La ruta transparente sigue teniendo una copia CPU hacia AHardwareBuffer. Esta mejora reduce los píxeles transferidos para fuentes que se muestran pequeñas; no se presenta como una nueva ruta íntegramente GPU ni como una reducción de consumo ya medida.
+The transparent path still copies through the CPU into AHardwareBuffer. This improvement reduces transferred pixels for sources displayed at smaller sizes; it is not presented as a new fully GPU-based path or as an already-measured usage reduction.
 
-## Presupuesto según trabajo medido
+## Budget based on measured workload
 
-`SourceWorkBudget` mide los trabajos completados con una media móvil. Navegador registra latencia de servicio y coste de entrega JNI; gráficos registra el render y la entrega; segmentación y seguimiento registran el trabajo de inferencia. Los límites solicitados y térmicos siguen siendo techos. No se acumulan cuadros pendientes y la recuperación es gradual, con intervalos de dos segundos. Los relojes de animaciones siguen usando tiempo real.
+`SourceWorkBudget` measures completed work using a mobile average. Browser logs service latency and JNI delivery cost; graphics log rendering and delivery; segmentation and tracking record inference work. Requested and thermal limits remain upper bounds. Pending frames do not accumulate, and recovery is gradual in two-second intervals. Animation clocks continue to use real time.
 
-La captura adaptable puede limitarse hasta 8 FPS por carga. No altera los FPS, resolución o bitrate configurados de la emisión. El control de inferencia tampoco sustituye el límite térmico existente. El informe de salud incluye `browser_work`, `graphics_work`, `segmentation_work`, `tracking_work` y `production_work`.
+Adaptive capture can be limited to 8 FPS under load. It does not change configured streaming FPS, resolution, or bitrate. Inference control also does not replace the existing thermal limit. The health report includes `browser_work`, `graphics_work`, `segmentation_work`, `tracking_work`, and `production_work`.
 
-## Preparación de recursos
+## Resource prewarming
 
-Una cola de hasta 32 referencias débiles prepara imágenes y colores con filtros gráficos conocidos antes de iniciar salidas. No activa cámaras, páginas, decodificadores, audio ni plugins arbitrarios. Procesa como máximo una fuente cada 500 ms, con el equipo sin restricción térmica o Eco; se suspende mientras hay salidas de video activas. Se inicia tanto en Qt como en el motor compartido por Compose/Flutter. Usa el tick gráfico con adquisición explícita del contexto, incluyendo las fuentes existentes y los eventos de canvas.
+The queue holds up to 32 weak references to prepare images and colors using known graphics filters before outputs start. It does not enable cameras, pages, decoders, audio, or arbitrary plugins. At most one source is processed every 500 ms when the device has no thermal or Eco restriction; prewarming pauses while video outputs are active. It starts in Qt and in the engine shared by Compose/Flutter. The graphics tick uses explicit context acquisition and includes existing sources and canvas events.
 
-El destino temporal es de 64×64. Se rechazan fuentes mayores de 1920×1080 o con más de cuatro filtros. Un presupuesto conservador estimado de 32 MiB por sesión considera la imagen y dos intermediarios por filtro; no es una medición exacta de la memoria privada del driver o de cada filtro. La cola y el destino se liberan al preparar el cierre. Durante una emisión, Preview utiliza su render normal.
+The temporary target is 64×64. Sources larger than 1920×1080 or with more than four filters are rejected. The conservative estimated budget of 32 MiB per session accounts for the image and two intermediates per filter; it is not an exact measurement of private driver or per-filter memory. The queue and target are released during shutdown preparation. During streaming, Preview uses its normal rendering.
 
-## Audio de auriculares
+## Headphone audio
 
-El monitor AAudio solicita inicialmente dos ráfagas del dispositivo. Si el driver informa nuevos underruns, amplía una ráfaga hasta ocho y respeta la capacidad del stream. Tras 30 segundos estables, intenta reducir una ráfaga hasta el nivel inicial. Las llamadas de configuración se hacen desde el productor, fuera del callback de audio.
+The AAudio monitor initially requests two device bursts. If the driver reports new underruns, it increases the burst count up to eight, respecting stream capacity. After 30 stable seconds, it tries to reduce the burst count toward the initial level. Configuration calls are made by the producer, outside the audio callback.
 
-El callback permanece sin asignaciones de memoria ni mutex. Los diagnósticos distinguen underruns del driver, falta de muestras en la cola, cuadros descartados y duración máxima del callback. Una desconexión se señala atómicamente y el productor intenta reabrir el stream en el siguiente bloque. El cierre y la escritura se serializan; los índices se inicializan antes de iniciar el callback.
+The callback performs no memory allocations and takes no mutex. Diagnostics distinguish driver underruns, missing samples in the queue, dropped frames, and maximum callback duration. Disconnection is signaled atomically, and the producer attempts to reopen the stream on the next block. Shutdown and writes are serialized; indices are initialized before starting the callback.
 
-Esto afecta al monitor de auriculares. No sustituye los codificadores ni cambia el audio enviado por RTMP.
+This affects headphone monitoring only. It does not replace encoders or change audio sent over RTMP.
 
-## PGO: instrumentar, entrenar y optimizar
+## PGO: instrument, train, and optimize
 
-El motor y JNI comparten modos `OFF`, `GENERATE` y `USE`, compatibles con ThinLTO. El modo normal sigue siendo `OFF`. Los scripts comprueban que ambos usan el mismo modo y, en `USE`, el mismo hash de perfil. Una compilación de motor interrumpida invalida su marca de empaquetado. Sustituir un perfil provoca la reconfiguración y recompilación, usando una copia identificada por su hash.
+The engine and JNI share `OFF`, `GENERATE`, and `USE` modes compatible with ThinLTO. Normal builds remain in `OFF` mode. Scripts verify that both use the same mode and, in `USE`, the same profile hash. An interrupted engine build invalidates its packaging marker. Replacing a profile triggers reconfiguration and recompilation using a copy identified by its hash.
 
-`ObsApplication` hereda de QtApplication y configura `LLVM_PROFILE_FILE` antes de cargar las bibliotecas instrumentadas. Cada DSO tiene un runtime de perfil privado y un exportador. El receptor de exportación solo se incluye en debug; vuelca una vez por módulo y proceso, evitando contar nuevamente el mismo snapshot al terminar el proceso. Los perfiles quedan en el almacenamiento privado de la app.
+`ObsApplication` extends QtApplication and configures `LLVM_PROFILE_FILE` before loading instrumented libraries. Each DSO has its own private profile runtime and exporter. The export receiver is included only in debug builds; it dumps once per module and process, avoiding counting the same snapshot again at process exit. Profiles remain in private app storage.
 
 ```powershell
 # Genera un APK de entrenamiento en un paquete separado.
@@ -51,47 +51,47 @@ python .\scripts\collect-pgo.py --serial '<serial ADB>'
 & .\scripts\build-pgo.ps1 -Stage Baseline -WithOmt -WithSceneSwitcher
 ```
 
-El recolector usa ADB `run-as`, conserva la procedencia y fusiona con `llvm-profdata` del NDK fijado. No extrae rutas arbitrarias del archivo TAR. No instalar una compilación de entrenamiento para uso habitual: la instrumentación agrega trabajo.
+The collector uses ADB `run-as`, preserves provenance, and merges with `llvm-profdata` from the pinned NDK. It does not extract arbitrary paths from the TAR file. Do not install the training build for normal use; instrumentation adds overhead.
 
-## Verificación local
+## Local verification
 
-- `scripts/test-source-performance.ps1`: PASS; carga, recuperación, concurrencia, límites de FPS, dimensiones de captura, buffers de audio y presupuesto de precarga.
-- `scripts/test-thermal-policy.ps1`: PASS; política térmica, pacing de preview y separación del bitrate de red/térmica.
-- Serie de 29 parches aplicada sobre un clon local del commit oficial fijado: PASS; 122 hashes del manifiesto coinciden.
-- Compilación incremental ARM64 de libobs y Qt: PASS.
-- Java/JNI y APK debug final con OMT y Advanced Scene Switcher: PASS.
-- `scripts/test-pgo-toolchain.py`: PASS; ARM64/ThinLTO en `GENERATE` y `USE`, runtimes privados por DSO, reconstrucción al cambiar de perfil y rechazo de perfiles inexistentes. Usa un perfil sintético del fixture; no entrena ni mide OBS.
-- JNI real instrumentado en un directorio separado: PASS; compilación, enlace y exportador presentes. El runtime LLVM no se exporta entre DSOs.
-- Árbol real libobs/Qt configurado con `GENERATE` en un directorio separado: PASS; flags y exportadores generados. No equivale a compilar o ejecutar un APK de entrenamiento completo.
-- APK: integridad ZIP, firma v2 y alineación de segmentos de carga de 16 KiB en sus 58 bibliotecas ARM64: PASS. Los nuevos símbolos JNI están presentes. La instrumentación PGO está desactivada en el APK entregado.
-- Sintaxis de PowerShell/Python y `git diff --check`: PASS.
-- El parche anterior de Composite Blur estaba colapsado en una sola línea. Se restauraron sus saltos de línea; el contenido aplanado coincide exactamente con el original.
+- `scripts/test-source-performance.ps1`: PASS; load, recovery, concurrency, FPS limits, capture dimensions, audio buffers, and prewarming budget.
+- `scripts/test-thermal-policy.ps1`: PASS; thermal policy, preview pacing, and network/thermal bitrate separation.
+- 29-patch series applied to a local clone of the pinned official commit: PASS; all 122 manifest hashes match.
+- Incremental ARM64 libobs and Qt build: PASS.
+- Java/JNI and final debug APK with OMT and Advanced Scene Switcher: PASS.
+- `scripts/test-pgo-toolchain.py`: PASS; ARM64/ThinLTO in `GENERATE` and `USE`, private DSO runtimes, rebuild on profile change, and rejection of missing profiles. It uses a synthetic fixture profile; it does not train or measure OBS.
+- Real instrumented JNI in a separate directory: PASS; build, linking, and exporter are present. LLVM runtime symbols are not exported between DSOs.
+- Real libobs/Qt tree configured with `GENERATE` in a separate directory: PASS; flags and exporters generated. This is not equivalent to a full training APK build or run.
+- APK: ZIP integrity, v2 signature, and 16 KiB LOAD-segment alignment across all 58 ARM64 libraries: PASS. New JNI symbols are present. PGO instrumentation is disabled in the delivered APK.
+- PowerShell/Python syntax and `git diff --check`: PASS.
+- An earlier Composite Blur patch had been flattened to a single line. Its line breaks were restored; flattened content matches the original exactly.
 
-Las pruebas ADB posteriores se detallan a continuación. Quedan pendientes una comparación de 30–60 minutos con la misma escena, brillo, red y estado inicial, la escucha física con auriculares y cargas de IA/seguimiento representativas. No se midió ahorro de batería o temperatura frente a una versión anterior ni se probó emisión pública.
+Later ADB tests are detailed below. A 30–60-minute comparison with the same scene, brightness, network, and initial state remains pending, as do physical headphone listening and representative AI/tracking workloads. Battery savings or temperature were not measured against the previous version, and public streaming was not tested.
 
-El flujo PGO está preparado, pero falta entrenarlo con cargas representativas del teléfono y comparar el resultado con `OFF`. No se entrega un APK supuestamente optimizado con perfiles sintéticos.
+The PGO flow is ready, but it still needs training with representative phone workloads and comparison against `OFF`. No APK is being delivered as optimized based on synthetic profiles.
 
-## Instalación y pruebas ADB
+## Installation and ADB tests
 
-Samsung SM-S931B, Android 17 / API 37, Adreno 830. Se instaló el APK final con `adb install -r`. La app principal conservó todos los valores de `obs_android_prefs` y volvió a la escena original en Compose. Se respaldaron sus archivos antes de actualizar. La regresión general y las pruebas adaptativas usaron `org.obsandroid.port.egmtest`; los permisos temporales fueron revocados.
+Samsung SM-S931B, Android 17 / API 37, Adreno 830. The final APK was installed with `adb install -r`. The main app retained all `obs_android_prefs` values and returned to the original Compose scene. Its files were backed up before the update. General regression and adaptive tests used `org.obsandroid.port.egmtest`; temporary permissions were revoked.
 
-| Prueba | Resultado observado |
+| Test | Observed result |
 | --- | --- |
-| Regresión del motor | PASS; grupos, colecciones, reapertura, barreras de cierre y dos MP4 finalizados con una pista de video y dos AAC por archivo |
-| Diagnósticos GLES y ANGLE | PASS; importación AHB, alfa, fences y H.264 Surface en procesos separados |
-| Composición/transparencia, paquete aislado | PASS, 25 s a 1280×720; 30 FPS reportados, rojo/opacidad media/transparencia correctos y tono de navegador recibido |
-| Captura adaptativa y página estática | PASS, 35 s: 640×360 → 1280×720 al agrandar → 640×360; captura suspendida al ocultar y reanudada al mostrar |
-| Precarga | PASS; una fuente preparada antes de iniciar salidas, aproximadamente 0,408 ms en esa ejecución |
-| Monitor AAudio | PASS de ejecución; 9.690 callbacks, cero underruns del driver y cero cuadros descartados. Antes de ocultar la fuente, solo hubo 384 cuadros iniciales sin muestras. El intervalo oculto genera silencio intencional y aparece en el contador de falta de muestras |
-| App principal con configuración conservada | PASS, 25 s a 1280×720; 30 FPS reportados, máximo de los tiempos medios de composición muestreados 2,168 ms |
-| Grabación y RTMP | PASS; dos destinos exclusivamente locales, codificador compartido, MP4 y FLV recibidos. Se decodificaron completos video y audio de los tres archivos de cada prueba sin errores |
-| Estado final | App principal abierta con su escena original; pruebas detenidas, sin redirecciones ADB pendientes ni excepciones fatales en el registro del proceso final |
+| Engine regression | PASS; groups, collections, reopening, shutdown barriers, and two completed MP4 files with one video track and two AAC tracks each |
+| GLES and ANGLE diagnostics | PASS; AHB import, alpha, fences, and H.264 Surface in separate processes |
+| Composition/transparency, isolated package | PASS, 25 s at 1280×720; reported 30 FPS, correct red/mean opacity/transparency, and received browser tone |
+| Adaptive capture and static page | PASS, 35 s: 640×360 → 1280×720 when enlarged → 640×360; capture paused when hidden and resumed when shown |
+| Prewarming | PASS; source prepared before outputs started, approximately 0,408 ms in this run |
+| AAudio monitor | PASS during run; 9.690 callbacks, no driver underruns or dropped frames. Before hiding the source, only the initial 384 frames had no samples. The hidden interval intentionally produces silence and appears in the missing-sample counter |
+| Main app with settings preserved | PASS, 25 s at 1280×720; reported 30 FPS, maximum sampled average composition time 2,168 ms |
+| Recording and RTMP | PASS; two local-only destinations, shared encoder, received MP4 and FLV. Video and audio in all three files per test decoded without errors |
+| Final state | Main app open on its original scene; tests stopped, no pending ADB reverse mappings or fatal exceptions in the final process log |
 
-La temperatura de batería de la última prueba pasó de 35,1 a 36,7 °C mientras el teléfono cargaba por USB; el estado térmico Android se mantuvo en 0. Esto no demuestra ahorro térmico.
+Battery temperature during the latest test rose from 35,1 to 36,7 °C while the phone was charging over USB; Android thermal state remained at 0. This does not demonstrate thermal savings.
 
-La primera comprobación de colores falló porque el fixture utilizaba una URL de archivo bloqueada por las restricciones existentes de WebView. El fixture se sirve ahora mediante HTTP de localhost, sin habilitar acceso general a archivos. La prueba física también detectó que la precarga no estaba conectada al arranque Compose/Flutter y dependía de un callback de composición que podía no ejecutarse en reposo. Ambas rutas se corrigieron y se repitieron las pruebas antes de instalar el APK final.
+The first color check failed because the fixture used a file URL blocked by existing WebView restrictions. The fixture is now served over localhost HTTP, without enabling general file access. The physical test also found that prewarming was not connected to Compose/Flutter startup and depended on a composition callback that might not run while idle. Both paths were fixed and retested before installing the final APK.
 
-Resultados: `out/device-performance-2026-12-03/summary.json`, `out/device-performance-2026-12-03/adaptive-stages.json`, `out/device-performance-2026-12-03/egm/`, `out/performance-checks/smoke-20261203-161121/`, `out/performance-checks/adaptive-20261203-161222/` y `out/performance-checks/smoke-20261203-161528/`.
+results: `out/device-performance-2026-12-03/summary.json`, `out/device-performance-2026-12-03/adaptive-stages.json`, `out/device-performance-2026-12-03/egm/`, `out/performance-checks/smoke-20261203-161121/`, `out/performance-checks/adaptive-20261203-161222/` and `out/performance-checks/smoke-20261203-161528/`.
 
 ## Artefacto
 
@@ -99,6 +99,6 @@ APK debug: `out/artifacts/OBS-Android-performance-2026-12-03.apk`.
 
 SHA-256: `c98d05efdbf32c27c236fa8bfa7dd337583c9a5e101bfaaa0650894b1753f625`.
 
-Evidencia: `out/production-performance/artifact-verification.json`, `out/production-performance/jni-pgo-final.log`, `out/production-performance/core-pgo-configure.log`, `out/pgo-toolchain-checks/`, `out/phase7/logs/` y `out/android/logs/assemble-debug.log`.
+Evidence: `out/production-performance/artifact-verification.json`, `out/production-performance/jni-pgo-final.log`, `out/production-performance/core-pgo-configure.log`, `out/pgo-toolchain-checks/`, `out/phase7/logs/`, and `out/android/logs/assemble-debug.log`.
 
-Referencias de diseño: [NFS y audio/frame pacing](https://github.com/codepdbh/nfsmwpc-recompiled/blob/main/docs/AUDIO_FRAME_PACING.md), [RSDKv5](https://github.com/RSDKModding/RSDKv5-Decompilation), [Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs), [PGO en Android](https://developer.android.com/games/agde/pgo-overview).
+Design references: [NFS and audio/frame pacing](https://github.com/codepdbh/nfsmwpc-recompiled/blob/main/docs/AUDIO_FRAME_PACING.md), [RSDKv5](https://github.com/RSDKModding/RSDKv5-Decompilation), [Xash3D FWGS](https://github.com/FWGS/xash3d-fwgs), [PGO on Android](https://developer.android.com/games/agde/pgo-overview).

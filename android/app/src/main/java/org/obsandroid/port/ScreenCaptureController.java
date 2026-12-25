@@ -87,7 +87,7 @@ public final class ScreenCaptureController {
         new Handler(Looper.getMainLooper()).post(() -> {
             if (activity.isFinishing() || activity.isDestroyed() || requesting) return;
             if (CaptureService.screenActive) {
-                Toast.makeText(activity, "La captura de pantalla ya está activa.", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, "Screen capture is already active.", Toast.LENGTH_SHORT).show();
                 return;
             }
             if ("starting".equals(lastState)) return;
@@ -113,7 +113,7 @@ public final class ScreenCaptureController {
                 }
                 lastState = "error";
                 Log.e("ObsScreenConsent", "Could not open the consent activity", error);
-                Toast.makeText(activity, "No se pudo abrir el permiso de captura. Puedes reintentarlo.", Toast.LENGTH_LONG).show();
+                Toast.makeText(activity, "Could not open the capture permission prompt. You can try again.", Toast.LENGTH_LONG).show();
             }
         });
     }
@@ -138,7 +138,7 @@ public final class ScreenCaptureController {
         }
         if (!granted) {
             lastState = "denied";
-            Toast.makeText(activity, "Captura sin activar. Puedes reintentarlo desde Pantalla.", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, "Capture is not active. You can try again from Screen.", Toast.LENGTH_LONG).show();
             return;
         }
         lastState = "starting";
@@ -150,7 +150,7 @@ public final class ScreenCaptureController {
         } catch (Exception error) {
             lastState = "error";
             Log.e("ObsScreenConsent", "Could not start the capture service", error);
-            Toast.makeText(activity, "No se pudo iniciar la captura. Puedes reintentarlo.", Toast.LENGTH_LONG).show();
+            Toast.makeText(activity, "Could not start capture. You can try again.", Toast.LENGTH_LONG).show();
         }
     }
 }

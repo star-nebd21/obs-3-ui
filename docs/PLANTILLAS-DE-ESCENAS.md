@@ -1,16 +1,16 @@
-# Plantillas de escenas
+# Scene templates
 
-En Qt, abre **Colección de escenas → Desde plantilla…**. En Compose, entra en **Más → Colecciones de escenas → Elegir plantilla**. En Flutter, abre el selector de colecciones y pulsa **Nueva**. Elige un diseño, ponle nombre y crea la colección. Queda disponible para abrirla o editarla desde cualquiera de las tres interfaces.
+In Qt, open **Scene Collection → From Template…**. In Compose, go to **More → Scene Collections → Choose Template**. In Flutter, open the collection selector and tap **New**. Choose a design, enter a name, and create the collection. It can then be opened or edited from any of the three interfaces.
 
-| Plantilla | Escenas de producción |
+| Template | Production scenes |
 | --- | --- |
-| Gaming | Partida con captura de pantalla y cámara frontal en esquina, más una escena solo cámara. |
-| Eventos | Escenario y vista de dos cámaras para escenario y presentador. |
-| Cultos | Alabanza, predicación y lectura con la fuente bíblica editable. |
-| Deportes | Partido con marcador, entretiempo y cierre. |
-| Entrevistas | Presentador e invitado lado a lado y toma individual. |
-| IRL | Recorrido con cámara trasera y toma del presentador con cámara frontal. |
+| Gaming | Gameplay with screen capture and a camera in the corner, plus a camera-only scene. |
+| Events | A stage scene and a view combining two cameras for the stage and presenter. |
+| Worship | Praise, sermon, and reading scenes with an editable Bible source. |
+| Sports | Game, scoreboard, halftime, and closing scenes. |
+| Interviews | Presenter and guest side by side, plus individual shots. |
+| IRL | A walkabout view from the rear camera and a presenter shot from the front camera. |
 
-Cada colección abre en **Inicio** e incluye una escena de pausa o entretiempo y un **Cierre**. Los títulos y colores se pueden modificar en las propiedades de las fuentes. En las escenas de producción, activa el micrófono desde sus propiedades. En Gaming, autoriza Pantalla (Android) desde su fuente. Las escenas con dos cámaras dependen de la combinación que admita el teléfono.
+Each collection opens on **Start** and includes a pause or halftime scene and a **Closing** scene. Titles and colors can be changed in the source properties. Enable the microphone in its properties for production scenes. In Gaming, authorize screen capture (Android) from its source. Two-camera scenes depend on the combinations supported by the phone.
 
-Las plantillas se ajustan a las dimensiones actuales del lienzo y no cambian el perfil de emisión. La app guarda la colección anterior y crea un archivo distinto. La creación se deshabilita mientras haya salidas activas y no acepta un nombre de colección duplicado.
+Templates adapt to the canvas dimensions currently in use and do not change the streaming profile. The app saves the previous collection and creates a separate file for the new one. Creation is disabled while outputs are active, and duplicate collection names are not accepted.

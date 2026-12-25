@@ -23,9 +23,9 @@ class MobilePerformanceSheet extends StatefulWidget {
 class _MobilePerformanceState extends State<MobilePerformanceSheet>
     with WidgetsBindingObserver {
   static const names = {
-    'AUTO': 'Automático',
+    'AUTO': 'Automatic',
     'ECO': 'Eco',
-    'BALANCED': 'Equilibrado',
+    'BALANCED': 'Balanced',
     'PRO': 'Pro',
   };
   late bool oneHand = widget.oneHand;
@@ -68,7 +68,7 @@ class _MobilePerformanceState extends State<MobilePerformanceSheet>
       });
     } catch (_) {
       if (mounted && generation == id) {
-        setState(() => error = 'No se pudo leer el motor local.');
+        setState(() => error = 'Could not read the local engine.');
       }
     } finally {
       busy = false;
@@ -92,7 +92,7 @@ class _MobilePerformanceState extends State<MobilePerformanceSheet>
       }
       error = null;
     } catch (_) {
-      error = 'No se pudo guardar el ajuste.';
+      error = 'Could not save the setting.';
     } finally {
       if (mounted) setState(() => saving = false);
     }
@@ -161,9 +161,9 @@ class _MobilePerformanceState extends State<MobilePerformanceSheet>
           children: [
             Row(
               children: [
-                Expanded(child: Text('Rendimiento del celular', style: title)),
+                Expanded(child: Text('Mobile performance', style: title)),
                 IconButton(
-                  tooltip: 'Cerrar',
+                  tooltip: 'Close',
                   onPressed: () => Navigator.pop(context),
                   icon: Icon(Icons.close, color: p.text),
                 ),
@@ -175,7 +175,7 @@ class _MobilePerformanceState extends State<MobilePerformanceSheet>
               const LinearProgressIndicator(),
             if (policy.isNotEmpty) ...[
               Text(
-                "${policy['soc']} · ${policy['cores']} núcleos · ${((policy['ram'] as num) / 1024).toStringAsFixed(1)} GB",
+                "${policy['soc']} · ${policy['cores']} cores · ${((policy['ram'] as num) / 1024).toStringAsFixed(1)} GB",
                 style: hints,
               ),
               const SizedBox(height: 10),
@@ -195,20 +195,20 @@ class _MobilePerformanceState extends State<MobilePerformanceSheet>
               ),
               const SizedBox(height: 10),
               Text(
-                "${names[effective]} · Vista previa hasta ${policy['preview']} FPS · Web hasta ${policy['browser']} FPS",
+                "${names[effective]} · Preview up to ${policy['preview']} FPS · Web up to ${policy['browser']} FPS",
                 style: TextStyle(color: p.text, fontWeight: FontWeight.w600),
               ),
               const SizedBox(height: 5),
               Text(switch (effective) {
                 'ECO' =>
-                  'Reduce el trabajo de cámara, pantalla, gráficos y fuentes web. La cámara puede requerir una reapertura al terminar el directo.',
+                  'Reduces camera, screen, graphics, and web source workload. The camera may need to be reopened after the live stream ends.',
                 'PRO' =>
-                  'Permite hasta 60 FPS en fuentes web si hay margen térmico.',
+                  'Allows up to 60 FPS for web sources when there is thermal headroom.',
                 _ =>
-                  'Limita la vista previa a 24 FPS y las fuentes web a 30 FPS.',
+                  'Limits preview to 24 FPS and web sources to 30 FPS.',
               }, style: hints),
               Text(
-                'Se conservan los FPS configurados de salida. USB mantiene su propio límite de vista previa.',
+                'Configured output FPS are preserved. USB has its own preview limit.',
                 style: hints,
               ),
               const SizedBox(height: 14),
@@ -223,8 +223,8 @@ class _MobilePerformanceState extends State<MobilePerformanceSheet>
                   children: [
                     Text(
                       policy['guard'] == true
-                          ? 'Protección anticipada activa'
-                          : "Nivel térmico Android ${policy['thermal']}/6",
+                          ? 'Early protection active'
+                          : "Android thermal level ${policy['thermal']}/6",
                       style: TextStyle(
                         color: policy['guard'] == true ? p.recAmber : p.text,
                         fontWeight: FontWeight.w600,
@@ -232,8 +232,8 @@ class _MobilePerformanceState extends State<MobilePerformanceSheet>
                     ),
                     Text(
                       forecast == null
-                          ? 'Pronóstico térmico no disponible'
-                          : 'Pronóstico a 10 s · ${forecast.toStringAsFixed(2)} del umbral severo',
+                          ? 'Thermal forecast unavailable'
+                          : '10-second forecast · ${forecast.toStringAsFixed(2)} of the severe threshold',
                       style: hints,
                     ),
                   ],
@@ -243,17 +243,17 @@ class _MobilePerformanceState extends State<MobilePerformanceSheet>
             SwitchListTile.adaptive(
               contentPadding: EdgeInsets.zero,
               value: oneHand,
-              title: Text('Modo de una mano', style: TextStyle(color: p.text)),
+              title: Text('One-handed mode', style: TextStyle(color: p.text)),
               subtitle: Text(
-                'Accesos inferiores y controles de emisión al alcance del pulgar en vertical.',
+                'Bottom shortcuts and streaming controls within thumb reach in portrait orientation.',
                 style: hints,
               ),
               onChanged: saving ? null : (value) => save(layout: value),
             ),
             Divider(color: p.border),
-            Text('Fuentes y filtros', style: title),
+            Text('Sources and filters', style: title),
             Text(
-              'Tiempo medio de actualización y dibujo por cuadro en OBS local. Las mediciones pueden solaparse. No indican el porcentaje de GPU.',
+              'Average update and render time per frame in local OBS. Measurements may overlap. They do not indicate GPU usage.',
               style: hints,
             ),
             const SizedBox(height: 10),
@@ -261,11 +261,11 @@ class _MobilePerformanceState extends State<MobilePerformanceSheet>
               onPressed: toggle,
               icon: Icon(measuring ? Icons.stop : Icons.speed),
               label: Text(
-                measuring ? 'Detener medición' : 'Medir durante 20 segundos',
+                measuring ? 'Stop measurement' : 'Measure for 20 seconds',
               ),
             ),
             if (measuring && rows.isEmpty)
-              Text('Esperando muestras de las fuentes…', style: hints),
+              Text('Waiting for source samples…', style: hints),
             for (final r in rows)
               ListTile(
                 contentPadding: EdgeInsets.zero,
@@ -279,7 +279,7 @@ class _MobilePerformanceState extends State<MobilePerformanceSheet>
                   overflow: TextOverflow.ellipsis,
                 ),
                 subtitle: Text(
-                  "Actualización ${(r['tickMs'] as num).toStringAsFixed(2)} · Dibujo ${(r['renderMs'] as num).toStringAsFixed(2)} ms",
+                  "Update ${(r['tickMs'] as num).toStringAsFixed(2)} · Render ${(r['renderMs'] as num).toStringAsFixed(2)} ms",
                   style: hints,
                 ),
                 trailing: Text(

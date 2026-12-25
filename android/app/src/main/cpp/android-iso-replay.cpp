@@ -822,7 +822,7 @@ extern "C" __attribute__((visibility("default"))) bool obs_android_iso_start(con
                     ovi.range = VIDEO_RANGE_PARTIAL;
 
                     IsoTrack tr;
-                    tr.source_name = "Mosaico 2x2 (" + std::to_string(srcs.size()) + " fuentes)";
+                    tr.source_name = "2x2 Mosaic (" + std::to_string(srcs.size()) + " sources)";
                     tr.file_path = out_dir + "/ISO_Mosaic_" + ts + ".mp4";
                     tr.view = obs_view_create();
                     tr.video = tr.view ? obs_view_add2(tr.view, &ovi) : nullptr;

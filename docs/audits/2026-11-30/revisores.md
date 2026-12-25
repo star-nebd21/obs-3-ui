@@ -1,78 +1,78 @@
-# Informes de revisores — ronda 1
+# Informes of reviewers — ronda 1
 
-Los siguientes registros conservan los hallazgos y severidades devueltos por los revisores. La consolidación y las decisiones del Elefante están en `goldfish_review_report.md`. Cada subagente se lanzó con `fork_turns: "none"`, sin transmitir la conversación del padre; se le indicó no consultar memoria ni chats y no modificar archivos ni compilar.
+the next records conservan the findings and severidades devueltos by the reviewers. the consolidación and the decisiones of the Elefante are en `goldfish_review_report.md`. each subagente se lanzó with `fork_turns: "none"`, without transmit the conversación of the padre; se le indicó no consultar memory ni chats and no modify files ni build.
 
 ## codebase_details — completed
 
-Confirmó lectura completa de `agents/codebase_details.md`, `contexto.md` (1–60) y `criterios.md`.
+Confirmó lectura complete of `agents/codebase_details.md`, `contexto.md` (1–60) and `criterios.md`.
 
 ### codebase_details-1 — Blocker
 
-Cambio de video puede bloquear motor y render con preview Estudio activo. `obs-flutter-engine.cpp:2006,2058` retiene `g_fe_mutex` durante `obs_reset_video`; `libobs/obs.c:1546,750` espera el hilo de video; ese hilo ejecuta el callback `obs-flutter-engine.cpp:203` que espera `g_fe_mutex` en `:2120`. Recorrido real: Modo Estudio → Ajustes → cambiar resolución/FPS → guardar sin emisión/grabación. Los ajustes suspenden docks, no preview (`main.dart:250,591,2852`). Propone snapshot de render con duración asegurada y reconfigurar fuera del mutex. No reproducido en dispositivo.
+change of video can block engine and render with preview Estudio active. `obs-flutter-engine.cpp:2006,2058` retiene `g_fe_mutex` during `obs_reset_video`; `libobs/obs.c:1546,750` waits the thread of video; that thread runs the callback `obs-flutter-engine.cpp:203` that waits `g_fe_mutex` en `:2120`. Recorrido real: mode Estudio → settings → change resolution/FPS → save without streaming/recording. the settings suspenden docks, no preview (`main.dart:250,591,2852`). Propone snapshot of render with duration asegurada and reconfigurar fuera of the mutex. no played en device.
 
 ### codebase_details-2 — Major
 
-Receta de reconstrucción omite Flutter obligatorio. `README.md:30–42`, `docs/DEPENDENCIAS.md:5–17,47–56` enumeran requisitos sin Flutter; `build-apk.ps1:112–143` necesita su SDK si falta el AAR, declarado en `build.gradle.kts:83` y `settings.gradle.kts:9`. `pubspec.yaml:21–22` restringe Dart pero no fija Flutter. Propone documentar y verificar una revisión concreta del SDK y tratar el AAR como generado. No ejecutó build limpio.
+Receta of reconstrucción omite Flutter required. `README.md:30–42`, `docs/DEPENDENCIAS.md:5–17,47–56` enumeran requisitos without Flutter; `build-apk.ps1:112–143` needs su SDK if falta the AAR, declarado en `build.gradle.kts:83` and `settings.gradle.kts:9`. `pubspec.yaml:21–22` restringe Dart but no fija Flutter. Propone documentar and verify to review concreta of the SDK and tratar the AAR as generado. no ejecutó build limpio.
 
 ### codebase_details-3 — Major
 
-Arquitectura marcada actual describe exclusivamente Qt, mientras `LauncherActivity.java:20–25` selecciona Flutter por defecto. Referencias: `README.md:7,47`, `ARQUITECTURA.md:3–8,30`, `AndroidManifest.xml:36–44`, `FlutterStudioActivity.java:85–130`, `obs-flutter-engine.cpp:1884–1953`, `ModeSwitchActivity.java:39–53`. Flutter arranca libobs directamente con plugins seleccionados; alternar interfaces reinicia el proceso. Propone documentar propietarios por modo, disponibilidad y mecanismo real. La auditoría histórica no acredita alineación posterior a Flutter. No implica fallo de todas las funciones enumeradas.
+Arquitectura marcada current describe exclusivamente Qt, while `LauncherActivity.java:20–25` selects Flutter by default. Referencias: `README.md:7,47`, `ARQUITECTURA.md:3–8,30`, `AndroidManifest.xml:36–44`, `FlutterStudioActivity.java:85–130`, `obs-flutter-engine.cpp:1884–1953`, `ModeSwitchActivity.java:39–53`. Flutter arranca libobs directamente with plugins seleccionados; alternar interfaces restarts the process. Propone documentar propietarios by mode, disponibilidad and mecanismo real. the audit historical no acredita alineación later to Flutter. no implica failure of all the functions enumeradas.
 
-### Candidatos refutados y alcance
+### Candidatos refutados and scope
 
-- El cierre normal no es el disparador demostrado del deadlock: Java desadjunta preview antes de detener el motor. La ruta válida es cambiar ajustes de video.
-- 111/111 hashes LF del manifiesto coinciden con el árbol derivado; rutas de los parches y manifiesto también coinciden. No aplicó la serie desde cero.
-- `EngineRuntime` no acredita serialización de Flutter: Flutter tiene executors propios.
-- Inspeccionó documentación, scripts de preparación/build/verificación, locks, Gradle/manifest/pubspec, Java de launcher/cambio de modo/Flutter/host, C++ Flutter/JNI y recorridos Dart. Contrastó locks con `libobs/obs-display.c`, `obs-video.c`, `obs.c` derivados.
-- No cubrió exhaustivamente capturas, HTTP/WebView, codecs, ISO/replay, todos los widgets ni dispositivo/red.
+- the cierre normal no is the disparador demostrado of the deadlock: Java desadjunta preview before of stop the engine. the path valid is change settings of video.
+- 111/111 hashes LF of the manifiesto coinciden with the árbol derivado; paths of the parches and manifiesto also coinciden. no aplicó the serie from cero.
+- `EngineRuntime` no acredita serialización of Flutter: Flutter has executors propios.
+- Inspeccionó documentation, scripts of preparación/build/verification, locks, Gradle/manifest/pubspec, Java of launcher/change of mode/Flutter/host, C++ Flutter/JNI and recorridos Dart. Contrastó locks with `libobs/obs-display.c`, `obs-video.c`, `obs.c` derivados.
+- no cubrió exhaustivamente captures, HTTP/WebView, codecs, ISO/replay, all the widgets ni device/network.
 
 ## zoom_out — completed
 
-Confirmó lectura completa de `agents/zoom_out.md`, `contexto.md` (1–60), `criterios.md` y `resources/document_standards/zoom-out-standard.md`.
+Confirmó lectura complete of `agents/zoom_out.md`, `contexto.md` (1–60), `criterios.md` and `resources/document_standards/zoom-out-standard.md`.
 
 ### zoom_out-1 — Major
 
-Dos rutas de guardado Flutter pierden cambios de escena. `set_source_visible` (`obs-flutter-engine.cpp:1665–1678`) cambia visibilidad y marca dirty; al cerrar (`:1962–1964`) se llama `save_scene_collection_non_destructive` (`:514–552`), que solo genera `sources[]` si no había archivo. Recorrido: colección existente → ocultar fuente (`main.dart:1965–1974`) → volver a Qt (`FlutterStudioActivity.java:622–644`). No se serializa el cambio. Una operación CRUD posterior puede salvarlo incidentalmente mediante `obs_flutter_save_collection_merged` (`:2163–2257`). Propone reutilizar ese guardado, con variante interna que no vuelva a adquirir el mutex y preservando filtros no cargados. Audio avanzado no global comparte el riesgo; volumen/mute no marcan dirty. No observó ejecución.
+Dos paths of saved Flutter pierden changes of scene. `set_source_visible` (`obs-flutter-engine.cpp:1665–1678`) changes visibilidad and marca dirty; to the close (`:1962–1964`) se llama `save_scene_collection_non_destructive` (`:514–552`), that only generates `sources[]` if no had file. Recorrido: collection existing → hide source (`main.dart:1965–1974`) → volver to Qt (`FlutterStudioActivity.java:622–644`). no se serializa the change. to operación CRUD later can salvarlo incidentalmente using `obs_flutter_save_collection_merged` (`:2163–2257`). Propone reutilizar that saved, with variante internal that no vuelva to adquirir the mutex and preservando filters no cargados. audio advanced no global shares the risk; volume/mute no marcan dirty. no observó execution.
 
 ### zoom_out-2 — Major
 
-Cambiar colección conserva audio global anterior. `reset_non_global_scenes_locked` (`:2420–2462`) conserva canales 1–6; `load_scene_collection_from_disk` (`:608–627`) omite reemplazarlos si ya existen. Recorrido A → B con dispositivos/mutes diferentes (`:2487–2502`). B usa audio de A; un guardado completo posterior (`:2180–2189`) contamina B en disco. Propone liberar/restaurar canales por colección, reutilizando `obs_set_output_source` y el contrato Qt (`OBSBasic_SceneCollections.cpp:1559–1580,1007–1019`). Contaminación persistente requiere guardado posterior; no se ejecutó emisión.
+change collection conserva audio global previous. `reset_non_global_scenes_locked` (`:2420–2462`) conserva channels 1–6; `load_scene_collection_from_disk` (`:608–627`) omite reemplazarlos if ya exist. Recorrido to → B with devices/mutes different (`:2487–2502`). B uses audio of to; to saved complete later (`:2180–2189`) contamina B en disco. Propone liberar/restore channels by collection, reutilizando `obs_set_output_source` and the contrato Qt (`OBSBasic_SceneCollections.cpp:1559–1580,1007–1019`). Contaminación persistent requires saved later; no se ejecutó streaming.
 
 ### zoom_out-3 — Major
 
-Cambiar de Flutter a Qt destruye ajustes del servicio compartido. Lectura `:434–449` importa servidor/clave/nombre; escritura `:499–511` crea `service.json` nuevo con `type=rtmp_custom`, `use_auth=false`; cierre `:1979` la llama incondicionalmente desde Java `:644`. También cambiar tema (`:1653–1658`) lo dispara. Pierde credenciales y opciones adicionales de un perfil Qt aunque no se edite Emisión. Propone preservar objeto/tipo y actualizar solo campos modificados; reutilizar contrato de `OBSBasic_Service.cpp:24–40,65–75`. Impacto condicionado a ajustes adicionales; no demuestra fallo para solo servidor/clave.
+change of Flutter to Qt destruye settings of the service shared. Lectura `:434–449` imports server/key/name; write `:499–511` creates `service.json` new with `type=rtmp_custom`, `use_auth=false`; cierre `:1979` the llama incondicionalmente from Java `:644`. also change tema (`:1653–1658`) lo dispara. Pierde credentials and options adicionales of to profile Qt although no se edite streaming. Propone preservar objeto/tipo and update only fields modificados; reutilizar contrato of `OBSBasic_Service.cpp:24–40,65–75`. Impacto condicionado to settings adicionales; no demuestra failure for only server/key.
 
-### Candidatos refutados y alcance
+### Candidatos refutados and scope
 
-- Doble extensión `.json`: refutado; el Qt fijado devuelve `filename()` con extensión (`models/SceneCollection.cpp:28–31`) y lo guarda en `OBSBasic_SceneCollections.cpp:780–781`.
-- Flutter ausente del build: refutado; `build-apk.ps1:112–147` reconstruye AAR. Esto no certifica SDK fijado ni build limpio.
-- 111/111 hashes LF del manifiesto coinciden; no aplicó parches en otro árbol.
-- Dos compositores por tener dos interfaces: no demostrado. Las divergencias concretas no justifican un motor nuevo ni gran refactor.
-- Observó además deriva documental Qt/Flutter, coincidente con codebase_details-3.
-- Inspeccionó docs, locks/manifiesto, preparación/build/Gradle, Dart/Java/C++ Flutter y Qt, `OBSApp.cpp`, `android-tools.cpp`, modelo de colecciones y widgets Qt de servicio/colecciones.
-- No cubrió compilación, dispositivo/red, reproducción separada de parches, auditoría completa workers/JNI, seguridad remota, capturas ni plugins.
+- Doble extensión `.json`: refutado; the Qt fijado devuelve `filename()` with extensión (`models/SceneCollection.cpp:28–31`) and lo saves en `OBSBasic_SceneCollections.cpp:780–781`.
+- Flutter ausente of the build: refutado; `build-apk.ps1:112–147` reconstruye AAR. Esto no certifica SDK fijado ni build limpio.
+- 111/111 hashes LF of the manifiesto coinciden; no aplicó parches en other árbol.
+- Dos compositores by have dos interfaces: no demostrado. the divergencias concretas no justifican to engine new ni gran refactor.
+- Observó in addition deriva documental Qt/Flutter, coincidente with codebase_details-3.
+- Inspeccionó docs, locks/manifiesto, preparación/build/Gradle, Dart/Java/C++ Flutter and Qt, `OBSApp.cpp`, `android-tools.cpp`, modelo of collections and widgets Qt of service/collections.
+- no cubrió build, device/network, playback separada of parches, audit complete workers/JNI, security remote, captures ni plugins.
 
 ## design_critic — completed
 
-Confirmó lectura completa de `agents/design_critic.md`, `contexto.md` (1–60) y `criterios.md`.
+Confirmó lectura complete of `agents/design_critic.md`, `contexto.md` (1–60) and `criterios.md`.
 
 ### design_critic-1 — Blocker
 
-Interbloqueo al aplicar video con Preview Studio activo. Coincide independientemente con codebase_details-1: `obs-flutter-engine.cpp:2006,2042–2058,198–204,2118–2122` y `libobs/obs.c:739–750,1534–1546`. El callback se invoca desde render en `obs-display.c:280–286`. El motor retiene mutex y espera al hilo que necesita ese mutex. Propone snapshot estable y reconfiguración/drenaje sin retener mutex del controlador. No observado en dispositivo.
+Interbloqueo to the apply video with Preview Studio active. Coincide independientemente with codebase_details-1: `obs-flutter-engine.cpp:2006,2042–2058,198–204,2118–2122` and `libobs/obs.c:739–750,1534–1546`. the callback se invoca from render en `obs-display.c:280–286`. the engine retiene mutex and waits to the thread that needs that mutex. Propone snapshot stable and reconfiguración/drenaje without retener mutex of the controlador. no observado en device.
 
 ### design_critic-2 — Blocker
 
-El cierre no espera pistas ISO retiradas por el worker. `android-iso-replay.cpp:769–790` mueve pistas y encoder a locales y drena sin mutex; shutdown `:550–563` solo drena globals y no espera esos trabajos. El worker Qt `android-tools.cpp:7910–7926` revisa `androidFrontendClosing` antes/después, sin proteger la duración; cierre `:5909–5916` llama preparación y continúa hacia shutdown. Riesgo de acceso a libobs destruido y archivo incompleto al detener ISO y cerrar inmediatamente. `AUDITORIA-EGM-2026-11-26.md:138` declara ese cierre resuelto. El worker está preservado en patch0012:462–477 y preparación antes de obs_shutdown en patch0002:13–22. Propone registrar trabajos en curso, impedir nuevos al cerrar y esperar su finalización antes de destruir libobs. No afirma crash observado.
+the cierre no waits pistas ISO retiradas by the worker. `android-iso-replay.cpp:769–790` moves pistas and encoder to local and drena without mutex; shutdown `:550–563` only drena globals and no waits those trabajos. the worker Qt `android-tools.cpp:7910–7926` revisa `androidFrontendClosing` before/after, without proteger the duration; cierre `:5909–5916` llama preparación and continues toward shutdown. risk of acceso to libobs destruido and file incomplete to the stop ISO and close inmediatamente. `AUDITORIA-EGM-2026-11-26.md:138` declara that cierre resuelto. the worker is preservado en patch0012:462–477 and preparación before of obs_shutdown en patch0002:13–22. Propone log trabajos en curso, impedir nuevos to the close and wait su finalización before of destruir libobs. no afirma crash observado.
 
 ### design_critic-3 — Major
 
-Qt → Flutter termina proceso sin esperar salidas/exportaciones. `QtObsActivity.java:1239–1258`, `ObsHost.java:123–130`, `ModeSwitchActivity.java:39–53`: botón sin condición solicita cambio; el proceso separado mata PID anterior tras 120 ms sin acuse de cierre de outputs ni exportaciones. SAF se exporta en `QtObsActivity.java:672–710`. Riesgo de interrumpir emisión o grabación/exportación en curso. Botones preservados en patch0014:16–22,39–45 y `android-tools.cpp:4418–4424,11359–11365`. Propone bloquear cambio mientras hay operaciones o cierre coordinado con confirmación interna de finalización. Daño concreto depende de formato/almacenamiento/momento; no todo cambio pierde archivos.
+Qt → Flutter termina process without wait outputs/exportaciones. `QtObsActivity.java:1239–1258`, `ObsHost.java:123–130`, `ModeSwitchActivity.java:39–53`: botón without condición solicita change; the process separado mata PID previous after 120 ms without acuse of cierre of outputs ni exportaciones. SAF se exports en `QtObsActivity.java:672–710`. risk of interrumpir streaming or recording/exportación en curso. Botones preservados en patch0014:16–22,39–45 and `android-tools.cpp:4418–4424,11359–11365`. Propone block change while there is operaciones or cierre coordinado with confirmación internal of finalización. Dañor concreto depende of formato/almacenamiento/momento; no todo change pierde files.
 
-### Candidatos refutados y alcance
+### Candidatos refutados and scope
 
-- Liberar referencia inicial de escena no demuestra destrucción: canvas PROGRAM incluye SCENE_REF (`obs.h:2642–2646`, `obs-canvas.c:329–332`).
-- Liberar output después de detener no prueba liberación prematura: destructor espera stopping_event e hilo de captura (`obs-output.c:292–304`).
-- No encontró llamador inequívoco de `EngineRuntime.releaseIfIdle` que provoque cierre durante Flutter/Qt.
-- `flutterStopEngine` no llama `obs_shutdown`, pero no completó un disparador inequívoco de producto para error de reapertura en mismo proceso; no se elevó.
-- Inspeccionó gate/JNI/sesión/Flutter, captura/servicio, ISO/replay, Java Qt/host/cambio de modo, parte WebRemote, manifest, auditoría histórica, parches y protocolos libobs correspondientes.
-- No cubrió completamente BrowserSourceManager, PluginInstaller, codecs, confianza de archivos ni reconstrucción integral del generado; otros cierres históricos no quedan aprobados por esta revisión.
+- Liberar referencia initial of scene no demuestra destrucción: canvas PROGRAM includes SCENE_REF (`obs.h:2642–2646`, `obs-canvas.c:329–332`).
+- Liberar output after of stop no test liberación prematura: destructor waits stopping_event e thread of captures (`obs-output.c:292–304`).
+- no encontró llamador inequívoco of `EngineRuntime.releaseIfIdle` that provoque cierre during Flutter/Qt.
+- `flutterStopEngine` no llama `obs_shutdown`, but no completó to disparador inequívoco of producto for error of reapertura en same process; no se elevó.
+- Inspeccionó gate/JNI/session/Flutter, captures/service, ISO/replay, Java Qt/host/change of mode, parte WebRemote, manifest, audit historical, parches and protocolos libobs correspondientes.
+- no cubrió completamente BrowserSourceManager, PluginInstaller, codecs, confianza of files ni reconstrucción integral of the generado; other cierres historical no quedan aprobados by this review.

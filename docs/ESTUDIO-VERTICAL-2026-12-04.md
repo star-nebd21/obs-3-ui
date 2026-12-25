@@ -1,34 +1,34 @@
-# Vertical 9:16
+# 9:16 Vertical Studio
 
 ## Flutter
 
-Abre **Vertical** junto a **Gráficos**. En pantallas estrechas, desliza la fila de pestañas hacia la izquierda. El icono de vista previa muestra la salida 9:16 a pantalla completa. El botón **Emisión** permite configurar servidor, clave, resolución y bitrate sin empezar a transmitir.
+Open **Vertical** next to **Graphics**. On narrow screens, swipe the tab row to the left. The preview icon opens the 9:16 output full-screen. The **Streaming** button lets you configure the server, key, resolution, and bitrate without starting a stream.
 
-1. En **Escenas**, elige **Nueva escena** para empezar en blanco o **Copiar Programa** para usar las capas del programa horizontal. **Editar fuentes** abre el lienzo de 720 × 1280. Añade una fuente nueva o usa una existente. Toca una capa y arrástrala o usa dos dedos para cambiar su tamaño. El menú de tres puntos de la escena permite duplicar, cambiar el nombre, ordenar y eliminar. Para editar una escena antigua que comparta el lienzo horizontal, duplícala primero.
-2. **Activar** fija un diseño. **Vincular a Programa** lo asigna a la escena horizontal actual. Para organizar varias escenas abre **Vínculos** y elige el diseño de cada una. **Seguir Programa** muestra el programa recortado. **Mantener la anterior** conserva el último diseño vertical disponible. En modo Estudio el cambio se aplica cuando la escena llega a Programa. Desactivar los vínculos conserva las asignaciones.
-3. En **Salida**, selecciona un diseño fijo, las escenas vinculadas, el recorte de Programa o un fondo de imagen o desenfoque. Puedes ajustar posición, tamaño y gráficos globales, emitir, grabar o activar **Backtrack** para guardar clips de los últimos 15 a 120 segundos.
+1. In **Scenes**, choose **New Scene** to start from scratch or **Copy Program** to reuse the horizontal Program layers. **Edit Sources** opens the 720 × 1280 canvas. Add a source or use an existing one. Tap and drag a layer, or use two fingers to resize it. The scene's three-dot menu lets you duplicate, rename, reorder, or delete it. To edit an older scene that shares the horizontal canvas, duplicate it first.
+2. **Enable** pins a layout. **Link to Program** assigns it to the current horizontal scene. To organize multiple scenes, open **Links** and choose a layout for each one. **Follow Program** shows a cropped version of Program. **Keep Previous** retains the last available vertical layout. In Studio Mode, a change takes effect when the scene reaches Program. Disabling links preserves the assignments.
+3. In **Output**, choose a fixed layout, linked scenes, the Program crop, or an image/blur background. Adjust position, size, and global graphics; stream, record, or enable **Backtrack** to save clips from the previous 15 to 120 seconds.
 
-El tamaño, recorte, posición, visibilidad, bloqueo y orden pertenecen a cada capa. Las propiedades y los filtros de las fuentes reutilizadas son compartidos. **Perspectiva 3D** crea un grupo local para que el efecto solo se aplique a esa capa.
+Size, crop, position, visibility, lock state, and order belong to each layer. Properties and filters are shared for reused sources. **3D Perspective** creates a local group so the effect applies only to that layer.
 
 ## Qt
 
-En Qt, abre **Herramientas → Producción en Vivo → Vertical 9:16**. El panel abre en **Escenas y fuentes** y la pestaña **Salida** reúne los modos de captura, la configuración, la transmisión, la grabación y Backtrack. Puedes crear una escena vacía o copiar las capas visibles y ocultas de Programa horizontal. Cada escena nueva se guarda en un lienzo de 720 × 1280 de la colección. La salida admite 720 × 1280 y 1080 × 1920.
+In Qt, open **Tools → Live Production → Vertical 9:16**. The panel opens to **Scenes and Sources**; the **Output** tab contains capture modes, configuration, streaming, recording, and Backtrack. Create an empty scene or copy the visible and hidden layers from horizontal Program. Each new scene is saved to the collection's 720 × 1280 canvas. Output supports 720 × 1280 and 1080 × 1920.
 
-Selecciona una escena y pulsa **Editar fuentes 9:16**. Arrastra la vista para mover la capa seleccionada o arrastra una esquina azul para cambiar su tamaño proporcionalmente. El control **Tamaño** indica el ancho de la capa como porcentaje del lienzo. Puedes usar el deslizador o los botones **−** y **+**. **Centrar** conserva el tamaño y el recorte. **Encuadre…** permite ajustar por separado el ancho y el alto, cambiar la rotación o aplicar un preajuste. **Más acciones** reúne las propiedades, los gráficos globales, la perspectiva 3D y la opción de quitar la capa.
+Select a scene and tap **Edit 9:16 Sources**. Drag the preview to move the selected layer, or drag a blue corner to resize it proportionally. **Size** shows the layer width as a percentage of the canvas. Use the slider or **−** and **+** buttons. **Center** preserves the size and crop. **Framing…** lets you adjust width and height independently, change rotation, or apply a preset. **More Actions** contains properties, global graphics, 3D perspective, and the option to remove the layer.
 
-**Activar** cambia el diseño de la salida vertical. El editor conserva la escena y el orden de capas horizontales. Qt y Flutter comparten el lienzo y los vínculos. Compose ofrece la selección de escena en los ajustes de **Salida Vertical 9:16**.
+**Enable** changes the vertical output layout. The editor preserves the horizontal scene and layer order. Qt and Flutter share the canvas and links. Compose provides scene selection in **Vertical 9:16 Output** settings.
 
-Al reutilizar una cámara o una fuente de video, cada lienzo guarda su posición, recorte y visibilidad. La señal y su configuración de captura se comparten. Puedes crear una fuente nueva si necesitas ajustes propios. Los gráficos globales conservan su comportamiento compartido.
+When reusing a camera or video source, each canvas stores its own position, crop, and visibility. The source and its capture settings are shared. Create a new source if you need separate settings. Global graphics retain their shared behavior.
 
-Para **Pantalla (Android)**, abre sus **Propiedades** y pulsa **Autorizar captura de pantalla**. Android muestra su solicitud de captura. Si la capa de Pantalla es compartida y la estás editando en vertical, la misma acción está en **Más acciones**. Puedes volver a solicitar el permiso desde allí si cierras el aviso o termina la sesión.
+For **Screen (Android)**, open its **Properties** and tap **Authorize Screen Capture**. Android displays its capture prompt. If the screen layer is shared and you are editing vertically, the same action is available under **More Actions**. You can request permission again there if you dismiss the prompt or the session ends.
 
-Se conservan las opciones de seguir Programa, vínculos con escenas horizontales, recorte del Programa, fondos, perspectiva, emisión, grabación y Backtrack. Las escenas verticales anteriores siguen disponibles. **Duplicar** permite copiar una de ellas al nuevo lienzo y mantener el original.
+Follow Program, links to horizontal scenes, Program cropping, backgrounds, perspective, streaming, recording, and Backtrack remain available. Existing vertical scenes are retained. **Duplicate** copies one to the new canvas while keeping the original.
 
-## Verificación
+## Verification
 
-- En el Samsung SM-S931B, desde Qt, se copió Programa con cuatro capas. La escena se guardó en el lienzo secundario con dimensiones de 720 × 1280.
-- En la copia se probó arrastrar una capa, recortarla, cambiar su orden, ocultarla y desbloquearla. La lista de escenas y los datos de las fuentes horizontales coincidieron con los de antes de la prueba. También pasó la comprobación nativa de aislamiento y serialización.
-- Se comprobó en Qt el tamaño con los botones del control rápido y al arrastrar una esquina. En ambos casos se conservaron la proporción, el recorte y los datos horizontales. La pestaña **Salida** abrió con los tres modos y conservó el modo seleccionado.
-- Desde las propiedades de **Pantalla (Android)** en Qt se abrió el aviso del sistema. Tras autorizarlo, Android inició la captura y la fuente se ajustó nuevamente a la rotación horizontal. Flutter y Compose usan el mismo botón nativo en sus inspectores de propiedades.
-- La prueba aislada de integración nativa del Samsung verificó copia de Programa, recorte y visibilidad independientes, cambio de Programa en modo Estudio, vínculos y conservación de datos al volver a cargar la colección.
-- Con la aplicación de pruebas se editó una capa de color en Flutter y se abrió la misma colección en Qt. La vista previa de Qt mostró el encuadre vertical y el vínculo activo. La prueba se realizó sin una emisión pública.
+- On the Samsung SM-S931B, Program was copied from Qt with four layers. The scene was saved on the secondary 720 × 1280 canvas.
+- The copy was tested by dragging and cropping a layer, changing its order, hiding it, and unlocking it. The scene list and horizontal-source data matched their pre-test state. Native isolation and serialization checks also passed.
+- Qt size controls were checked using the quick-control buttons and corner dragging. Both methods preserved aspect ratio, crop, and horizontal data. The **Output** tab opened with all three modes and retained the selected mode.
+- Qt opened the system prompt from **Screen (Android)** properties. After permission was granted, Android started capture and the source adjusted again to horizontal rotation. Flutter and Compose use the same native button in their property inspectors.
+- An isolated native-integration test on the Samsung verified Program copying, independent crop and visibility, Program changes in Studio Mode, links, and data retention after reloading the collection.
+- The test app edited a color layer in Flutter and opened the same collection in Qt. The Qt preview displayed the vertical framing and active link. No public stream was used.

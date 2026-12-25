@@ -1,32 +1,32 @@
-# Director automático: Advanced Scene Switcher en Android
+# Automatic Director: Advanced Scene Switcher on Android
 
-Fecha: 2026-11-24. Prueba experimental en Samsung SM-S931B, ARM64.
+Date: 2026-11-24. Experimental test on Samsung SM-S931B, ARM64.
 
-Se adaptó el plugin original Advanced Scene Switcher 1.37.2, revisión
-`6b8e666d5826d3c0784d2bd16c1d309b296f1b7b`, con su motor de macros,
-extensión base y ventana Qt. No es un reemplazo del motor del plugin.
+The original Advanced Scene Switcher 1.37.2 plugin, revision
+`6b8e666d5826d3c0784d2bd16c1d309b296f1b7b`, with su engine of macros,
+extensión base and ventana Qt. no is to reemplazo of the engine of the plugin.
 
-## Uso
+## Usage
 
-- **Herramientas → Director automático**: interruptor para encender y apagar.
-- **Herramientas → Configurar Director automático…**: editar las macros originales.
-- **Herramientas → Probar Director automático (9 s)**: demostración temporal A → B → A.
+- **Tools → Automatic Director**: toggle it on or off.
+- **Tools → Configure Automatic Director…**: edit the original macros.
+- **Tools → Test Automatic Director (9 s)**: temporary A → B → A demonstration.
 
-Siempre se carga apagado, incluso si la colección guardó `active=true`.
-La carga fuerza `startupBehavior=STOP` y `autoStartEvent=NEVER` en Android.
-El asistente inicial de escritorio se omite: abrir configuración no enciende el
-motor. Los controles de inicio automático están deshabilitados. Encender el
-interruptor activa las reglas configuradas; una lista vacía no cambia escenas.
+It always loads disabled, even if the collection saved `active=true`.
+On Android, loading forces `startupBehavior=STOP` and `autoStartEvent=NEVER`.
+The desktop first-run wizard is skipped: opening settings does not start the
+engine. Automatic-start controls are disabled. Enabling the toggle activates the
+configured rules; an empty list does not change scenes.
 
-La demostración exige que no haya macros, transmisión, grabación ni otra
-automatización activa. Usa el hilo y las fábricas originales del plugin para
-dos condiciones de temporizador y dos acciones de cambio de escena. El
-temporizador Qt únicamente observa el resultado y termina la prueba. Después
-detiene el motor, restaura Program/Preview, retira sus dos macros y elimina sus
-escenas temporales. Si el usuario cambia a otra escena, termina respetando esa
-selección. Los nombres de demostración existentes nunca se reemplazan.
+The demonstration requires that no macros, streaming, recording, or other
+automation be active. It uses the plugin's original thread and factories for two
+timer conditions and two scene-switch actions. The Qt timer only observes the
+result and ends the test. After stopping the engine, it restores Program/Preview,
+removes its two macros, and deletes its temporary scenes. If the user changes to
+another scene, the test ends while preserving that selection. Existing demo
+scene names are never overwritten.
 
-## Compilación e instalación
+## Build and installation
 
 ```powershell
 ./scripts/build-scene-switcher.ps1
@@ -35,23 +35,23 @@ selección. Los nombres de demostración existentes nunca se reemplazan.
 adb -s '<serial ADB>' install -r android/app/build/outputs/apk/debug/app-debug.apk
 ```
 
-El plugin es opcional en el APK. El cargador Android solo lo descubre si existe
-su biblioteca nativa. Se empaquetan tres bibliotecas ARM64, con segmentos LOAD
-alineados a 16 KB. Se incluyen licencias y referencia al código correspondiente.
-Los modelos de OCR y voz se excluyen porque sus extensiones no se compilan.
-Los recursos empaquetados se actualizan según `PackageInfo.lastUpdateTime`,
-sin escribir en la configuración del usuario `files/obs-studio`.
+The plugin is optional in the APK. The Android loader discovers it only when its
+native library is present. Three ARM64 libraries are packaged, with LOAD segments
+aligned to 16 KB. Licenses and source references are included. OCR and voice
+models are excluded because their extensions are not compiled. Packaged resources
+are updated based on `PackageInfo.lastUpdateTime`, without writing to the user's
+`files/obs-studio` configuration.
 
-Archivos reproducibles:
+Reproducible files:
 
-- `android/scene-switcher/`: CMake, plataforma Android y demostración.
-- `patches/scene-switcher/0001-android-core-base.patch`: adaptación del plugin.
+- `android/scene-switcher/`: CMake, plataforma Android and demostración.
+- `patches/scene-switcher/0001-android-core-base.patch`: adaptación of the plugin.
 - `patches/obs-studio/0026-android-scene-switcher-loader.patch`: descubrimiento.
-- `docs/SCENE-SWITCHER-SOURCE.txt`: revisión, dependencias y fuentes.
+- `docs/SCENE-SWITCHER-SOURCE.txt`: review, dependencies and sources.
 
-## Resultado de la demostración
+## Demonstration result
 
-La ejecución del dispositivo produjo:
+The device run produced:
 
 ```json
 {
@@ -66,35 +66,34 @@ La ejecución del dispositivo produjo:
 }
 ```
 
-El registro confirmó `Android startup: automation=off (manual only)` antes de
-la solicitud explícita de demostración. Tras ella, la colección guardó
-`active=false`, `startup_behavior=2`, sin macros temporales. Permanecieron las
-cinco escenas originales. Evidencias privadas locales en
-`out/scene-switcher-checks/`, incluyendo copia previa de configuración, registro
-nativo y `demo-result.json`. No publicar las copias de configuración: contienen
-los datos particulares del proyecto.
+Logs confirmed `Android startup: automation=off (manual only)` before the explicit
+demonstration request. Afterward, the collection saved `active=false`,
+`startup_behavior=2`, and no temporary macros. All five original scenes remained.
+Private local evidence is in
+`out/scene-switcher-checks/`, including copies previous of configuration, record
+native and `demo-result.json`. no publicar the copias of configuration: contain
+the data particulares of the proyecto.
 
-Para repetir mediante ADB, con OBS cerrado, se puede crear
+To repeat using ADB with OBS closed, create
 `files/obs-studio/plugin_config/advanced-scene-switcher/android-demo.request`
-usando `run-as org.obsandroid.port` y abrir la actividad. La solicitud se consume
-una sola vez; el resultado queda en el mismo directorio como
-`android-demo-result.json`. El menú permite repetir sin ADB.
+using `run-as org.obsandroid.port` and open the activity. The request is consumed
+once; the result is written in the same directory as
+`android-demo-result.json`. the menú allows repetir without ADB.
 
-## Alcance y límites
+## Scope and limitations
 
-Se compiló la extensión base, que contiene reglas de tiempo, audio, medios y
-estado de OBS. Esta prueba física verificó los temporizadores y el cambio de
-escena; no valida todavía todas las condiciones y acciones de la extensión.
-Se excluyen las extensiones externas de OCR, voz, Twitch, MIDI, MQTT, USB,
-OpenVR, scripting y otras. Se retiran de las fábricas Android los controles
-de ventanas/procesos, inactividad, cursor, ejecución externa, notificaciones de
-bandeja y grabación de interacción de escritorio. La API vendor de obs-websocket
-no está disponible en esta compilación y registra avisos; no es necesaria para
-las macros locales ni para el interruptor.
+The base extension was built, including time, audio, media, and OBS-state rules.
+This physical test verified timers and scene switching, but not every extension
+condition and action. External extensions for OCR, voice, Twitch, MIDI, MQTT, USB,
+OpenVR, scripting, and other integrations are excluded. Android factories omit
+controls for windows/processes, idle state, cursor, external execution, tray
+notifications, and desktop interaction recording. The vendor obs-websocket API
+is unavailable in this build and logs warnings; it is not required for local
+macros or the toggle.
 
-La primera compilación detectó recursos sin actualizar y una doble espera en
-el JSON de demostración compatible con formatos antiguos. Ambos se corrigieron
-antes de la prueba positiva. También apareció un ANR de la primera instancia al
-interactuar con sus diálogos incompletos; el aviso pertenecía al proceso anterior
-a la instalación corregida. No se afirma estabilidad de sesiones largas,
-transmisión/grabación real, todas las pantallas Qt ni todos los ciclos de vida.
+The first build found resources that had not been updated and duplicate waits in
+the demo JSON for compatibility with older formats. Both were fixed before the
+successful test. An ANR also occurred in the first instance while interacting
+with its incomplete dialogs; that notification came from the process preceding
+the corrected installation. No claim is made about long-session stability,
+real streaming/recording, every Qt screen, or all lifecycle paths.

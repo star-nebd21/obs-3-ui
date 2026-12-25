@@ -763,12 +763,12 @@ void android_hw_video_register()
     };
     info.get_properties = [](void *) {
         obs_properties_t *props = obs_properties_create();
-        obs_properties_add_path(props, "local_file", "Archivo de video (MP4 / MOV / MKV / WebM)",
+        obs_properties_add_path(props, "local_file", "Video file (MP4 / MOV / MKV / WebM)",
                                 OBS_PATH_FILE, "Videos (*.mp4 *.mov *.mkv *.webm *.m4v *.ts);;Todos (*)", nullptr);
         obs_properties_add_bool(props, "looping", "Bucle (repetir continuamente)");
-        obs_properties_add_bool(props, "close_when_inactive", "Pausar al ocultar (0% CPU / GPU)");
-        obs_properties_add_bool(props, "restart_on_activate", "Reiniciar al mostrar la escena");
-        obs_properties_add_int_slider(props, "speed_percent", "Velocidad (%)", 25, 200, 5);
+        obs_properties_add_bool(props, "close_when_inactive", "Pause when hidden (0% CPU / GPU)");
+        obs_properties_add_bool(props, "restart_on_activate", "Restart when scene is shown");
+        obs_properties_add_int_slider(props, "speed_percent", "Speed (%)", 25, 200, 5);
         return props;
     };
     info.update = [](void *data, obs_data_t *s) {

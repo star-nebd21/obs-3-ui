@@ -263,7 +263,7 @@ class ObsBugSlot {
     index: (j['index'] as num?)?.toInt() ?? 0,
     assigned: (j['assigned'] as bool?) ?? false,
     visible: (j['visible'] as bool?) ?? false,
-    label: (j['label'] as String?) ?? 'Sin asignar',
+    label: (j['label'] as String?) ?? 'Unassigned',
     uuid: (j['uuid'] as String?) ?? '',
     sourceName: (j['sourceName'] as String?) ?? '',
     filePath: (j['filePath'] as String?) ?? '',
@@ -374,7 +374,7 @@ class ObsStudioState {
     this.totalEncodedFrames = 0,
     this.baseW = 1920,
     this.baseH = 1080,
-    this.sceneCollection = 'Sin_título',
+    this.sceneCollection = 'Untitled',
     this.tempC = 0.0,
     this.battery = -1,
     this.charging = false,
@@ -526,7 +526,7 @@ class ObsStudioState {
       totalEncodedFrames: (j['totalEncodedFrames'] as num?)?.toInt() ?? 0,
       baseW: (j['baseW'] as num?)?.toInt() ?? 1920,
       baseH: (j['baseH'] as num?)?.toInt() ?? 1080,
-      sceneCollection: (j['sceneCollection'] as String?) ?? 'Sin_título',
+      sceneCollection: (j['sceneCollection'] as String?) ?? 'Untitled',
       tempC: (health['temp_c'] as num?)?.toDouble() ?? 0.0,
       battery: (health['battery'] as num?)?.toInt() ?? -1,
       charging: (health['charging'] as bool?) ?? false,
@@ -648,7 +648,7 @@ class ObsMultistreamTarget {
   factory ObsMultistreamTarget.fromJson(Map<String, dynamic> j) =>
       ObsMultistreamTarget(
         id: (j['id'] as String?) ?? '',
-        name: (j['name'] as String?) ?? 'Destino',
+        name: (j['name'] as String?) ?? 'Destination',
         server: (j['server'] as String?) ?? '',
         key: (j['key'] as String?) ?? '',
         bitrate: (j['bitrate'] as num?)?.toInt() ?? 4000,
@@ -879,7 +879,7 @@ class ObsBridge {
     } catch (e) {
       return ObsActionResult(ok: false, error: e.toString());
     }
-    return const ObsActionResult(ok: false, error: 'Respuesta vacía del motor');
+    return const ObsActionResult(ok: false, error: 'Empty response from engine');
   }
 
   Future<Map<String, dynamic>> getGraphicsState() async {
@@ -907,7 +907,7 @@ class ObsBridge {
     } catch (e) {
       return {'ok': false, 'message': e.toString()};
     }
-    return const {'ok': false, 'message': 'Sin respuesta de SRT'};
+    return const {'ok': false, 'message': 'No response from SRT'};
   }
 
   Future<String?> pickGraphicsLogo() async {
@@ -948,7 +948,7 @@ class ObsBridge {
         );
       }
     } catch (_) {}
-    return (ok: false, message: 'No se pudo instalar el runtime NDI.');
+    return (ok: false, message: 'Could not install the NDI runtime.');
   }
 
   Future<List<String>> getGraphicsBibleBooks() async {
@@ -1252,7 +1252,7 @@ class ObsBridge {
     } catch (e) {
       return ObsActionResult(ok: false, error: e.toString());
     }
-    return const ObsActionResult(ok: false, error: 'Respuesta vacía del motor');
+    return const ObsActionResult(ok: false, error: 'Empty response from engine');
   }
 
   Future<({List<ObsTypeEntry> sources, List<ObsTypeEntry> filters})>
@@ -1551,7 +1551,7 @@ class ObsBridge {
     return {
       'ok': false,
       'connected': false,
-      'error': 'Sin respuesta del cliente PC',
+      'error': 'No response from PC client',
     };
   }
 
@@ -1634,7 +1634,7 @@ class ObsBridge {
     } catch (e) {
       return {'ok': false, 'error': '$e'};
     }
-    return {'ok': false, 'error': 'Error de acción PC'};
+    return {'ok': false, 'error': 'PC action error'};
   }
 
   Future<Map<String, dynamic>> pcRemoteGetFilters(String sourceName) async {
@@ -1750,7 +1750,7 @@ class ObsBridge {
     } catch (e) {
       return {'ok': false, 'message': e.toString()};
     }
-    return const {'ok': false, 'message': 'Sin respuesta de SRT'};
+    return const {'ok': false, 'message': 'No response from SRT'};
   }
 
   Future<Map<String, dynamic>> isoAction(
@@ -1771,7 +1771,7 @@ class ObsBridge {
     } catch (e) {
       return {'ok': false, 'message': e.toString()};
     }
-    return const {'ok': false, 'message': 'Sin respuesta de SRT'};
+    return const {'ok': false, 'message': 'No response from SRT'};
   }
 
   Future<Map<String, dynamic>> srtAction(
@@ -1804,7 +1804,7 @@ class ObsBridge {
     } catch (e) {
       return {'ok': false, 'message': e.toString()};
     }
-    return const {'ok': false, 'message': 'Sin respuesta de SRT'};
+    return const {'ok': false, 'message': 'No response from SRT'};
   }
 
   Future<Map<String, dynamic>> ndiAction(
@@ -1825,7 +1825,7 @@ class ObsBridge {
     } catch (e) {
       return {'ok': false, 'message': e.toString()};
     }
-    return const {'ok': false, 'message': 'Sin respuesta de SRT'};
+    return const {'ok': false, 'message': 'No response from SRT'};
   }
 
   Future<Map<String, dynamic>> hdmiAction(
@@ -1870,6 +1870,6 @@ class ObsBridge {
     } catch (e) {
       return {'ok': false, 'message': e.toString()};
     }
-    return const {'ok': false, 'message': 'Sin respuesta de SRT'};
+    return const {'ok': false, 'message': 'No response from SRT'};
   }
 }

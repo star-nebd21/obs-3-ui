@@ -1,24 +1,24 @@
-# OBS Android: fases 2 y 3, 23/11/2026
+# OBS Android: Phases 2 and 3, 2026-11-23
 
-Fuente oficial: commit `0c790bd0151fb9f574867e025ecf57e6eedc58e2`. El checkout `upstream/obs-studio` permanece intacto; los parches se aplican en `out/src/obs-studio`.
+Official source: commit `0c790bd0151fb9f574867e025ecf57e6eedc58e2`. The `upstream/obs-studio` checkout remains unchanged; patches are applied in `out/src/obs-studio`.
 
-## Fase 2: compilación y ejecución nativas aprobadas
+## Phase 2: native build and execution approved
 
-Se construyó el target **libobs original completo**, con escenas, fuentes, mezcla, encoder/output/service y las utilidades originales. No es una biblioteca alternativa con funciones de relleno. Compila C17/C++17 para Bionic/ARM64/API 29 con NDK r29, CMake 3.30.8 y enlace `--no-undefined`.
+The **complete original libobs** target was built, including scenes, sources, mixing, encoder/output/service, and the original utilities. This is not an alternative library with stub functionality. It compiles C17/C++17 for Bionic/ARM64/API 29 using NDK r29, CMake 3.30.8, and `--no-undefined` linking.
 
-Dependencias compiladas desde los commits de `dependencies-lock.json`: FFmpeg 8.0.1, jansson 2.14; headers SIMDe 0.8.2 y Uthash 2.3.0. Libcaption sigue siendo el código incluido por OBS; zlib procede del NDK. FFmpeg y jansson se enlazan estáticamente dentro de libobs; sus fuentes/licencias y opciones deben acompañar la distribución. No se habilitaron componentes nonfree ni GPL opcionales de FFmpeg. Avfilter/avdevice no son necesarios para este core mínimo y permanecen pendientes de la integración completa de medios.
+Dependencies were built from the commits in `dependencies-lock.json`: FFmpeg 8.0.1, jansson 2.14, SIMDe 0.8.2 headers, and Uthash 2.3.0. Libcaption remains OBS-included code; zlib comes from the NDK. FFmpeg and jansson are statically linked into libobs; their source, licenses, and options must accompany distribution. No nonfree or optional GPL components of FFmpeg were enabled. Avfilter/avdevice are not needed for this minimum core and remain pending full media integration.
 
-En el Samsung SM-S931B conectado mediante ADB Wi-Fi se ejecutó `obs-android-core-test`: tres ciclos de arranque/cierre, escenas anidadas reales, búsqueda por UUID v4, volumen/mute, JSON y arranque del motor de audio estéreo a 48 kHz. No equivale a captura de micrófono ni a una medición de mezcla acústica. El test de core sin gráficos emite mensajes de depuración sobre ausencia de contexto al liberar recursos; no reclama renderizado.
+On the Samsung SM-S931B connected over ADB Wi-Fi, `obs-android-core-test` was run: three startup/shutdown cycles, real nested scenes, UUID v4 lookup, volume/mute, JSON, and startup of the 48 kHz stereo audio engine. This does not constitute microphone capture or acoustic mixing measurements. The core test without graphics logs debug messages when releasing resources without a context; it does not claim to render.
 
-También se compiló, instaló y abrió un APK de diagnóstico JNI. Su primer empaquetado omitía `libobs.so`: el `UnsatisfiedLinkError` real motivó añadir explícitamente las bibliotecas a `jniLibs`. La versión corregida cargó el motor, creó una escena y cerró correctamente dentro del proceso de aplicación.
+The JNI diagnostic APK was also built, installed, and launched. Its first package omitted `libobs.so`; the resulting `UnsatisfiedLinkError` led to explicitly adding the libraries to `jniLibs`. The corrected version loaded the engine, created a scene, and shut down successfully within the application process.
 
-Evidencias: `out/phase2/report.json`, `out/phase2/logs/`, APK de diagnóstico conservado en `artifacts/phase2/obs-android-core-arm64-debug.apk`. El hash de fase 2 corresponde a ese momento: las bibliotecas cambian al incorporar la fase 3.
+Evidence: `out/phase2/report.json`, `out/phase2/logs/`, and the diagnostic APK preserved at `artifacts/phase2/obs-android-core-arm64-debug.apk`. The Phase 2 hash applies to that build; the libraries changed when Phase 3 was added.
 
-## Fase 3: composición, PNG, transiciones y superficies verificadas
+## Phase 3: composition, PNG, transitions, and surfaces verified
 
-El backend adapta los archivos originales de `libobs-opengl`; conserva el compositor, el parser de efectos y sus módulos. Añade EGL/ANativeWindow, carga real de funciones GLES y traducción GLSL ES. La implementación inicial exige **GLES 3.2**, extensiones sRGB decode/write-control y superficies EGL sRGB; no se presenta como soporte para todos los teléfonos GLES 3.0.
+The backend adapts the original `libobs-opengl` files, preserving the compositor, effect parser, and modules. It adds EGL/ANativeWindow, actual GLES function loading, and GLSL translation. The initial implementation requires **GLES 3.2**, sRGB decode/write-control extensions, and EGL sRGB surfaces; it is not presented as supporting all GLES 3.0 phones.
 
-Resultados nativos observados en Adreno 830:
+results native observados en Adreno 830:
 
 ```text
 PIXELS red=255,0,0 blue=0,0,255 image=240,243,248
@@ -28,25 +28,25 @@ CUT_PASS original_obs_transition_set=verified
 GRAPHICS_TEST_PASS real_obs_scene=2_sources EGL=android GLES=3.2 pixels=verified
 ```
 
-El mensaje final menciona dos fuentes de color; la prueba ampliada añade además una fuente PNG y una escena destino para corte/fundido. La comprobación mide muestras de composición y canales sRGB, no todos los píxeles ni todos los filtros.
+The final message mentions two color sources; the expanded test also adds a PNG source and a destination scene for cropping/fade. The check measures composition samples and sRGB channels, not every pixel or filter.
 
-El APK muestra dos superficies reales Program/Preview. Se observó el PNG decodificado por `image-source`, se arrastró la imagen en Preview con entrada ADB y se pasó esa escena a Program usando el fundido original. Se capturaron imágenes antes/después. Se giró la Activity a paisaje y retrato y se volvió desde Inicio: ambas superficies recuperaron la escena y la posición editada. La ampliación con pellizco está implementada, pero no se ha verificado aquí mediante un gesto físico de dos dedos.
+The APK displays two real Program/Preview surfaces. The PNG decoded by `image-source` was observed, dragged in Preview using ADB input, and its scene was sent to Program using the original fade. Screenshots were captured before and after. The Activity was rotated to landscape and portrait and restarted; both surfaces restored the scene and edited position. Pinch support is implemented but was not verified here with a physical two-finger gesture.
 
-Capturas: `out/phase3/studio-landscape.png`, `studio-after-fade.png` y `studio-resumed.png`. Logs de GPU y ciclo de vida en `out/phase3/logs/`.
+Screenshots: `out/phase3/studio-landscape.png`, `studio-after-fade.png`, and `studio-resumed.png`. GPU and lifecycle logs are in `out/phase3/logs/`.
 
-## Errores reales corregidos
+## Actual errors fixed
 
-- La detección de FFmpeg utilizaba el SO anfitrión y buscaba DLL; se cambió a selección por destino para Android.
-- La compilación FFmpeg en Git Bash/Windows necesitó rutas 8.3 sin espacios y convertir los paths de los makefiles generados. El `echo` de listas largas se truncaba antes de escribir un response file: se usa la función `file` de GNU make. La instalación usa `V=1` para evitar el mismo límite del shell al copiar muchos headers. No se modifica el checkout FFmpeg.
-- El enlace de rutinas NEON estáticas contra símbolos interponibles falló con relocaciones AArch64. `--exclude-libs,ALL` mantiene internos los símbolos de los archivos estáticos; los símbolos públicos de libobs conservan su visibilidad.
-- GLSL ES rechazó conversiones implícitas de vectores, lod/bias enteros y dos divisiones por literal entero. Se añadieron conversiones explícitas conservando los efectos originales.
-- `sampler2DRect` no existe en GLES: no se carga el efecto exclusivo de texturas rectangulares de escritorio. Las imágenes y superficies Android usan texturas 2D; OES de captura es una ampliación posterior.
-- GLES no permite la combinación BGRA/sRGB de escritorio. Las texturas almacenan RGBA con sRGB correcto; las cargas y lecturas CPU BGRA intercambian canales explícitamente. La composición permanece en GPU. Esta ruta inicial de lectura CPU requiere optimización cuando se integre el encoder de superficie.
-- El cargador original añade la extensión al path sin extensión; el adaptador inicial pasaba `.so` dos veces. El cargador Android ahora proporciona paths exactos al callback original y conserva el nombre lógico del módulo sin prefijo `lib`.
+- FFmpeg detection used the host OS and searched for DLLs; it was changed to select by Android target.
+- The FFmpeg build under Git Bash/Windows required 8.3 paths without spaces and conversion of generated makefile paths. `echo` truncated long lists before they could be written to a response file, so GNU make's `file` function is used. Installation uses `V=1` to avoid the same shell limit when copying many headers. The FFmpeg checkout is not modified.
+- Linking static NEON routines against interposable symbols failed with AArch64 relocations. `--exclude-libs,ALL` keeps symbols from static files internal; public libobs symbols retain their visibility.
+- GLSL rejected implicit vector conversions, integer LOD/bias values, and two divisions by integer literals. Explicit conversions were added while preserving the original effects.
+- `sampler2DRect` does not exist in GLES, so the desktop-only rectangular-texture effect is not loaded. Android images and surfaces use 2D textures; OES capture support is a later extension.
+- GLES does not support the desktop BGRA/sRGB combination. Textures store correctly tagged RGBA; CPU BGRA uploads and reads explicitly swap channels. Composition remains on the GPU. This initial CPU-readback path needs optimization when surface encoding is integrated.
+- The original loader adds an extension to an extensionless path; the initial adapter passed `.so` twice. The Android loader now provides exact paths to the original callback and preserves the module's logical name without the `lib` prefix.
 
-Los logs anteriores se conservan con sufijo `.previous-*`; no se convierten fallos esperados en éxitos de ejecución.
+Earlier logs are retained with the `.previous-*` suffix; expected failures are not reclassified as successful runs.
 
-## Reproducir
+## Run
 
 ```powershell
 & .\scripts\fetch-source.ps1 -VerifyOnly
@@ -60,8 +60,8 @@ Los logs anteriores se conservan con sufijo `.previous-*`; no se convierten fall
 & .\scripts\build-apk.ps1
 ```
 
-`build-libobs.ps1 -CoreOnly` reproduce el objetivo mínimo; sin ese switch añade renderer y módulos de fase 3. El APK actual requiere estos últimos. El build APK utiliza el Gradle 8.13 instalado o el indicado mediante `-GradlePath`, JDK 21 de Android Studio y AGP 8.13.2. Todavía falta bootstrap autónomo de Gradle para una máquina nueva.
+`build-libobs.ps1 -CoreOnly` builds the minimum target; without that switch, it also builds the renderer and Phase 3 modules. The current APK requires these newer components. The APK build uses installed Gradle 8.13 or the version specified with `-GradlePath`, Android Studio JDK 21, and AGP 8.13.2. An automatic Gradle bootstrap for a new machine is still missing.
 
-## Estado restante
+## Remaining status
 
-Estas verificaciones no prueban captura Camera2, micrófono/audio interno, MediaProjection, encoder MediaCodec, RTMP/RTMPS/SRT, grabación, persistencia de una colección editada entre procesos, duración/batería ni varios fabricantes. Las fases 4–9 deben validarse de forma independiente. El APK de esta etapa es un port funcional del motor y la composición, todavía experimental.
+These checks do not cover Camera2 capture, microphone/internal audio, MediaProjection, MediaCodec encoding, RTMP/RTMPS/SRT, recording, persistence of edited collections between processes, runtime/battery life, or multiple manufacturers. Phases 4–9 require independent verification. This stage's APK is a functional but still experimental port of the engine and compositor.

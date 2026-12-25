@@ -1,8 +1,8 @@
-# Transparencia de fuentes web en Android ARM64
+# Web-source transparency on Android ARM64
 
-Prueba local sobre 763145e, Samsung SM-S931B, 15 de diciembre de 2026. Se compara el procesamiento de AndroidRgbaFrame::submitBitmap con implementaciones experimentales propias. No se incorporó código de obs-rust.
+Local test on 763145e, Samsung SM-S931B, December 15, 2026. It compares `AndroidRgbaFrame::submitBitmap` processing with experimental implementations. No code from obs-rust was integrated.
 
-Desde la raíz del proyecto, con ADB conectado a un único dispositivo, NDK 29.0.14206865, Python 3 y rustc con destino aarch64-linux-android instalado, ejecutar
+From the project root, with ADB connected to a single device, NDK 29.0.14206865, Python 3, and the `aarch64-linux-android` Rust target installed, run:
 
 ```powershell
 python experiments/rust-alpha/run.py
@@ -10,18 +10,18 @@ python experiments/rust-alpha/run.py --neon
 python experiments/rust-alpha/run.py --rust-neon
 ```
 
-Se usó rustc 1.100.1 en out/rust-ab/tool. Los CSV de muestras y resúmenes quedan en out/rust-ab. Cada ejecución extrae el código C++ de la app y lo compila con Clang a -O3. Rust usa opt-level 3. Las variantes NEON trabajan con varios píxeles por instrucción. El ejecutable temporal se elimina del teléfono al terminar.
+The test used rustc 1.100.1 in `out/rust-ab/tool`. Sample CSVs and summaries are written to `out/rust-ab`. Each run extracts the app's C++ code and compiles it with Clang at -O3. Rust uses opt-level 3. The NEON variants process multiple pixels per instruction. The temporary executable is removed from the phone when the test ends.
 
-Se usó el núcleo 2, con 6 rondas de calentamiento y 40 comparaciones por caso alternando el orden. Se comprueban los bytes de toda la imagen, incluido el relleno de fila. Las dimensiones pequeñas de prueba ejercitan los píxeles sobrantes. Las entradas son sintéticas y la carga del teléfono puede variar. No se mide Firefox, el compositor completo, la codificación ni el gasto energético.
+The test used core 2, with 6 warm-up rounds and 40 comparisons per case, alternating the order. Every image byte was checked, including row padding. Small test dimensions exercise leftover pixels. Inputs are synthetic, and phone load can vary. Firefox, the full compositor, encoding, and energy use were not measured.
 
-## Resultados a 1080 × 1920
+## Results at 1080 × 1920
 
-Medianas en milisegundos por imagen. Cada fila tiene su propia medición de referencia.
+Medians in milliseconds per image. Each row has its own reference measurement.
 
-| Variante | C++ original, página | Variante, página | C++ original, HTML doble | Variante, HTML doble |
+| Variant | Original C++, simple page | Variant, simple page | Original C++, dual HTML | Variant, dual HTML |
 |---|---:|---:|---:|---:|
 | Rust | 4,325 | 4,357 | 4,259 | 3,852 |
 | C++ NEON | 4,360 | 0,380 | 3,999 | 1,054 |
 | Rust NEON | 4,318 | 0,392 | 3,941 | 1,679 |
 
-La página simple elimina un color de fondo y el HTML doble reconstruye alfa con dos fondos. Para esta operación conviene probar C++ NEON dentro de la app antes de añadir una dependencia de Rust. El siguiente ensayo debería medir tiempos de fotograma, consumo y temperatura en sesiones equivalentes con fuentes transparentes activas.
+The simple page discards the background color, while dual HTML reconstructs alpha using two backgrounds. For this operation, it is preferable to test C++ NEON in the app before adding a Rust dependency. The next experiment should measure frame time, resource usage, and temperature across equivalent sessions with transparent sources active.

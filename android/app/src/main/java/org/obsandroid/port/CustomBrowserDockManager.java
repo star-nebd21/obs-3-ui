@@ -277,7 +277,7 @@ public final class CustomBrowserDockManager {
 
                 final AlertDialog dlg = new AlertDialog.Builder(hostAct)
                     .setView(wrap)
-                    .setNegativeButton("Cerrar", (d, w) -> {
+                    .setNegativeButton("Close", (d, w) -> {
                         try { childView.releaseSession(); } catch (Throwable ignored) {}
                         try { child.close(); } catch (Throwable ignored) {}
                     })

@@ -186,7 +186,7 @@ public final class FlutterStudioActivity extends FlutterActivity {
 
     private void handleMethodCall(FlutterEngine engine, MethodCall call, MethodChannel.Result result) {
         if (mSwitchingMode) {
-            result.error("switching", "La interfaz se está cerrando.", null);
+            result.error("switching", "The interface is shutting down.", null);
             return;
         }
         switch (call.method) {
@@ -194,7 +194,7 @@ public final class FlutterStudioActivity extends FlutterActivity {
             case "mobilePluginApply":
                 if (automation==null) automation=new StudioAutomation(this,mEngineExec);
                 if (call.method.equals("mobilePluginState")) result.success(automation.state());
-                else if (ObsPcRemoteClient.get().isConnected()) result.error("remote","Solo disponible en el estudio local",null);
+                else if (ObsPcRemoteClient.get().isConnected()) result.error("remote","Only available in the local studio",null);
                 else automation.configure(call.argument("config"),result);
                 break;
             case "getState": {
@@ -544,7 +544,7 @@ public final class FlutterStudioActivity extends FlutterActivity {
                 final String path = call.argument("path");
                 mEngineExec.execute(() -> {
                     boolean ok = false;
-                    String message = "No se pudo instalar el runtime NDI.";
+                    String message = "Could not install the NDI runtime.";
                     try {
                         String install = NdiDiscoveryManager.installNdiLibrary(
                             getApplicationContext(), path != null ? path : "");
@@ -553,8 +553,8 @@ public final class FlutterStudioActivity extends FlutterActivity {
                             boolean loaded = NativeBridge.reloadNdiRuntime(parts[1]);
                             ok = loaded;
                             message = loaded
-                                ? "Runtime NDI instalado y cargado. Cierra y vuelve a abrir las propiedades de la fuente NDI."
-                                : "libndi.so se instaló, pero el motor no pudo cargarlo.";
+                                ? "NDI runtime installed and loaded. Close and reopen the NDI source properties."
+                                : "libndi.so was installed, but the engine could not load it.";
                         } else if (parts.length >= 2) {
                             message = parts[1];
                         }
@@ -609,7 +609,7 @@ public final class FlutterStudioActivity extends FlutterActivity {
                 break;
 
             case "switchToQt":
-                if (mSwitchingMode) { result.error("busy", "Ya se está cambiando la interfaz", null); break; }
+                if (mSwitchingMode) { result.error("busy", "The interface is already switching", null); break; }
                 mSwitchingMode = true;
                 shutdownAndSwitchToMode("qt", result);
                 break;
@@ -918,7 +918,7 @@ public final class FlutterStudioActivity extends FlutterActivity {
                 final String flt = call.argument("filter");
                 final String prop = call.argument("property");
                 if (ObsPcRemoteClient.get().isConnected()) {
-                    result.success("{\"ok\":false,\"error\":\"Los botones de propiedad no son compatibles en modo OBS PC remoto.\"}");
+                    result.success("{\"ok\":false,\"error\":\"Property buttons are not supported in remote OBS PC mode.\"}");
                     break;
                 }
                 mEngineExec.execute(() -> {
@@ -1155,11 +1155,11 @@ public final class FlutterStudioActivity extends FlutterActivity {
                     if ("start".equals(op)) {
                         CaptureService.prepareOutput();
                         ok = NativeBridge.replayStart(source != null ? source : "__PROGRAM__", maxSec, 1280, 720, bitrate);
-                        msg = ok ? "Buffer de Replay iniciado." : "No se pudo iniciar Instant Replay (verifica MediaCodec).";
+                        msg = ok ? "Replay buffer started." : "Could not start Instant Replay (check MediaCodec).";
                     } else if ("stop".equals(op)) {
                         NativeBridge.replayStop();
                         ok = true;
-                        msg = "Buffer de Replay detenido.";
+                        msg = "Replay buffer stopped.";
                     } else if ("save".equals(op)) {
                         File dir = new File(getFilesDir(), "obs-studio/replays");
                         if (!dir.isDirectory()) dir.mkdirs();
@@ -1170,7 +1170,7 @@ public final class FlutterStudioActivity extends FlutterActivity {
                         if (ok) {
                             try { ObsHost.onRecordingFinished(savedPath); } catch (Throwable ignored) {}
                         }
-                        msg = ok ? ("Clip guardado: " + out.getName()) : "Buffer vacío o inactivo.";
+                        msg = ok ? ("Clip saved: " + out.getName()) : "Buffer is empty or inactive.";
                     } else {
                         ok = true;
                     }
@@ -1213,11 +1213,11 @@ public final class FlutterStudioActivity extends FlutterActivity {
                             cfg = obj.toString();
                         } catch (Throwable ignored) {}
                         ok = NativeBridge.isoStart(cfg);
-                        msg = ok ? "Grabación ISO iniciada." : "Selecciona al menos 1 fuente de video para iniciar ISO.";
+                        msg = ok ? "ISO recording started." : "Select at least one video source to start ISO recording.";
                     } else if ("stop".equals(op)) {
                         NativeBridge.isoStop();
                         ok = true;
-                        msg = "Grabación ISO detenida.";
+                        msg = "ISO recording stopped.";
                     } else {
                         ok = true;
                     }
@@ -1269,12 +1269,12 @@ public final class FlutterStudioActivity extends FlutterActivity {
                             passphrase != null ? passphrase : "",
                             bitrate);
                         if (!ok) closeBond();
-                        msg = ok ? "Salida SRT iniciada." : "No se pudo iniciar la salida SRT.";
+                        msg = ok ? "SRT output started." : "Could not start SRT output.";
                     } else if ("stop".equals(op)) {
                         NativeBridge.srtOutputStop();
                         closeBond();
                         ok = true;
-                        msg = "Salida SRT detenida.";
+                        msg = "SRT output stopped.";
                     } else {
                         ok = true;
                     }
@@ -1308,11 +1308,11 @@ public final class FlutterStudioActivity extends FlutterActivity {
                     if ("start".equals(op)) {
                         CaptureService.prepareOutput();
                         ok = NativeBridge.ndiOutputStart(name != null && !name.trim().isEmpty() ? name.trim() : "OBS Android");
-                        msg = ok ? "Salida NDI iniciada." : "No se pudo iniciar NDI (importa libndi.so ARM64 con soporte de envío).";
+                        msg = ok ? "NDI output started." : "Could not start NDI (import the ARM64 libndi.so with sender support).";
                     } else if ("stop".equals(op)) {
                         NativeBridge.ndiOutputStop();
                         ok = true;
-                        msg = "Salida NDI detenida.";
+                        msg = "NDI output stopped.";
                     } else {
                         ok = true;
                     }
@@ -1386,14 +1386,14 @@ public final class FlutterStudioActivity extends FlutterActivity {
             try {
                 startActivityForResult(pick, REQ_PICK_CUBISM_CORE);
             } catch (Throwable t) {
-                Toast.makeText(this, "No se pudo abrir el selector de Cubism Core.", Toast.LENGTH_LONG).show();
+                Toast.makeText(this, "Could not open the Cubism Core selector.", Toast.LENGTH_LONG).show();
             }
         });
     }
 
     void applyGraphicsDriverAndRestart(String driverChoice) {
         if (!ObsHost.reserveUiSwitch()) {
-            Toast.makeText(this, "Esperá a que terminen las exportaciones antes de cambiar el controlador gráfico.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Wait for exports to finish before changing the graphics driver.", Toast.LENGTH_LONG).show();
             return;
         }
         mSwitchingMode = true;
@@ -1405,18 +1405,18 @@ public final class FlutterStudioActivity extends FlutterActivity {
                 ObsHost.cancelUiSwitch();
                 mMainHandler.post(() -> {
                     mSwitchingMode = false;
-                    Toast.makeText(this, "Detené las salidas y esperá las operaciones pendientes antes de cambiar el controlador gráfico.", Toast.LENGTH_LONG).show();
+                    Toast.makeText(this, "Stop the outputs and wait for pending operations before changing the graphics driver.", Toast.LENGTH_LONG).show();
                 });
                 return;
             }
             String previousChoice = GraphicsDriverSelector.currentChoice(getApplicationContext());
-            String applyError = previousChoice == null ? "No se pudo leer el controlador anterior."
+            String applyError = previousChoice == null ? "Could not read the previous driver."
                 : GraphicsDriverSelector.applyChoice(getApplicationContext(), driverChoice);
             if (applyError == null) {
                 applyError = GraphicsDiagnostics.validateBlocking(getApplicationContext(), driverChoice);
                 if (applyError != null) {
                     String rollback = GraphicsDriverSelector.applyChoice(getApplicationContext(), previousChoice);
-                    if (rollback != null) applyError += " No se pudo restaurar la selección anterior: " + rollback;
+                    if (rollback != null) applyError += " Could not restore the previous selection: " + rollback;
                 }
             }
             final String applyFailure = applyError;
@@ -1448,8 +1448,8 @@ public final class FlutterStudioActivity extends FlutterActivity {
                 ObsHost.cancelUiSwitch();
                 mMainHandler.post(() -> {
                     mSwitchingMode = false;
-                    android.widget.Toast.makeText(this, "Detené las salidas y esperá las operaciones pendientes antes de cambiar de interfaz.", android.widget.Toast.LENGTH_LONG).show();
-                    result.error("busy", "Detené las salidas y esperá las operaciones pendientes antes de cambiar de interfaz.", null);
+                    android.widget.Toast.makeText(this, "Stop the outputs and wait for pending operations before switching interfaces.", android.widget.Toast.LENGTH_LONG).show();
+                    result.error("busy", "Stop the outputs and wait for pending operations before switching interfaces.", null);
                 });
                 return;
             }
@@ -1604,7 +1604,7 @@ public final class FlutterStudioActivity extends FlutterActivity {
             extensions.add("gz");
             mImportExec.execute(() -> {
                 Map<String, Object> imported = copyImportedFile(uri, extensions);
-                String message = "Selecciona live2dcubismcore.min.js, el ZIP del SDK o su paquete TGZ.";
+                String message = "Select live2dcubismcore.min.js, the SDK ZIP, or its TGZ package.";
                 if (imported != null && imported.get("path") instanceof String) {
                     String status = VtuberSourceManager.installCubismCore(
                         getApplicationContext(), (String) imported.get("path"));
@@ -1679,7 +1679,7 @@ public final class FlutterStudioActivity extends FlutterActivity {
                     uri, new String[]{OpenableColumns.DISPLAY_NAME}, null, null, null)) {
                 if (c != null && c.moveToFirst()) name = c.getString(0);
             } catch (Throwable ignored) {}
-            if (name == null || name.trim().isEmpty()) name = "archivo";
+            if (name == null || name.trim().isEmpty()) name = "file";
 
             String lowerName = name.toLowerCase(Locale.US);
             if (allowedExtensions != null && !allowedExtensions.isEmpty()) {
@@ -1700,7 +1700,7 @@ public final class FlutterStudioActivity extends FlutterActivity {
                     || ch == '"' || ch == '<' || ch == '>' || ch == '|' ? '_' : ch);
             }
             String safeName = safe.toString().trim();
-            if (safeName.isEmpty() || ".".equals(safeName) || "..".equals(safeName)) safeName = "archivo";
+            if (safeName.isEmpty() || ".".equals(safeName) || "..".equals(safeName)) safeName = "file";
 
             File directory = new File(getFilesDir(), "obs-studio/imports");
             if (!directory.isDirectory() && !directory.mkdirs()) return null;
@@ -1717,7 +1717,7 @@ public final class FlutterStudioActivity extends FlutterActivity {
                 while ((count = in.read(buffer)) > 0) {
                     total += count;
                     if (total > 512L * 1024L * 1024L) {
-                        throw new IllegalArgumentException("El archivo supera el límite de 512 MiB.");
+                        throw new IllegalArgumentException("The file exceeds the 512 MiB limit.");
                     }
                     out.write(buffer, 0, count);
                 }

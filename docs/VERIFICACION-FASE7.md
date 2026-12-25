@@ -1,41 +1,41 @@
-# Interfaz original de OBS Studio (C++/Qt 6.9.3, 16 KB, zero-copy y RTMPS): fase 7 verificada
+# Original OBS Studio interface (C++/Qt 6.9.3, 16 KB, zero-copy, and RTMPS): Phase 7 verification
 
-23/11/2026, Samsung SM-S931B (`RFCY71VX7YV`, Adreno 830, Android 15) conectado mediante ADB. APK `artifacts/phase7/obs-android-qt6-arm64-debug.apk` (68.874.120 bytes), SHA256 `CE1FCB0C6CF986C592A7A07AFA40875802DE0BD7C7F348AEFA32D32A1FE441FA`.
+November 23, 2026; Samsung SM-S931B (`RFCY71VX7YV`, Adreno 830, Android 15) connected over ADB. APK `artifacts/phase7/obs-android-qt6-arm64-debug.apk` (68.874.120 bytes), SHA256 `CE1FCB0C6CF986C592A7A07AFA40875802DE0BD7C7F348AEFA32D32A1FE441FA`.
 
-Se compila, enlaza, empaqueta y verifica en dispositivo real la interfaz original completa de **OBS Studio (`frontend/`, C++ y Qt 6.9.3)** sobre Android ARM64 (`arm64-v8a`), 100 % alineada a páginas de **16 KB**, con presentación GPU zero-copy mediante `AHardwareBuffer`, controles táctiles adaptados a Android 15, grabación local MP4 y transmisión **RTMPS 1080p en vivo**.
+The complete original **OBS Studio (`frontend/`, C++, and Qt 6.9.3)** interface was built, linked, packaged, and verified on a physical Android ARM64 device (`arm64-v8a`), with all binaries 100 % aligned to **16 KB** pages. The build includes zero-copy GPU presentation using `AHardwareBuffer`, touch controls adapted for Android 15, local MP4 recording, and **live 1080p RTMPS** streaming.
 
-## Dependencias y toolchain
+## Dependencies and toolchain
 
-- **Qt 6.9.3** (`tools/qt6/6.9.3/mingw_64` + `tools/qt6/6.9.3/android_arm64_v8a`, incluyendo `Qt6OpenGL` y `Qt6OpenGLWidgets`).
-- **Alineación ELF 16 KB (`0x4000`)**: verificada con `llvm-readelf -l` sobre las **26 bibliotecas `.so` empaquetadas** (`0` bibliotecas desalineadas; desaparece el aviso de compatibilidad de 16 KB de Android 15).
-- **`curl` (`curl-8_11_1`)** enlazado estáticamente con MbedTLS 3.6.8 y **`nlohmann_json` (`v3.11.3`)**, compilados por `scripts/build-frontend-dependencies.ps1` hacia `out/deps/arm64-v8a`.
-- Cadena de parches `patches/obs-studio/0001`–`0005` (`0005-android-frontend.patch`, 76.231 bytes) verificada sobre un clon limpio de `upstream/obs-studio`; 60 archivos registrados en `android/source-manifest.json` y validados por `scripts/prepare-source.ps1`.
+- **Qt 6.9.3** (`tools/qt6/6.9.3/mingw_64` + `tools/qt6/6.9.3/android_arm64_v8a`, including `Qt6OpenGL` and `Qt6OpenGLWidgets`).
+- **16 KB ELF alignment (`0x4000`)**: verified with `llvm-readelf -l` across all **26 packaged `.so` libraries** (`0` unaligned libraries; the Android 15 16 KB compatibility warning is gone).
+- **`curl` (`curl-8_11_1`)** statically linked with MbedTLS 3.6.8 and **`nlohmann_json` (`v3.11.3`)**, built by `scripts/build-frontend-dependencies.ps1` into `out/deps/arm64-v8a`.
+- Patch series `patches/obs-studio/0001`–`0005` (`0005-android-frontend.patch`, 76.231 bytes) verified against a clean clone of `upstream/obs-studio`; 60 files are registered in `android/source-manifest.json` and validated by `scripts/prepare-source.ps1`.
 
-## Arquitectura de integración Qt 6 / Android
+## Qt 6 / Android integration architecture
 
-1. **Presentación GPU zero-copy con `AHardwareBuffer` (`libobs-opengl` -> `OBSQTDisplay`):**
-   - `libobs/graphics/graphics.h`, `libobs-opengl/gl-android-loader.c` (`glBlitFramebuffer`, `glCheckFramebufferStatus`, `glFinish`, `glPixelStorei`) y `libobs-opengl/gl-android-egl.c` implementan un doble búfer `AHardwareBuffer` (`AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM`) respaldado por `EGLImageKHR` y FBO GLES 3.2, con blit directo en VRAM (`glBlitFramebuffer`) y fallback automático a `glReadPixels` si algún GPU no soporta la extensión.
-   - `OBSQTDisplay` (`frontend/widgets/OBSQTDisplay.hpp` / `.cpp`) hereda de `QOpenGLWidget` en Android, importa cada `AHardwareBuffer` como textura GLES mediante `eglGetNativeClientBufferANDROID` + `eglCreateImageKHR` + `glEGLImageTargetTexture2DOES` y dibuja un quad sin copias a CPU. El uso de CPU bajó de ~16,5–20,4 % (readback CPU) a ~7,5–8,9 % a `30.00 / 30.00 FPS` incluso en Modo Estudio con doble visor.
-2. **Controles táctiles, diálogos y teclado/portapapeles nativo en Android 15:**
-   - **Editor de texto nativo Android (`QtObsActivity.openNativeTextInput` + `AndroidTouchHelper`)**: al tocar cualquier `QLineEdit` editable (`Servidor`, `Clave de retransmisión`, nombres de escenas/fuentes, URLs), intercepta `MouseButtonPress` / `RequestSoftwareInputPanel` y abre un `AlertDialog` nativo de Android con `EditText` real (`IME_FLAG_NO_EXTRACT_UI`), botones de 1 toque **Pegar** y **Borrar todo**, y soporte nativo del teclado Samsung (escribir, borrar y abrir **últimos copiados** del portapapeles).
-   - **Gesto/botón Atrás en Android 15 (`OnBackInvokedCallback`)**: puenteado por JNI (`NativeBridge.handleAndroidBack`, resuelto vía `dlopen(..., RTLD_NOW | RTLD_NOLOAD)`) al hilo GUI de Qt para cerrar primero popups/menús, luego diálogos (`Ajustes`, `Añadir fuente`, `Propiedades`, `Filtros`, `Faltan archivos`) y teclado sin salir ni dejar atrapado al usuario.
-   - **Ajuste automático de diálogos y gestos (`frontend/utility/platform-android.cpp`)**: todos los `QDialog` se limitan y centran dentro de `availableGeometry()` con margen por encima de la barra gestual; `QScroller` habilita desplazamiento con un dedo (`MousePressEventDelay = 0.0`, `DragStartDistance = 0.012`) sin perder toques en botones; pulsación larga (550 ms) sintetiza `QContextMenuEvent` (clic derecho).
-3. **Codificadores hardware `AMediaCodec` y RTMPS en Android 15:**
-   - `frontend/settings/OBSBasicSettings.cpp`, `OBSBasicSettings_Stream.cpp` y `OBSBasic.cpp` exponen `Hardware (Android MediaCodec H.264)` (`android_mediacodec_h264`) y `AAC` (`android_mediacodec_aac`) en Salida Sencilla con fallback automático en perfiles existentes, eliminando el aviso `CodecCompat.CodecMissingOnExit`.
-   - `android/app/src/main/cpp/android-encoders.cpp` drena continuamente la cola de salida de `AMediaCodec` antes de esperar buffers de entrada (con cola FIFO interna y reintentos hasta 300 ms) y respeta `stride` y `slice-height` devueltos por `AMediaCodec_getInputFormat` para 1080p estable en hardware Qualcomm.
-   - `plugins/obs-outputs/librtmp/rtmp.c` carga los certificados CA raíz de Android desde `/apex/com.android.conscrypt/cacerts/` (Android 14/15+) con fallback a `/system/etc/security/cacerts/` para conexiones **RTMPS** verificadas por TLS.
+1. **Zero-copy GPU presentation with `AHardwareBuffer` (`libobs-opengl` -> `OBSQTDisplay`):**
+   - `libobs/graphics/graphics.h`, `libobs-opengl/gl-android-loader.c` (`glBlitFramebuffer`, `glCheckFramebufferStatus`, `glFinish`, `glPixelStorei`), and `libobs-opengl/gl-android-egl.c` implement double-buffered `AHardwareBuffer` (`AHARDWAREBUFFER_FORMAT_R8G8B8A8_UNORM`) backed by `EGLImageKHR` and GLES 3.2 FBOs. Frames are blitted directly into VRAM (`glBlitFramebuffer`), with automatic fallback to `glReadPixels` if a GPU lacks the required extension.
+   - On Android, `OBSQTDisplay` (`frontend/widgets/OBSQTDisplay.hpp` / `.cpp`) inherits `QOpenGLWidget`, imports each `AHardwareBuffer` as a GLES texture using `eglGetNativeClientBufferANDROID` + `eglCreateImageKHR` + `glEGLImageTargetTexture2DOES`, and draws a quad without CPU copies. CPU usage fell from ~16,5–20,4 % (CPU readback) to ~7,5–8,9 % at `30.00 / 30.00 FPS`, including Studio Mode with two preview surfaces.
+2. **Touch controls, dialogs, and native keyboard/clipboard on Android 15:**
+   - **Native Android text editor (`QtObsActivity.openNativeTextInput` + `AndroidTouchHelper`)**: tapping any editable `QLineEdit` (`Server`, `Stream key`, scene/source names, URLs) intercepts `MouseButtonPress` / `RequestSoftwareInputPanel` and opens a native Android `AlertDialog` with a real `EditText` (`IME_FLAG_NO_EXTRACT_UI`), one-tap **paste** and **clear all** buttons, and support for the Samsung keyboard's native typing, deletion, and **recent clipboard items**.
+   - **Android 15 Back gesture/button (`OnBackInvokedCallback`)**: bridged through JNI (`NativeBridge.handleAndroidBack`, resolved via `dlopen(..., RTLD_NOW | RTLD_NOLOAD)`) to Qt's GUI thread. It closes popups/menus first, then dialogs (`Settings`, `Add Source`, `Properties`, `Filters`, `Missing Files`) and the keyboard, without exiting or trapping the user.
+   - **Automatic dialog and gesture settings (`frontend/utility/platform-android.cpp`)**: all `QDialog` windows are constrained and centered within `availableGeometry()` with a margin above the gesture bar; `QScroller` enables finger scrolling (`MousePressEventDelay = 0.0`, `DragStartDistance = 0.012`) without losing button taps; a long press (550 ms) synthesizes `QContextMenuEvent` (right-click).
+3. **Hardware `AMediaCodec` encoders and RTMPS on Android 15:**
+   - `frontend/settings/OBSBasicSettings.cpp`, `OBSBasicSettings_Stream.cpp`, and `OBSBasic.cpp` expose `Hardware (Android MediaCodec H.264)` (`android_mediacodec_h264`) and `AAC` (`android_mediacodec_aac`) in Simple output mode, with automatic fallback for existing profiles, removing the `CodecCompat.CodecMissingOnExit` warning.
+   - `android/app/src/main/cpp/android-encoders.cpp` continuously drains the `AMediaCodec` output queue before waiting for input buffers (using an internal FIFO and retries for up to 300 ms). It honors `stride` and `slice-height` returned by `AMediaCodec_getInputFormat` for stable 1080p on Qualcomm hardware.
+   - `plugins/obs-outputs/librtmp/rtmp.c` loads Android root CA certificates from `/apex/com.android.conscrypt/cacerts/` (Android 14/15+), falling back to `/system/etc/security/cacerts/`, for TLS-verified **RTMPS** connections.
 
-## Evidencia verificada en dispositivo real (`SM-S931B`)
+## Verified evidence from physical device (`SM-S931B`)
 
-- **Alineación 16 KB**: `Checked 26 packaged .so libraries. Unaligned count: 0`.
-- **Arranque Qt 6.9.3 + zero-copy**: `Qt Version: 6.9.3 (runtime), 6.9.3 (compiled)`, `Android zero-copy AHardwareBuffer presentation: enabled`, `30.00 / 30.00 FPS` con CPU ~7,5–8,9 % (`out/phase7/v1_main.png`, `out/phase7/v2_dialog.png`).
-- **Grabación local MP4 desde el botón `Iniciar Grabación`**: archivo `out/phase7/recorded-sample.mp4` (16.386.706 bytes, `probe_score=100`), verificado con `ffprobe`:
-  - Video: `h264` (`android_mediacodec_h264`), `1280×720`, `30/1 fps`, `bt709`, `747` frames (`24,900 s`, `5,097 Mbps`).
-  - Audio: `aac (LC)`, `48000 Hz`, estéreo, `1167` frames (`24,896 s`, `160 kbps`), sincronía A/V de 4 ms.
-- **Transmisión RTMPS 1080p en vivo desde el botón `Iniciar Transmisión`**: conexión TLS real contra `rtmps://live-api-s.facebook.com:443/rtmp/` (`57.144.206.149`) exitosa (`==== Streaming Start ====`), `1920×1080 @ 30 FPS`, `6000 kbps` H.264 hardware (`stride=1920 slice_height=1080`) + `160 kbps` AAC estéreo sin errores de TLS ni de codificador (`files/obs-studio/logs/2026-11-23 14-32-35.txt`).
-- **Ajustes, editor de texto nativo y Modo Estudio**: edición/pegado de servidor y clave + guardado de **Ajustes** (`Settings changed (stream 1, outputs)`), cierre de diálogos con **Atrás** y composición en vivo de `Cámara (Android)` (`out/phase7/final_rtmp_live.png`, `out/phase7/final_1_settings.png`, `out/phase7/final_2_salida.png`).
+- **16 KB alignment**: `Checked 26 packaged .so libraries. Unaligned count: 0`.
+- **Arranque Qt 6.9.3 + zero-copy**: `Qt Version: 6.9.3 (runtime), 6.9.3 (compiled)`, `Android zero-copy AHardwareBuffer presentation: enabled`, `30.00 / 30.00 FPS` with CPU ~7,5–8,9 % (`out/phase7/v1_main.png`, `out/phase7/v2_dialog.png`).
+- **Local MP4 recording via the `Start Recording` button**: file `out/phase7/recorded-sample.mp4` (16.386.706 bytes, `probe_score=100`), verified with `ffprobe`:
+  - video: `h264` (`android_mediacodec_h264`), `1280×720`, `30/1 fps`, `bt709`, `747` frames (`24,900 s`, `5,097 Mbps`).
+  - audio: `aac (LC)`, `48000 Hz`, stereo, `1167` frames (`24,896 s`, `160 kbps`), A/V sync within 4 ms.
+- **Live 1080p RTMPS streaming via the `Start Streaming` button**: successful TLS connection to `rtmps://live-api-s.facebook.com:443/rtmp/` (`57.144.206.149`) (`==== Streaming Start ====`), `1920×1080 @ 30 FPS`, `6000 kbps` hardware H.264 (`stride=1920 slice_height=1080`) + `160 kbps` stereo AAC, with no TLS or encoder errors (`files/obs-studio/logs/2026-11-23 14-32-35.txt`).
+- **Settings, native text editor, and Studio Mode**: server/key editing and paste, **settings** saved (`Settings changed (stream 1, outputs)`), dialogs closed with **Back**, and live composition from `Camera (Android)` (`out/phase7/final_rtmp_live.png`, `out/phase7/final_1_settings.png`, `out/phase7/final_2_salida.png`).
 
-## Comandos de compilación reproducible
+## Reproducible build commands
 
 ```powershell
 & .\scripts\prepare-source.ps1

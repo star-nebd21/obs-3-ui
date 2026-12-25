@@ -1,17 +1,17 @@
-# GoldfishContext — ronda 3
+# GoldfishContext — Round 3
 
-Leer los archivos enumerados, además del target congelado, persona y estándar asignados a cada revisor. Usar rutas actuales como fuente de verdad.
+Read the listed files in addition to the frozen target, persona, and standard assigned to each reviewer. Use current paths as the source of truth.
 
-## Objetivo y contrato documentado
+## Objective and documented contract
 
 - `README.md`
 - `docs/ARQUITECTURA.md`
 - `docs/DEPENDENCIAS.md`
 - `docs/PLATAFORMAS-MOVILES.md`
 - `docs/audits/2026-11-30/criterios.md`
-- `docs/audits/2026-11-30/remediacion.md` (snapshot entregado por separado)
+- `docs/audits/2026-11-30/remediacion.md` (snapshot entregado by separado)
 
-## Implementación y regresión actuales
+## Current implementation and regression
 
 - `android/app/src/main/cpp/obs-flutter-engine.cpp`
 - `android/app/src/main/cpp/obs-flutter-studio-ops.cpp`
@@ -20,7 +20,7 @@ Leer los archivos enumerados, además del target congelado, persona y estándar 
 - `scripts/test-egm-device.ps1`
 - `scripts/build-apk.ps1`
 
-## Contrato Qt/libobs y RTMP
+## Qt/libobs and RTMP contract
 
 - `out/src/obs-studio/frontend/widgets/OBSBasic_SceneCollections.cpp`
 - `out/src/obs-studio/libobs/obs-scene.c`
@@ -30,7 +30,7 @@ Leer los archivos enumerados, además del target congelado, persona y estándar 
 - `out/src/obs-studio/plugins/obs-outputs/rtmp-stream.h`
 - `patches/obs-studio/0015-android-egm-ui-switch-drain.patch`
 
-## Evidencia e historial
+## Evidence and history
 
 - `docs/audits/2026-11-30/ronda-2/goldfish_review_report.md`
 - `docs/audits/2026-11-30/ronda-2/device-regression-fixed.json`

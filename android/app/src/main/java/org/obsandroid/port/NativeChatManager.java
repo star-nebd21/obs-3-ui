@@ -157,7 +157,7 @@ public final class NativeChatManager {
             if (inst.extractorWebView == null) {
                 Toast.makeText(act, inst.rawUrl.isEmpty()
                     ? "Pega primero una URL de chat en Propiedades"
-                    : "Conectado por WebSocket nativo (no requiere iniciar sesión)",
+                    : "Connected via native WebSocket (no sign-in required)",
                     Toast.LENGTH_SHORT).show();
                 return;
             }
@@ -252,7 +252,7 @@ public final class NativeChatManager {
         String channelKey = "";
         String channelName = "";
         String platform = "";
-        volatile String status = "Conectando…";
+        volatile String status = "Connecting…";
         long receivedMessages, lastMessageAtMs;
         volatile boolean multiMode;
 
@@ -479,7 +479,7 @@ public final class NativeChatManager {
             String twitchChannel = extractTwitchChannel(url);
             if (twitchChannel != null) {
                 Log.i(TAG, "Starting native Twitch WebSocket id=" + id + " channel=" + twitchChannel);
-                setStatus("Conectando a Twitch (#" + twitchChannel + ")...");
+                setStatus("Connecting to Twitch (#" + twitchChannel + ")...");
                 startTwitchWebSocket(twitchChannel, gen);
                 return;
             }
@@ -487,7 +487,7 @@ public final class NativeChatManager {
             String kickChannel = extractKickChannel(url);
             if (kickChannel != null) {
                 Log.i(TAG, "Starting native Kick WebSocket id=" + id + " channel=" + kickChannel);
-                setStatus("Conectando a Kick (" + kickChannel + ")...");
+                setStatus("Connecting to Kick (" + kickChannel + ")...");
                 startKickWebSocketOrFallback(kickChannel, gen);
                 return;
             }
@@ -496,7 +496,7 @@ public final class NativeChatManager {
             String host = "";
             try { host = Uri.parse(targetUrl).getHost(); } catch (Throwable ignored) {}
             Log.i(TAG, "Starting headless DOM chat extractor id=" + id + " host=" + host);
-            setStatus("Conectando al chat (" + (host != null && !host.isEmpty() ? host : "en vivo") + ")...");
+            setStatus("Connecting to chat (" + (host != null && !host.isEmpty() ? host : "live") + ")...");
             sMain.post(() -> startExtractorOnMain(targetUrl, gen));
         }
 
@@ -575,7 +575,7 @@ public final class NativeChatManager {
             for (ChatMessage message : messages) if (!message.isSystemStatus) { hasReal = true; break; }
             if (hasReal) { requestRender(); return; }
             StringBuilder label = new StringBuilder(channels.isEmpty()
-                ? "Multichat: agrega las URLs en Propiedades" : "Multichat · ");
+                ? "Multichat: add URLs in Properties" : "Multichat · ");
             for (ChatInstance channel : channels.values()) {
                 if (label.length() > 14) label.append(" · ");
                 label.append(platformLabel(channel.platform)).append(": ").append(channel.status);
@@ -597,7 +597,7 @@ public final class NativeChatManager {
                 sMain.post(() -> {
                     if (destroyed || activity.isFinishing()) return;
                     if (current.isEmpty()) {
-                        Toast.makeText(activity, "Agrega las URLs de los canales en Propiedades", Toast.LENGTH_LONG).show();
+                        Toast.makeText(activity, "Add channel URLs in Properties", Toast.LENGTH_LONG).show();
                         return;
                     }
                     new android.app.AlertDialog.Builder(activity).setTitle("Canales de Multichat")
@@ -606,20 +606,20 @@ public final class NativeChatManager {
                             if (channel.destroyed) return;
                             if (channel.extractorWebView != null) channel.openInteractDialog(activity);
                             else new android.app.AlertDialog.Builder(activity).setTitle(labels[index])
-                                .setPositiveButton("Reconectar canal", (d, w) -> sRender.post(() -> {
+                                .setPositiveButton("Reconnect channel", (d, w) -> sRender.post(() -> {
                                     if (!channel.destroyed) channel.restartTransport();
-                                })).setNegativeButton("Cerrar", null).show();
-                        }).setNegativeButton("Cerrar", null).show();
+                                })).setNegativeButton("Close", null).show();
+                        }).setNegativeButton("Close", null).show();
                 });
             });
         }
 
         // ---------- Demo Messages ----------
         private static final String[][] DEMO_ITEMS = {
-            {"MOD", "AlexGG", "#38BDF8", "¡Bienvenidos al directo! 🔥"},
+            {"MOD", "AlexGG", "#38BDF8", "Welcome to the stream! 🔥"},
             {"VIP", "LunaPlay", "#A855F7", "Motor nativo a 60 FPS sin recortes ✨"},
             {"", "Carlos_99", "#22C55E", "Pega tu link de Twitch, YouTube o Kick en Propiedades 🎮"},
-            {"SUB", "SofiStream", "#EC4899", "¡Todos los diseños se ven idénticos ahora! 👏"}
+            {"SUB", "SofiStream", "#EC4899", "All the layouts look identical now! 👏"}
         };
 
         void pushDemoMessage() {
@@ -646,7 +646,7 @@ public final class NativeChatManager {
                         ws.sendText("NICK justinfan" + anon);
                         ws.sendText("JOIN #" + channel);
                         backoffMs = 1500;
-                        setStatus("Conectando a Twitch (#" + channel + ")…");
+                        setStatus("Connecting to Twitch (#" + channel + ")…");
 
                         String frame;
                         while (!destroyed && transportGen == gen && (frame = ws.readTextFrame()) != null) {
@@ -658,7 +658,7 @@ public final class NativeChatManager {
                                     ChatMessage parsed = parseTwitchPrivMsg(line);
                                     if (parsed != null) pushMessage(parsed, gen);
                                 } else if (line.contains(" ROOMSTATE ") || line.contains(" 001 ")) {
-                                    setStatus("Conectado a Twitch (#" + channel + ") — esperando mensajes…");
+                                    setStatus("Connected to Twitch (#" + channel + ") — waiting for messages…");
                                 } else if (line.contains("Login authentication failed")) {
                                     setStatus("Abriendo chat web de Twitch…");
                                     sMain.post(() -> startExtractorOnMain("https://www.twitch.tv/popout/" + channel + "/chat?popout=", gen));
@@ -669,7 +669,7 @@ public final class NativeChatManager {
                     } catch (Throwable err) {
                         if (!destroyed && transportGen == gen) {
                             Log.w(TAG, "Twitch WS reconnecting (" + err.getClass().getSimpleName() + ")");
-                            setStatus("Reconectando a Twitch…");
+                            setStatus("Reconnecting to Twitch…");
                         }
                     } finally {
                         if (ws != null) ws.closeQuietly();
@@ -713,7 +713,7 @@ public final class NativeChatManager {
                 if (bang > pos + 1 && line.charAt(pos) == ':') {
                     author = line.substring(pos + 1, bang);
                 } else {
-                    author = "Usuario";
+                    author = "User";
                 }
             }
 
@@ -778,7 +778,7 @@ public final class NativeChatManager {
                         activeWs = ws;
                         protocol = "centrifugo";
                         ws.sendText(new JSONObject().put("id", 1).put("connect", new JSONObject().put("token", token)).toString());
-                        setStatus("Conectando a Kick (" + channel + ")…");
+                        setStatus("Connecting to Kick (" + channel + ")…");
                         String frame;
                         while (!destroyed && transportGen == gen && (frame = ws.readTextFrame()) != null) {
                             for (String packet : frame.split("\n")) {
@@ -792,7 +792,7 @@ public final class NativeChatManager {
                                         .put("channel", "chatrooms." + chatroomId + ".v2").put("flag", 1)).toString());
                                 } else if (response.optInt("id") == 2 && response.has("subscribe")) {
                                     backoffMs = 2000;
-                                    setStatus("Conectado a Kick (" + channel + ") — esperando mensajes…");
+                                    setStatus("Connected to Kick (" + channel + ") — waiting for messages…");
                                     Log.i(TAG, "Kick Centrifugo subscription confirmed id=" + id + " channel=" + channel);
                                     if (!historyLoaded) { historyLoaded = true; fetchKickHistory(gen); }
                                 }
@@ -807,7 +807,7 @@ public final class NativeChatManager {
                     } catch (Throwable error) {
                         if (!destroyed && transportGen == gen) {
                             Log.w(TAG, "Kick realtime reconnecting (" + error.getClass().getSimpleName() + ")");
-                            setStatus("Reconectando a Kick…");
+                            setStatus("Reconnecting to Kick…");
                         }
                     } finally {
                         if (ws != null) ws.closeQuietly();
@@ -898,7 +898,7 @@ public final class NativeChatManager {
                 String msgId = data.optString("id", "kick-" + SystemClock.uptimeMillis());
                 String content = data.optString("content", "");
                 JSONObject sender = data.optJSONObject("sender");
-                String author = sender != null ? sender.optString("username", "Usuario") : "Usuario";
+                String author = sender != null ? sender.optString("username", "User") : "User";
                 String colorStr = "";
                 String badge = "";
                 if (sender != null) {
@@ -944,7 +944,7 @@ public final class NativeChatManager {
             wv.finished = () -> {
                     if (destroyed || transportGen != myGen) return;
                     extractorMainFrameError = false;
-                    setStatus("Página cargada; esperando mensajes…");
+                    setStatus("Page loaded; waiting for messages…");
                     wv.startChat();
             };
             wv.failed = () -> retryExtractor(wv, url, myGen);
@@ -955,7 +955,7 @@ public final class NativeChatManager {
         void retryExtractor(FirefoxPage view, String url, int generation) {
             if (destroyed || transportGen != generation || extractorWebView != view) return;
             extractorMainFrameError = true;
-            setStatus("Reconectando al chat web…");
+            setStatus("Reconnecting to web chat…");
             if (extractorRetry != null) sMain.removeCallbacks(extractorRetry);
             long delay = Math.min(15000L, 1500L << Math.min(4, extractorRetries++));
             extractorRetry = () -> {
@@ -1000,20 +1000,20 @@ public final class NativeChatManager {
             bar.setBackgroundColor(Color.parseColor("#2A2E39"));
 
             TextView title = new TextView(act);
-            title.setText("Iniciar sesión / Verificar chat");
+            title.setText("Sign in / Verify chat");
             title.setTextColor(Color.WHITE);
             title.setTextSize(14f);
             bar.addView(title, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
 
             Button reloadBtn = new Button(act);
-            reloadBtn.setText("Recargar");
+            reloadBtn.setText("Reload");
             reloadBtn.setOnClickListener(v -> {
                 if (extractorWebView != null) extractorWebView.reload();
             });
             bar.addView(reloadBtn);
 
             Button closeBtn = new Button(act);
-            closeBtn.setText("Cerrar");
+            closeBtn.setText("Close");
             bar.addView(closeBtn);
             root.addView(bar, new LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));

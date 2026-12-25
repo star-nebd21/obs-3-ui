@@ -41,7 +41,7 @@ public final class PictureInPictureActivity extends Activity implements TextureV
         Intent toggleIntent = new Intent(ACTION_TOGGLE_MODE).setPackage(getPackageName());
         int flags = PendingIntent.FLAG_UPDATE_CURRENT | (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_IMMUTABLE : 0);
         PendingIntent pi = PendingIntent.getBroadcast(this, 701, toggleIntent, flags);
-        String title = pipMode == 1 ? "Ver Programa" : "Ver Cámara";
+        String title = pipMode == 1 ? "View Program" : "View Camera";
         Icon icon = Icon.createWithResource(this, android.R.drawable.ic_menu_camera);
         RemoteAction action = new RemoteAction(icon, title, title, pi);
         return new PictureInPictureParams.Builder()
@@ -89,7 +89,7 @@ public final class PictureInPictureActivity extends Activity implements TextureV
             entered = enterPictureInPictureMode(buildPipParams());
         } catch (RuntimeException unavailable) { entered = false; }
         android.util.Log.i("ObsPiP", "entered=" + entered + " mode=" + pipMode);
-        if (!entered) { Toast.makeText(this, "Android no permitió la ventana flotante", Toast.LENGTH_SHORT).show(); finish(); }
+        if (!entered) { Toast.makeText(this, "Android did not allow picture-in-picture", Toast.LENGTH_SHORT).show(); finish(); }
     }
     @Override public void onSurfaceTextureSizeChanged(SurfaceTexture texture, int width, int height) {
         Lease lease = visibleLease;

@@ -189,7 +189,7 @@ final class DeviceHardwareProfiler {
             } else if (!mfg.isEmpty() && !model.toLowerCase(Locale.ROOT).startsWith(mfg.toLowerCase(Locale.ROOT))) {
                 displayPhone = mfg + " " + model;
             } else {
-                displayPhone = !model.isEmpty() ? model : "Dispositivo Android ARM64";
+                displayPhone = !model.isEmpty() ? model : "Android ARM64 device";
             }
 
             out.put("manufacturer", mfg);
@@ -248,7 +248,7 @@ final class DeviceHardwareProfiler {
                 clusterCounts.put(ghz, clusterCounts.getOrDefault(ghz, 0) + 1);
             }
             StringBuilder clusterSummary = new StringBuilder();
-            clusterSummary.append(totalCores).append(" núcleos");
+            clusterSummary.append(totalCores).append(" cores");
             if (!clusterCounts.isEmpty()) {
                 clusterSummary.append(" (");
                 int idx = 0;
@@ -354,7 +354,7 @@ final class DeviceHardwareProfiler {
             out.put("charging", charging);
 
             // Active Network & Upstream Link Estimation
-            String netType = "Sin red";
+            String netType = "No network";
             int netUpKbps = 0;
             int netDownKbps = 0;
             boolean netMetered = false;
@@ -368,9 +368,9 @@ final class DeviceHardwareProfiler {
                             if (nc != null) {
                                 if (nc.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET)) netType = "Ethernet / USB";
                                 else if (nc.hasTransport(NetworkCapabilities.TRANSPORT_WIFI)) netType = "Wi-Fi";
-                                else if (nc.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) netType = "Datos móviles (5G/4G)";
+                                else if (nc.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR)) netType = "Mobile data (5G/4G)";
                                 else if (nc.hasTransport(NetworkCapabilities.TRANSPORT_VPN)) netType = "VPN";
-                                else netType = "Conectada";
+                                else netType = "Connected";
                                 netUpKbps = nc.getLinkUpstreamBandwidthKbps();
                                 netDownKbps = nc.getLinkDownstreamBandwidthKbps();
                                 netMetered = !nc.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED);
@@ -402,7 +402,7 @@ final class DeviceHardwareProfiler {
                 tierLabel = "Gama Media (720p30 Equilibrado)";
             } else {
                 tier = 1;
-                tierLabel = "Modo Ligero / Ahorro (540p/720p 30 FPS)";
+                tierLabel = "Lightweight / Power Saving Mode (540p/720p 30 FPS)";
             }
             out.put("tier", tier);
             out.put("tier_label", tierLabel);

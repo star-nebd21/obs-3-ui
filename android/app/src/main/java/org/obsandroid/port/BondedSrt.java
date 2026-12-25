@@ -24,7 +24,7 @@ final class BondedSrt implements AutoCloseable {
 
     BondedSrt(Context app, String host, int port) throws IOException {
         if (host == null || host.trim().isEmpty() || host.contains("/") || port < 1 || port > 65535)
-            throw new IOException("Receptor SRTLA inválido");
+            throw new IOException("Invalid SRTLA receiver");
         cm = app.getSystemService(ConnectivityManager.class);
         long h = 0L;
         try {
@@ -45,7 +45,7 @@ final class BondedSrt implements AutoCloseable {
             watch(1, NetworkCapabilities.TRANSPORT_CELLULAR, host, port);
         } catch (RuntimeException ex) {
             close();
-            throw new IOException("No se pudo solicitar la red", ex);
+            throw new IOException("Could not request network", ex);
         }
     }
 

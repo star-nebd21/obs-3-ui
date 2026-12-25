@@ -214,7 +214,7 @@ SRTSOCKET OpenSrtSocket(const SrtEndpoint &ep, bool sender, std::atomic<bool> &r
         return SRT_INVALID_SOCK;
     }
     if (!ApplyCommonSrtOptions(sock, ep, sender)) {
-        if (outErr) *outErr = "Configuracion AES invalida (contrasena de 10 a 79 bytes)";
+        if (outErr) *outErr = "Invalid AES configuration (passphrase must be 10 to 79 bytes)";
         srt_close(sock);
         return SRT_INVALID_SOCK;
     }
@@ -302,7 +302,7 @@ SRTSOCKET OpenSrtSocket(const SrtEndpoint &ep, bool sender, std::atomic<bool> &r
         }
     }
     if (!connected) {
-        if (outErr) *outErr = "No se pudo establecer la conexion SRT";
+        if (outErr) *outErr = "Could not establish the SRT connection";
         freeaddrinfo(res);
         srt_close(sock);
         return SRT_INVALID_SOCK;
@@ -317,7 +317,7 @@ SRTSOCKET OpenSrtSocket(const SrtEndpoint &ep, bool sender, std::atomic<bool> &r
     return sock;
 }
 
-// ==================== 1. FUENTE SRT (OBS INPUT SOURCE) ====================
+// ==================== 1. SRT SOURCE (OBS INPUT SOURCE) ====================
 
 struct SrtSourceInstance {
     obs_source_t *source{};
@@ -606,7 +606,7 @@ void StopSrtSourceWorker(SrtSourceInstance *inst)
     if (inst->worker.joinable()) inst->worker.join();
 }
 
-const char *srt_src_get_name(void *) { return "Fuente SRT (Wi-Fi / Datos moviles)"; }
+const char *srt_src_get_name(void *) { return "SRT Source (Wi-Fi / Mobile Data)"; }
 
 void srt_src_get_defaults(obs_data_t *s)
 {
@@ -625,18 +625,18 @@ obs_properties_t *srt_src_get_properties(void *)
     obs_properties_t *p = obs_properties_create();
     obs_properties_add_text(p, "info",
         "Recibe video y audio SRT por Wi-Fi o datos moviles (4G/5G).\n"
-        "- Caller: conecta a un servidor/OBS/vMix/MediaMTX remoto.\n"
-        "- Listener: recibe conexion entrante en el puerto local de este telefono.",
+        "- Caller: connect to a remote server/OBS/vMix/MediaMTX.\n"
+        "- Listener: receive an incoming connection on this phone's local port.",
         OBS_TEXT_INFO);
-    obs_property_t *mode = obs_properties_add_list(p, "srt_mode", "Modo SRT", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-    obs_property_list_add_string(mode, "Caller (Conectar a URL / IP remota)", "caller");
-    obs_property_list_add_string(mode, "Listener (Esperar conexion en este telefono)", "listener");
+    obs_property_t *mode = obs_properties_add_list(p, "srt_mode", "SRT mode", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+    obs_property_list_add_string(mode, "Caller (Connect to remote URL / IP)", "caller");
+    obs_property_list_add_string(mode, "Listener (Wait for connection on this phone)", "listener");
     obs_properties_add_text(p, "srt_url", "URL o IP remota (ej: srt://IP:9999 o 192.168.1.10)", OBS_TEXT_DEFAULT);
-    obs_properties_add_int(p, "srt_port", "Puerto SRT", 1024, 65535, 1);
+    obs_properties_add_int(p, "srt_port", "SRT port", 1024, 65535, 1);
     obs_properties_add_int(p, "srt_latency_ms", "Latencia SRT (ms, 200 Wi-Fi / 400 datos)", 20, 4000, 10);
     obs_properties_add_text(p, "srt_streamid", "Stream ID (opcional)", OBS_TEXT_DEFAULT);
     obs_properties_add_text(p, "srt_passphrase", "Contrasena AES (opcional, 10+ chars)", OBS_TEXT_PASSWORD);
-    obs_properties_add_bool(p, "enable_audio", "Activar audio de la fuente SRT");
+    obs_properties_add_bool(p, "enable_audio", "Enable audio from SRT source");
     obs_properties_add_bool(p, "reconnect", "Reconexion automatica (Wi-Fi / 4G)");
     return p;
 }
@@ -680,7 +680,7 @@ void srt_src_destroy(void *data)
     delete inst;
 }
 
-// ==================== 2. SALIDA SRT (OBS ENCODED OUTPUT FOR TOOLS) ====================
+// ==================== 2. SRT OUTPUT (OBS ENCODED OUTPUT FOR TOOLS) ====================
 
 struct EncodedPkt {
     std::vector<uint8_t> data;
@@ -717,7 +717,7 @@ struct SrtOutputInstance {
 
     // Telemetry
     std::mutex st_mutex;
-    std::string state{"Detenido"};
+    std::string state{"Stopped"};
     std::string detail;
     double kbps{0.0};
     double rtt_ms{0.0};
@@ -766,9 +766,9 @@ void SrtOutputSenderLoop(SrtOutputInstance *o)
 {
     MobileReconnect retry;
     while (o->running.load()) {
-        UpdateOutStatus(o, o->ep.mode == "listener" ? "Esperando conexion..." : "Conectando...",
+        UpdateOutStatus(o, o->ep.mode == "listener" ? "Waiting for connection..." : "Connecting...",
                         o->ep.mode == "listener"
-                            ? ("Puerto " + std::to_string(o->ep.port))
+                            ? ("Port " + std::to_string(o->ep.port))
                             : (o->ep.host + ":" + std::to_string(o->ep.port)));
 
         std::string peer, err;
@@ -923,10 +923,10 @@ void SrtOutputSenderLoop(SrtOutputInstance *o)
         if (!o->running.load()) break;
         retry.wait(o);
     }
-    UpdateOutStatus(o, "Detenido", "");
+    UpdateOutStatus(o, "Stopped", "");
 }
 
-// Singleton active SRT Tools output managed from Herramientas -> Salida SRT
+// Singleton active SRT Tools output managed from Tools -> SRT Output
 std::mutex g_srt_tool_mutex;
 obs_output_t *g_srt_tool_out = nullptr;
 obs_encoder_t *g_srt_tool_venc = nullptr;
@@ -1223,7 +1223,7 @@ extern "C" __attribute__((visibility("default"))) bool obs_android_srt_output_st
     if (!out_buf || out_cap < 32) return false;
     std::lock_guard<std::mutex> lock(g_srt_tool_mutex);
     bool active = (g_srt_tool_out && obs_output_active(g_srt_tool_out));
-    std::string state = "Detenido";
+    std::string state = "Stopped";
     std::string detail;
     double kbps = 0.0, rtt = 0.0;
     int64_t lost = 0, retrans = 0;

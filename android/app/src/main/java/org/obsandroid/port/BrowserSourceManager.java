@@ -381,11 +381,11 @@ public final class BrowserSourceManager {
                 if (activity == null || activity.isFinishing()) return;
                 if (requestedDisplayHz > 0) {
                     useDefaultRefresh = true;
-                    warnCapture("Sin imágenes, reintentando con la frecuencia del sistema");
+                    warnCapture("No frames; retrying at the system rate");
                 } else {
                     hardwareRejected = true;
                     drawDrivenCopy = true;
-                    warnCapture("Sin imágenes GPU, reintentando con PixelCopy");
+                    warnCapture("No GPU frames; retrying with PixelCopy");
                 }
                 releasePresentation();
                 ensurePresentation(activity);
@@ -437,7 +437,7 @@ public final class BrowserSourceManager {
                 Activity activity = ObsHost.getActiveActivity();
                 if (activity == null || activity.isFinishing()) return;
                 hardwareRejected = true;
-                warnCapture("GPU rechazó la imagen, se usará PixelCopy");
+                warnCapture("GPU rejected the frame; using PixelCopy");
                 ensurePresentation(activity);
                 markFrameChanged();
             });
@@ -528,14 +528,14 @@ public final class BrowserSourceManager {
                 if (virtualDisplay == null)
                     virtualDisplay = manager.createVirtualDisplay(name, surfW, surfH,
                             displayDpi, owner.getSurface(), flags);
-                if (virtualDisplay == null) throw new IllegalStateException("VirtualDisplay no disponible");
+                if (virtualDisplay == null) throw new IllegalStateException("VirtualDisplay is unavailable");
                 requestedDisplayHz = displayRequest;
                 displayHz = virtualDisplay.getDisplay().getRefreshRate();
                 presentation = new Presentation(activity, virtualDisplay.getDisplay(),
                     android.R.style.Theme_Translucent_NoTitleBar);
                 presentation.setCancelable(false);
                 Window window = presentation.getWindow();
-                if (window == null) throw new IllegalStateException("Ventana de navegador no disponible");
+                if (window == null) throw new IllegalStateException("Browser window is unavailable");
                 window.setBackgroundDrawable(new ColorDrawable((actualZc && !transparent) ? Color.BLACK : Color.TRANSPARENT));
                 window.setFormat((actualZc && !transparent) ? PixelFormat.RGBA_8888 : PixelFormat.TRANSLUCENT);
                 window.addFlags(WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED |
@@ -556,7 +556,7 @@ public final class BrowserSourceManager {
                 if (!actualZc) frameGate.changed();
             } catch (RuntimeException failure) {
                 releasePresentation();
-                warnCapture("No se pudo preparar la captura GPU: " + failure.getClass().getSimpleName());
+                warnCapture("Could not prepare GPU capture: " + failure.getClass().getSimpleName());
             }
         }
 
@@ -974,7 +974,7 @@ public final class BrowserSourceManager {
 
             Button backBtn = new Button(activity);
             backBtn.setText("←");
-            backBtn.setContentDescription("Atrás");
+            backBtn.setContentDescription("Back");
             backBtn.setOnClickListener(v -> {
                 if (inst.webView != null && inst.webView.canGoBack()) inst.webView.goBack();
             });
@@ -988,7 +988,7 @@ public final class BrowserSourceManager {
             topBar.addView(reloadBtn);
 
             Button closeBtn = new Button(activity);
-            closeBtn.setText("Cerrar");
+            closeBtn.setText("Close");
             topBar.addView(closeBtn);
 
             root.addView(topBar, new LinearLayout.LayoutParams(

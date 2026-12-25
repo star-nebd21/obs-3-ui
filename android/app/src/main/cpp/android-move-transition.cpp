@@ -492,7 +492,7 @@ void move_render_callback(void *data, gs_texture_t *a, gs_texture_t *b, float t,
 			float dx = ib.center_x - ia.center_x;
 			float dy = ib.center_y - ia.center_y;
 			float arc = 4.0f * e * (1.0f - e) * tr->arc_amount * 0.35f;
-			// Perpendicular offset for smooth Bézier curve motion
+			// Perpendicular offset for smooth Bezier curve motion
 			op.center_x = ia.center_x + dx * e - dy * arc;
 			op.center_y = ia.center_y + dy * e + dx * arc;
 
@@ -592,32 +592,32 @@ obs_properties_t *move_get_properties(void *)
 {
 	obs_properties_t *props = obs_properties_create();
 	obs_properties_add_text(props, "move_help",
-		"Usa Agregar existente para compartir una fuente entre escenas. Cambia su posición o tamaño "
-		"en la segunda escena para animarla. Prueba con 700–1000 ms y el botón Vista previa de transición.",
+		"Use Add Existing to share a source between scenes. Change its position or size "
+		"in the second scene to animate it. Try 700–1000 ms and the transition preview button.",
 		OBS_TEXT_INFO);
 
 	obs_property_t *easing = obs_properties_add_list(
-		props, "easing", "Curva de movimiento", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-	obs_property_list_add_int(easing, "Suave (Ease In-Out)", 0);
-	obs_property_list_add_int(easing, "Desacelerar al llegar (Ease Out)", 1);
-	obs_property_list_add_int(easing, "Rebote suave (Back Out)", 2);
-	obs_property_list_add_int(easing, "Cinemático (Quint In-Out)", 3);
-	obs_property_list_add_int(easing, "Lineal", 4);
+		props, "easing", "Motion curve", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+	obs_property_list_add_int(easing, "Smooth (Ease In-Out)", 0);
+	obs_property_list_add_int(easing, "Slow down on arrival (Ease Out)", 1);
+	obs_property_list_add_int(easing, "Soft bounce (Back Out)", 2);
+	obs_property_list_add_int(easing, "Cinematic (Quint In-Out)", 3);
+	obs_property_list_add_int(easing, "Linear", 4);
 
-	obs_properties_add_bool(props, "match_by_name", "Emparejar fuentes con el mismo nombre");
+	obs_properties_add_bool(props, "match_by_name", "Match sources with the same name");
 
 	obs_property_t *unmatched = obs_properties_add_list(
-		props, "unmatched_style", "Fuentes que entran o salen", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-	obs_property_list_add_int(unmatched, "Fundido suave (Fade)", 0);
-	obs_property_list_add_int(unmatched, "Zoom + Fundido", 1);
-	obs_property_list_add_int(unmatched, "Deslizar vertical + Fundido", 2);
-	obs_property_list_add_int(unmatched, "Deslizar lateral + Fundido", 3);
+		props, "unmatched_style", "Sources entering or leaving", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+	obs_property_list_add_int(unmatched, "Soft fade", 0);
+	obs_property_list_add_int(unmatched, "Zoom + Fade", 1);
+	obs_property_list_add_int(unmatched, "Vertical slide + Fade", 2);
+	obs_property_list_add_int(unmatched, "Side slide + Fade", 3);
 
-	obs_properties_add_int_slider(props, "arc_path", "Curvatura de trayectoria (%)", -100, 100, 5);
-	obs_properties_add_bool(props, "nested_items", "Animar fuentes dentro de grupos y escenas anidadas");
+	obs_properties_add_int_slider(props, "arc_path", "Path curvature (%)", -100, 100, 5);
+	obs_properties_add_bool(props, "nested_items", "Animate sources inside groups and nested scenes");
 	obs_properties_add_text(props, "nested_help",
-		"Los contenedores con recorte o filtros se conservan completos. Con filtros de escena, mezclas "
-		"especiales o lienzos diferentes se usa un fundido para respetar la composición.", OBS_TEXT_INFO);
+		"Containers with cropping or filters are preserved intact. With scene filters, blends "
+		"special or different canvases, a fade is used to preserve the composition.", OBS_TEXT_INFO);
 	return props;
 }
 

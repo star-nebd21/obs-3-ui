@@ -84,10 +84,10 @@ final class CodecSelector {
                 } catch (IllegalArgumentException ignored) { }
             }
             out.put("error", wantHardware
-                ? "No hay codificador hardware Surface compatible con la resolución, FPS, bitrate y modo seleccionados"
-                : "No hay codificador software CPU compatible con la resolución, FPS y bitrate seleccionados");
+                ? "No Surface hardware encoder supports the selected resolution, FPS, bitrate, and mode"
+                : "No CPU software encoder supports the selected resolution, FPS, and bitrate");
         } catch (Exception e) {
-            try { out.put("error", "No se pudieron consultar las capacidades del codificador"); } catch (Exception ignored) { }
+            try { out.put("error", "Could not query encoder capabilities"); } catch (Exception ignored) { }
         }
         return out.toString();
     }
@@ -98,7 +98,7 @@ final class CodecSelector {
 
     static JSONObject settings(String server, String key, int bitrate, int keyint, int audioBitrate) throws Exception {
         if (audioBitrate < 128 || audioBitrate > 320 || audioBitrate % 32 != 0)
-            throw new IllegalArgumentException("El bitrate AAC debe estar entre 128 y 320 kbps, en pasos de 32");
+            throw new IllegalArgumentException("AAC bitrate must be between 128 and 320 kbps, in increments of 32");
         JSONObject result = new JSONObject();
         MediaCodecInfo[] codecs = getRegularCodecs();
         for (MediaCodecInfo codec : codecs) {
@@ -121,7 +121,7 @@ final class CodecSelector {
                 result.put("color_format", color); result.put("bitrate_mode", mode); break;
             } catch (IllegalArgumentException ignored) { }
         }
-        if (!result.has("codec_name")) throw new IllegalStateException("No hay codificador H.264 hardware compatible con 720p30 y buffers YUV");
+        if (!result.has("codec_name")) throw new IllegalStateException("No H.264 hardware encoder supports 720p30 with YUV buffers");
         MediaFormat audio = MediaFormat.createAudioFormat("audio/mp4a-latm", 48000, 2);
         audio.setInteger(MediaFormat.KEY_AAC_PROFILE, 2); audio.setInteger(MediaFormat.KEY_BIT_RATE, audioBitrate * 1000);
         // Prefer hardware AAC. Most phones expose AAC as an efficient system software codec.
@@ -134,7 +134,7 @@ final class CodecSelector {
                 }
             } catch (IllegalArgumentException ignored) { }
         }
-        if (aac == null) throw new IllegalStateException("El dispositivo no ofrece AAC LC estéreo 48 kHz a " + audioBitrate + " kbps; prueba una tasa menor");
+        if (aac == null) throw new IllegalStateException("The device does not support AAC LC stereo 48 kHz at " + audioBitrate + " kbps; try a lower bitrate");
         result.put("audio_codec", aac); result.put("audio_hardware", hardware);
         result.put("audio_bitrate", audioBitrate);
         result.put("server", server); result.put("key", key); result.put("bitrate", bitrate); result.put("keyint_sec", keyint);

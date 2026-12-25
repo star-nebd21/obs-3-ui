@@ -541,7 +541,7 @@ void start_worker(NdiSourceInstance *inst)
     inst->worker = std::thread(worker_loop, inst);
 }
 
-const char *ndi_get_name(void *) { return "Fuente NDI™"; }
+const char *ndi_get_name(void *) { return "NDI™ Source"; }
 
 void ndi_get_defaults(obs_data_t *settings)
 {
@@ -582,36 +582,36 @@ obs_properties_t *ndi_get_properties(void *)
         std::lock_guard<std::mutex> lock(g_ndi_mutex);
         load_ndi_runtime_locked();
         if (g_rt.initialized) {
-            status_msg = "Runtime NDI activo (" + g_rt.version + ") — listo para recibir " +
-                         std::string(g_rt.send_create ? "y emitir " : "") + "video y audio NDI en red.";
+            status_msg = "NDI runtime active (" + g_rt.version + ") — ready to receive " +
+                         std::string(g_rt.send_create ? "and send " : "") + "NDI video and audio over the network.";
         } else {
-            status_msg = "Runtime libndi.so (ARM64) no instalado. El descubrimiento mDNS (_ndi._tcp) ya funciona; "
-                         "para recibir video/audio NDI descarga 'NDI SDK for Android' desde ndi.video y pulsa 'Instalar libndi.so (ARM64)...' "
-                         "(o copia libndi.so en Android/media/org.obsandroid.port/ndi/).";
+            status_msg = "libndi.so runtime (ARM64) is not installed. mDNS discovery (_ndi._tcp) is already working; "
+                         "to receive NDI video/audio, download 'NDI SDK for Android' from ndi.video and click 'Install libndi.so (ARM64)...' "
+                         "(or copy libndi.so to Android/media/org.obsandroid.port/ndi/).";
         }
     }
     obs_properties_add_text(props, "ndi_status", status_msg.c_str(), OBS_TEXT_INFO);
 
     obs_property_t *src_list = obs_properties_add_list(
-        props, "ndi_source_name", "Nombre de fuente NDI", OBS_COMBO_TYPE_EDITABLE, OBS_COMBO_FORMAT_STRING);
+        props, "ndi_source_name", "NDI source name", OBS_COMBO_TYPE_EDITABLE, OBS_COMBO_FORMAT_STRING);
     populate_ndi_list(src_list, false);
 
-    obs_properties_add_button(props, "ndi_refresh", "Buscar fuentes NDI en red", on_ndi_refresh_clicked);
+    obs_properties_add_button(props, "ndi_refresh", "Search for NDI sources on network", on_ndi_refresh_clicked);
 
     obs_property_t *bw = obs_properties_add_list(
-        props, "ndi_bw_mode", "Ancho de banda", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(bw, "Alta calidad (Máximo)", 0);
-    obs_property_list_add_int(bw, "Baja calidad (Proxy / Wi-Fi)", 1);
-    obs_property_list_add_int(bw, "Solo audio", 2);
+        props, "ndi_bw_mode", "Bandwidth", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(bw, "High quality (Maximum)", 0);
+    obs_property_list_add_int(bw, "Low quality (Proxy / Wi-Fi)", 1);
+    obs_property_list_add_int(bw, "Audio only", 2);
 
     obs_property_t *sync = obs_properties_add_list(
-        props, "ndi_sync", "Sincronización", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(sync, "Interna (reloj local)", 0);
-    obs_property_list_add_int(sync, "Red (marca de tiempo NDI)", 1);
+        props, "ndi_sync", "Synchronization", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(sync, "Internal (local clock)", 0);
+    obs_property_list_add_int(sync, "Network (NDI timestamp)", 1);
 
-    obs_properties_add_bool(props, "ndi_audio", "Recibir audio NDI");
+    obs_properties_add_bool(props, "ndi_audio", "Receive NDI audio");
     obs_properties_add_button(
-        props, "ndi_install_lib", "Instalar librería libndi.so (ARM64)...", on_ndi_install_lib_clicked);
+        props, "ndi_install_lib", "Install libndi.so library (ARM64)...", on_ndi_install_lib_clicked);
 
     return props;
 }
@@ -668,7 +668,7 @@ void ndi_destroy(void *data)
 } // namespace
 
 namespace {
-const char *ndi_output_name(void *) { return "Salida NDI™"; }
+const char *ndi_output_name(void *) { return "NDI™ Output"; }
 void *ndi_output_create(obs_data_t *settings, obs_output_t *output)
 {
     auto *inst = new NdiOutputInstance{};

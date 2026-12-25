@@ -29,7 +29,7 @@ class CropBridge extends ObsBridge {
 
 const source = ObsSourceItem(
   id: 7,
-  name: 'Cámara',
+  name: 'Camera',
   visible: true,
   srcW: 1920,
   srcH: 1080,
@@ -66,16 +66,16 @@ Future<void> open(
               bridge: bridge,
               palette: kObsThemes.first,
               source: item,
-              scene: 'Vista previa',
+              scene: 'Preview',
               onUpdated: () async {},
             ),
-            child: const Text('Abrir'),
+            child: const Text('Open'),
           ),
         ),
       ),
     ),
   );
-  await tester.tap(find.text('Abrir'));
+  await tester.tap(find.text('Open'));
   await tester.pumpAndSettle();
 }
 
@@ -85,18 +85,18 @@ void main() {
     (tester) async {
       final bridge = CropBridge();
       await open(tester, bridge);
-      expect(find.text('Izquierda: 1200 px'), findsOneWidget);
+      expect(find.text('Left: 1200 px'), findsOneWidget);
       expect(tester.widget<Slider>(find.byType(Slider).first).max, 1719);
       await tester.tap(find.byType(DropdownButtonFormField<int>));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Derecha').last);
+      await tester.tap(find.text('Right').last);
       await tester.pumpAndSettle();
       expect(tester.widget<Slider>(find.byType(Slider).first).max, 719);
-      await tester.tap(find.text('Listo'));
+      await tester.tap(find.text('Done'));
       await tester.pumpAndSettle();
       expect(bridge.calls.last['cropLeft'], 1200);
       expect(bridge.calls.last['cropRight'], 200);
-      expect(bridge.calls.last['scene'], 'Vista previa');
+      expect(bridge.calls.last['scene'], 'Preview');
       expect(bridge.calls.last['save'], true);
     },
   );
@@ -104,12 +104,12 @@ void main() {
   testWidgets('touch buttons adjust one or ten pixels', (tester) async {
     final bridge = CropBridge();
     await open(tester, bridge);
-    await tester.tap(find.byTooltip('Aumentar Izquierda'));
+    await tester.tap(find.byTooltip('Increase Left'));
     await tester.pump();
     expect(bridge.calls.last['cropLeft'], 1201);
-    await tester.tap(find.text('Paso: 1 px'));
+    await tester.tap(find.text('Step: 1 px'));
     await tester.pump();
-    await tester.tap(find.byTooltip('Aumentar Izquierda'));
+    await tester.tap(find.byTooltip('Increase Left'));
     await tester.pump();
     expect(bridge.calls.last['cropLeft'], 1211);
     expect(bridge.calls.last.containsKey('posX'), false);
@@ -136,7 +136,7 @@ void main() {
     expect(bridge.maxActive, 1);
     expect(bridge.calls.last['cropLeft'], 1400);
     expect(bridge.calls.last['save'], true);
-    expect(find.text('Recortar · Cámara'), findsNothing);
+    expect(find.text('Crop · Camera'), findsNothing);
   });
 
   testWidgets('remove crop keeps rotation; revert restores opening values', (
@@ -144,12 +144,12 @@ void main() {
   ) async {
     final bridge = CropBridge();
     await open(tester, bridge);
-    await tester.tap(find.text('Quitar recorte'));
+    await tester.tap(find.text('Remove crop'));
     await tester.pump();
     expect(bridge.calls.last['cropLeft'], 0);
     expect(bridge.calls.last['cropBottom'], 0);
     expect(bridge.calls.last.containsKey('rot'), false);
-    await tester.tap(find.text('Volver al inicial'));
+    await tester.tap(find.text('Restore initial values'));
     await tester.pump();
     expect(bridge.calls.last['cropLeft'], 1200);
     expect(bridge.calls.last['cropBottom'], 30);
@@ -164,7 +164,7 @@ void main() {
       bridge,
       item: const ObsSourceItem(
         id: 1,
-        name: 'Bloqueada',
+        name: 'Locked',
         visible: true,
         locked: true,
         srcW: 100,
@@ -172,7 +172,7 @@ void main() {
       ),
     );
     expect(find.byType(Slider), findsNothing);
-    await tester.tap(find.text('Listo'));
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(bridge.calls, isEmpty);
     await open(
@@ -181,7 +181,7 @@ void main() {
       item: const ObsSourceItem(id: 2, name: 'Audio', visible: true),
     );
     expect(find.byType(Slider), findsNothing);
-    await tester.tap(find.text('Listo'));
+    await tester.tap(find.text('Done'));
     await tester.pumpAndSettle();
     expect(bridge.calls, isEmpty);
   });
@@ -195,19 +195,22 @@ void main() {
         addTearDown(tester.view.resetDevicePixelRatio);
         await open(tester, CropBridge(), textScale: scale);
         expect(tester.takeException(), isNull);
-        expect(find.text('Listo').hitTestable(), findsOneWidget);
+        expect(find.text('Done').hitTestable(), findsOneWidget);
         final preview = tester.getRect(find.byKey(const Key('cropPreview')));
         final controls = tester.getRect(find.byKey(const Key('cropControls')));
         expect(preview.width, greaterThan(0));
         expect(preview.height, greaterThan(0));
         expect(preview.overlaps(controls), false);
-        expect(find.text('Quitar recorte').hitTestable(), findsOneWidget);
-        expect(find.text('Paso: 1 px').hitTestable(), findsOneWidget);
+        expect(find.text('Remove crop').hitTestable(), findsOneWidget);
+        expect(find.text('Step: 1 px').hitTestable(), findsOneWidget);
         expect(
-          find.byTooltip('Aumentar Izquierda').hitTestable(),
+          find.byTooltip('Increase Left').hitTestable(),
           findsOneWidget,
         );
-        expect(find.text('Volver al inicial').hitTestable(), findsOneWidget);
+        expect(
+          find.text('Restore initial values').hitTestable(),
+          findsOneWidget,
+        );
       });
     }
   }

@@ -80,7 +80,7 @@ public final class FloatingChatOverlay {
                 openConfig(act);
             } else {
                 sMain.post(() -> Toast.makeText(ctx.getApplicationContext(),
-                    "Configura primero la URL del Chat Flotante en OBS", Toast.LENGTH_LONG).show());
+                    "First configure the Floating Chat URL in OBS", Toast.LENGTH_LONG).show());
             }
             return;
         }
@@ -99,18 +99,18 @@ public final class FloatingChatOverlay {
             return true;
         }
         new AlertDialog.Builder(act)
-            .setTitle("Permiso de ventana flotante")
-            .setMessage("Para mostrar el Chat Flotante sobre tu juego, activa 'Mostrar sobre otras apps' para OBS Android.")
-            .setPositiveButton("Abrir ajustes", (d, w) -> {
+            .setTitle("Floating window permission")
+            .setMessage("To show Floating Chat over your game, enable 'Display over other apps' for OBS Android.")
+            .setPositiveButton("Open settings", (d, w) -> {
                 try {
                     Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                         Uri.parse("package:" + act.getPackageName()));
                     act.startActivity(i);
                 } catch (Throwable t) {
-                    Toast.makeText(act, "Activa 'Mostrar sobre otras apps' en Ajustes", Toast.LENGTH_LONG).show();
+                    Toast.makeText(act, "Enable 'Display over other apps' in Settings", Toast.LENGTH_LONG).show();
                 }
             })
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton("Cancel", null)
             .show();
         return false;
     }
@@ -143,7 +143,7 @@ public final class FloatingChatOverlay {
         layout.addView(urlInput);
 
         TextView alphaLabel = new TextView(act);
-        alphaLabel.setText("Opacidad del fondo: " + savedAlpha + "% (texto 100% nítido)");
+        alphaLabel.setText("Background opacity: " + savedAlpha + "% (text remains 100% sharp)");
         alphaLabel.setPadding(0, Math.round(10 * d), 0, Math.round(4 * d));
         layout.addView(alphaLabel);
 
@@ -152,7 +152,7 @@ public final class FloatingChatOverlay {
         alphaBar.setProgress(Math.max(0, Math.min(100, savedAlpha)));
         alphaBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
-                alphaLabel.setText("Opacidad del fondo: " + p + "% (texto 100% nítido)");
+                alphaLabel.setText("Background opacity: " + p + "% (text remains 100% sharp)");
             }
             @Override public void onStartTrackingTouch(SeekBar sb) {}
             @Override public void onStopTrackingTouch(SeekBar sb) {}
@@ -160,13 +160,13 @@ public final class FloatingChatOverlay {
         layout.addView(alphaBar);
 
         TextView sizeLabel = new TextView(act);
-        sizeLabel.setText("Tamaño del panel");
+        sizeLabel.setText("Panel size");
         sizeLabel.setPadding(0, Math.round(10 * d), 0, Math.round(4 * d));
         layout.addView(sizeLabel);
 
         RadioGroup sizeGroup = new RadioGroup(act);
         sizeGroup.setOrientation(RadioGroup.HORIZONTAL);
-        String[] sizeNames = {"Pequeño", "Mediano", "Grande"};
+        String[] sizeNames = {"Small", "Medium", "Large"};
         for (int i = 0; i < 3; i++) {
             RadioButton rb = new RadioButton(act);
             rb.setId(100 + i);
@@ -177,7 +177,7 @@ public final class FloatingChatOverlay {
         layout.addView(sizeGroup);
 
         TextView fontLabel = new TextView(act);
-        fontLabel.setText("Tamaño del texto: " + savedFontPx + " px");
+        fontLabel.setText("Text size: " + savedFontPx + " px");
         fontLabel.setPadding(0, Math.round(10 * d), 0, Math.round(4 * d));
         layout.addView(fontLabel);
 
@@ -186,7 +186,7 @@ public final class FloatingChatOverlay {
         fontBar.setProgress(Math.max(0, Math.min(40, savedFontPx - 8)));
         fontBar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
             @Override public void onProgressChanged(SeekBar sb, int p, boolean fromUser) {
-                fontLabel.setText("Tamaño del texto: " + (p + 8) + " px");
+                fontLabel.setText("Text size: " + (p + 8) + " px");
             }
             @Override public void onStartTrackingTouch(SeekBar sb) {}
             @Override public void onStopTrackingTouch(SeekBar sb) {}
@@ -194,24 +194,24 @@ public final class FloatingChatOverlay {
         layout.addView(fontBar);
 
         CheckBox secureCb = new CheckBox(act);
-        secureCb.setText("Usar FLAG_SECURE (en pantalla completa deja cuadro negro)");
+        secureCb.setText("Use FLAG_SECURE (shows a black box in full screen)");
         secureCb.setChecked(savedSecure);
         layout.addView(secureCb);
 
         TextView tip = new TextView(act);
-        tip.setText("Para que el chat NO salga en el directo NI deje cuadro negro: deja FLAG_SECURE desactivado y elige \"Una sola app\" (tu juego) al iniciar la captura de pantalla en Android 14+.");
+        tip.setText("To keep chat off the stream and avoid a black box: leave FLAG_SECURE disabled and choose \"A single app\" (your game) when starting screen capture on Android 14+.");
         tip.setTextSize(12f);
         tip.setAlpha(0.8f);
         tip.setPadding(0, Math.round(8 * d), 0, 0);
         layout.addView(tip);
 
         AlertDialog.Builder b = new AlertDialog.Builder(act)
-            .setTitle("Chat Flotante (Modo Gaming)")
+            .setTitle("Floating Chat (Gaming Mode)")
             .setView(layout)
-            .setPositiveButton(sShowing ? "Actualizar" : "Mostrar Chat", (dlg, which) -> {
+            .setPositiveButton(            sShowing ? "Refresh" : "Show Chat", (dlg, which) -> {
                 String url = urlInput.getText() != null ? urlInput.getText().toString().trim() : "";
                 if (url.isEmpty()) {
-                    Toast.makeText(act, "Ingresa una URL de chat", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(act, "Enter a chat URL", Toast.LENGTH_SHORT).show();
                     return;
                 }
                 if (!url.startsWith("http://") && !url.startsWith("https://")) {
@@ -231,10 +231,10 @@ public final class FloatingChatOverlay {
                 if (!ensureOverlayPermission(act)) return;
                 show(act.getApplicationContext(), url, alpha, sz, fontPx, sec);
             })
-            .setNegativeButton("Cancelar", null);
+            .setNegativeButton("Cancel", null);
 
         if (sShowing) {
-            b.setNeutralButton("Ocultar", (dlg, which) -> hide());
+            b.setNeutralButton("Hide", (dlg, which) -> hide());
         }
         b.show();
     }
@@ -246,7 +246,7 @@ public final class FloatingChatOverlay {
         sCurrentFontPx = Math.max(8, Math.min(48, fontPx));
         sMain.post(() -> {
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M && !Settings.canDrawOverlays(sAppCtx)) {
-                Toast.makeText(sAppCtx, "Falta permiso de ventana flotante", Toast.LENGTH_SHORT).show();
+                Toast.makeText(sAppCtx, "Floating window permission is required", Toast.LENGTH_SHORT).show();
                 return;
             }
             hideOnMain();
@@ -301,7 +301,7 @@ public final class FloatingChatOverlay {
             sHeader.setBackgroundColor(Color.argb(Math.max(150, bgAlphaByte), 30, 41, 59));
 
             TextView title = new TextView(sAppCtx);
-            title.setText(secure ? "Chat (Privado)" : "Chat Flotante");
+            title.setText(secure ? "Chat (Private)" : "Floating Chat");
             title.setTextColor(Color.WHITE);
             title.setTextSize(12f);
             LinearLayout.LayoutParams titleLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -419,7 +419,7 @@ public final class FloatingChatOverlay {
             if (sHeader != null) sHeader.setVisibility(View.GONE);
             try { sWm.updateViewLayout(sRoot, sParams); } catch (Throwable ignored) {}
             showUnlockHandle();
-            Toast.makeText(sAppCtx, "Modo Juego activo: los toques pasan al juego. Toca 🔓 para mover/cerrar.", Toast.LENGTH_SHORT).show();
+            Toast.makeText(sAppCtx, "Game mode is active: taps go through to the game. Tap 🔓 to move/close.", Toast.LENGTH_SHORT).show();
         } else {
             removeUnlockHandle();
             sParams.flags &= ~WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE;

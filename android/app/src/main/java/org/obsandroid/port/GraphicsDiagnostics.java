@@ -124,37 +124,37 @@ final class GraphicsDiagnostics {
 
     /** Called only from an engine/control worker, never Android's UI thread. */
     static String validateBlocking(Context context, String choice) {
-        if (Looper.myLooper() == Looper.getMainLooper()) return "El diagnóstico no puede bloquear la interfaz.";
+        if (Looper.myLooper() == Looper.getMainLooper()) return "Diagnostics must not block the interface.";
         CountDownLatch completed = new CountDownLatch(1);
         AtomicReference<JSONObject> result = new AtomicReference<>();
         run(context, report -> { result.set(report); completed.countDown(); });
         try {
-            if (!completed.await(15, TimeUnit.SECONDS)) return "El diagnóstico gráfico excedió el tiempo de espera.";
-        } catch (InterruptedException error) { Thread.currentThread().interrupt(); return "Diagnóstico interrumpido."; }
+            if (!completed.await(15, TimeUnit.SECONDS)) return "Graphics diagnostics timed out.";
+        } catch (InterruptedException error) { Thread.currentThread().interrupt(); return "Diagnostics interrupted."; }
         JSONObject report = result.get();
-        if (report == null || !report.optBoolean("compatible")) return "El controlador no superó el diagnóstico: " + (report == null ? "sin respuesta" : report.optString("failedStage", "desconocido"));
+        if (report == null || !report.optBoolean("compatible")) return "The driver did not pass diagnostics: " + (report == null ? "no response" : report.optString("failedStage", "unknown"));
         String renderer = report.optString("renderer", "").toLowerCase(java.util.Locale.ROOT);
         if (GraphicsDriverSelector.CHOICE_ANGLE.equals(choice) && (!renderer.contains("angle") || !renderer.contains("vulkan")))
-            return "Android no cargó Vulkan mediante ANGLE en el proceso de prueba.";
+            return "Android did not load Vulkan through ANGLE in the test process.";
         if (GraphicsDriverSelector.CHOICE_NATIVE.equals(choice) && renderer.contains("angle"))
-            return "Android sigue forzando ANGLE; no se pudo probar OpenGL ES nativo.";
+            return "Android is still forcing ANGLE; native OpenGL ES could not be tested.";
         return null;
     }
 
     static void show(Activity activity) {
-        Toast.makeText(activity, "Comprobando gráficos en un proceso separado…", Toast.LENGTH_SHORT).show();
+        Toast.makeText(activity, "Checking graphics in a separate process…", Toast.LENGTH_SHORT).show();
         run(activity, report -> {
             if (activity.isFinishing() || activity.isDestroyed()) return;
             String text = report.optBoolean("compatible")
-                ? "Prueba completada: colores, transparencia, reutilización de imágenes y codificación por hardware.\n\n"
+                ? "Test completed: colors, transparency, image reuse, and hardware encoding.\n\n"
                     + report.optInt("width") + "×" + report.optInt("height") + " a " + report.optInt("fps") + " FPS\n"
                     + report.optString("renderer")
-                : "No se pudo completar la prueba: " + report.optString("failedStage") + "\n\nDetené grabaciones y emisiones antes de comprobar los gráficos.";
-            new AlertDialog.Builder(activity).setTitle("Diagnóstico gráfico")
-                .setMessage(text).setPositiveButton("Cerrar", null)
-                .setNeutralButton("Copiar informe", (dialog, which) -> {
+                : "Could not complete the test: " + report.optString("failedStage") + "\n\nStop recordings and streams before checking graphics.";
+            new AlertDialog.Builder(activity).setTitle("Graphics diagnostics")
+                .setMessage(text).setPositiveButton("Close", null)
+                .setNeutralButton("Copy report", (dialog, which) -> {
                     android.content.ClipboardManager clipboard = activity.getSystemService(android.content.ClipboardManager.class);
-                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Diagnóstico OBS", report.toString()));
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("OBS diagnostics", report.toString()));
                 }).show();
         });
     }

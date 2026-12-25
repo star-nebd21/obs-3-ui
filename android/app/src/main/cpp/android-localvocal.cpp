@@ -96,7 +96,7 @@ struct Caption {
                 auto open_model = lib ? (void *(*)(const char *))dlsym(lib,"voice_open") : nullptr;
                 if (!ctx && open_model && close_model && decode) ctx = open_model(model.c_str());
                 if (!ctx) {
-                    blog(LOG_ERROR, "LocalVocal: no se pudo abrir Whisper Tiny");
+                    blog(LOG_ERROR, "LocalVocal: could not open Whisper Tiny");
                     break;
                 }
                 if (!decode(ctx, pcm.data(), window, lang.c_str(), line, sizeof(line), &cancel)) line[0] = 0;
@@ -201,7 +201,7 @@ void android_localvocal_register() {
     i.id = "transcription_filter_audio_filter";
     i.type = OBS_SOURCE_TYPE_FILTER;
     i.output_flags = OBS_SOURCE_AUDIO;
-    i.get_name = [](void*) { return "LocalVocal · Subtítulos locales (Whisper Tiny)"; };
+    i.get_name = [](void*) { return "LocalVocal · Local Captions (Whisper Tiny)"; };
     i.create = [](obs_data_t *s, obs_source_t*) -> void* { auto *f = new Caption; update(f,s); return f; };
     i.destroy = [](void *f) { delete static_cast<Caption*>(f); };
     i.update = update;
@@ -209,17 +209,17 @@ void android_localvocal_register() {
     i.get_defaults = [](obs_data_t *s){obs_data_set_default_string(s,"whisper_language_select","es");};
     i.get_properties = [](void*) {
         auto *p = obs_properties_create();
-        auto *t = obs_properties_add_list(p,"subtitle_sources","Destino de texto",OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_STRING);
-        obs_property_list_add_string(t,"Desactivado","");
+        auto *t = obs_properties_add_list(p,"subtitle_sources","Text destination",OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_STRING);
+        obs_property_list_add_string(t,"Disabled","");
         obs_enum_sources([](void *prop, obs_source_t *s){
             if (text_source(s)) obs_property_list_add_string(static_cast<obs_property_t*>(prop),obs_source_get_name(s),obs_source_get_name(s));
             return true;
         },t);
-        auto *l = obs_properties_add_list(p,"whisper_language_select","Idioma",OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_STRING);
-        obs_property_list_add_string(l,"Español","es");
-        obs_property_list_add_string(l,"Português","pt");
+        auto *l = obs_properties_add_list(p,"whisper_language_select","Language",OBS_COMBO_TYPE_LIST,OBS_COMBO_FORMAT_STRING);
+        obs_property_list_add_string(l,"Spanish","es");
+        obs_property_list_add_string(l,"Portuguese","pt");
         obs_property_list_add_string(l,"English","en");
-        obs_property_list_add_string(l,"Automático","auto");
+        obs_property_list_add_string(l,"Automatic","auto");
         return p;
     };
     obs_register_source(&i);

@@ -129,10 +129,10 @@ public final class LiveGraphicsManager {
         // Lower Third
         boolean ltVisible = true;
         String ltBadge = "EN VIVO";
-        String ltTitle = "Nombre del Presentador";
+        String ltTitle = "Presenter name";
         String ltSubtitle = "Cargo o Tema del Programa";
         String ltAccent = "#2563EB";
-        int ltStyle = 0; // 0=Barra moderna, 1=Tarjeta, 2=Minimalista, 3=Noticiero, 4=Centrado
+        int ltStyle = 0; // 0=Modern bar, 1=Card, 2=Minimal, 3=News, 4=Centered
         final List<JSONObject> ltPresets = new ArrayList<>();
 
         // Timer / Stopwatch
@@ -172,9 +172,9 @@ public final class LiveGraphicsManager {
         int atAutoHideSec = 0;
         boolean atShimmer = true;
         String atBadge = "EN VIVO";
-        String atTitle = "TÍTULO PRINCIPAL DEL PROGRAMA";
-        String atSubtitle = "Subtítulo o descripción en pantalla";
-        String atTicker = "ÚLTIMO MOMENTO  •  TRANSMISIÓN EN DIRECTO  •  SÍGUENOS EN REDES SOCIALES  •  ";
+        String atTitle = "SHOW MAIN TITLE";
+        String atSubtitle = "On-screen subtitle or description";
+        String atTicker = "BREAKING NEWS  •  LIVE BROADCAST  •  FOLLOW US ON SOCIAL MEDIA  •  ";
         String atAccent = "#2563EB";
         String atBg = "#0F172A";
         String atText = "#FFFFFF";
@@ -369,7 +369,7 @@ public final class LiveGraphicsManager {
                 if (lt != null) {
                     sState.ltVisible = lt.optBoolean("visible", true);
                     sState.ltBadge = lt.optString("badge", "EN VIVO");
-                    sState.ltTitle = lt.optString("title", "Nombre del Presentador");
+                    sState.ltTitle = lt.optString("title", "Presenter name");
                     sState.ltSubtitle = lt.optString("subtitle", "Cargo o Tema del Programa");
                     sState.ltAccent = lt.optString("accentColor", "#2563EB");
                     sState.ltStyle = lt.optInt("style", 0);
@@ -424,8 +424,8 @@ public final class LiveGraphicsManager {
                     sState.atAutoHideSec = Math.max(0, at.optInt("autoHideSec", 0));
                     sState.atShimmer = at.optBoolean("shimmer", true);
                     sState.atBadge = at.optString("badge", "EN VIVO");
-                    sState.atTitle = at.optString("title", "TÍTULO PRINCIPAL DEL PROGRAMA");
-                    sState.atSubtitle = at.optString("subtitle", "Subtítulo o descripción en pantalla");
+                    sState.atTitle = at.optString("title", "SHOW MAIN TITLE");
+                    sState.atSubtitle = at.optString("subtitle", "On-screen subtitle or description");
                     sState.atTicker = at.optString("ticker", sState.atTicker);
                     sState.atAccent = at.optString("accentColor", "#2563EB");
                     sState.atBg = at.optString("bgColor", "#0F172A");
@@ -1215,7 +1215,7 @@ public final class LiveGraphicsManager {
         txt.setTypeface(Typeface.create(Typeface.SANS_SERIF, Typeface.BOLD));
 
         if (style == 5) {
-            // 5: Noticiero CNN / Ultimo Momento (bold red badge + crisp white headline + dark ticker bar)
+            // 5: CNN / Breaking News (bold red badge + crisp white headline + dark ticker bar)
             float left = w * 0.02f;
             float bw = w * 0.96f;
             float topH = boxH * 0.58f;
@@ -1260,7 +1260,7 @@ public final class LiveGraphicsManager {
         }
 
         if (style == 6) {
-            // 6: Noticiero 24h Doble Banda (BBC/TN style with live HH:MM clock)
+            // 6: 24-hour Double-Band News (BBC/TN style with live HH:MM clock)
             float left = w * 0.025f;
             float bw = w * 0.95f;
             float topH = boxH * 0.56f;
@@ -1316,7 +1316,7 @@ public final class LiveGraphicsManager {
         }
 
         if (style == 7) {
-            // 7: Noticiero Editorial / Estudio (glass navy desk plate + metallic rule + angled accent)
+            // 7: Editorial / Studio News (glass navy desk plate + metallic rule + angled accent)
             float left = w * 0.03f;
             float bw = w * 0.86f;
             float topBarH = boxH * 0.26f;
@@ -1354,7 +1354,7 @@ public final class LiveGraphicsManager {
         }
 
         if (style == 8) {
-            // 8: Noticiero Alerta Roja (Breaking urgent crimson + amber highlight strip)
+            // 8: Red Alert News (urgent breaking-news crimson + amber highlight strip)
             float left = w * 0.02f;
             float bw = w * 0.96f;
             float hdrH = boxH * 0.28f;
@@ -1378,7 +1378,7 @@ public final class LiveGraphicsManager {
             txt.setTextAlign(Paint.Align.LEFT);
             txt.setColor(Color.argb(a255, 15, 23, 42));
             txt.setTextSize(hdrH * 0.68f);
-            String bTxt = (badge == null || badge.trim().isEmpty()) ? "ALERTA INFORMATIVA" : badge.toUpperCase(Locale.ROOT);
+            String bTxt = (badge == null || badge.trim().isEmpty()) ? "NEWS ALERT" : badge.toUpperCase(Locale.ROOT);
             c.drawText(bTxt, left + 18f, margin + hdrH * 0.76f, txt);
             txt.setColor(Color.argb(a255, 255, 255, 255));
             txt.setTextSize(midH * 0.62f);
@@ -1392,7 +1392,7 @@ public final class LiveGraphicsManager {
         }
 
         if (style == 3) {
-            // 3: Noticiero / Breaking (high-contrast two-tier news ticker)
+            // 3: News / Breaking (high-contrast two-tier news ticker)
             float left = w * 0.03f;
             float bw = w * 0.90f;
             float topH = boxH * 0.56f;
@@ -1869,7 +1869,7 @@ public final class LiveGraphicsManager {
                 String abbr = req.optString("abbr", "").trim();
                 BibleDatabase.ImportResult res = isSafeExternalReadablePath(sAppCtx, path)
                         ? BibleDatabase.importBible(sAppCtx, path, name, abbr)
-                        : new BibleDatabase.ImportResult(false, "", "", "", 0, "Ruta de archivo no permitida.");
+                        : new BibleDatabase.ImportResult(false, "", "", "", 0, "File path is not allowed.");
                 if (res.ok) {
                     synchronized (sStateLock) {
                         sState.bbVersion = res.id;
@@ -2208,7 +2208,7 @@ public final class LiveGraphicsManager {
         AlertDialog dlg = new AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle("Control de Graficos en Vivo")
             .setView(root)
-            .setPositiveButton("Cerrar", null)
+            .setPositiveButton("Close", null)
             .create();
         dlg.setOnDismissListener(x -> {
             if (act instanceof QtObsActivity) ((QtObsActivity) act).reapplyImmersiveMode();
@@ -2243,18 +2243,18 @@ public final class LiveGraphicsManager {
         p.addView(row1);
 
         LinearLayout row2 = new LinearLayout(act);
-        row2.addView(makeBtn(act, sState.sbClockRunning ? "Pausar reloj" : "Iniciar reloj", v -> { executeActionJson(act, "{\"action\":\"sb_clock\",\"op\":\"toggle\"}"); refresh.run(); }));
-        row2.addView(makeBtn(act, "Reiniciar reloj", v -> { executeActionJson(act, "{\"action\":\"sb_clock\",\"op\":\"reset\"}"); refresh.run(); }));
-        row2.addView(makeBtn(act, sState.sbVisible ? "Ocultar" : "Mostrar", v -> { executeActionJson(act, "{\"action\":\"sb_update\",\"visible\":" + (!sState.sbVisible) + "}"); refresh.run(); }));
+        row2.addView(makeBtn(act, sState.sbClockRunning ? "Pause clock" : "Start clock", v -> { executeActionJson(act, "{\"action\":\"sb_clock\",\"op\":\"toggle\"}"); refresh.run(); }));
+        row2.addView(makeBtn(act, "Reset clock", v -> { executeActionJson(act, "{\"action\":\"sb_clock\",\"op\":\"reset\"}"); refresh.run(); }));
+        row2.addView(makeBtn(act,         sState.sbVisible ? "Hide" : "Show", v -> { executeActionJson(act, "{\"action\":\"sb_update\",\"visible\":" + (!sState.sbVisible) + "}"); refresh.run(); }));
         row2.addView(makeBtn(act, "Reset 0-0", v -> { executeActionJson(act, "{\"action\":\"sb_reset\"}"); refresh.run(); }));
         p.addView(row2);
 
-        EditText edHome = new EditText(act); edHome.setHint("Nombre Local"); edHome.setText(sState.sbHomeName);
-        EditText edAway = new EditText(act); edAway.setHint("Nombre Visitante"); edAway.setText(sState.sbAwayName);
+        EditText edHome = new EditText(act); edHome.setHint("Home team name"); edHome.setText(sState.sbHomeName);
+        EditText edAway = new EditText(act); edAway.setHint("Away team name"); edAway.setText(sState.sbAwayName);
         EditText edPer = new EditText(act); edPer.setHint("Periodo (1T, 2T, Q1...)"); edPer.setText(sState.sbPeriod);
         EditText edLeague = new EditText(act); edLeague.setHint("Torneo / Etiqueta"); edLeague.setText(sState.sbLeague);
         p.addView(edHome); p.addView(edAway); p.addView(edPer); p.addView(edLeague);
-        p.addView(makeBtn(act, "Aplicar nombres y periodo", v -> {
+        p.addView(makeBtn(act,         "Apply names and period", v -> {
             try {
                 JSONObject o = new JSONObject();
                 o.put("action", "sb_update");
@@ -2270,12 +2270,12 @@ public final class LiveGraphicsManager {
 
     private static void buildLowerThirdUi(Activity act, LinearLayout p, Runnable refresh) {
         EditText edBadge = new EditText(act); edBadge.setHint("Etiqueta (ej. EN VIVO, INVITADO)"); edBadge.setText(sState.ltBadge);
-        EditText edTitle = new EditText(act); edTitle.setHint("Titulo principal"); edTitle.setText(sState.ltTitle);
+        EditText edTitle = new EditText(act); edTitle.setHint("Main title"); edTitle.setText(sState.ltTitle);
         EditText edSub = new EditText(act); edSub.setHint("Subtitulo / Cargo"); edSub.setText(sState.ltSubtitle);
         p.addView(edBadge); p.addView(edTitle); p.addView(edSub);
 
         LinearLayout row = new LinearLayout(act);
-        row.addView(makeBtn(act, "Aplicar texto", v -> {
+        row.addView(makeBtn(act,         "Apply text", v -> {
             try {
                 JSONObject o = new JSONObject();
                 o.put("action", "lt_update");
@@ -2286,11 +2286,11 @@ public final class LiveGraphicsManager {
                 refresh.run();
             } catch (Throwable ignored) {}
         }));
-        row.addView(makeBtn(act, sState.ltVisible ? "Ocultar en pantalla" : "Mostrar en pantalla", v -> {
+        row.addView(makeBtn(act, sState.ltVisible ? "Hide on screen" : "Show on screen", v -> {
             executeActionJson(act, "{\"action\":\"lt_toggle\"}");
             refresh.run();
         }));
-        row.addView(makeBtn(act, "Guardar preset", v -> {
+        row.addView(makeBtn(act, "Save preset", v -> {
             try {
                 JSONObject o = new JSONObject();
                 o.put("action", "lt_update");
@@ -2307,7 +2307,7 @@ public final class LiveGraphicsManager {
         synchronized (sStateLock) {
             if (!sState.ltPresets.isEmpty()) {
                 TextView hdr = new TextView(act);
-                hdr.setText("Presets guardados (toca para lanzar):");
+                hdr.setText(                "Saved presets (tap to launch):");
                 hdr.setTextColor(Color.parseColor("#94A3B8"));
                 p.addView(hdr);
                 for (int i = 0; i < sState.ltPresets.size(); ++i) {
@@ -2318,7 +2318,7 @@ public final class LiveGraphicsManager {
                         executeActionJson(act, "{\"action\":\"lt_apply_preset\",\"index\":" + idx + "}");
                         refresh.run();
                     }));
-                    prow.addView(makeBtn(act, "Borrar", v -> {
+                    prow.addView(makeBtn(act, "Delete", v -> {
                         executeActionJson(act, "{\"action\":\"lt_delete_preset\",\"index\":" + idx + "}");
                         refresh.run();
                     }));
@@ -2334,27 +2334,27 @@ public final class LiveGraphicsManager {
         tv.setTextColor(Color.WHITE);
         tv.setGravity(Gravity.CENTER);
         synchronized (sStateLock) {
-            tv.setText(formatClock(getTimerCurrentMsLocked()) + "  (" + ("countdown".equals(sState.tmMode) ? "Cuenta regresiva" : "Cronometro") + ")");
+            tv.setText(formatClock(getTimerCurrentMsLocked()) + "  (" + ("countdown".equals(sState.tmMode) ? "Countdown" : "Stopwatch") + ")");
         }
         p.addView(tv);
 
         LinearLayout row = new LinearLayout(act);
-        row.addView(makeBtn(act, sState.tmRunning ? "Pausar" : "Iniciar", v -> { executeActionJson(act, "{\"action\":\"tm_control\",\"op\":\"toggle\"}"); refresh.run(); }));
-        row.addView(makeBtn(act, "Reiniciar", v -> { executeActionJson(act, "{\"action\":\"tm_control\",\"op\":\"reset\"}"); refresh.run(); }));
+        row.addView(makeBtn(act, sState.tmRunning ? "Pause" : "Start", v -> { executeActionJson(act, "{\"action\":\"tm_control\",\"op\":\"toggle\"}"); refresh.run(); }));
+        row.addView(makeBtn(act, "Reset", v -> { executeActionJson(act, "{\"action\":\"tm_control\",\"op\":\"reset\"}"); refresh.run(); }));
         row.addView(makeBtn(act, "+1 min", v -> { executeActionJson(act, "{\"action\":\"tm_control\",\"op\":\"add_sec\",\"seconds\":60}"); refresh.run(); }));
         row.addView(makeBtn(act, "-1 min", v -> { executeActionJson(act, "{\"action\":\"tm_control\",\"op\":\"add_sec\",\"seconds\":-60}"); refresh.run(); }));
-        row.addView(makeBtn(act, sState.tmVisible ? "Ocultar" : "Mostrar", v -> { executeActionJson(act, "{\"action\":\"tm_update\",\"visible\":" + (!sState.tmVisible) + "}"); refresh.run(); }));
+        row.addView(makeBtn(act,         sState.tmVisible ? "Hide" : "Show", v -> { executeActionJson(act, "{\"action\":\"tm_update\",\"visible\":" + (!sState.tmVisible) + "}"); refresh.run(); }));
         p.addView(row);
 
         LinearLayout row2 = new LinearLayout(act);
-        row2.addView(makeBtn(act, "Modo Cuenta regresiva", v -> { executeActionJson(act, "{\"action\":\"tm_update\",\"mode\":\"countdown\"}"); refresh.run(); }));
-        row2.addView(makeBtn(act, "Modo Cronometro", v -> { executeActionJson(act, "{\"action\":\"tm_update\",\"mode\":\"stopwatch\"}"); refresh.run(); }));
+        row2.addView(makeBtn(act,         "Countdown mode", v -> { executeActionJson(act, "{\"action\":\"tm_update\",\"mode\":\"countdown\"}"); refresh.run(); }));
+        row2.addView(makeBtn(act,         "Stopwatch mode", v -> { executeActionJson(act, "{\"action\":\"tm_update\",\"mode\":\"stopwatch\"}"); refresh.run(); }));
         p.addView(row2);
 
         EditText edLabel = new EditText(act); edLabel.setHint("Etiqueta superior"); edLabel.setText(sState.tmLabel);
         EditText edMin = new EditText(act); edMin.setHint("Minutos iniciales"); edMin.setText(String.valueOf(sState.tmDurationSec / 60));
         p.addView(edLabel); p.addView(edMin);
-        p.addView(makeBtn(act, "Aplicar etiqueta y minutos", v -> {
+        p.addView(makeBtn(act,         "Apply label and minutes", v -> {
             try {
                 int mins = Math.max(1, Integer.parseInt(edMin.getText().toString().trim()));
                 JSONObject o = new JSONObject();
@@ -2411,13 +2411,13 @@ public final class LiveGraphicsManager {
                     int pad = Math.round(16 * act.getResources().getDisplayMetrics().density);
                     box.setPadding(pad, pad / 2, pad, 0);
                     EditText edName = new EditText(act);
-                    edName.setHint("Nombre de versión (opcional, ej. Reina-Valera 1960)");
+                    edName.setHint("Version name (optional, e.g. Reina-Valera 1960)");
                     EditText edAbbr = new EditText(act);
                     edAbbr.setHint("Sigla (opcional, ej. RVR60, NVI, NTV)");
                     box.addView(edName);
                     box.addView(edAbbr);
                     new AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                        .setTitle("Importar versión de Biblia")
+                        .setTitle("Import Bible version")
                         .setView(box)
                         .setPositiveButton("Importar", (d, which) -> {
                             final String vName = edName.getText().toString().trim();
@@ -2431,14 +2431,14 @@ public final class LiveGraphicsManager {
                                     req.put("abbr", vAbbr);
                                     JSONObject res = new JSONObject(executeActionJson(act, req.toString()));
                                     final boolean ok = res.optBoolean("ok");
-                                    final String msg = res.optString("message", ok ? "Biblia importada" : "No se pudo importar la Biblia");
+                                    final String msg = res.optString("message", ok ? "Bible imported" : "Could not import the Bible");
                                     act.runOnUiThread(() -> {
                                         if (ok) {
                                             Toast.makeText(act, msg, Toast.LENGTH_LONG).show();
                                             refresh.run();
                                         } else if (!act.isFinishing() && !act.isDestroyed()) {
                                             new AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                                                .setTitle("No se pudo importar la Biblia")
+                                                .setTitle("Could not import the Bible")
                                                 .setMessage(msg)
                                                 .setPositiveButton("Entendido", null)
                                                 .show();
@@ -2451,13 +2451,13 @@ public final class LiveGraphicsManager {
                                 }
                             }, "obs-bible-import").start();
                         })
-                        .setNegativeButton("Cancelar", null)
+                        .setNegativeButton("Cancel", null)
                         .show();
                 });
             });
         }));
         if (!BibleDatabase.BUILTIN_ID.equals(activeVerId)) {
-            verRow.addView(makeBtn(act, "Eliminar", v -> {
+            verRow.addView(makeBtn(act, "Delete", v -> {
                 try {
                     JSONObject req = new JSONObject();
                     req.put("action", "bb_delete_version");
@@ -2482,9 +2482,9 @@ public final class LiveGraphicsManager {
         p.addView(preview);
 
         LinearLayout navRow = new LinearLayout(act);
-        navRow.addView(makeBtn(act, "Anterior", v -> { executeActionJson(act, "{\"action\":\"bb_step\",\"delta\":-1}"); refresh.run(); }));
-        navRow.addView(makeBtn(act, "Siguiente", v -> { executeActionJson(act, "{\"action\":\"bb_step\",\"delta\":1}"); refresh.run(); }));
-        navRow.addView(makeBtn(act, sState.bbVisible ? "Ocultar en pantalla" : "Mostrar en pantalla", v -> { executeActionJson(act, "{\"action\":\"bb_toggle\"}"); refresh.run(); }));
+        navRow.addView(makeBtn(act, "Previous", v -> { executeActionJson(act, "{\"action\":\"bb_step\",\"delta\":-1}"); refresh.run(); }));
+        navRow.addView(makeBtn(act,         "Next", v -> { executeActionJson(act, "{\"action\":\"bb_step\",\"delta\":1}"); refresh.run(); }));
+        navRow.addView(makeBtn(act, sState.bbVisible ? "Hide on screen" : "Show on screen", v -> { executeActionJson(act, "{\"action\":\"bb_toggle\"}"); refresh.run(); }));
         p.addView(navRow);
 
         Spinner spBook = new Spinner(act);
@@ -2501,7 +2501,7 @@ public final class LiveGraphicsManager {
         cvRow.addView(edCh, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         cvRow.addView(edV1, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
         cvRow.addView(edV2, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        cvRow.addView(makeBtn(act, "Mostrar cita", v -> {
+        cvRow.addView(makeBtn(act,         "Show verse", v -> {
             try {
                 int bk = spBook.getSelectedItemPosition();
                 int ch = Math.max(1, Integer.parseInt(edCh.getText().toString().trim()));
@@ -2672,8 +2672,8 @@ public final class LiveGraphicsManager {
 
     private static String formatSpanishDate(int fmt) {
         java.util.Calendar cal = java.util.Calendar.getInstance();
-        String[] daysShort = {"", "Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"};
-        String[] daysFull = {"", "Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"};
+        String[] daysShort = {"", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
+        String[] daysFull = {"", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
         String[] monthsShort = {"Ene", "Feb", "Mar", "Abr", "May", "Jun", "Jul", "Ago", "Sep", "Oct", "Nov", "Dic"};
         String[] monthsFull = {"Enero", "Febrero", "Marzo", "Abril", "Mayo", "Junio", "Julio", "Agosto", "Septiembre", "Octubre", "Noviembre", "Diciembre"};
         int dow = cal.get(java.util.Calendar.DAY_OF_WEEK);
@@ -2862,7 +2862,7 @@ public final class LiveGraphicsManager {
 
         // Background per style
         if (style == 0) {
-            // 0: Noticiero TV (Barra / Panel con acento)
+            // 0: TV News (Accent bar / panel)
             p.setShader(new LinearGradient(card.left, card.top, card.right, card.bottom,
                 Color.argb(Math.round(240 * alpha), 12, 20, 38),
                 Color.argb(Math.round(235 * alpha), 23, 37, 68), Shader.TileMode.CLAMP));
@@ -2917,7 +2917,7 @@ public final class LiveGraphicsManager {
             c.drawRoundRect(card, 14f, 14f, p);
             p.setStyle(Paint.Style.FILL);
         } else {
-            // 5: Digital LED Alto Contraste
+            // 5: High-Contrast Digital LED
             p.setColor(Color.argb(Math.round(245 * alpha), 5, 8, 15));
             c.drawRoundRect(card, 12f, 12f, p);
             p.setStyle(Paint.Style.STROKE);
@@ -3246,7 +3246,7 @@ public final class LiveGraphicsManager {
             animOut = localCfg != null ? localCfg.optInt("animOut", 0) : sState.atAnimOut;
             shimmer = localCfg != null ? localCfg.optBoolean("shimmer", true) : sState.atShimmer;
             badge = localCfg != null ? localCfg.optString("badge", "EN VIVO") : sState.atBadge;
-            title = localCfg != null ? localCfg.optString("title", "TÍTULO PRINCIPAL") : sState.atTitle;
+            title = localCfg != null ? localCfg.optString("title", "MAIN TITLE") : sState.atTitle;
             subtitle = localCfg != null ? localCfg.optString("subtitle", "") : sState.atSubtitle;
             ticker = localCfg != null ? localCfg.optString("ticker", "") : sState.atTicker;
             accentCol = parseColorSafe(localCfg != null ? localCfg.optString("accentColor", "#2563EB") : sState.atAccent, Color.parseColor("#2563EB"));
@@ -3357,7 +3357,7 @@ public final class LiveGraphicsManager {
             return;
         }
 
-        // Template 5: Intro Pantalla Completa (Centered Hero Title Card)
+        // Template 5: Full-screen intro (centered hero title card)
         if (template == 5) {
             float cw = w * 0.84f;
             float ch = h * 0.78f;
@@ -3421,7 +3421,7 @@ public final class LiveGraphicsManager {
             if (shimmer && !exiting) drawShimmerOverlay(c, skCard, 0f, elapsedOnAirMs, alpha);
             c.restore();
         } else if (template == 2) {
-            // Minimalista Cinematográfico (no card, expanding rule + shadow)
+            // Cinematic Minimalist (no card, expanding rule + shadow)
             txt.setShadowLayer(8f, 0f, 3f, Color.argb(Math.round(220 * alpha), 0, 0, 0));
             float ruleY = top + boxH * 0.56f;
             paint.setColor(accWithA);
@@ -3470,7 +3470,7 @@ public final class LiveGraphicsManager {
             c.drawText("“", card.left + 22f, card.top + boxH * 0.62f, qP);
             if (shimmer && !exiting) drawShimmerOverlay(c, card, 16f, elapsedOnAirMs, alpha);
         } else {
-            // Template 0: Noticiero Doble Barra (staggered dual tier)
+            // Template 0: Double-Bar News (staggered dual tier)
             float topH = boxH * 0.56f;
             paint.setColor(Color.argb(Math.round(246 * alpha), 248, 250, 252));
             c.drawRoundRect(new RectF(card.left, card.top, card.right, card.top + topH), 8f, 8f, paint);

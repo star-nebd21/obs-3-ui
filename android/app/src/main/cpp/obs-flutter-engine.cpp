@@ -86,9 +86,9 @@ bool g_fe_scenes_dirty = false;
 std::string g_files_dir;
 std::string g_data_dir;
 std::string g_lib_dir;
-std::string g_profile_dir_name = "Sin_título";
-std::string g_scene_file_name = "Sin_título.json";
-std::string g_scene_collection_name = "Sin título";
+std::string g_profile_dir_name = "Untitled";
+std::string g_scene_file_name = "Untitled.json";
+std::string g_scene_collection_name = "Untitled";
 std::string g_active_scene_name;
 std::string g_preview_scene_name;
 
@@ -538,8 +538,8 @@ std::string infer_platform_from_server(const std::string &server, const std::str
 void load_profile_and_service_config()
 {
     // 1. Read user.ini to discover active ProfileDir and SceneCollectionFile
-    g_scene_file_name = "Sin_título.json";
-    g_scene_collection_name = "Sin título";
+    g_scene_file_name = "Untitled.json";
+    g_scene_collection_name = "Untitled";
     config_t *userCfg = nullptr;
     std::string userIni = obs_config_root() + "/user.ini";
     if (config_open(&userCfg, userIni.c_str(), CONFIG_OPEN_EXISTING) == CONFIG_SUCCESS && userCfg) {
@@ -1190,18 +1190,18 @@ void load_scene_collection_from_disk()
 
     // First-run fallback if no scenes exist on disk yet
     if (sceneNames.empty()) {
-        obs_scene_t *s1 = obs_scene_create("Escena 1");
+        obs_scene_t *s1 = obs_scene_create("Scene 1");
         if (s1) {
-            obs_source_t *cam = obs_source_create("android_camera", "Cámara (Android)", nullptr, nullptr);
+            obs_source_t *cam = obs_source_create("android_camera", "Camera (Android)", nullptr, nullptr);
             if (cam) {
                 obs_scene_add(s1, cam);
                 obs_source_release(cam);
             }
-            sceneNames.emplace_back("Escena 1");
+            sceneNames.emplace_back("Scene 1");
             obs_scene_release(s1);
         }
         obs_source_t *mic = savedCollection ? nullptr
-            : obs_source_create("android_microphone", "Micrófono", nullptr, nullptr);
+            : obs_source_create("android_microphone", "Microphone", nullptr, nullptr);
         if (mic) {
             obs_set_output_source(3, mic);
             obs_source_release(mic);
@@ -1618,7 +1618,7 @@ bool fe_stop_record_locked()
         while ((!g_rec_stopped.load(std::memory_order_acquire) || obs_output_active(g_rec_out)) &&
                os_gettime_ns() < deadline) os_sleep_ms(10);
         if (!g_rec_stopped.load(std::memory_order_acquire) || obs_output_active(g_rec_out)) {
-            g_rec_error = "La grabación sigue cerrándose. Esperá antes de salir o volver a grabar.";
+            g_rec_error = "The recording is still closing. Wait before exiting or starting another recording.";
             return false; // Keep every owner and the private file; never export an unfinished recording.
         }
     }
@@ -1628,7 +1628,7 @@ bool fe_stop_record_locked()
     const bool success = finishedFile.empty() || g_rec_stop_code.load() == OBS_OUTPUT_SUCCESS;
     if (!success) {
         const char *error = g_rec_out ? obs_output_get_last_error(g_rec_out) : nullptr;
-        g_rec_error = error && *error ? error : "La grabación falló. Se conservó el archivo privado para recuperarlo.";
+        g_rec_error = error && *error ? error : "Recording failed. The private file was preserved for recovery.";
     }
     if (g_rec_out) {
         signal_handler_disconnect(obs_output_get_signal_handler(g_rec_out), "stop", fe_record_stop_cb, nullptr);
@@ -1677,7 +1677,7 @@ bool fe_start_stream_locked(const std::string &overrideServer, const std::string
     save_profile_and_service_config();
 
     if (g_cfg.server.empty()) {
-        set_stream_error("Configura el servidor y clave en Emisión antes de transmitir.");
+        set_stream_error("Configure the server and key under Stream before starting a broadcast.");
         return false;
     }
 
@@ -1689,7 +1689,7 @@ bool fe_start_stream_locked(const std::string &overrideServer, const std::string
                          g_cfg.platform == "whip");
     const bool isRtmp = (g_cfg.server.rfind("rtmp://", 0) == 0 || g_cfg.server.rfind("rtmps://", 0) == 0);
     if (!isSrt && !isRist && !isWhip && !isRtmp) {
-        set_stream_error("El servidor debe iniciar con rtmp://, rtmps://, srt://, rist:// o https:// (WHIP)");
+        set_stream_error("The server must start with rtmp://, rtmps://, srt://, rist://, or https:// (WHIP)");
         return false;
     }
 
@@ -1733,8 +1733,8 @@ bool fe_start_stream_locked(const std::string &overrideServer, const std::string
     obs_data_release(aSet);
 
     if (!g_stream_venc || !g_stream_aenc) {
-        set_stream_error(isWhip ? "No se pudo crear el codificador de video o audio Opus para WHIP."
-                                : "No se pudo crear el codificador hardware de video/audio.");
+        set_stream_error(isWhip ? "Could not create the WHIP video or Opus audio encoder."
+                                : "Could not create the hardware video/audio encoder.");
         fe_stop_stream_locked();
         return false;
     }
@@ -1787,7 +1787,7 @@ bool fe_start_stream_locked(const std::string &overrideServer, const std::string
 
     const bool usesService = !isSrt;
     if (!g_stream_out || (usesService && !g_stream_svc)) {
-        set_stream_error("No se pudo crear la salida de transmisión.");
+        set_stream_error("Could not create the stream output.");
         fe_stop_stream_locked();
         return false;
     }
@@ -1805,7 +1805,7 @@ bool fe_start_stream_locked(const std::string &overrideServer, const std::string
     connect_frontend_output_events(g_stream_out, false);
     if (!obs_output_start(g_stream_out)) {
         const char *err = obs_output_get_last_error(g_stream_out);
-        set_stream_error((err && *err) ? err : "No se pudo conectar con el servidor de transmisión.");
+        set_stream_error((err && *err) ? err : "Could not connect to the streaming server.");
         fe_stop_stream_locked();
         return false;
     }
@@ -1848,7 +1848,7 @@ bool fe_start_record_locked()
     constexpr uint64_t kMinStartFreeBytes = 150ULL * 1024ULL * 1024ULL;
     const uint64_t freeBytes = os_get_free_disk_space(dir.c_str());
     if (freeBytes > 0 && freeBytes < kMinStartFreeBytes) {
-        g_rec_error = "Espacio insuficiente en disco (< 150 MB) para iniciar la grabación.";
+        g_rec_error = "Insufficient disk space (< 150 MB) to start recording.";
         blog(LOG_ERROR, "[obs-direct] Refusing to start recording: free disk space=%llu bytes in %s",
              (unsigned long long)freeBytes, dir.c_str());
         return false;
@@ -1912,7 +1912,7 @@ bool fe_start_record_locked()
     obs_data_release(outSet);
 
     if (!g_rec_venc || !audioEncodersReady || !g_rec_out) {
-        g_rec_error = "No se pudo iniciar el grabador.";
+        g_rec_error = "Could not start the recorder.";
         fe_stop_record_locked();
         return false;
     }
@@ -1931,7 +1931,7 @@ bool fe_start_record_locked()
     connect_frontend_output_events(g_rec_out, true);
     if (!obs_output_start(g_rec_out)) {
         const char *err = obs_output_get_last_error(g_rec_out);
-        g_rec_error = (err && *err) ? err : "No se pudo iniciar la grabación.";
+        g_rec_error = (err && *err) ? err : "Could not start recording.";
         fe_stop_record_locked();
         return false;
     }
@@ -2007,7 +2007,7 @@ std::string build_direct_state_json_locked(bool include_scene_details = true)
                 blog(LOG_ERROR, "[obs-direct] Stopping recording due to low disk space (%llu bytes)",
                      (unsigned long long)freeBytes);
                 fe_stop_record_locked();
-                g_rec_error = "Grabación detenida por poco espacio libre en disco (< 80 MB).";
+                g_rec_error = "Recording stopped due to low disk space (< 80 MB free).";
                 isRecording = false;
             }
         }
@@ -2172,7 +2172,7 @@ std::string build_direct_state_json_locked(bool include_scene_details = true)
         const DirectBugSlot &sl = g_bug_slots[i];
         obs_source_t *resolved = resolve_bug_source_locked(i, false);
         bool assigned = (resolved != nullptr) || (!sl.filePath.empty() && file_exists_nonempty(sl.filePath));
-        std::string label = "Sin asignar";
+        std::string label = "Unassigned";
         if (resolved) {
             const char *rn = obs_source_get_name(resolved);
             if (rn && *rn) label = rn;
@@ -2254,10 +2254,10 @@ std::string build_direct_state_json_locked(bool include_scene_details = true)
 std::string execute_direct_action_locked(const std::string &raw)
 {
     if (g_fe_reconfiguring) {
-        return "{\"ok\":false,\"error\":\"El video se está reconfigurando. Intentá nuevamente.\"}";
+        return "{\"ok\":false,\"error\":\"Video is being reconfigured. Try again.\"}";
     }
     if (!g_fe_active || !obs_initialized()) {
-        return "{\"ok\":false,\"error\":\"Motor no iniciado\"}";
+        return "{\"ok\":false,\"error\":\"Engine not started\"}";
     }
     obs_data_t *req = obs_data_create_from_json(raw.c_str());
     if (!req) return "{\"ok\":false}";
@@ -2326,7 +2326,7 @@ std::string execute_direct_action_locked(const std::string &raw)
         std::string sp = obs_data_has_user_value(req, "stingerPath") ? obs_data_get_string(req, "stingerPath") : "";
         int spm = obs_data_has_user_value(req, "stingerPointMs") ? int(obs_data_get_int(req, "stingerPointMs")) : -1;
         ok = apply_direct_transition_locked(tid, dur, sp, spm);
-        if (!ok) errMsg = "No se pudo aplicar la transición seleccionada.";
+        if (!ok) errMsg = "Could not apply the selected transition.";
     } else if (act == "set_theme") {
         std::string thm = obs_data_get_string(req, "theme");
         if (!thm.empty()) {
@@ -2392,7 +2392,7 @@ std::string execute_direct_action_locked(const std::string &raw)
             if (obs_data_has_user_value(req, "monitoring")) {
                 int m = int(std::clamp<int64_t>(obs_data_get_int(req, "monitoring"), 0, 2));
                 if (m != 0 && !obs_audio_monitoring_available()) {
-                    errMsg = "La monitorización de audio no está disponible en este dispositivo.";
+                    errMsg = "Audio monitoring is not available on this device.";
                 } else {
                     obs_source_set_monitoring_type(s, static_cast<enum obs_monitoring_type>(m));
                 }
@@ -2415,7 +2415,7 @@ std::string execute_direct_action_locked(const std::string &raw)
             ok = obs_android_replay_start(
                 "__PROGRAM__", secs, int(g_cfg.outW), int(g_cfg.outH), std::clamp(g_cfg.vBitrate, 1500, 12000));
             if (ok) android_frontend_event(OBS_FRONTEND_EVENT_REPLAY_BUFFER_STARTED);
-            else { android_frontend_event(OBS_FRONTEND_EVENT_REPLAY_BUFFER_STOPPED); errMsg = "No se pudo iniciar el búfer de repetición."; }
+            else { android_frontend_event(OBS_FRONTEND_EVENT_REPLAY_BUFFER_STOPPED); errMsg = "Could not start the replay buffer."; }
         }
     } else if (act == "stop_replay") {
         if (fe_is_replay_active()) {
@@ -2439,11 +2439,11 @@ std::string execute_direct_action_locked(const std::string &raw)
             ok = obs_android_replay_start(
                 "__PROGRAM__", secs, int(g_cfg.outW), int(g_cfg.outH), std::clamp(g_cfg.vBitrate, 1500, 12000));
             if (ok) android_frontend_event(OBS_FRONTEND_EVENT_REPLAY_BUFFER_STARTED);
-            else { android_frontend_event(OBS_FRONTEND_EVENT_REPLAY_BUFFER_STOPPED); errMsg = "No se pudo iniciar el búfer de repetición."; }
+            else { android_frontend_event(OBS_FRONTEND_EVENT_REPLAY_BUFFER_STOPPED); errMsg = "Could not start the replay buffer."; }
         }
     } else if (act == "save_replay") {
         if (!fe_is_replay_active()) {
-            errMsg = "Activa primero el búfer de repetición.";
+            errMsg = "Enable the replay buffer first.";
         } else {
             std::string dir = g_cfg.recPath.empty() ? (g_files_dir + "/recordings") : g_cfg.recPath;
             ensure_dir_recursive(dir);
@@ -2468,7 +2468,7 @@ std::string execute_direct_action_locked(const std::string &raw)
                 obs_android_on_recording_finished(outPath.c_str());
                 android_frontend_event(OBS_FRONTEND_EVENT_REPLAY_BUFFER_SAVED);
             } else {
-                errMsg = "Aún no hay suficientes fotogramas en el búfer.";
+                errMsg = "There are not enough frames in the buffer yet.";
             }
         }
     } else if (act == "start_stream") {
@@ -2507,13 +2507,13 @@ std::string execute_direct_action_locked(const std::string &raw)
                 sl.visible = !sl.visible;
                 if (!apply_bug_slot_locked(size_t(idx))) {
                     sl.visible = false;
-                    errMsg = "No se pudo aplicar la Mosca en el Programa.";
+                    errMsg = "Could not apply the lower-third overlay to the Program.";
                 } else {
                     save_bug_slots_to_disk_locked();
                     ok = true;
                 }
             } else {
-                errMsg = "Esta Mosca no tiene contenido asignado.";
+                errMsg = "This fly does not have assigned content.";
             }
         }
     } else if (act == "configure_bug") {
@@ -2560,7 +2560,7 @@ std::string execute_direct_action_locked(const std::string &raw)
             g_bug_slots[size_t(idx)] = next;
             if (!apply_bug_slot_locked(size_t(idx))) {
                 g_bug_slots[size_t(idx)] = prev;
-                errMsg = "No se pudo aplicar la Mosca en el Programa.";
+                errMsg = "Could not apply the lower-third overlay to the Program.";
             } else {
                 save_bug_slots_to_disk_locked();
                 ok = true;
@@ -2785,7 +2785,7 @@ Java_org_obsandroid_port_NativeBridge_flutterSaveSettings(JNIEnv *env, jclass, j
     const auto previousConfig = g_cfg;
     std::string raw = j2s(env, jJson);
     obs_data_t *req = obs_data_create_from_json(raw.c_str());
-    if (!req) return env->NewStringUTF("{\"ok\":false,\"error\":\"JSON inválido\"}");
+    if (!req) return env->NewStringUTF("{\"ok\":false,\"error\":\"Invalid JSON\"}");
 
     bool videoChanged = false;
     if (obs_data_has_user_value(req, "platform")) g_cfg.platform = obs_data_get_string(req, "platform");
@@ -2825,7 +2825,7 @@ Java_org_obsandroid_port_NativeBridge_flutterSaveSettings(JNIEnv *env, jclass, j
     const bool busy = obs_initialized() && obs_video_active();
     if (videoChanged && busy) {
         g_cfg = previousConfig;
-        return env->NewStringUTF("{\"ok\":false,\"error\":\"Detené las salidas antes de cambiar resolución o FPS.\"}");
+        return env->NewStringUTF("{\"ok\":false,\"error\":\"Stop the outputs before changing the resolution or FPS.\"}");
     }
     if (videoChanged && g_fe_active && obs_initialized()) {
         std::string glMod = g_lib_dir + "/libobs-opengl.so";
@@ -2859,7 +2859,7 @@ Java_org_obsandroid_port_NativeBridge_flutterSaveSettings(JNIEnv *env, jclass, j
         if (result != OBS_VIDEO_SUCCESS) {
             g_cfg = previousConfig;
             __android_log_print(ANDROID_LOG_ERROR, "ObsDirectEngine", "Video reset failed: %d", result);
-            return env->NewStringUTF("{\"ok\":false,\"error\":\"No se pudo reconfigurar el video. Los ajustes no se guardaron.\"}");
+            return env->NewStringUTF("{\"ok\":false,\"error\":\"Could not reconfigure video. Settings were not saved.\"}");
         }
         restore_all_bug_slots_locked();
     }
@@ -3294,22 +3294,22 @@ bool obs_flutter_switch_collection(const std::string &id, std::string &errOut)
 {
     std::lock_guard<std::recursive_mutex> lock(g_fe_mutex);
     const std::string targetFile = collection_filename(id);
-    if (targetFile.empty()) { errOut = "Colección no válida."; return false; }
+    if (targetFile.empty()) { errOut = "Invalid collection."; return false; }
     if (targetFile == g_scene_file_name) return true;
     if (obs_video_active()) {
-        errOut = "Detené las salidas antes de cambiar de colección.";
+        errOut = "Stop the outputs before switching collections.";
         return false;
     }
     const std::string fullPath = obs_config_root() + "/basic/scenes/" + targetFile;
     obs_data_t *target = obs_data_create_from_json_file_safe(fullPath.c_str(), "bak");
     if (!target) {
-        errOut = "No se pudo leer la colección seleccionada.";
+        errOut = "Could not read the selected collection.";
         return false;
     }
     const std::string name = collection_name(target, targetFile);
     obs_data_release(target);
     if (!save_scene_collection_merged_locked() || !save_collection_selection(targetFile, name)) {
-        errOut = "No se pudo guardar la selección de colección.";
+        errOut = "Could not save the collection selection.";
         return false;
     }
     reset_non_global_scenes_locked();
@@ -3323,14 +3323,14 @@ bool obs_flutter_switch_collection(const std::string &id, std::string &errOut)
 
 bool obs_flutter_create_collection(const std::string &name, std::string &errOut, const std::string &templateId)
 {
-    if (!valid_collection_name(name)) { errOut = "Ingresá un nombre válido para la colección."; return false; }
+    if (!valid_collection_name(name)) { errOut = "Enter a valid collection name."; return false; }
     std::lock_guard<std::recursive_mutex> lock(g_fe_mutex);
     if (obs_video_active()) {
-        errOut = "Detené las salidas antes de crear una colección.";
+        errOut = "Stop the outputs before creating a collection.";
         return false;
     }
     if (name == g_scene_collection_name || collection_name_taken(name)) {
-        errOut = "Ya existe una colección con ese nombre.";
+        errOut = "A collection with that name already exists.";
         return false;
     }
     const std::string fileBase = sanitize_collection_filename(name);
@@ -3345,22 +3345,22 @@ bool obs_flutter_create_collection(const std::string &name, std::string &errOut,
     if (!templateId.empty()) {
         obs_video_info video{};
         if (!obs_get_video_info(&video)) {
-            errOut = "No se pudo leer el tamaño del lienzo.";
+            errOut = "Could not read the canvas size.";
             return false;
         }
         draft.reset(android_scene_template_create(templateId, name, video.base_width, video.base_height));
         if (!draft) {
-            errOut = "La plantilla seleccionada no está disponible.";
+            errOut = "The selected template is not available.";
             return false;
         }
     }
     if (!save_scene_collection_merged_locked()) {
-        errOut = "No se pudo guardar la colección actual.";
+        errOut = "Could not save the current collection.";
         return false;
     }
     const std::string targetPath = dirPath + "/" + targetFile;
     if (draft && !obs_data_save_json_safe(draft.get(), targetPath.c_str(), "tmp", nullptr)) {
-        errOut = "No se pudo escribir la plantilla.";
+        errOut = "Could not write the template.";
         return false;
     }
     const std::string previousFile = g_scene_file_name;
@@ -3379,7 +3379,7 @@ bool obs_flutter_create_collection(const std::string &name, std::string &errOut,
         load_scene_collection_from_disk();
         restore_all_bug_slots_locked();
         sync_studio_preview_showing_locked();
-        errOut = "No se pudo guardar la nueva colección.";
+        errOut = "Could not save the new collection.";
         return false;
     }
     restore_all_bug_slots_locked();
@@ -3391,27 +3391,27 @@ bool obs_flutter_rename_collection(const std::string &id, const std::string &new
 {
     const std::string file = collection_filename(id);
     if (file.empty() || !valid_collection_name(newName)) {
-        errOut = "Ingresá un nombre válido para la colección.";
+        errOut = "Enter a valid collection name.";
         return false;
     }
     std::lock_guard<std::recursive_mutex> lock(g_fe_mutex);
     if (obs_video_active()) {
-        errOut = "Detené las salidas antes de renombrar la colección.";
+        errOut = "Stop the outputs before renaming the collection.";
         return false;
     }
     if (collection_name_taken(newName, file) || (file != g_scene_file_name && newName == g_scene_collection_name)) {
-        errOut = "Ya existe una colección con ese nombre.";
+        errOut = "A collection with that name already exists.";
         return false;
     }
     const bool active = file == g_scene_file_name;
     if (active && !save_scene_collection_merged_locked()) {
-        errOut = "No se pudo guardar la colección actual.";
+        errOut = "Could not save the current collection.";
         return false;
     }
     const std::string path = obs_config_root() + "/basic/scenes/" + file;
     obs_data_t *root = obs_data_create_from_json_file_safe(path.c_str(), "bak");
     if (!root) {
-        errOut = "No se pudo leer la colección.";
+        errOut = "Could not read the collection.";
         return false;
     }
     // Keep the file ID and backup together. Qt uses the document name for its menu.
@@ -3425,7 +3425,7 @@ bool obs_flutter_rename_collection(const std::string &id, const std::string &new
     }
     obs_data_release(root);
     if (saved && active) g_scene_collection_name = newName;
-    if (!saved) errOut = "No se pudo guardar el nuevo nombre de la colección.";
+    if (!saved) errOut = "Could not save the new collection name.";
     return saved;
 }
 

@@ -1,43 +1,43 @@
-# Firefox y reposo en OBS Android
+# Firefox and idle behavior in OBS for Android
 
-Los paneles de Flutter y Qt, Navegador, HTML Source, el chat web y flotante y el visor de avatares usan GeckoView. Cada página mantiene una sesión y todas comparten un motor Firefox por proceso. Android puede mostrar varios procesos de contenido, GPU, multimedia, utilidades e informes de fallos. El número de procesos de contenido no equivale al número de paneles.
+Flutter and Qt panels, Browser, HTML Source, web and floating chat, and the avatar viewer use GeckoView. Each page has its own session, while pages share a Firefox engine process. Android may show separate content, GPU, media, utility, and crash-reporting processes. The number of content processes is not the number of panels.
 
-## Paneles compartidos
+## Shared panels
 
-Flutter y Qt guardan los paneles en `BasicWindow/ExtraBrowserDocks` de `user.ini`. Cuando abrís Qt por primera vez después de agregar un panel en Flutter, Qt lo coloca a la derecha o en una pestaña junto a otro panel web. El campo `qtPlaced` indica que Qt ya lo incorporó a la distribución. Si después lo cerrás, podés volver a abrirlo desde **Paneles**. Los paneles antiguos creados por Flutter con identificadores terminados en `dock` se incorporan una vez al actualizar.
+Flutter and Qt store panels in `BasicWindow/ExtraBrowserDocks` in `user.ini`. The first time Qt opens after a panel was added in Flutter, it places the panel on the right or in a tab beside another web panel. The `qtPlaced` field indicates that Qt has added it to the layout. If you later close it, you can reopen it from **Panels**. Older panels created by Flutter with identifiers ending in `dock` are incorporated during the update.
 
-Al escribir en un panel de Flutter, el navegador se desplaza temporalmente por encima del teclado. Al cerrar el teclado recupera su posición. Si necesitás más espacio, usá el botón de pantalla completa del panel.
+When typing in a Flutter panel, the browser temporarily moves above the keyboard and returns to its previous position when the keyboard closes. For more room, use the panel's full-screen button.
 
-## Qué permanece cargado
+## What stays loaded
 
-- Los paneles cargan la página la primera vez que están visibles. Se deniega la reproducción automática en los paneles de control para evitar que el teléfono decodifique una segunda copia de la emisión. Tocá el botón de reproducción si querés ver el video. Al ocultar un panel, el estudio desactiva la sesión y solicita a Firefox que suspenda el contenido multimedia. Esta política se aplica solo a los paneles, independientemente de las fuentes del programa.
-- Los paneles de YouTube, Facebook, TikTok y Streamlabs conservan la página después de abrirlos, aunque se oculten. Android todavía puede recuperar procesos por presión de memoria.
-- Los demás paneles se crean al mostrarlos. Tras dos minutos ocultos se libera la página si no hay salidas activas. Reabrirlos vuelve a cargar la URL configurada y puede perder cambios sin enviar.
-- La fuente Navegador aplaza la primera carga si se crea oculta con la opción de pausa. Al ocultar una fuente ya cargada se detiene la captura y se respeta la opción de pausa.
-- El chat nativo cierra conexiones ocultas tras 30 segundos, salvo interacción o chat flotante. Cuando vuelve a conectarse puede perder mensajes del intervalo. Los gráficos ocultos liberan sus búferes.
-- Al quedar el estudio sin actividades visibles durante 30 segundos se comprueba si hay emisión, grabación u otra salida de vídeo, captura de pantalla, UVC o controles flotantes expandidos. Si todo está inactivo el servicio suspende la cámara y el micrófono, libera el bloqueo de CPU y pausa chats y gráficos. Conserva la configuración y la notificación para poder reanudar la captura. Las salidas sin aviso de inicio se detectan mediante una comprobación periódica que puede tardar hasta tres segundos.
-- Los hilos auxiliares arrancan a demanda. Los hilos de captura se retiran después de eliminar la última fuente que los utiliza. El proceso de cambio de interfaz termina cuando ya no quedan actividades de cambio.
+- Panels load their page the first time they become visible. Automatic playback is blocked in control panels so the phone does not decode a second copy of the stream. Tap the playback button to view video. When a panel is hidden, the studio disables its session and asks Firefox to suspend media content. This policy applies only to panels, independently of Program sources.
+- YouTube, Facebook, TikTok, and Streamlabs panels keep their pages loaded after first use, even while hidden. Android may still reclaim processes under memory pressure.
+- Other panels are created when shown. After two minutes hidden, the page is released if no outputs are active. Reopening reloads the configured URL and may lose unsent changes.
+- A browser source delays its first load if created hidden with the pause option enabled. Hiding an already-loaded source stops capture and honors the pause option.
+- Native chat closes hidden connections after 30 seconds, unless the user interacts or floating chat is active. Reconnecting may lose messages from that interval. Hidden graphics release their buffers.
+- After the studio has had no visible activity for 30 seconds, it checks for streaming, recording or other video output, screen capture, UVC, and expanded floating controls. If everything is inactive, the service suspends the camera and microphone, releases the CPU wake lock, and pauses chat and graphics. It retains the configuration and notification so capture can resume. Outputs that do not send a start notification are detected by periodic checks, which can take up to three seconds.
+- Auxiliary threads start on demand. Capture threads are removed when the last source using them is deleted. The interface-switch process ends when no switching activities remain.
 
-## Compatibilidad
+## Compatibility
 
-La extensión integrada en `android/app/src/main/assets/obs-gecko` usa mensajes asociados a la sesión de cada fuente. Los paneles no reciben la API de OBS. Se conserva el perfil de Firefox. No se copian credenciales ni cookies desde Android WebView, por lo que algunas fuentes pueden requerir iniciar sesión de nuevo.
+The extension integrated in `android/app/src/main/assets/obs-gecko` uses messages associated with each source session. Panels do not receive the OBS API. The Firefox profile is retained. Credentials and cookies are not copied from Android WebView, so some sources may require a new sign-in.
 
-HTML Source reconstruye alfa comparando el documento sobre fondos negro y blanco. En una fuente Navegador transparente, Firefox dibuja dos copias de los píxeles con un filtro SVG. El documento, sus scripts y su audio se ejecutan una sola vez. La captura interna necesita el doble de altura. Las páginas que dependen de la altura de la ventana o aplican sus propios filtros al cuerpo pueden cambiar de aspecto. Durante la interacción directa se vuelve temporalmente al color reservado `#0102fd` para mantener el área táctil. En ese modo los bordes semitransparentes pueden verse distintos.
+HTML Source reconstructs alpha by comparing the document rendered over black and white backgrounds. For transparent browser sources, Firefox draws two copies of the pixels using an SVG filter. The document, its scripts, and its audio run only once. Internal capture requires twice the height. Pages that depend on the window height or apply their own filters to the body may change appearance. During direct interaction, the background temporarily switches to the reserved color `#0102fd` to preserve the touch area. In that mode, semitransparent edges may look different.
 
-Para enviar el sonido de una fuente al mezclador, activar **Capturar audio de esta página (Web Audio)**. El motor permite solicitar reproducción automática y la sesión de la fuente autoriza audio audible al habilitar su captura. El puente utiliza la frecuencia real del contexto de audio. Las restricciones de origen y las políticas de scripts de cada sitio siguen vigentes.
+To send a source's audio to the mixer, enable **Capture audio from this page (Web audio)**. The engine allows automatic playback, and the source session permits audible audio when capture is enabled. The bridge uses the actual sample rate of the audio context. Origin restrictions and each site's script policies remain in effect.
 
-## Prueba local del 15 de diciembre de 2026
+## Local test on December 15, 2026
 
-Se verificó la compilación aislada `0.6.0+web-20261215-c` en el Samsung SM-S931B. La prueba de 18 segundos mantuvo 30 FPS y generó una grabación MP4 y dos recepciones RTMP locales. Android decodificó los tres archivos sin errores. A los cuatro segundos, una segunda decodificación con FFmpeg dio RGB (254, 0, 0), (187, 0, 186) y (0, 0, 254) en los tres archivos. El tono de referencia de 440 Hz se midió entre 439 y 440 Hz por cruces de cero durante un segundo. Evidencia en `out/performance-checks/smoke-20261215-083038/decoded-check.json`. El ensayo usa contenido sintético local y no prueba emisiones a proveedores externos.
+The isolated build `0.6.0+web-20261215-c` was verified on the Samsung SM-S931B. The 18-second test maintained 30 FPS and produced one MP4 recording and two local RTMP receives. Android decoded all three files without errors. At four seconds, a second FFmpeg decode reported RGB (254, 0, 0), (187, 0, 186), and (0, 0, 254) in the three files. A 440 Hz reference tone measured between 439 and 440 Hz using zero crossings over one second. Evidence: `out/performance-checks/smoke-20261215-083038/decoded-check.json`. The test used local synthetic content and did not stream to external providers.
 
-## Pruebas
+## Tests
 
-Las pruebas de multichat y de fuentes visuales usan el paquete aislado `org.obsandroid.port.egmtest` y servidores locales. Los informes se generan en `out/multichat/multichat-test.json` y `out/visual-source-plugins/device-report.json`. No acreditan la entrega de vídeo a redes públicas, el estado de inicio de sesión de cada proveedor ni el consumo sostenido de batería.
+Multichat and visual-source tests use the isolated package `org.obsandroid.port.egmtest` and local servers. Reports are written to `out/multichat/multichat-test.json` and `out/visual-source-plugins/device-report.json`. They do not verify video delivery to public networks, provider sign-in state, or sustained battery use.
 
-## Verificación del 14 de diciembre de 2026
+## Verification on December 14, 2026
 
-Se instaló la compilación ARM64 de depuración `0.6.0+firefox-20261214-2` sobre el paquete principal mediante actualización. Se conservó el conjunto de bibliotecas nativas, incluida NDI. Los recuentos de entradas de las carpetas de escenas y perfiles permanecieron en 7 y 2 respectivamente. No se verificó cada archivo individualmente.
+The ARM64 debug build `0.6.0+firefox-20261214-2` was installed as an update to the main package. Native libraries, including NDI, were retained. Input counts for scene collections and profiles remained at 7 and 2, respectively. Individual files were not checked.
 
-Durante una primera prueba, relanzar OBS desde el icono provocó el cierre de Qt. Se quitó CLEAR_TASK del lanzador normal para reutilizar el editor singleTask. En la repetición el proceso 26219 conservó los paneles de Facebook y YouTube, se suspendieron ambas entradas tras 30 segundos, Android indicó arranque en caliente y se reanudaron cámara, micrófono y extractor del chat. El informe está en `out/firefox-resume.txt`. No se detectaron servicios Chromium en el paquete. Quedan sin comprobar una emisión pública, una grabación continua durante el reposo, el cambio entre interfaces, las videollamadas web y los modelos VTuber.
+During the first test, relaunching OBS from its icon closed Qt. `CLEAR_TASK` was removed from the normal launcher so the `singleTask` editor could be reused. On replay, process 26219 retained the Facebook and YouTube panels; both inputs were suspended after 30 seconds, Android reported a warm start, and the camera, microphone, and chat extractor resumed. The report is `out/firefox-resume.txt`. No Chromium services were detected in the package. Public streaming, continuous recording during idle, switching between interfaces, web video calls, and VTuber models remain untested.
 
-APK en `out/artifacts/OBS-Android-Firefox-20261214.apk`. SHA-256 `159F8861922524E530C2B591D1BCF4FF8498B1080C4845C3723B9AA0538AE5F8`.
+APK: `out/artifacts/OBS-Android-Firefox-20261214.apk`. SHA-256 `159F8861922524E530C2B591D1BCF4FF8498B1080C4845C3723B9AA0538AE5F8`.

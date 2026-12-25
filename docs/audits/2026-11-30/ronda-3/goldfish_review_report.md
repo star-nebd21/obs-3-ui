@@ -1,35 +1,35 @@
 # Goldfish Annotated Review Report — ronda final (3)
 
-**Target:** `docs/audits/2026-11-30/remediacion.md`, full file, snapshot de 84 líneas en `target-revisado.md`.\
-**Resultado:** **no limpia**; 0 Blocker, 1 Major, 0 Nit.\
-**Convergencia EGM:** no alcanzada. Ronda 2 fue no limpia, y esta ronda final también contiene un Major nuevo.
+**Target:** `docs/audits/2026-11-30/remediacion.md`, full file, snapshot of 84 lines en `target-revisado.md`.\
+**result:** **no limpia**; 0 Blocker, 1 Major, 0 Nit.\
+**Convergencia EGM:** no alcanzada. Ronda 2 was no limpia, and this ronda final also contains to Major new.
 
-## Resultado de revisores
+## result of reviewers
 
-Tres revisores nuevos completaron: `codebase_details`, `design_critic` y `zoom_out`. No hubo fallos ni revisores ausentes. Dictámenes íntegros y límites: `revisores.md`.
+Tres reviewers nuevos completaron: `codebase_details`, `design_critic` and `zoom_out`. no hubo failures ni reviewers ausentes. Dictámenes íntegros and límites: `revisores.md`.
 
-Los hallazgos R2 de grupos Qt y sincronización del error RTMP **no reaparecieron**. Los tres revisores encontraron coherente el tratamiento separado de `sources`/`groups`; la publicación/lectura de error utiliza mutex dedicado. El revisor de código verificó que el target distingue correctamente los dos resultados de la barrera. Esto confirma esas correcciones en los recorridos inspeccionados, sin ampliar los límites de las pruebas sintéticas.
+the findings R2 of grupos Qt and sincronización of the error RTMP **no reaparecieron**. the tres reviewers encontraron coherente the tratamiento separado of `sources`/`groups`; the publicación/lectura of error uses mutex dedicado. the reviewer of code verificó that the target distingue correctamente the dos results of the barrera. Esto confirms those correcciones en the recorridos inspeccionados, without expand the límites of the tests sintéticas.
 
-## Hallazgos priorizados
+## findings priorizados
 
-### EGM-R3-01 — design_critic-3-1 — Major — Una exportación Java puede empezar después de la última comprobación del cambio de interfaz
+### EGM-R3-01 — design_critic-3-1 — Major — to exportación Java can empezar after of the latest check of the change of interface
 
-- **Ámbito del target:** `remediacion.md:11,54`.
-- **Código relacionado:** `ObsHost.java:39–57,146–163`; `QtObsActivity.java:672–799,1242–1284`; `ModeSwitchActivity.java:40–47`; `obs-session.cpp:326–364,459–460`.
-- **Discrepancia:** `reserveUiSwitch()` rechaza una exportación que ya está activa, pero no impide que `recordingExportStarted()` incremente el contador después de reservar. `switchUiProcess()` comprueba el contador bajo el lock y lo suelta antes de lanzar la actividad de cambio. `ModeSwitchActivity` mata el proceso viejo. Hay una ventana entre la comprobación final y el handoff donde el callback nativo puede iniciar la copia SAF/MediaStore en un worker de ese proceso.
-- **Impacto:** el proceso puede morir mientras copia la grabación, dejando una exportación pública incompleta o un elemento MediaStore pendiente. El archivo original se conserva porque solo se elimina después de completar la copia; no se afirma pérdida del original.
+- **Ámbito of the target:** `remediacion.md:11,54`.
+- **code relacionado:** `ObsHost.java:39–57,146–163`; `QtObsActivity.java:672–799,1242–1284`; `ModeSwitchActivity.java:40–47`; `obs-session.cpp:326–364,459–460`.
+- **Discrepancia:** `reserveUiSwitch()` rejects to exportación that ya is enables, but no impide that `recordingExportStarted()` incremente the contador after of reservar. `switchUiProcess()` checks the contador under the lock and lo suelta before of launch the actividad of change. `ModeSwitchActivity` mata the process old. there is to ventana between the check final and the handoff where the callback native can start the copies SAF/MediaStore en to worker of that process.
+- **Impacto:** the process can morir while copies the recording, dejando to exportación public incomplete or to item MediaStore pendiente. the file original se conserva because only se deletes after of completar the copies; no se afirma pérdida of the original.
 - **AI Suggestion:** **PROPOSE FIX**.
-- **Recomendación:** unificar la reserva y la admisión de callbacks de exportación, o cancelar el cambio y drenar toda exportación que empiece antes del handoff. Añadir una regresión concurrente en la ventana final.
-- **Evidencia y límites:** inferido estáticamente de las llamadas y locks presentes. No se reprodujo esta carrera con SAF/MediaStore real. La regresión actual prueba solo una exportación ya contabilizada antes de reservar.
+- **Recomendación:** unificar the reserva and the admisión of callbacks of exportación, or cancel the change and drenar toda exportación that empiece before of the handoff. add to regresión concurrente en the ventana final.
+- **evidence and límites:** inferido estáticamente of the llamadas and locks presentes. no se reprodujo this carrera with SAF/MediaStore real. the regresión current test only to exportación ya contabilizada before of reservar.
 
-## Evidencia de congelación
+## evidence of congelación
 
-El target completo tiene 84 líneas; SHA-256 `4fc85fb82b1a770ca0c6493cd18555cf01b1c113dd2b089ea8692b9001058b19`. Los **155 archivos fuente** registrados al inicio mantienen el mismo fingerprint al cierre y el target vivo coincide con el snapshot. Ver `fuentes-inicio.json` y `fuentes-fin.json`.
+the target complete has 84 lines; SHA-256 `4fc85fb82b1a770ca0c6493cd18555cf01b1c113dd2b089ea8692b9001058b19`. the **155 files source** registrados to the start mantienen the same fingerprint to the cierre and the target vivo coincide with the snapshot. Ver `fuentes-inicio.json` and `fuentes-fin.json`.
 
 ## Decisión
 
-Al cierre de la revisión, esta última ronda solicitada quedó **no limpia** por un Major nuevo. En ese momento no se cambió el código ni se ejecutaron pruebas/builds durante el audit. Ronda 2 y ronda 3 no son dos rondas limpias consecutivas; por tanto, no corresponde declarar convergencia. La revisión se detuvo según la solicitud de una última EGM.
+to the cierre of the review, this latest ronda solicitada quedó **no limpia** by to Major new. En that momento no se cambió the code ni se ejecutaron tests/builds during the audit. Ronda 2 and ronda 3 no are dos rondas limpias consecutivas; by tanto, no corresponde declarar convergencia. the review se detuvo according to the solicitud of to latest EGM.
 
-## Seguimiento posterior a la auditoría
+## Seguimiento later to the audit
 
-Después de la revisión, el usuario aprobó aplicar la corrección. Se implementó un drenado de productores/exportaciones y una regresión concurrente en dispositivo; el Major quedó corregido en el código local. Esta implementación **no modifica el dictamen histórico** ni equivale a una nueva ronda de Goldfish. Detalles, evidencia y límites: [`resolucion-R3-01.md`](resolucion-R3-01.md).
+after of the review, the user aprobó apply the corrección. Se implementó to drenado of productores/exportaciones and to regresión concurrente en device; the Major quedó corregido en the code local. this implementation **no modifies the dictamen historical** ni equivale to to new ronda of Goldfish. details, evidence and límites: [`resolucion-R3-01.md`](resolucion-R3-01.md).

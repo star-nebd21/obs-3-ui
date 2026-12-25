@@ -12,13 +12,13 @@ class _StudioBridge extends ObsBridge {
   Future<ObsMultistreamState> getMultistream() async =>
       ObsMultistreamState.fromJson({
         'vertical': {
-          'program': 'Juego',
-          'mainScenes': ['Juego', 'Pausa'],
-          'independent': ['[V] Cámara'],
-          'sceneChoices': ['[V] Cámara', 'Anterior'],
+          'program': 'Game',
+          'mainScenes': ['Game', 'Pause'],
+          'independent': ['[V] Camera'],
+          'sceneChoices': ['[V] Camera', 'Previous'],
           'fit': 4,
-          'resolved': '[V] Cámara',
-          'links': {'Juego': '[V] Cámara', 'Pausa': '__UNLINKED__'},
+          'resolved': '[V] Camera',
+          'links': {'Game': '[V] Camera', 'Pause': '__UNLINKED__'},
           'bitrate': 4800,
         },
       });
@@ -80,14 +80,14 @@ void main() {
             ? VerticalEditor(
                 bridge: bridge,
                 palette: palette,
-                scene: '[V] Cámara',
+                scene: '[V] Camera',
               )
             : Scaffold(
                 body: VerticalOutputPanel(
                   bridge: bridge,
                   palette: palette,
-                  program: 'Juego',
-                  scenes: const ['Juego', 'Pausa'],
+                  program: 'Game',
+                  scenes: const ['Game', 'Pause'],
                   openEditor: (name) async => bridge.previews.add(name),
                 ),
               ),
@@ -100,45 +100,45 @@ void main() {
     tester,
   ) async {
     await panel(tester);
-    expect(find.text('Vinculada · Cámara'), findsOneWidget);
-    expect(find.text('Editar fuentes'), findsOneWidget);
-    await tester.tap(find.text('Editar fuentes'));
+    expect(find.text('Linked · Camera'), findsOneWidget);
+    expect(find.text('Edit sources'), findsOneWidget);
+    await tester.tap(find.text('Edit sources'));
     await tester.pumpAndSettle();
-    expect(bridge.previews, ['[V] Cámara']);
-    await tester.tap(find.text('Copiar Programa'));
+    expect(bridge.previews, ['[V] Camera']);
+    await tester.tap(find.text('Copy Program'));
     await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'Presentación');
-    await tester.tap(find.text('Crear'));
+    await tester.enterText(find.byType(TextField), 'Presentation');
+    await tester.tap(find.text('Create'));
     await tester.pumpAndSettle();
     expect(bridge.calls.single, {
       'action': 'layout_create',
       'program': true,
-      'name': 'Presentación',
+      'name': 'Presentation',
     });
   });
   testWidgets('Assign a specific layout to the second horizontal scene', (
     tester,
   ) async {
     await panel(tester);
-    await tester.tap(find.text('Vínculos'));
+    await tester.tap(find.text('Links'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Mantener la anterior').hitTestable());
+    await tester.tap(find.text('Keep previous').hitTestable());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Cámara').last);
+    await tester.tap(find.text('Camera').last);
     await tester.pumpAndSettle();
     expect(bridge.calls.single, {
       'action': 'layout_link',
-      'main': 'Pausa',
-      'scene': '[V] Cámara',
+      'main': 'Pause',
+      'scene': '[V] Camera',
     });
   });
   testWidgets('Output framing only patches the chosen mode', (tester) async {
     await panel(tester);
-    await tester.tap(find.text('Salida'));
+    await tester.tap(find.text('Output'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Escenas vinculadas').hitTestable());
+    await tester.tap(find.text('Linked scenes').hitTestable());
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Programa + fondo borroso').last);
+    await tester.tap(find.text('Program + blurred background').last);
     await tester.pumpAndSettle();
     expect(bridge.calls.single, {'action': 'save_vertical', 'fit': 3});
   });
@@ -146,12 +146,12 @@ void main() {
     'Editing a vertical item never targets the horizontal scene with the same item id',
     (tester) async {
       await panel(tester, editor: true);
-      expect(bridge.previews, ['[V] Cámara']);
-      await tester.tap(find.byTooltip('Ocultar'));
+      expect(bridge.previews, ['[V] Camera']);
+      await tester.tap(find.byTooltip('Hide'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Reducir'));
+      await tester.tap(find.byTooltip('Decrease'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Recortar'));
+      await tester.tap(find.text('Crop'));
       await tester.pumpAndSettle();
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
@@ -160,7 +160,7 @@ void main() {
         containsAll(['set_source_visible', 'transform_delta', 'transform_set']),
       );
       for (final call in bridge.calls) {
-        expect(call['verticalScene'], '[V] Cámara');
+        expect(call['verticalScene'], '[V] Camera');
         expect(call.containsKey('scene'), isFalse);
       }
     },

@@ -36,7 +36,7 @@ struct AndroidVst2Filter {
   AEffect *effect = nullptr;
   std::string path;
   std::string requestedPath;
-  std::string status = "Selecciona un plugin VST2 Android ARM64 (.so).";
+  std::string status = "Select an Android ARM64 VST2 plugin (.so).";
   std::array<std::array<float, kVstBlockSize>, kMaxVstChannels> input{};
   std::array<std::array<float, kVstBlockSize>, kMaxVstChannels> output{};
   std::array<float *, kMaxVstChannels> inputPointers{};
@@ -117,7 +117,7 @@ bool open_plugin(AndroidVst2Filter *filter, const std::string &path) {
   filter->library = dlopen(path.c_str(), RTLD_NOW | RTLD_LOCAL);
   if (!filter->library) {
     const char *error = dlerror();
-    filter->status = std::string("No se pudo cargar el plugin: ") +
+    filter->status = std::string("Could not load plugin: ") +
                      (error ? error : "error del enlazador Android");
     blog(LOG_WARNING, "VST2 Android: '%s': %s", path.c_str(),
          filter->status.c_str());
@@ -133,7 +133,7 @@ bool open_plugin(AndroidVst2Filter *filter, const std::string &path) {
     entry = reinterpret_cast<VstPluginMain>(dlsym(filter->library, "main"));
   if (!entry) {
     filter->status =
-        "El archivo no exporta VSTPluginMain; no es un plugin VST2.";
+        "The file does not export VSTPluginMain; it is not a VST2 plugin.";
     blog(LOG_WARNING, "VST2 Android: '%s': %s", path.c_str(),
          filter->status.c_str());
     close_plugin(filter);
@@ -143,7 +143,7 @@ bool open_plugin(AndroidVst2Filter *filter, const std::string &path) {
   AEffect *effect = entry(vst_host_callback);
   if (!effect || effect->magic != kEffectMagic || !effect->dispatcher ||
       !effect->process) {
-    filter->status = "El archivo no se reconoce como un efecto VST2 válido.";
+    filter->status = "The file is not recognized as a valid VST2 effect.";
     blog(LOG_WARNING, "VST2 Android: '%s': %s", path.c_str(),
          filter->status.c_str());
     if (effect && effect->dispatcher)
@@ -155,7 +155,7 @@ bool open_plugin(AndroidVst2Filter *filter, const std::string &path) {
       effect->numInputs > kMaxVstChannels || effect->numOutputs < 1 ||
       effect->numOutputs > kMaxVstChannels || effect->numParams < 0) {
     filter->status =
-        "El plugin no es un efecto compatible con este filtro de audio.";
+        "The plugin is not an effect compatible with this audio filter.";
     blog(LOG_WARNING, "VST2 Android: '%s': %s", path.c_str(),
          filter->status.c_str());
     effect->dispatcher(effect, effClose, 0, 0, nullptr, 0.0f);
@@ -177,7 +177,7 @@ bool open_plugin(AndroidVst2Filter *filter, const std::string &path) {
                      0.0f);
   filter->status = std::string("Plugin cargado: ") + filter->effectName.data();
 
-  blog(LOG_INFO, "VST2 Android: cargado '%s' desde %s",
+  blog(LOG_INFO, "VST2 Android: loaded '%s' from %s",
        filter->effectName.data(), path.c_str());
   return true;
 }
@@ -279,7 +279,7 @@ void vst_update(void *data, obs_data_t *settings) {
   if (filter->requestedPath != selectedPath) {
     close_plugin(filter);
     filter->requestedPath = selectedPath ? selectedPath : "";
-    filter->status = "Selecciona un plugin VST2 Android ARM64 (.so).";
+    filter->status = "Select an Android ARM64 VST2 plugin (.so).";
     if (!filter->requestedPath.empty() &&
         open_plugin(filter, filter->requestedPath))
       restore_chunk(filter, settings);

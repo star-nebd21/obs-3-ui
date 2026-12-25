@@ -1,99 +1,95 @@
-# Multichat en la fuente Chat en Vivo
+# Multichat in the Live Chat source
 
-La fuente `android_chat_source` mantiene sus propiedades y su URL individual.
-Al activar **Multichat · combinar varios canales**, aparecen un contador de
-1–6 canales y grupos independientes con URL y casilla de activación. El primer
-canal hereda la URL individual guardada cuando aún no tiene una configuración
-propia. Desactivar Multichat vuelve al funcionamiento anterior.
+The `android_chat_source` source retains its properties and individual URL.
+Enabling **Multichat · combine several channels** reveals a 1–6 channel selector
+and independent groups with a URL and enable checkbox. The first channel inherits
+the saved individual URL until it has its own configuration. Disabling Multichat
+restores the previous behavior.
 
-Se conservan los diez diseños, los controles de fondo, tipografía y tamaño.
-Los iconos de YouTube, Twitch y Kick, y los nombres de canal, pueden ocultarse.
-Las propiedades son OBS nativas y se exponen en Qt, Compose y Flutter.
+All ten layouts and background, font, and size controls are retained. YouTube,
+Twitch, and Kick icons and channel names can be hidden. Properties are native OBS
+properties exposed in Qt, Compose, and Flutter.
 
-**Resolución del chat (motor nativo)** ofrece Normal (1×), Alta (2×, por
-defecto) y Ultra (3×). El tamaño, el encuadre y los saltos de línea de la fuente
-se conservan: solo aumenta la densidad del bitmap que recibe OBS. Un chat de
-460 × 720 se dibuja a 920 × 1440 en Alta. El renderizado se limita a 4096
-píxeles por lado y 8 294 400 píxeles en total.
+**Chat resolution (native engine)** offers Normal (1×), High (2×, default), and
+Ultra (3×). The source size, framing, and line breaks remain unchanged; only the
+pixel density of the bitmap delivered to OBS increases. A 460 × 720 chat is
+rendered at 920 × 1440 in High mode. Rendering is capped at 4096 pixels per side
+and 8 294 400 pixels total.
 
-Los emotes oficiales de Kick y Twitch se convierten en imágenes en línea.
-Los GIF mantienen la animación y la transparencia; Twitch solicita imágenes
-3×. Sus posiciones se interpretan por puntos de código Unicode, para que un
-emoji anterior no desplace el emote. Las descargas comparten una caché de
-20 MiB, notifican a cada chat que espera la imagen y aplican una pausa tras
-un fallo. Los emotes visibles animados producen cuadros a unos 30 fps; el
-chat estático se actualiza cuando cambia. Los emotes de extensiones como
-7TV, BTTV y FFZ requieren una integración adicional.
+Official Kick and Twitch emotes are rendered inline as images. GIFs retain
+animation and transparency; Twitch requests 3× images. Positions are interpreted
+by Unicode code point so a preceding emoji does not shift the emote. Downloads
+share a 20 MiB cache, notify each chat waiting for an image, and use backoff after
+failures. Visible animated emotes render at about 30 FPS; static chat updates
+when content changes. Emotes from extensions such as 7TV, BTTV, and FFZ require
+additional integration.
 
-Cada canal conserva su transporte, generación de conexión y extractor. Las
-sesiones existentes se reutilizan al cambiar el diseño o la configuración de
-otro canal. Las URLs repetidas se deduplican; las variantes reconocidas de un
-mismo canal usan una clave común. Los IDs de mensajes incluyen esa clave para
-evitar colisiones entre plataformas. Los mensajes llegan a una cola de
-renderizado compartida, limitada a 36 entradas y 400 IDs de deduplicación.
-Los eventos pendientes de sesiones cerradas se descartan. Al desactivar un
-canal se retiran sus mensajes de la mezcla.
+Each channel retains its own transport, connection generation, and extractor.
+Existing sessions are reused when changing the layout or configuring another
+channel. Duplicate URLs are deduplicated; recognized variants of the same
+channel use a shared key. Message IDs include that key to prevent cross-platform
+collisions. Messages enter a shared rendering queue limited to 36 items and 400
+deduplication IDs. Pending events from closed sessions are discarded. Disabling
+a channel removes its messages from the combined view.
 
-Twitch usa su transporte IRC/WebSocket TLS. Kick negocia su servicio Centrifugo
-actual, solicita un token de invitado efímero y confirma la suscripción antes
-de indicar que está conectado; no guarda ese token. Carga hasta doce mensajes
-recientes y deduplica los siguientes eventos en vivo. Si no puede resolver el
-canal, utiliza el extractor web. YouTube utiliza el extractor web con las sesiones
-de navegador de la app. Las reconexiones y errores de cada canal son
-independientes; los fallos web temporales tienen espera progresiva. El botón
-**Interactuar** muestra los canales y permite abrir el que necesita acceso o
-verificación. Una página cargada no se considera prueba de recepción: los
-contadores de diagnóstico solo aumentan con mensajes reales aceptados.
+Twitch uses its IRC/WebSocket TLS transport. Kick negotiates its current
+Centrifugo service, requests a short-lived guest token, and confirms the
+subscription before reporting a connection; the token is not saved. It loads up
+to twelve recent messages and deduplicates subsequent live events. If a channel
+cannot be resolved, the web extractor is used. YouTube uses the web extractor
+with the app's browser sessions. Reconnection and errors are independent per
+channel; temporary web failures use progressive backoff. **Interact** shows the
+channels and lets users open any channel requiring access or verification. A
+loaded page is not considered proof of message reception: diagnostic counters
+increase only for real accepted messages.
 
-La implementación no envía mensajes a las plataformas. Las funciones y el
-acceso dependen de la conexión y de lo que permita la plataforma; el fallback
-web puede necesitar una sesión iniciada o verificación manual.
+The implementation does not send messages to platforms. Functionality and
+access depend on connectivity and platform policies; the web fallback may
+require a signed-in session or manual verification.
 
-## Verificación
+## Verification
 
-`scripts/build-apk.ps1 -RegressionApp -WithNdi` genera el paquete aislado.
-Copiar su APK a `out/multichat/multichat-test.apk` y ejecutar:
+`scripts/build-apk.ps1 -RegressionApp -WithNdi` generates the package aislado.
+copy su APK to `out/multichat/multichat-test.apk` and run:
 
 ```powershell
 & .\scripts\test-multichat-device.ps1 -Serial '<serial>'
 ```
 
-La prueba crea una fuente Chat real y sirve dos chats DOM locales, incluyendo
-IDs de mensaje iguales. Comprueba mezcla, deduplicación de URLs, desactivación
-independiente, conservación de conexiones al cambiar el diseño, recuperación
-de HTTP 503, los iconos de las tres plataformas en los diez diseños con fondo
-transparente, y compatibilidad con el modo individual.
+The test creates a real Chat source and serves two local DOM chats, including
+matching message IDs. It checks combination, URL deduplication, independent
+disable, connection preservation when changing layouts, HTTP 503 recovery,
+icons for all three platforms in all ten layouts with transparent backgrounds,
+and compatibility with individual mode.
 
-El mismo runner admite `-Live -YoutubeUrl <url> -KickUrl <url>` para leer chats
-reales con la sesión de la app instalada. El componente de prueba existe
-únicamente en compilaciones debug y requiere el permiso de sistema DUMP para
-ser invocado por ADB; está ausente en las compilaciones de distribución.
-El runner no cambia permisos ni el estado de componentes. La opción `-SourceName`
-configura una fuente Chat existente con ambos canales y guarda el proyecto;
-rechaza hacerlo durante una salida activa. Las pruebas aisladas no modifican
-los datos de producción. Los reportes quedan en `out/multichat/`.
+The same runner accepts `-Live -YoutubeUrl <url> -KickUrl <url>` to read real
+chats using the installed app's session. The test component exists only in debug
+builds and requires the system DUMP permission for ADB invocation; it is absent
+from distribution builds. The runner does not change permissions or component
+state. `-SourceName` configures an existing Chat source with both channels and
+saves the project; it refuses to do so while an output is active. Isolated tests
+do not modify production data. Reports are written to `out/multichat/`.
 
-La regresión comprueba además posiciones Unicode de Twitch, tokens de Kick,
-GIF con cuadros diferentes y alfa, emotes en diez diseños a 1×/2×/3×, límites
-de asignación y recepción nativa a doble resolución. Una página que envía
-un único mensaje con imágenes verifica el redibujado tras su descarga sin
-esperar otro mensaje. `-VerifyEmotes` añade comprobaciones con las imágenes
-reales de los CDN de Kick y Twitch; en modo `-Live` espera un emote dibujado.
+Regression also checks Twitch Unicode positions, Kick tokens, GIFs with varying
+frame counts and alpha, emotes in all ten layouts at 1×/2×/3×, allocation limits,
+and native reception at double resolution. A page that sends one image-bearing
+message verifies redraw after the image downloads without waiting for another
+message. `-VerifyEmotes` adds checks using real images from the Kick and Twitch
+CDNs; in `-Live` mode it waits for the emote to render.
 
-Validación del 11 de diciembre de 2026 en Samsung SM-S931B: las siete
-comprobaciones aisladas pasaron. El APK final se instaló por ADB y la fuente
-existente `Chat en Vivo (Diseños)` quedó guardada con el YouTube de la app y
-Kick `dfdf99`. La prueba real registró un mensaje de YouTube y doce de Kick en
-la misma fuente, con 46 cuadros aceptados por el motor nativo. Los doce de
-Kick incluyen el historial reciente recuperado tras confirmar la suscripción;
-esta prueba no mide por separado una publicación nueva por WebSocket.
-El informe está en `out/multichat/multichat-live.json`. Al terminar se restauró
-la interfaz Qt normal.
+Validation on December 11, 2026, on Samsung SM-S931B: all seven isolated checks
+passed. The final APK was installed through ADB, and the existing
+`Chat en Vivo (Diseños)` source was saved with the app's YouTube channel and Kick
+`dfdf99`. The live test recorded one YouTube message and twelve Kick messages in
+the same source, with 46 frames accepted by the native engine. The twelve Kick
+messages include recent history received after subscription confirmation; this
+test does not separately measure new WebSocket publications. The report is in
+`out/multichat/multichat-live.json`. The normal Qt interface was restored
+afterward.
 
-La validación ampliada del mismo día pasó las 17 comprobaciones, incluyendo
-descarga y decodificación de emotes reales de ambos CDN. En la fuente del
-usuario, con tamaño lógico 762 × 720, el modo Alta entregó bitmaps de
-1524 × 1440 y dibujó dos emotes animados de Kick. También se recibieron
-mensajes del YouTube guardado; no se probó recepción en vivo de un canal de
-Twitch del usuario. Su parser Unicode y la imagen oficial de Kappa sí se
-comprobaron en el teléfono.
+The expanded validation on the same day passed all 17 checks, including download
+and decoding of real emotes from both CDNs. In the user's source at logical size
+762 × 720, High mode delivered 1524 × 1440 bitmaps and rendered two animated
+Kick emotes. Saved YouTube messages were also received; live reception from the
+user's Twitch channel was not tested. Its Unicode parser and the official Kappa
+image were verified on the phone.

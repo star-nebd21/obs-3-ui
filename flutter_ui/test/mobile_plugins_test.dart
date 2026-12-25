@@ -39,10 +39,10 @@ void main() {
       );
       await tester.tap(find.text('Open'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Aplicar a esta sesión'));
+      await tester.tap(find.text('Apply to this session'));
       await tester.pumpAndSettle();
       expect(applies, 0);
-      expect(find.text('Elige dos escenas diferentes.'), findsOneWidget);
+      expect(find.text('Choose two different scenes.'), findsOneWidget);
       final b = find.byKey(const ValueKey('sceneB'));
       await tester.ensureVisible(b);
       await tester.pumpAndSettle();
@@ -50,7 +50,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('B').last);
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Aplicar a esta sesión'));
+      await tester.tap(find.text('Apply to this session'));
       await tester.pumpAndSettle();
       expect(applies, 1);
       expect(tester.takeException(), isNull);

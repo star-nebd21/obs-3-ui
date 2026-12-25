@@ -152,7 +152,7 @@ public final class ObsHost {
         if (activity == null) return;
         activity.runOnUiThread(() -> {
             if (!activity.isFinishing() && !openGraphicsDriverSettings(activity)) {
-                Toast.makeText(activity, "No se pudo abrir el selector de controlador gráfico.",
+                Toast.makeText(activity, "Could not open the graphics driver selector.",
                     Toast.LENGTH_LONG).show();
             }
         });
@@ -401,7 +401,7 @@ public final class ObsHost {
                 String installed = NdiDiscoveryManager.installNdiLibrary(act.getApplicationContext(), resolveContentUri(uri));
                 String[] parts = installed.split("\t", 3);
                 boolean ok = parts.length >= 2 && "OK".equals(parts[0]) && NativeBridge.reloadNdiRuntime(parts[1]);
-                act.runOnUiThread(() -> Toast.makeText(act, ok ? "Runtime NDI instalado y cargado" : "No se pudo cargar el runtime NDI: " + installed, Toast.LENGTH_LONG).show());
+                act.runOnUiThread(() -> Toast.makeText(act, ok ? "NDI runtime installed and loaded" : "Could not load the NDI runtime: " + installed, Toast.LENGTH_LONG).show());
             });
         }
         if (requestCode == 416) {
@@ -631,7 +631,7 @@ public final class ObsHost {
                         Activity activity = sActivity;
                         if (activity != null && !activity.isFinishing()) {
                             activity.runOnUiThread(() -> Toast.makeText(
-                                appCtx, "Grabación guardada en Movies/OBS Studio", Toast.LENGTH_SHORT).show());
+                                appCtx, "Recording saved to Movies/OBS Studio", Toast.LENGTH_SHORT).show());
                         }
                         return;
                     }
@@ -980,7 +980,7 @@ public final class ObsHost {
         activity.runOnUiThread(() -> {
             Intent pick = new Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*");
             try { activity.startActivityForResult(pick, 206); }
-            catch (Exception error) { Toast.makeText(activity, "No se pudo abrir el selector de NDI", Toast.LENGTH_LONG).show(); }
+            catch (Exception error) { Toast.makeText(activity, "Could not open the NDI selector", Toast.LENGTH_LONG).show(); }
         });
     }
 

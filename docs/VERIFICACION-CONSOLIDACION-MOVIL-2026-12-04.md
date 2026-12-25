@@ -1,86 +1,86 @@
-# Consolidación móvil: implementación y validación
+# Mobile consolidation: implementation and validation
 
-Validación del 4 de diciembre de 2026 en un Samsung SM-S931B con el paquete principal `org.obsandroid.port`.
+Verified on December 4, 2026, on a Samsung SM-S931B using the main package `org.obsandroid.port`.
 
-## 1. Inventario de funciones y comparación
+## 1. Feature inventory and comparison
 
-La disponibilidad en código se separa de la comprobación visual y de la recepción de una salida real. El inventario siguiente no certifica funciones por la sola presencia de un menú.
+Code availability is distinguished from visual checks and receipt of a real output. The following inventory does not certify a feature merely because it appears in a menu.
 
-| Función | Acceso actual | Dispositivo en esta entrega | Salida recibida / requisitos |
+| Feature | Current access | Device status in this report | Received output / requirements |
 | --- | --- | --- | --- |
-| Recorte por cuatro bordes, pasos 1/10, restauración | Qt, Flutter y Compose | En validación; pruebas Flutter y motor completadas | Ver pruebas de transformación; no cambia los píxeles originales de la fuente |
-| Deshacer/rehacer transformaciones | Qt conserva su historial; Flutter/Compose comparten historial de sesión de 64 ediciones | Compose: +1 → deshacer → rehacer → deshacer; elemento JSON idéntico al respaldo | No incluye alta/baja de escenas o fuentes; no persiste al cambiar de proceso |
-| Orden de capas | Lista superior primero en las tres interfaces | En validación de cambios de interfaz | El orden nativo de composición no se invierte |
-| Transición y colección compartidas | Colección OBS, identificador estable de transición y ajustes configurables | En validación | Conserva entradas de transiciones no seleccionadas; fichero móvil anterior queda como migración de respaldo |
-| Colecciones | Qt/Flutter existentes; crear, elegir y renombrar añadidos a Compose | Compilación confirmada; recorrido visual pendiente | Cambiar colección está sujeto al bloqueo por salidas activas del motor |
-| Audio avanzado | Balance, sincronía y pistas en Compose; Qt/Flutter existentes | Compilación confirmada; recorrido visual pendiente | La monitorización avanzada nativa no está disponible en el motor móvil; no se presenta como funcional |
-| Control VTuber | Gestos, expresiones y encuadre añadidos a Compose | Interfaz compilada; modelo real pendiente | Requiere fuente activa y expresiones admitidas por el modelo; VMC requiere un tracker externo |
-| Preparación Cámara / Pantalla + Cámara | Flutter: Nueva escena; Compose: Más | En validación | Nueva escena, captura de cámara candidata a 720p30, pantalla con límite 1280; conserva lienzo, perfiles y destinos. Reutiliza micrófono global Android si ya existe |
-| Captura de pantalla | Activación explícita; estado y reintento móvil; acción en Herramientas Qt | En validación aceptar/cancelar/reintentar | Requiere consentimiento de Android; cambiar de proceso puede requerir otro consentimiento |
-| RTMP local, multistream y grabación | Motor libobs y prueba aislada de salidas locales | Prueba breve aprobada y pasada larga interrumpida | Se conserva el inicio explícito; nunca se inicia por crear escena, guardar ajustes o elegir destino |
-| SRT, NDI de salida, ISO/Replay y PTZ | Rutas específicas de Qt; Compose indica esa ruta | Sin validación nueva de estas herramientas | SRT Caller/Listener, NDI con biblioteca externa y hardware real se verifican por separado |
-| OMT, UVC, Bluetooth, VMC, RTMPS público | Disponibilidad depende del módulo, hardware y servicio | No certificados por esta entrega | No se sustituyen pruebas entre dispositivos por una conexión local USB |
+| Four-edge crop, 1/10 steps, reset | Qt, Flutter, and Compose | Validated; Flutter and engine tests completed | See transform tests; original source pixels are unchanged |
+| Undo/redo transforms | Qt retains its history; Flutter/Compose share a 64-edit session history | Compose: +1 → undo → redo → undo; JSON item identical to backup | Does not include scene/source uploads or downloads; history does not persist across process changes |
+| Layer order | Top-first list in all three interfaces | Interface changes validated | Native composition order is preserved |
+| Transition and shared collection | OBS collection, stable transition ID, configurable settings | Validated | Preserves inputs for unselected transitions; previous mobile file remains as a migration backup |
+| Collections | Existing in Qt/Flutter; create, select, and rename added to Compose | Build confirmed; visual flow pending | Collection changes are blocked while engine outputs are active |
+| Advanced audio | Balance, sync, and tracks in Compose; existing in Qt/Flutter | Build confirmed; visual flow pending | Native advanced monitoring is unavailable in the mobile engine and is not presented as functional |
+| VTuber controls | Gestures, expressions, and framing added to Compose | UI built; real model pending | Requires an enabled source and model-supported expressions; VMC requires an external tracker |
+| Camera/screen preparation | Flutter: new scene; Compose: additional controls | Validated | Creates a scene, candidate 720p30 camera captures, and screen capture capped at 1280; preserves canvas, profiles, and destinations. Reuses the global Android microphone if one is already active |
+| Screen capture | Explicit activation; mobile status/retry; Qt Tools action | Accept/cancel/retry validated | Requires Android consent; a process change may require consent again |
+| Local RTMP, multistreaming, and recording | libobs engine and isolated local-output test | Short test passed; long run interrupted | Explicit start is preserved; scene creation, settings saves, and destination selection never start an output |
+| SRT, NDI output, ISO/Replay, and PTZ | Qt-specific paths; Compose indicates that path | No new validation of these tools | SRT Caller/Listener, NDI with an external library, and real hardware are tested separately |
+| OMT, UVC, Bluetooth, VMC, public RTMPS | Availability depends on module, hardware, and service | Not certified by this report | Local USB connections do not replace cross-device tests |
 
-PRISM y Streamlabs no están instalados en este teléfono. Larix Broadcaster sí aparece en el inventario de paquetes, pero todavía no hay pasadas equivalentes entre productos. No se atribuyen ventajas de batería, temperatura o rendimiento por la arquitectura de cada interfaz.
+PRISM and Streamlabs were not installed on this phone. Larix Broadcaster does appear in the package inventory, but equivalent cross-product tests have not yet been run. No battery, temperature, or performance advantages are attributed to the architecture of any interface.
 
-## 2. Editor táctil y accesibilidad
+## 2. Touch editor and accessibility
 
-Qt vuelve al cuadro flotante y a los cuatro deslizadores del recorte anterior, a solicitud del usuario. Flutter mantiene el diálogo adaptable con la vista previa y Compose mantiene el panel integrado. Los dos frontends móviles muestran un borde activo a la vez.
+At the user's request, Qt restores the floating dialog and the four sliders from the previous crop editor. Flutter retains the responsive dialog with preview, and Compose retains the integrated panel. Both mobile frontends show the active border at the same time.
 
-La barra de Fuentes Qt recupera el tamaño anterior. En los dos editores móviles se conservan los controles de paso y de incremento para el ajuste preciso.
+The Qt source bar restores its previous size. Both mobile editors retain step and increment controls for precise adjustment.
 
-Pruebas Flutter: nueve casos con puente simulado; incluye 320×640 y 780×360, texto 100 % y 130 %, límites de un píxel, pasos 1/10, cierre durante escrituras y preview sin superposición. No equivalen a una prueba de todos los botones de la aplicación.
+Flutter tests: nine cases with a simulated bridge, including 320×640 and 780×360, text at 100% and 130%, pixel bounds, 1/10 steps, closure during writes, and a preview without overlap. These do not amount to testing every app button.
 
-## 3. Estado compartido y conservación
+## 3. Shared state and preservation
 
-Los comandos de solo recorte dejan de volver a aplicar la transformación completa. La prueba nativa crea seis combinaciones privadas de fuente reflejada/no reflejada y bounds NONE/STRETCH/INNER, con giro y posición fraccionaria. Recorta/restaura y compara el elemento serializado completo; también prueba márgenes extremos conservando un píxel. Resultado: PASS, seis casos, sin tocar las escenas del usuario.
+Crop-only commands no longer reapply the full transform. The native test creates six private combinations of mirrored/unmirrored sources and NONE/STRETCH/INNER bounds, with rotation and fractional position. It crops/restores and compares the complete serialized item; it also tests extreme margins while preserving a pixel. Result: PASS, six cases, without changing the user's scenes.
 
-En Compose se ejecutó +1 → deshacer → rehacer → deshacer sobre Cámara. Comparación del elemento completo guardado con el respaldo de inicio de prueba: idéntico, sin diferencias. Los ajustes de bloqueo que el usuario cambió antes de ceder el teléfono se consideran parte de ese respaldo, no se revierten a una copia anterior.
+In Compose, +1 → undo → redo → undo was run on the camera. The complete saved item matched the backup from the start of the test, with no differences. Lock settings changed by the user before handing over the phone are part of that backup and are not reverted to an earlier copy.
 
-## 4. Permisos y preparación
+## 4. Permissions and setup
 
-Cargar una escena no solicita automáticamente MediaProjection. El usuario activa/reanuda Pantalla. Un host en vertical presenta el consentimiento del sistema para evitar los botones cortados observados en horizontal. En el APK actualizado, tocar Pantalla en la barra de Fuentes Qt mostró el permiso en vertical. Se canceló y se volvió a abrir correctamente. Con el permiso concedido, Android registró una proyección de pantalla completa para OBS. Tanto Pantalla como Cámara entregaron video al compositor durante la prueba breve.
+Loading a scene does not request MediaProjection automatically. The user enables/resumes screen capture. The host presents system consent in portrait orientation to avoid buttons being cut off as observed in landscape. In the updated APK, tapping Screen in the Qt source bar displayed the permission dialog in portrait; it was canceled and reopened successfully. After consent was granted, Android registered full-screen projection for OBS. Both screen and camera delivered video to the compositor during the short test.
 
-Las plantillas preparan fuentes y una escena nueva, y mantienen la secuencia fuentes → destino → comprobación → inicio. No sustituyen la validación de capacidades, no cambian las claves guardadas y no inician emisiones. El flujo manual RTMP existente se mantiene.
+Templates prepare sources and a new scene while preserving the sequence sources → destination → check → start. They do not replace capability validation, change saved keys, or start streams. The existing manual RTMP flow remains unchanged.
 
-## 5. Duración, recuperación y medios recibidos
+## 5. Runtime, recovery, and received media
 
-La prueba breve Pantalla + Cámara pasó 24 muestras a 720p y 30 FPS. FFmpeg decodificó la grabación y los cuatro segmentos recibidos. Después de cerrar ambas conexiones en el receptor, las dos salidas volvieron en 7 segundos. Estado térmico máximo Android 0 y batería a 35,2 °C al inicio y al final. Evidencia local en `out/performance-checks/screen_camera-20261204-101907/summary-host.json`.
+The short screen + camera test passed 24 samples at 720p and 30 FPS. FFmpeg decoded the recording and all four received segments. After both receiver connections were closed, the two outputs recovered in 7 seconds. Maximum Android thermal state was 0, and battery temperature was 35,2 °C at both start and finish. Local evidence: `out/performance-checks/screen_camera-20261204-101907/summary-host.json`.
 
-La pasada larga de Pantalla + Cámara quedó interrumpida. En la muestra 62 se cortó el receptor deliberadamente y las dos salidas volvieron en la muestra 69. En la muestra 1297 ambas perdieron conexión a la vez y el teléfono dejó de informar que cargaba por USB. ADB mostró otro identificador de transporte tras la interrupción. Las dos salidas seguían intentando reconectar al cerrar la sesión. La última muestra con cámara, pantalla y grabación fue la 1554. La siguiente devolvió `Session shutting down`. El texto inicial del informe de la sonda atribuyó el problema a la cámara porque esa muestra carecía de medidas de captura.
+The long screen + camera run was interrupted. At sample 62, the receiver was deliberately stopped, and both outputs recovered by sample 69. At sample 1297, both lost connection simultaneously, and the phone stopped reporting USB charging. ADB showed a different transport identifier after the interruption. Both outputs were still trying to reconnect when the session was closed. The latest sample with camera, screen, and recording was 1554; the next returned `Session shutting down`. The probe report initially attributed the problem to the camera because that sample lacked capture measurements.
 
-| Medio recuperado | Resultado |
+| Recovered media | Result |
 | --- | --- |
-| Grabación H.264/AAC local | 28 min 03 s, 50 504 cuadros decodificados, 1280×720 |
-| RTMP A y B después del primer corte programado | Cada segmento registró 21 min 42 s y 39 047 cuadros |
-| RTMP A y B antes del primer corte | Ambos segmentos se recuperaron y decodificaron |
+| Local H.264/AAC recording | 28 min 03 s, 50 504 decoded frames, 1280×720 |
+| RTMP A and B after first scheduled interruption | Each segment recorded 21 min 42 s and 39 047 frames |
+| RTMP A and B before first interruption | Both segments were recovered and decoded |
 
-FFmpeg decodificó los cinco archivos completos sin errores. La temperatura de batería pasó de 35,2 a 39,3 °C y el estado térmico máximo fue 2. El motor informó un mínimo muestreado de 28,06 FPS. Los resultados de 60 minutos y el requisito de recuperación tras una pérdida física de USB siguen pendientes. Evidencia local en `out/performance-checks/screen_camera-20261204-102014/partial-media.json` y `report.json`.
+FFmpeg decoded all five files without errors. Battery temperature rose from 35,2 to 39,3 °C and maximum thermal state was 2. The engine reported a sampled minimum of 28,06 FPS. A 60-minute result and recovery after physical USB loss remain outstanding. Local evidence: `out/performance-checks/screen_camera-20261204-102014/partial-media.json` and `report.json`.
 
-Se corrigió la sonda para conservar el error de cierre y para recuperar los medios parciales automáticamente. La comprobación de compilación Java pasó. El teléfono sigue usando el APK identificado abajo. Las pasadas de Cámara y Navegador quedaron en espera al salir de OBS. Receptor RTMP local por ADB reverse, dos salidas, interrupción controlada del receptor y grabación privada. Deben registrarse por perfil las medidas térmicas, memoria y archivos recibidos/decodificados. El teléfono permanece cargando por USB: estos datos no son una medición de autonomía.
+The probe was fixed to preserve shutdown errors and automatically recover partial media. The Java build check passed. The phone is still using the APK identified below. Camera and browser runs remained queued until OBS exited. The setup uses a local RTMP receiver through ADB reverse, two outputs, a controlled receiver interruption, and private recording. Thermal, memory, and received/decoded media measurements must be recorded per profile. The phone remains USB-charged, so these data are not a battery-life measurement.
 
-La repetición de Pantalla + Cámara se detuvo a pedido del usuario para liberar el teléfono. El último estado registró 3249 muestras, 106 139 cuadros grabados, 30 FPS, 39,7 °C y estado térmico 1. El contador equivale a casi 59 minutos a 30 FPS. Las dos salidas RTMP seguían activas, con cero descartes reportados en la última muestra.
+The screen + camera replay was stopped at the user's request to free the phone. The final state recorded 3249 samples, 106 139 recorded frames, 30 FPS, 39,7 °C, and thermal state 1. The count corresponds to nearly 59 minutes at 30 FPS. Both RTMP outputs were still active, with zero drops reported in the final sample.
 
-Durante la repetición, Android reasignó el transporte USB y se perdieron los dos túneles. Se volvieron a abrir por ADB y ambas salidas RTMP reconectaron mientras OBS seguía grabando. Esta recuperación requirió intervención en el PC. FFprobe abrió los seis segmentos de 720p recibidos. El MP4 original se copió al PC. FFmpeg decodificó sus 106 140 cuadros a 720p30 y detectó un paquete AAC dañado al final del archivo. Se guardó una copia reparada sin recodificar el video y se decodificó de principio a fin sin errores. Conserva los 106 140 cuadros hasta 58 min 58 s y 58 min 57,899 s de audio. El original queda disponible por separado. Evidencia en `recording-verification.json`, `recording-remux.log` y `recording-repair.json` de la misma carpeta. Evidencia en `out/performance-checks/screen_camera-20261204-105548/stopped-by-user.json`.
+During replay, Android reassigned the USB transport and both tunnels were lost. They were reopened through ADB, and both RTMP outputs reconnected while OBS continued recording. This recovery required intervention on the PC. FFprobe opened the six received 720p segments. The original MP4 was copied to the PC. FFmpeg decoded its 106 140 frames at 720p30 and detected a damaged AAC packet at the end of the file. A repaired copy was saved without re-encoding the video and decoded from beginning to end without errors. It retains all 106 140 frames through 58 min 58 s and 58 min 57,899 s of audio. The original remains separately available. Evidence is in `recording-verification.json`, `recording-remux.log`, and `recording-repair.json` in the same folder, plus `out/performance-checks/screen_camera-20261204-105548/stopped-by-user.json`.
 
-Se cerró el proceso del OBS principal, se retiraron los túneles del receptor y se cancelaron las pasadas en cola de Cámara y Navegador.
+The main OBS process was closed, receiver tunnels were removed, and queued camera/browser runs were canceled.
 
-Después se probó la recuperación automática del túnel con Cámara, 80 muestras. El transporte ADB USB cambió de 20 a 21 después de un reinicio controlado de ADB en la muestra 20. El controlador restableció ambos túneles en la 23 y las dos salidas se recuperaron en la 27. La grabación permaneció activa. FFmpeg decodificó el MP4 y los cuatro segmentos recibidos sin errores. El reinicio se hizo con ADB y el cable se mantuvo conectado. Evidencia en `out/performance-checks/camera-20261204-132509/usb-reset.json` y `summary-host.json`.
+Automatic camera-tunnel recovery was then tested for 80 samples. The ADB USB transport changed from 20 to 21 after a controlled ADB restart at sample 20. The controller restored both tunnels at sample 23, and both outputs recovered at sample 27. Recording remained enabled. FFmpeg decoded the MP4 and all four received segments without errors. ADB was restarted while the cable remained connected. Evidence: `out/performance-checks/camera-20261204-132509/usb-reset.json` and `summary-host.json`.
 
-La primera pasada larga de Cámara se detuvo al recrearse la ventana de prueba por un cambio de orientación. Android abrió otra instancia de la sonda y esta intentó iniciar salidas duplicadas. El registro original llegó a 103 muestras. La sonda corregida reutiliza la sesión existente cuando se recrea la ventana y ofrece una parada que deja finalizar el archivo. En el Samsung se giró la pantalla durante una prueba, se comprobó que el identificador no cambió y se detuvo la sonda. FFmpeg decodificó el MP4 parcial sin errores. Evidencia en `out/mobile-consolidation-2026-12-04/probe-lifecycle-device.json`.
+The first long camera run stopped when the test window was recreated after an orientation change. Android opened another probe instance, which attempted to start duplicate outputs. The original run reached 103 samples. The corrected probe reuses the existing session when the window is recreated and offers a stop action that lets the file finish. The screen was rotated on the Samsung during the test; the identifier was confirmed unchanged, and the probe was stopped. FFmpeg decoded the partial MP4 without errors. Evidence: `out/mobile-consolidation-2026-12-04/probe-lifecycle-device.json`.
 
-Navegador completó 3600 muestras. El MP4 duró 65 min 22 s (117 653 cuadros) y se decodificó completo junto con los cuatro segmentos RTMP. Los dos destinos recuperaron la conexión en 7 muestras tras el corte programado. El motor registró un mínimo de 30 FPS, estado térmico máximo 1 y PSS de 574 MB al minuto 5 y 575 MB al final. Evidencia en `out/performance-checks/browser-20261204-133024/summary-host.json`.
+The browser run completed 3600 samples. The MP4 lasted 65 min 22 s (117 653 frames) and decoded completely, along with all four RTMP segments. Both destinations recovered the connection 7 samples after the scheduled interruption. The engine recorded a minimum of 30 FPS, maximum thermal state 1, and PSS of 574 MB at minute 5 and 575 MB at the end. Evidence: `out/performance-checks/browser-20261204-133024/summary-host.json`.
 
-La repetición de Cámara con la sonda corregida recibió una orden de parada desde el teléfono. Cerró las salidas correctamente y registró 534 muestras con un mínimo de 30 FPS, estado térmico máximo 1 y recuperación del corte programado en seis muestras. El MP4 contiene 9 min 56 s de 720p30 y 17 878 cuadros. FFmpeg decodificó sin errores la grabación y los cuatro segmentos RTMP. El objetivo de una hora de Cámara queda pendiente. Evidencia en `out/performance-checks/camera-20261204-143840/cancelled-media.json`.
+The camera replay using the corrected probe received a stop command from the phone. It shut down outputs correctly and recorded 534 samples with a minimum of 30 FPS, maximum thermal state 1, and recovery from the scheduled interruption in six samples. The MP4 contains 9 min 56 s of 720p30 and 17 878 frames. FFmpeg decoded the recording and all four RTMP segments without errors. The target camera runtime remains pending. Evidence: `out/performance-checks/camera-20261204-143840/cancelled-media.json`.
 
-La validación de duraciones y timestamps A/V no demuestra por sí sola sincronía perceptual dentro de ±100 ms. La red local por USB no representa Wi-Fi, movilidad de red ni continuidad de un servicio en la nube.
+Validating durations and A/V timestamps alone does not demonstrate perceptual synchronization within ±100 ms. A local network over USB does not represent Wi-Fi, network mobility, or continuity with a cloud service.
 
-## 6. Entrega y límites de estabilidad
+## 6. Delivery and stability limits
 
-El APK principal usado para Pantalla + Cámara, la prueba breve de USB y la pasada larga de Navegador tenía SHA256 `777ad10e7bec281c345c95009dcb51a37414bb96b73e1d2dc87e3fadc7e1afb1`. Se actualizó después solo el paquete principal con la sonda corregida para la repetición de Cámara. La versión instalada `0.1.0-dev.20261204+4959c4588fde` coincide con el APK local por SHA256 `0fbeb25bbce28ea411501c626bf6899b957fe6ebb8556ba26a1a2545af80379f`.
+The main APK used for screen + camera, the short USB test, and long browser run had SHA256 `777ad10e7bec281c345c95009dcb51a37414bb96b73e1d2dc87e3fadc7e1afb1`. Only the main package was updated afterward with the corrected probe for the camera replay. Installed version `0.1.0-dev.20261204+4959c4588fde` matches the local APK with SHA256 `0fbeb25bbce28ea411501c626bf6899b957fe6ebb8556ba26a1a2545af80379f`.
 
-`versionCode=2026120401`; nombre `0.1.0-dev.20261204+<huella de fuentes>`. La huella identifica el código local real de Android, los dos frontends móviles y las adaptaciones Qt. Hay información de versión en Herramientas Qt y en la información de estado móvil.
+`versionCode=2026120401`; name `0.1.0-dev.20261204+<source fingerprint>`. The fingerprint identifies the actual local Android code, both mobile frontends, and the Qt adaptations. Version information appears in Qt Tools and mobile status information.
 
-La evidencia y los respaldos privados permanecen en el directorio local `out/`, excluido del repositorio.
+Evidence and private backups remain in the local `out/` directory, which is excluded from the repository.
 
-La etiqueta sigue siendo de desarrollo. Las pruebas de otro fabricante, cámara USB, Bluetooth real, protocolos externos, autonomía sin cargar y comparación controlada con competidores quedan como requisitos independientes antes de anunciar una versión estable.
+The build remains labeled as development. Tests on other manufacturers, USB cameras, real Bluetooth, external protocols, unplugged battery life, and controlled competitor comparisons remain separate requirements before announcing a stable release.

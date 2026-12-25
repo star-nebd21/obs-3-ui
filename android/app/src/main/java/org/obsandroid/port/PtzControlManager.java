@@ -59,7 +59,7 @@ public final class PtzControlManager {
     private static int sActiveIndex = 0;
     private static volatile boolean sGamepadEnabled = true;
     private static volatile float sMasterSpeed = 0.65f; // 0.15 .. 1.0
-    private static volatile String sLastStatus = "Listo (conecta cámara IP o mando PlayStation)";
+    private static volatile String sLastStatus = "Ready (connect an IP camera or PlayStation controller)";
     private static volatile boolean sSaveModifierHeld = false;
 
     // Network transport state (accessed only on sNet thread)
@@ -140,7 +140,7 @@ public final class PtzControlManager {
         static CameraConfig fromJson(JSONObject o) {
             CameraConfig c = new CameraConfig();
             c.id = o.optString("id", UUID.randomUUID().toString());
-            c.name = o.optString("name", "Cámara PTZ");
+            c.name = o.optString("name", "PTZ Camera");
             c.protocol = o.optString("protocol", "visca_udp");
             c.host = o.optString("host", "192.168.1.100");
             c.port = o.optInt("port", defaultPortFor(c.protocol));
@@ -263,7 +263,7 @@ public final class PtzControlManager {
                 boolean isPad = ((src & InputDevice.SOURCE_GAMEPAD) == InputDevice.SOURCE_GAMEPAD)
                     || ((src & InputDevice.SOURCE_JOYSTICK) == InputDevice.SOURCE_JOYSTICK);
                 if (isPad && !dev.isVirtual()) {
-                    return dev.getName() != null ? dev.getName() : "Gamepad conectado";
+                    return dev.getName() != null ? dev.getName() : "Connected gamepad";
                 }
             }
         } catch (Throwable ignored) {}
@@ -310,7 +310,7 @@ public final class PtzControlManager {
                     synchronized (sLock) {
                         sCameras.add(c);
                         sActiveIndex = sCameras.size() - 1;
-                        sLastStatus = "Cámara agregada: " + c.name + " (" + c.host + ")";
+                        sLastStatus = "Camera added: " + c.name + " (" + c.host + ")";
                         saveLocked();
                     }
                     break;
@@ -327,7 +327,7 @@ public final class PtzControlManager {
                                 updated.password = prev.password;
                             }
                             sCameras.set(idx, updated);
-                            sLastStatus = "Cámara actualizada: " + updated.name;
+                            sLastStatus = "Camera updated: " + updated.name;
                             saveLocked();
                         }
                     }
@@ -342,7 +342,7 @@ public final class PtzControlManager {
                             removedId = sCameras.get(idx).id;
                             sCameras.remove(idx);
                             if (sActiveIndex >= sCameras.size()) sActiveIndex = Math.max(0, sCameras.size() - 1);
-                            sLastStatus = "Cámara eliminada";
+                            sLastStatus = "Camera deleted";
                             saveLocked();
                         }
                     }
@@ -357,7 +357,7 @@ public final class PtzControlManager {
                     synchronized (sLock) {
                         if (idx >= 0 && idx < sCameras.size()) {
                             sActiveIndex = idx;
-                            sLastStatus = "Cámara activa: " + sCameras.get(idx).name;
+                            sLastStatus = "Active camera: " + sCameras.get(idx).name;
                             saveLocked();
                         }
                     }
@@ -366,7 +366,7 @@ public final class PtzControlManager {
                 case "set_gamepad_enabled": {
                     synchronized (sLock) {
                         sGamepadEnabled = req.optBoolean("enabled", true);
-                        sLastStatus = sGamepadEnabled ? "Mando PlayStation / Gamepad activado" : "Mando desactivado";
+                        sLastStatus = sGamepadEnabled ? "PlayStation controller / Gamepad enabled" : "Controller disabled";
                         saveLocked();
                     }
                     break;
@@ -414,7 +414,7 @@ public final class PtzControlManager {
                 }
                 case "discover_onvif": {
                     sNet.post(PtzControlManager::runOnvifDiscovery);
-                    sLastStatus = "Buscando cámaras ONVIF en la red Wi-Fi...";
+                    sLastStatus = "Searching for ONVIF cameras on the Wi-Fi network...";
                     break;
                 }
                 default:
@@ -542,7 +542,7 @@ public final class PtzControlManager {
                 if (!sCameras.isEmpty()) {
                     sActiveIndex = (sActiveIndex + dir + sCameras.size()) % sCameras.size();
                     switchedName = sCameras.get(sActiveIndex).name;
-                    sLastStatus = "Mando -> Cámara: " + switchedName;
+                    sLastStatus = "Controller -> Camera: " + switchedName;
                     saveLocked();
                 }
             }
@@ -615,7 +615,7 @@ public final class PtzControlManager {
     private static void sendMoveAsync(float pan, float tilt, float zoom) {
         CameraConfig cam = getActiveCameraCopy();
         if (cam == null) {
-            sLastStatus = "Agrega una cámara PTZ primero";
+            sLastStatus = "Add a PTZ camera first";
             return;
         }
         float scale = sMasterSpeed * cam.speedScale;
@@ -659,7 +659,7 @@ public final class PtzControlManager {
             }
             sendVisca(cam, new byte[]{hdr, 0x01, 0x04, 0x07, zByte, (byte) 0xFF});
             sLastStatus = (pDir == 0x03 && tDir == 0x03 && zByte == 0x00)
-                ? ("Detenido · " + cam.name)
+                ? ("Stopped · " + cam.name)
                 : String.format(Locale.US, "Moviendo %s (P:%.0f%% T:%.0f%% Z:%.0f%%)", cam.name, pan * 100f, tilt * 100f, zoom * 100f);
         } catch (Throwable e) {
             sLastStatus = "Error PTZ (" + cam.name + "): " + e.getMessage();
@@ -1060,7 +1060,7 @@ public final class PtzControlManager {
         String body = "<tptz:Stop><tptz:ProfileToken>" + xmlEscape(tok)
             + "</tptz:ProfileToken><tptz:PanTilt>true</tptz:PanTilt><tptz:Zoom>true</tptz:Zoom></tptz:Stop>";
         sendOnvifSoap(url, cam.username, cam.password, body);
-        sLastStatus = "ONVIF Detenido · " + cam.name;
+        sLastStatus = "ONVIF Stopped · " + cam.name;
     }
 
     private static void onvifHome(CameraConfig cam) throws Exception {
@@ -1152,10 +1152,10 @@ public final class PtzControlManager {
                 }
             }
             sLastStatus = added > 0
-                ? ("ONVIF: " + added + " cámara(s) encontrada(s)")
-                : "ONVIF: sin cámaras nuevas (puedes añadir IP manualmente)";
+                ? ("ONVIF: " + added + " camera(s) found")
+                : "ONVIF: no new cameras (you can add an IP manually)";
         } catch (Throwable e) {
-            sLastStatus = "Búsqueda ONVIF: " + e.getMessage();
+            sLastStatus = "ONVIF search: " + e.getMessage();
         }
     }
 

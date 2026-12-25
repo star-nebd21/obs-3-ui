@@ -1,20 +1,20 @@
-# Verificación de fase 1 — 23 de noviembre de 2026
+# Phase 1 verification — November 23, 2026
 
-Resultado observado: **PASS de la auditoría de fase 1**, sobre Windows y destino Android ARM64. Commit oficial `0c790bd0151fb9f574867e025ecf57e6eedc58e2`, cuatro submódulos fijados. Las fuentes de OBS y los submódulos permanecen sin cambios.
+Observed result: **Phase 1 audit PASS**, on Windows with Android ARM64 as the target. Official commit `0c790bd0151fb9f574867e025ecf57e6eedc58e2`, with four submodules pinned. The OBS source and submodules remain unchanged.
 
-## Qué se comprobó
+## Checks performed
 
-- Descarga real del repositorio oficial con submódulos y comprobación de commits/remoto/checkout limpio.
-- CMake 3.30.8 portable verificado con el SHA256 oficial. Ninja 1.10.2 y NDK r29/Clang 21 ejecutados.
-- Catorce puntos críticos de las fuentes localizados con archivo/línea, incluyendo CMake, FFmpeg 8.0, SIMDe, Qt, X11, UUID, GLSL y helper FFmpeg.
-- Los 44 directorios de plugins con `CMakeLists.txt` aparecen una sola vez en `plugins.csv`.
-- Configuración y compilación/enlace reales del **preflight de herramientas**, C17 y C++17, `arm64-v8a`, API 29. Headers JNI, EGL, GLES, Media NDK, cámara, AAudio y Pthreads disponibles al compilar; esto no prueba sus operaciones en un teléfono.
-- ELF de `out/phase1/ndk-toolchain/libandroid-toolchain-probe.so`: ELF64/AArch64, segmentos LOAD con alineación `0x4000`, dependencias del NDK y `libc++_shared.so`. No es libobs.
-- Errores de incompatibilidad reproducidos y conservados con códigos de salida no cero, como se detalla abajo.
+- The official repository was cloned with submodules; commits, remote, and clean checkout were verified.
+- Portable CMake 3.30.8 was verified against its official SHA256. Ninja 1.10.2 and NDK r29/Clang 21 were run.
+- Fourteen critical source locations were identified by file and line, including CMake, FFmpeg 8.0, SIMDe, Qt, X11, UUID, GLSL, and the FFmpeg helper.
+- All 44 plugin directories containing `CMakeLists.txt` appear exactly once in `plugins.csv`.
+- The **toolchain preflight** was configured, built, and linked for C17 and C++17, `arm64-v8a`, API 29. JNI, EGL, GLES, NDK media, camera, AAudio, and Pthreads headers were available to the build; this does not test their operation on a phone.
+- ELF details for `out/phase1/ndk-toolchain/libandroid-toolchain-probe.so`: ELF64/AArch64, LOAD segments aligned to `0x4000`, and NDK plus `libc++_shared.so` dependencies. This is not libobs.
+- Compatibility errors were reproduced and retained with nonzero exit codes, as detailed below.
 
-## Errores reales
+## Reproduced errors
 
-Con CMake 3.22.1 del SDK, sobre el CMake original de OBS:
+With SDK CMake 3.22.1 and the original OBS CMake configuration:
 
 ```text
 CMake Error at CMakeLists.txt:1 (cmake_minimum_required):
@@ -22,31 +22,31 @@ CMake Error at CMakeLists.txt:1 (cmake_minimum_required):
   3.22.1-g37088a8-dirty
 ```
 
-Con CMake 3.30.8 y toolchain Android, el compilador se identifica como Clang 21 y pasa sus comprobaciones. Después falla el código de selección de plataforma de OBS:
+With CMake 3.30.8 and the Android toolchain, the compiler identifies itself as Clang 21 and passes its checks. OBS then fails during platform selection:
 
 ```text
 CMake Error at cmake/windows/compilerconfig.cmake:52 (message):
   OBS requires Windows SDK version 10.0.20348.0 or more recent.
 ```
 
-Dos comprobaciones pequeñas reproducen incompatibilidades puntuales encontradas en las fuentes. **Son pruebas de headers/API, no una compilación de los archivos completos de libobs**:
+Two small checks reproduce targeted incompatibilities found in the source. **These test headers/APIs; they do not build libobs source files in full**:
 
 ```text
 fatal error: 'uuid/uuid.h' file not found
 error: call to undeclared function 'glGetTexImage'; ISO C99 and later do not support implicit function declarations
 ```
 
-Los logs completos y sus argumentos exactos están en `out/phase1/logs/`. El script exige estos fallos esperados y falla si los síntomas cambian, para obligar a revisar el diagnóstico en vez de declarar que OBS funciona.
+Full logs and their exact arguments are in `out/phase1/logs/`. The script requires these expected failures and fails if the symptoms change, forcing the diagnosis to be reviewed rather than claiming that OBS works.
 
-## Alcance y límites
+## Scope and limitations
 
-`out/phase1/report.json` contiene 26 comprobaciones aprobadas y `libobsBuild: NOT_STARTED_PHASE_2`. El reporte de evidencia está en `out/phase1/source-evidence.json`.
+`out/phase1/report.json` contains 26 passing checks and `libobsBuild: NOT_STARTED_PHASE_2`. The evidence report is `out/phase1/source-evidence.json`.
 
-No se ha compilado libobs, sus dependencias multimedia ni un backend Android. No hay harness JNI de OBS, interfaz táctil, APK, instalación, ejecución en dispositivo, prueba de GPU, MediaCodec hardware, capturas, sincronía, emisión RTMP/RTMPS/SRT, grabación ni medición térmica. Esos resultados requieren sus fases posteriores.
+libobs, its media dependencies, and the Android backend have not been built. There is no OBS JNI harness, touch interface, APK, installation, device execution, GPU test, hardware MediaCodec test, capture, synchronization, RTMP/RTMPS/SRT streaming, recording, or thermal measurement. Those results require later phases.
 
-Se añadieron scripts de fetch, bootstrap y auditoría, no un script de compilación libobs falsamente funcional. El comando y las modificaciones necesarias para la fase 2 están identificados como pendientes en `PLAN-ANDROID.md`.
+Fetch, bootstrap, and audit scripts were added, but no libobs build script that falsely claims to work. The command and changes needed for Phase 2 are listed as pending in `PLAN-ANDROID.md`.
 
-## Repetir
+## Reproduce
 
 ```powershell
 & .\scripts\fetch-source.ps1 -VerifyOnly
@@ -55,4 +55,4 @@ Se añadieron scripts de fetch, bootstrap y auditoría, no un script de compilac
 Get-Content .\out\phase1\report.json
 ```
 
-Los comandos pueden requerir permisos de red al descargar fuentes/herramientas. En este entorno la clonación inicial falló por restricciones de red y funcionó tras la aprobación correspondiente. `git submodule status` también necesitó ejecutar su shell fuera del sandbox; la auditoría verifica cada submódulo mediante Git directo y funciona con las restricciones actuales.
+The commands may need network access to download source and tools. In this environment, the initial clone was blocked by network restrictions and succeeded after approval. `git submodule status` also had to run in a shell outside the sandbox; the audit verifies each submodule directly with Git and works under the current restrictions.

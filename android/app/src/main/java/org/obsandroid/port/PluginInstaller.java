@@ -35,50 +35,50 @@ public final class PluginInstaller {
     private static ElfCheck inspectElf(byte[] data) {
         ElfCheck res = new ElfCheck();
         if (data == null || data.length < 64) {
-            res.error = "El archivo es demasiado pequeño para ser una biblioteca compartida ELF válida.";
+            res.error = "The file is too small to be a valid ELF shared library.";
             return res;
         }
         if (data[0] == 'M' && data[1] == 'Z') {
-            res.error = "Este archivo es un plugin de Windows (.dll/.exe). OBS en Android solo puede cargar plugins compilados para Android ARM64 (arm64-v8a, .so o .zip ARM64).";
+            res.error = "This is a Windows plugin (.dll/.exe). OBS on Android can only load plugins compiled for Android ARM64 (arm64-v8a, .so, or ARM64 .zip).";
             return res;
         }
         if (data[0] != 0x7F || data[1] != 'E' || data[2] != 'L' || data[3] != 'F') {
-            res.error = "El archivo no es un binario ELF válido para Android (.so).";
+            res.error = "The file is not a valid ELF binary for Android (.so).";
             return res;
         }
         int eiClass = data[4] & 0xFF;
         int eiData = data[5] & 0xFF;
         if (eiClass != ELF_CLASS_64 || eiData != ELF_DATA_LSB) {
-            res.error = "Se requiere un binario ELF de 64 bits little-endian (arm64-v8a).";
+            res.error = "A 64-bit little-endian ELF binary (arm64-v8a) is required.";
             return res;
         }
         ByteBuffer bb = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN);
         int machine = bb.getShort(18) & 0xFFFF;
         if (machine != EM_AARCH64) {
             if (machine == EM_X86_64 || machine == EM_386) {
-                res.error = "Este plugin .so está compilado para PC (x86/x86_64), no para Android ARM64 (arm64-v8a).";
+                res.error = "This .so plugin is compiled for PC (x86/x86_64), not Android ARM64 (arm64-v8a).";
             } else if (machine == EM_ARM) {
-                res.error = "Este plugin .so es ARM 32 bits (armeabi-v7a); OBS Android requiere ARM 64 bits (arm64-v8a).";
+                res.error = "This .so plugin is 32-bit ARM (armeabi-v7a); OBS Android requires 64-bit ARM (arm64-v8a).";
             } else {
-                res.error = "Arquitectura ELF incompatible (e_machine=" + machine + "); se requiere ARM64 (arm64-v8a).";
+                res.error = "Incompatible ELF architecture (e_machine=" + machine + "); ARM64 (arm64-v8a) is required.";
             }
             return res;
         }
-        if ((bb.getShort(16) & 0xffff) != 3) { res.error = "El ELF no es una biblioteca compartida (ET_DYN)."; return res; }
+        if ((bb.getShort(16) & 0xffff) != 3) { res.error = "The ELF is not a shared library (ET_DYN)."; return res; }
         res.ok = true;
         res.page16kAligned = true;
         long phoff = bb.getLong(32);
         int phentsize = bb.getShort(54) & 0xFFFF;
         int phnum = bb.getShort(56) & 0xFFFF;
         if (phoff < 64 || phentsize != 56 || phnum < 1 || phoff > data.length || phnum > (data.length - phoff) / phentsize) {
-            res.ok = false; res.error = "Tabla de segmentos ELF inválida o incompleta."; return res;
+            res.ok = false; res.error = "ELF segment table is invalid or incomplete."; return res;
         }
         if (phnum > 0) {
             for (int i = 0; i < phnum; ++i) {
                 int off = (int) (phoff + (long) i * phentsize);
                 int pType = bb.getInt(off);
                 if (pType == 1) { // PT_LOAD
-                    if ((bb.getInt(off + 4) & 3) == 3) { res.ok = false; res.error = "El plugin contiene segmentos ejecutables y escribibles (W+X)."; return res; }
+                    if ((bb.getInt(off + 4) & 3) == 3) { res.ok = false; res.error = "The plugin contains writable and executable (W+X) segments."; return res; }
                     long pAlign = bb.getLong(off + 48);
                     if (pAlign < 16384L) {
                         res.page16kAligned = false;
@@ -195,11 +195,11 @@ public final class PluginInstaller {
     /** expectedSha256 comes from a trusted publisher; a self-generated digest is integrity, not authenticity. */
     public static synchronized String installFromPath(Context ctx, String sourcePath, String expectedSha256) {
         if (ctx == null || sourcePath == null || sourcePath.isEmpty()) {
-            return "ERR\tRuta de archivo de plugin vacía.";
+            return "ERR\tPlugin file path is empty.";
         }
         File src = new File(sourcePath);
         if (!src.isFile() || !src.canRead()) {
-            return "ERR\tNo se puede leer el archivo seleccionado: " + sourcePath;
+            return "ERR\tCannot read the selected file: " + sourcePath;
         }
         String lower = src.getName().toLowerCase(Locale.US);
         File importDirectory = null, imported = null;
@@ -210,10 +210,10 @@ public final class PluginInstaller {
             copyFile(src, imported); src = imported;
             String hash = PluginTransaction.sha256(src);
             if (!isDebuggable(ctx) && (expectedSha256 == null || expectedSha256.isEmpty())) {
-                return "ERR\tEn compilaciones de producción se requiere un SHA-256 verificado del editor del plugin.";
+                return "ERR\tA verified SHA-256 from the plugin publisher is required in production builds.";
             }
             if (expectedSha256 != null && (!expectedSha256.matches("[a-fA-F0-9]{64}")
-                    || !hash.equalsIgnoreCase(expectedSha256))) return "ERR\tEl SHA-256 del plugin no coincide.";
+                    || !hash.equalsIgnoreCase(expectedSha256)))                     return "ERR\tThe plugin SHA-256 does not match.";
             if (lower.endsWith(".so")) {
                 return installSingleSo(ctx, src, hash);
             } else if (lower.endsWith(".zip")) {
@@ -228,7 +228,7 @@ public final class PluginInstaller {
                     return installZipBundle(ctx, src, hash);
                 }
                 ElfCheck chk = inspectElf(head);
-                return "ERR\t" + (chk.error != null ? chk.error : "Formato no soportado. Selecciona un archivo .zip o .so compilado para Android ARM64.");
+                return "ERR\t" + (chk.error != null ? chk.error : "Unsupported format. Select a .zip or .so file compiled for Android ARM64.");
             }
         } catch (Exception e) {
             Log.e(TAG, "installFromPath failed", e);
@@ -279,9 +279,9 @@ public final class PluginInstaller {
             java.util.Set<String> entryNames = new java.util.HashSet<>();
             while (index.hasMoreElements()) {
                 ZipEntry entry = index.nextElement();
-                if (!entryNames.add(entry.getName().replace('\\', '/'))) return "ERR\tEl archivo .zip contiene rutas duplicadas.";
+                if (!entryNames.add(entry.getName().replace('\\', '/'))) return "ERR\tThe .zip file contains duplicate paths.";
                 if (++entries > 1000 || entry.getSize() < 0 || entry.getSize() > 256L * 1024 * 1024 - declaredBytes)
-                    return "ERR\tEl archivo .zip excede los límites de tamaño o elementos.";
+                    return "ERR\tThe .zip file exceeds size or entry limits.";
                 declaredBytes += entry.getSize();
                 String name = entry.getName().replace('\\', '/');
                 if (entry.isDirectory() || name.contains("..")) continue;
@@ -313,9 +313,9 @@ public final class PluginInstaller {
 
         if (bestSoEntry == null) {
             if (anySoError != null) {
-                return "ERR\tEl archivo .zip no contiene ningún binario Android ARM64 válido. " + anySoError;
+                return "ERR\tThe .zip file does not contain a valid Android ARM64 binary. " + anySoError;
             }
-            return "ERR\tEl archivo .zip no contiene ninguna biblioteca de plugin (.so) para Android ARM64.";
+            return "ERR\tThe .zip file does not contain any plugin libraries (.so) for Android ARM64.";
         }
 
         String soBaseName = bestSoEntry.substring(bestSoEntry.lastIndexOf('/') + 1);
@@ -337,7 +337,7 @@ public final class PluginInstaller {
             while (index.hasMoreElements()) {
                 ZipEntry entry = index.nextElement();
                 if (++entries > MAX_ENTRIES) {
-                    return "ERR\tEl archivo .zip contiene demasiados elementos.";
+                    return "ERR\tThe .zip file contains too many entries.";
                 }
                 String name = entry.getName().replace('\\', '/');
                 if (entry.isDirectory() || name.contains("..")) continue;
@@ -370,7 +370,7 @@ public final class PluginInstaller {
                     while ((n = input.read(buf)) != -1) {
                         totalBytes += n;
                         if (totalBytes > MAX_TOTAL_BYTES) {
-                            return "ERR\tEl archivo .zip excede el tamaño máximo permitido (256 MB).";
+                            return "ERR\tThe .zip file exceeds the maximum allowed size (256 MB).";
                         }
                         out.write(buf, 0, n);
                     }

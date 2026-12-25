@@ -1,52 +1,52 @@
-# Reposo y carga del Samsung SM-S931B
+# Idle and workload on Samsung SM-S931B
 
-Pruebas locales del 15 de diciembre de 2026 con `0.6.0+ram-20261215-eco`. La compilación usó `-PobsRustMedia=true -PwithNdi=true`. Se verificó el SHA-256 de la APK instalada con ADB. El paquete de pruebas separado se compiló con `-PegmRegressionApp=true`. Las bibliotecas JNI y libobs de la comparación vertical fueron idénticas a las instaladas en el paquete principal.
+Local tests from December 15, 2026, using `0.6.0+ram-20261215-eco`. The build used `-PobsRustMedia=true -PwithNdi=true`. The installed APK's SHA-256 was verified through ADB. The separate test package was built with `-PegmRegressionApp=true`. JNI and libobs libraries used for the vertical comparison were identical to those installed in the main package.
 
-## Cambios
+## changes
 
-- Tras 12 segundos sin interacción ni salidas activas en Qt, la vista previa pasa a 5 FPS. La cámara compatible conserva el rango de 15 FPS. Se drena el lector y se evita importar o convertir imágenes de cámara que la vista previa descartaría. El límite se omite con salida activa, exposición manual, detección de caras, seguimiento frontal o panel flotante expandido.
-- Se descartan los búferes de cámara libres durante el reposo. La cámara y los micrófonos se suspenden tras seis segundos en segundo plano sin salidas ni capturas que exijan mantenerlos. Se pide al asignador nativo que devuelva páginas libres tras el cierre. Al regresar al estudio la cámara volvió a 30 FPS.
-- Las fuentes de navegador con pausa al ocultarse liberan su pantalla virtual tras diez segundos ocultas, una vez finalizado PixelCopy. Se mantiene la sesión web y se recrea la pantalla al mostrar la fuente. El código nativo devuelve la capacidad de los vectores RGBA al retirar las fuentes.
-- Se conservan los ajustes de salida y la planificación de CPU de Android. No se modifica la frecuencia del procesador ni la de la GPU.
+- After 12 seconds without interaction or active Qt outputs, preview drops to 5 FPS. Compatible cameras retain a 15 FPS range. The reader is drained, avoiding import or conversion of camera images that Preview would discard. The limit is skipped when an output is active, exposure is manual, face detection or front tracking is enabled, or the floating panel is expanded.
+- Free camera buffers are discarded during idle. Camera and microphones are suspended after six seconds in the background when there are no outputs or captures that require them to remain active. The native allocator is asked to return free pages after shutdown. When returning to the studio, the camera resumed at 30 FPS.
+- Browser sources configured to pause when hidden release their virtual display after ten seconds hidden, once PixelCopy has finished. The web session is retained and the display is recreated when the source is shown. Native code returns RGBA vector capacity when sources are removed.
+- Output settings and Android CPU scheduling are preserved. Processor and GPU frequencies are not changed.
 
-## Medición en la app principal
+## Measurement in the main app
 
-Se abrió la misma sesión Qt previamente iniciada. Se tomaron muestras por ADB durante 27 segundos y luego 16 segundos en segundo plano. Los porcentajes representan tiempo de CPU del proceso principal relativo a un núcleo en los diez segundos finales de cada ventana. Los procesos secundarios quedan fuera. Hubo una ejecución de cada versión, con carga USB y estados térmicos diferentes.
+The same previously started Qt session was opened. Samples were collected through ADB for 27 seconds, then for 16 seconds in the background. Percentages represent main-process CPU time relative to one core during the final ten seconds of each window. Secondary processes are excluded. Each version was run once, with USB charging and different thermal states.
 
-| Medida | Versión anterior | Versión eco |
+| Measurement | Previous version | Eco version |
 | --- | ---: | ---: |
-| CPU en reposo visible | 31,82 % | 30,19 % |
-| CPU en la transición a segundo plano | 11,88 % | 6,22 % |
-| Tiempo desde salir hasta suspensión de entradas | 30,9 s | 6,9 s |
-| PSS al final del reposo visible | 494,7 MiB | 493,3 MiB |
-| PSS tras 16 s en segundo plano | 464,6 MiB | 484,6 MiB |
-| Swap PSS en segundo plano | 80,7 MiB | 19,8 MiB |
+| CPU while visible and idle | 31,82 % | 30,19 % |
+| CPU during background transition | 11,88 % | 6,22 % |
+| Time from exit until inputs suspended | 30,9 s | 6,9 s |
+| PSS at end of visible idle | 494,7 MiB | 493,3 MiB |
+| PSS after 16 s in background | 464,6 MiB | 484,6 MiB |
+| Swap PSS in background | 80,7 MiB | 19,8 MiB |
 
-La diferencia durante los primeros segundos en segundo plano incluye la suspensión anticipada. No mide el ahorro una vez suspendidas ambas versiones. El uso de memoria varió entre mediciones y no se demostró una reducción general. La batería estaba cargando por USB. Android indicó nivel térmico 1 antes y 2 después, con actividad adicional del teléfono entre pruebas. No permite concluir que la batería dure más o que baje la temperatura.
+The difference during the first seconds in the background includes early suspension. This does not measure savings after both versions are suspended. Memory usage varied between measurements, and no overall reduction was demonstrated. The battery was charging over USB. Android reported thermal level 1 before and 2 after, with additional phone activity between tests. No conclusion can be drawn about longer battery life or lower temperature.
 
-## Salidas y distribución del trabajo
+## Outputs and workload distribution
 
-Se ejecutó `scripts/test-performance-device.py` en modo vertical durante 30 segundos por prueba. Cada ejecución produjo dos flujos RTMP de 1280 × 720, dos de 720 × 1280 y una grabación horizontal. Los diez archivos de la versión eco se decodificaron con audio, sin errores ni descartes RTMP. El motor mantuvo 30 FPS, con dos codificadores de superficie y cero cuadros de video codificados por CPU.
+`scripts/test-performance-device.py` was run in vertical mode for 30 seconds per test. Each run produced two 1280 × 720 RTMP streams, two 720 × 1280 streams, and one horizontal recording. All ten files from the Eco version decoded with audio, without errors or RTMP drops. The engine maintained 30 FPS with two surface encoders and zero CPU-encoded video frames.
 
-| Perfil | Pico PSS | Mediana PSS en la segunda mitad | Mediana de renderizado | Carpeta en out/performance-checks |
+| Profile | Peak PSS | Median PSS in second half | Median render time | Folder in out/performance-checks |
 | --- | ---: | ---: | ---: | --- |
-| Anterior nuevo | 483 MiB | 420 MiB | 1,38 ms | vertical-20261215-133522 |
-| Anterior reutilizado | 399 MiB | 395 MiB | 1,26 ms | vertical-20261215-133832 |
-| Eco nuevo | 504 MiB | 445 MiB | 1,25 ms | vertical-20261215-135027 |
+| previous new | 483 MiB | 420 MiB | 1,38 ms | vertical-20261215-133522 |
+| previous reutilizado | 399 MiB | 395 MiB | 1,26 ms | vertical-20261215-133832 |
+| Eco new | 504 MiB | 445 MiB | 1,25 ms | vertical-20261215-135027 |
 | Eco reutilizado | 401 MiB | 400 MiB | 1,26 ms | vertical-20261215-135225 |
 
-En la primera prueba eco se muestrearon 20 segundos de transmisión. Se observó ejecución en los procesadores lógicos 0 a 7 en distintos instantes. Se comparó el tiempo de cada hilo en /proc/PID/task/TID/stat y se registró su último procesador al aumentar el tiempo. La Adreno 830 indicó un 40,76 % de actividad global media en gpubusy. Este contador incluye otras aplicaciones y la interfaz del sistema. No detalla núcleos de GPU ni permite atribuir toda esa carga a OBS.
+During the first Eco test, 20 seconds of streaming were sampled. Execution was observed on logical processors 0 through 7 at different times. Per-thread time in `/proc/PID/task/TID/stat` was compared, and each thread's most recent processor was recorded when its time increased. Adreno 830 reported 40,76% average global activity in `gpubusy`. This counter includes other apps and the system interface. It does not report GPU cores or attribute all activity to OBS.
 
-Para repetir el muestreo con la aplicación en ejecución, usar `python scripts/sample-android-load.py --serial SERIAL --seconds 20`. Añadir `--isolated` para el paquete de pruebas. Evidencia local en `out/rust-ab`, archivos before-load.txt, after-load.txt, vertical-cores.json y eco-vertical-load.txt.
+To repeat sampling while the app is running, use `python scripts/sample-android-load.py --serial SERIAL --seconds 20`. Add `--isolated` for the test package. Local evidence is in `out/rust-ab`: `before-load.txt`, `after-load.txt`, `vertical-cores.json`, and `eco-vertical-load.txt`.
 
-## Verificación final y comparación del lector de cámara
+## Final verification and camera reader comparison
 
-La versión local instalada en el paquete principal es `0.6.0+eco-final-20261215`, compilada para ARM64 con RustMedia y NDI. Se actualizó sobre la instalación existente con `adb install -r`, sin borrar datos. La prueba sostenida se ejecutó con el paquete aislado de regresión y no usó credenciales de emisión públicas.
+The local version installed in the main package is `0.6.0+eco-final-20261215`, built for ARM64 with RustMedia and NDI. It was installed over the existing app using `adb install -r`, without deleting data. The sustained test used the isolated regression package and no public streaming credentials.
 
-En una prueba vertical de 90 segundos, los cuatro destinos RTMP mantuvieron al menos 30 FPS y no reportaron cuadros perdidos. Se generaron cinco archivos decodificables, sin errores de decodificación. El renderizado tuvo un máximo de 3,55 ms. Se usaron dos codificadores de superficie y no se codificaron cuadros de video por CPU. La PSS llegó a 610 MiB y la mediana de la segunda mitad fue 532 MiB. La memoria nativa acabó en 104 MiB, frente a 62 MiB al inicio. La batería marcó 35,4 °C al inicio y 38,4 °C al final mientras el teléfono estaba conectado a USB. La prueba no demuestra una reducción de temperatura durante una sesión sostenida. El reporte registró estado térmico máximo 0; al terminar, `dumpsys thermalservice` también informó 0.
+In the 90-second vertical test, all four RTMP destinations maintained at least 30 FPS and reported no dropped frames. Five decodable files were generated with no decoding errors. Render time peaked at 3,55 ms. Two surface encoders were used, and no video frames were encoded on the CPU. PSS peaked at 610 MiB, with a second-half median of 532 MiB. Native memory ended at 104 MiB, up from 62 MiB at startup. Battery temperature rose from 35,4 °C to 38,4 °C while the phone was connected over USB. This test does not demonstrate reduced temperature during a sustained session. The report recorded maximum thermal state 0; `dumpsys thermalservice` also reported 0 at shutdown.
 
-Se compararon tres sesiones de cámara de 30 segundos con `GPU_READER_MAX_IMAGES` en 6 y 10. La profundidad 6 registró picos PSS de 309 y 305 MiB, y medianas de segunda mitad de 296 y 287 MiB. La profundidad 10 dio 305 MiB de pico y 293 MiB de mediana. La variación entre sesiones impide atribuir un ahorro fiable a seis imágenes, así que se mantuvo el valor original de diez para conservar margen de cola. Las tres sesiones pasaron con al menos 30 FPS.
+Three 30-second camera sessions were compared with `GPU_READER_MAX_IMAGES` set to 6 and 10. Depth 6 recorded PSS peaks of 309 and 305 MiB and second-half medians of 296 and 287 MiB. Depth 10 recorded a 305 MiB peak and 293 MiB median. Session-to-session variation prevents attributing reliable savings to six images, so the original value of ten was retained to preserve queue headroom. All three sessions maintained at least 30 FPS.
 
-El muestreo de carga volvió a observar actividad del proceso en los ocho procesadores lógicos disponibles, del 0 al 7. El uso medio del proceso fue 54,16 % de un núcleo durante la ventana muestreada. El contador global `gpubusy` promedió 41,52 %, pero incluye el sistema y otras aplicaciones. Android no expone en esta sesión un contador por núcleo de GPU que permita atribuir el uso a OBS. La selección de núcleos y la distribución de GPU siguen bajo control del planificador y del controlador.
+Workload sampling again observed process activity on all eight available logical processors, 0 through 7. Average process usage was 54,16% of one core during the sample window. The global `gpubusy` counter averaged 41,52%, but includes the system and other apps. Android did not expose a per-GPU-core counter in this session to attribute usage to OBS. Core selection and GPU distribution remain under scheduler and driver control.
 
-La subida y posterior bajada de PSS durante la prueba larga no identifica por sí sola qué asignación la causó. No se hallaron registros de GC útiles para atribuirla a una recolección concreta. Se requiere una captura de heap/memoria con trazas durante una sesión más larga para localizar la fuente antes de aplicar otro cambio de memoria.
+The rise and later fall in PSS during the long test do not identify which allocation caused them. No useful GC logs were found to attribute the change to a specific collection. Heap/memory traces during a longer session are needed to locate the source before applying further memory changes.

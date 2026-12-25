@@ -271,16 +271,16 @@ void monitor_update(void *data, obs_data_t *settings) {
 
 obs_properties_t *monitor_properties(void *) {
     obs_properties_t *props = obs_properties_create();
-    obs_properties_add_bool(props, "monitor_enabled", "Activar monitorización (AAudio)");
-    auto *outputs = obs_properties_add_list(props, "monitor_device", "Salida de esta fuente",
+    obs_properties_add_bool(props, "monitor_enabled", "Enable monitoring (AAudio)");
+    auto *outputs = obs_properties_add_list(props, "monitor_device", "Source output",
                                            OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(outputs, "Predeterminada del sistema", 0);
+    obs_property_list_add_int(outputs, "System default", 0);
     {
         std::lock_guard<std::mutex> lock(devices_lock);
         for (const auto &d : devices) obs_property_list_add_int(outputs,d.second.c_str(),d.first);
     }
     obs_property_t *vol = obs_properties_add_float_slider(
-        props, "monitor_volume", "Volumen de monitorización", 0.0, 200.0, 1.0);
+        props, "monitor_volume", "Monitoring volume", 0.0, 200.0, 1.0);
     obs_property_float_set_suffix(vol, " %");
     return props;
 }

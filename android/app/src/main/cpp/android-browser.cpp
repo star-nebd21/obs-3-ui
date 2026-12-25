@@ -333,30 +333,30 @@ obs_properties_t *browser_get_properties(void *data)
 {
     obs_properties_t *props = obs_properties_create();
     obs_properties_add_text(props, "browser_help",
-        "Video HTML5/WebRTC y WebGL se capturan por GPU. Para VDO.Ninja usa el enlace de visualización (?view=...). "
-        "El emisor debe mantener el envío activo.", OBS_TEXT_INFO);
-    obs_property_t *local_chk = obs_properties_add_bool(props, "is_local_file", "Archivo local");
+        "HTML5/WebRTC video and WebGL are captured on the GPU. For VDO.Ninja, use the viewing link (?view=...). "
+        "The sender must keep streaming active.", OBS_TEXT_INFO);
+    obs_property_t *local_chk = obs_properties_add_bool(props, "is_local_file", "Local file");
     obs_property_set_modified_callback(local_chk, on_is_local_file_modified);
 
     obs_properties_add_path(
-        props, "local_file", "Archivo local", OBS_PATH_FILE,
-        "Archivos HTML (*.html *.htm);;Todos los archivos (*.*)", nullptr);
+        props, "local_file", "Local file", OBS_PATH_FILE,
+        "HTML files (*.html *.htm);;All files (*.*)", nullptr);
     obs_properties_add_text(props, "url", "URL", OBS_TEXT_DEFAULT);
-    obs_properties_add_int(props, "width", "Ancho", 64, 3840, 1);
-    obs_properties_add_int(props, "height", "Alto", 64, 2160, 1);
+    obs_properties_add_int(props, "width", "Width", 64, 3840, 1);
+    obs_properties_add_int(props, "height", "Height", 64, 2160, 1);
     obs_properties_add_int(props, "fps", "FPS", 1, 60, 1);
-    obs_properties_add_bool(props, "transparent", "Fondo transparente (RGBA)");
-    obs_properties_add_bool(props, "adaptive_capture", "Optimizar captura según tamaño y carga");
-    obs_properties_add_bool(props, "capture_audio", "Capturar audio de esta página (Web Audio)");
-    obs_properties_add_text(props, "audio_help", "Audio HTML5 y WebRTC accesible a la página. Los medios de otro origen necesitan permiso CORS. Evita duplicarlo con Audio interno.", OBS_TEXT_INFO);
-    obs_properties_add_text(props, "css", "CSS personalizado", OBS_TEXT_MULTILINE);
-    obs_properties_add_bool(props, "shutdown", "Pausar también la página cuando no esté visible");
+    obs_properties_add_bool(props, "transparent", "Transparent background (RGBA)");
+    obs_properties_add_bool(props, "adaptive_capture", "Optimize capture for size and load");
+    obs_properties_add_bool(props, "capture_audio", "Capture audio from this page (Web Audio)");
+    obs_properties_add_text(props, "audio_help", "HTML5 and WebRTC audio available to the page. Media from another origin requires CORS permission. Avoid duplicating it with Internal Audio.", OBS_TEXT_INFO);
+    obs_properties_add_text(props, "css", "Custom CSS", OBS_TEXT_MULTILINE);
+    obs_properties_add_bool(props, "shutdown", "Also pause the page when it is not visible");
     obs_properties_add_text(props, "capture_savings",
-        "Las capturas se pausan automáticamente al ocultar la fuente. Si no pausas también la página, "
-        "se conserva la sesión para volver más rápido. El límite térmico puede reducir los FPS de esta fuente.", OBS_TEXT_INFO);
-    obs_properties_add_button(props, "interact", "Interactuar con la página", on_interact_clicked);
+        "Captures pause automatically when the source is hidden. If you do not also pause the page, "
+        "the session is kept so it can resume faster. Thermal limits may reduce this source's FPS.", OBS_TEXT_INFO);
+    obs_properties_add_button(props, "interact", "Interact with page", on_interact_clicked);
     obs_properties_add_button(
-        props, "refreshnocache", "Actualizar caché de la página actual", on_refresh_clicked);
+        props, "refreshnocache", "Refresh current page cache", on_refresh_clicked);
 
     auto *inst = static_cast<BrowserSourceInstance *>(data);
     if (inst) {
@@ -463,7 +463,7 @@ void browser_hide(void *data)
         call_java_id_bool(g_mid_set_visible, (*holder)->id, false);
 }
 
-// ---------- Chat en Vivo (Diseños) OBS Source ----------
+// ---------- Live Chat (Layouts) OBS Source ----------
 std::string build_chat_theme_css(int style, int font_px, int opacity_pct, const std::string &accent_hex, bool hide_chrome)
 {
     const double op = std::max(0, std::min(100, opacity_pct)) / 100.0;
@@ -544,7 +544,7 @@ std::string build_chat_theme_css(int style, int font_px, int opacity_pct, const 
                + authSel + "{color:" + ac + "!important;font-weight:800!important;text-shadow:0 0 10px " + acRgba(0.45) + "!important;}"
                + txtSel + "{color:#f1f5f9!important;}";
     } else if (style == 1) {
-        // 1: Nombre Flotante (Streamer Top)
+        // 1: Floating Name (Top Streamer)
         css += msgSel + "{background:rgba(13,16,26," + std::string(opHi) + ")!important;"
                "border:1px solid rgba(255,255,255,.12)!important;border-radius:4px 16px 16px 16px!important;"
                "margin:10px 6px!important;padding:10px 14px!important;box-shadow:0 6px 16px rgba(0,0,0,.36)!important;color:#fff!important;}"
@@ -562,7 +562,7 @@ std::string build_chat_theme_css(int style, int font_px, int opacity_pct, const 
                + authSel + "{color:" + ac + "!important;font-weight:800!important;}"
                + txtSel + "{color:#fff!important;}";
     } else if (style == 3) {
-        // 3: Minimal Flotante (Sin cajas)
+        // 3: Minimal Floating (No boxes)
         css += msgSel + "{background:transparent!important;margin:3px 4px!important;padding:2px 4px!important;"
                "color:#fff!important;text-shadow:0 2px 6px rgba(0,0,0,.95),0 1px 2px #000!important;}"
                + authSel + "{color:" + ac + "!important;font-weight:800!important;}"
@@ -591,7 +591,7 @@ std::string build_chat_theme_css(int style, int font_px, int opacity_pct, const 
                + authSel + "{color:" + ac + "!important;font-weight:800!important;}"
                + txtSel + "{color:#e2e8f0!important;}";
     } else if (style == 7) {
-        // 7: Degradado Neón (RGB Glow)
+        // 7: Neon Gradient (RGB Glow)
         css += msgSel + "{background:linear-gradient(rgba(13,14,26," + std::string(opHi) + "),rgba(13,14,26," + std::string(opHi) + ")) padding-box,"
                "linear-gradient(135deg," + ac + ",#A855F7,#EC4899) border-box!important;"
                "border:2px solid transparent!important;border-radius:14px!important;"
@@ -606,7 +606,7 @@ std::string build_chat_theme_css(int style, int font_px, int opacity_pct, const 
                + authSel + "{color:" + ac + "!important;text-transform:uppercase!important;letter-spacing:.05em!important;font-weight:800!important;}"
                + txtSel + "{color:#f8fafc!important;}";
     } else {
-        // 9: Burbujas Chat (Estilo App)
+        // 9: Chat Bubbles (App Style)
         css += msgSel + "{background:linear-gradient(135deg,rgba(24,30,48," + std::string(opHi) + "),rgba(17,22,36," + std::string(opBuf) + "))!important;"
                "border:1px solid rgba(255,255,255,.12)!important;border-radius:18px 18px 18px 4px!important;"
                "margin:7px 6px!important;padding:8px 14px!important;box-shadow:0 5px 14px rgba(0,0,0,.30)!important;color:#f8fafc!important;}"
@@ -814,58 +814,58 @@ bool on_multichat_modified(obs_properties_t *props, obs_property_t *, obs_data_t
 obs_properties_t *chat_get_properties(void *)
 {
     obs_properties_t *p = obs_properties_create();
-    auto *multi = obs_properties_add_bool(p, "multichat_enabled", "Multichat · combinar varios canales");
+    auto *multi = obs_properties_add_bool(p, "multichat_enabled", "Multichat · combine multiple channels");
     obs_property_set_modified_callback(multi, on_multichat_modified);
-    auto *count = obs_properties_add_int(p, "multichat_count", "Cantidad de canales", 1, 6, 1);
+    auto *count = obs_properties_add_int(p, "multichat_count", "Number of channels", 1, 6, 1);
     obs_property_set_modified_callback(count, on_multichat_modified);
-    obs_properties_add_bool(p, "multichat_show_platform", "Mostrar icono de la plataforma");
-    obs_properties_add_bool(p, "multichat_show_channel", "Mostrar nombre del canal");
+    obs_properties_add_bool(p, "multichat_show_platform", "Show platform icon");
+    obs_properties_add_bool(p, "multichat_show_channel", "Show channel name");
     for (int index = 1; index <= 6; ++index) {
         auto suffix = std::to_string(index);
         obs_properties_t *channel = obs_properties_create();
-        obs_properties_add_text(channel, ("multichat_url_" + suffix).c_str(), "URL de YouTube, Twitch o Kick", OBS_TEXT_DEFAULT);
-        obs_properties_add_group(p, ("multichat_channel_" + suffix).c_str(), ("Canal " + suffix).c_str(), OBS_GROUP_CHECKABLE, channel);
+        obs_properties_add_text(channel, ("multichat_url_" + suffix).c_str(), "YouTube, Twitch, or Kick URL", OBS_TEXT_DEFAULT);
+        obs_properties_add_group(p, ("multichat_channel_" + suffix).c_str(), ("Channel " + suffix).c_str(), OBS_GROUP_CHECKABLE, channel);
     }
-    obs_properties_add_text(p, "url", "URL del chat (Twitch, YouTube, Kick — vacío = vista previa)", OBS_TEXT_DEFAULT);
-    obs_properties_add_bool(p, "use_native_engine", "Motor nativo (10 diseños idénticos, WebSocket/extractor)");
-    obs_property_t *st = obs_properties_add_list(p, "chat_style", "Diseño del chat",
+    obs_properties_add_text(p, "url", "Chat URL (Twitch, YouTube, Kick — blank = preview)", OBS_TEXT_DEFAULT);
+    obs_properties_add_bool(p, "use_native_engine", "Native engine (10 identical layouts, WebSocket/extractor)");
+    obs_property_t *st = obs_properties_add_list(p, "chat_style", "Chat design",
                                                  OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(st, "Aurora Neon (Gaming Pro)", 0);
-    obs_property_list_add_int(st, "Nombre Flotante (Streamer Top)", 1);
-    obs_property_list_add_int(st, "Cristal Frosted (Glassmorphism)", 2);
-    obs_property_list_add_int(st, "Minimal Flotante (Sin cajas)", 3);
+    obs_property_list_add_int(st, "Neon Aurora (Pro Gaming)", 0);
+    obs_property_list_add_int(st, "Floating Name (Top Streamer)", 1);
+    obs_property_list_add_int(st, "Frosted Glass (Glassmorphism)", 2);
+    obs_property_list_add_int(st, "Minimal Floating (No boxes)", 3);
     obs_property_list_add_int(st, "Esports HUD (Cyber Clean)", 4);
-    obs_property_list_add_int(st, "Kawaii / VTuber Soft", 5);
-    obs_property_list_add_int(st, "YouTube / Twitch Limpio", 6);
-    obs_property_list_add_int(st, "Degradado Neón (RGB Glow)", 7);
-    obs_property_list_add_int(st, "Podcast / Estudio Pro", 8);
-    obs_property_list_add_int(st, "Burbujas Chat (Estilo App)", 9);
+    obs_property_list_add_int(st, "Kawaii / Soft VTuber", 5);
+    obs_property_list_add_int(st, "Clean YouTube / Twitch", 6);
+    obs_property_list_add_int(st, "Neon Gradient (RGB Glow)", 7);
+    obs_property_list_add_int(st, "Podcast / Pro Studio", 8);
+    obs_property_list_add_int(st, "Chat Bubbles (App Style)", 9);
 
-    obs_properties_add_int_slider(p, "font_size", "Tamaño del texto (px)", 12, 72, 1);
-    auto *quality = obs_properties_add_list(p, "chat_render_scale", "Resolución del chat (motor nativo)",
+    obs_properties_add_int_slider(p, "font_size", "Text size (px)", 12, 72, 1);
+    auto *quality = obs_properties_add_list(p, "chat_render_scale", "Chat resolution (native engine)",
                                           OBS_COMBO_TYPE_RADIO, OBS_COMBO_FORMAT_INT);
-    obs_property_set_long_description(quality, "Aumenta la nitidez. Para cambiar el tama\xc3\xb1o en la escena, ajusta Ancho y Alto.");
+    obs_property_set_long_description(quality, "Increase sharpness. To change the size in the scene, adjust Width and Height.");
     obs_property_list_add_int(quality, "Normal (1×)", 1);
-    obs_property_list_add_int(quality, "Alta (2×)", 2);
+    obs_property_list_add_int(quality, "High (2×)", 2);
     obs_property_list_add_int(quality, "Ultra (3×)", 3);
-    obs_properties_add_int_slider(p, "bg_opacity", "Opacidad del fondo (%)", 0, 100, 5);
+    obs_properties_add_int_slider(p, "bg_opacity", "Background opacity (%)", 0, 100, 5);
 
-    obs_property_t *ac = obs_properties_add_list(p, "accent_color", "Color de acento",
+    obs_property_t *ac = obs_properties_add_list(p, "accent_color", "Accent color",
                                                  OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-    obs_property_list_add_string(ac, "Cian Neón", "38BDF8");
-    obs_property_list_add_string(ac, "Morado Twitch", "A855F7");
-    obs_property_list_add_string(ac, "Rojo YouTube", "F43F5E");
-    obs_property_list_add_string(ac, "Verde Kick", "22C55E");
-    obs_property_list_add_string(ac, "Dorado", "F59E0B");
-    obs_property_list_add_string(ac, "Rosa Neón", "EC4899");
-    obs_property_list_add_string(ac, "Blanco", "FFFFFF");
+    obs_property_list_add_string(ac, "Neon Cyan", "38BDF8");
+    obs_property_list_add_string(ac, "Twitch Purple", "A855F7");
+    obs_property_list_add_string(ac, "YouTube Red", "F43F5E");
+    obs_property_list_add_string(ac, "Kick Green", "22C55E");
+    obs_property_list_add_string(ac, "Gold", "F59E0B");
+    obs_property_list_add_string(ac, "Neon Pink", "EC4899");
+    obs_property_list_add_string(ac, "White", "FFFFFF");
 
-    obs_properties_add_int(p, "width", "Ancho", 160, 1920, 10);
-    obs_properties_add_int(p, "height", "Alto", 160, 1920, 10);
-    obs_properties_add_bool(p, "apply_css", "[Modo WebView] Aplicar CSS sobre la URL");
-    obs_properties_add_bool(p, "hide_chrome", "[Modo WebView] Ocultar barra superior y caja de escribir");
-    obs_properties_add_button(p, "interact", "Interactuar / Iniciar sesión en el chat", on_interact_clicked);
-    obs_properties_add_button(p, "refreshnocache", "Recargar chat", on_refresh_clicked);
+    obs_properties_add_int(p, "width", "Width", 160, 1920, 10);
+    obs_properties_add_int(p, "height", "Height", 160, 1920, 10);
+    obs_properties_add_bool(p, "apply_css", "[WebView mode] Apply CSS to the URL");
+    obs_properties_add_bool(p, "hide_chrome", "[WebView mode] Hide top bar and text entry field");
+    obs_properties_add_button(p, "interact", "Interact / Sign in to chat", on_interact_clicked);
+    obs_properties_add_button(p, "refreshnocache", "Reload chat", on_refresh_clicked);
     return p;
 }
 
@@ -1024,7 +1024,7 @@ void android_browser_register()
     obs_source_info chat_info = info;
     chat_info.id = "android_chat_source";
     chat_info.output_flags = OBS_SOURCE_VIDEO | OBS_SOURCE_CUSTOM_DRAW | OBS_SOURCE_SRGB | OBS_SOURCE_DO_NOT_DUPLICATE;
-    chat_info.get_name = [](void *) { return "Chat en Vivo (Diseños)"; };
+    chat_info.get_name = [](void *) { return "Live Chat (Layouts)"; };
     chat_info.create = chat_create;
     chat_info.update = [](void *data, obs_data_t *settings) {
         auto *holder = static_cast<std::shared_ptr<BrowserSourceInstance> *>(data);

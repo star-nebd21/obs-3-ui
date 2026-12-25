@@ -1,34 +1,34 @@
-# Base común para Android e iOS
+# Shared foundation for Android and iOS
 
-Android dispone de Flutter Mobile Studio (predeterminado) y del frontend completo Qt, ambos sobre libobs; se alternan reiniciando la sesión tras comprobar reposo y preparar el cierre. El estado persistido se comparte, mientras que la disponibilidad de paneles/plugins depende del modo. El contrato de medios descrito aquí prepara la frontera entre el motor y las APIs nativas de cada sistema para que un futuro cliente iOS pueda reutilizar la misma experiencia y el mismo flujo de medios.
+Android provides Flutter mobile Studio (the default) and the full Qt frontend, both backed by libobs. Switching between them restarts the session after checking for idle state and preparing shutdown. Persisted state is shared, while panel and plugin availability depends on the mode. The media contract described here defines a boundary between the engine and each platform's native APIs so a future iOS client can reuse the same experience and media flow.
 
-## Contrato de medios
+## Media contract
 
-`android/app/src/main/cpp/mobile-media-contract.h` define descriptores independientes del sistema operativo para:
+`android/app/src/main/cpp/mobile-media-contract.h` define descriptores independent of the system operativo for:
 
-- Metadatos de video: tamaño, timestamp en nanosegundos, formato, rango y matriz de color, rotación y espejo.
-- Metadatos de audio: frecuencia, canales, cantidad de muestras por canal, timestamp y formato de muestra.
-- Capacidades de codificación: límites de tamaño/FPS, cantidad de instancias, aceleración por hardware y aceptación de superficies nativas.
+- Video metadata: dimensions, timestamp in nanoseconds, format, range and color matrix, rotation, and mirroring.
+- Audio metadata: sample rate, channels, samples per channel, timestamp, and sample format.
+- Encoding capabilities: dimension/FPS limits, instance count, hardware acceleration, and native-surface support.
 
-El contrato no incluye cabeceras ni tipos de Android o Apple y no posee buffers. Cada adaptador debe conservar la propiedad y el ciclo de vida de sus recursos nativos. En Android, las rutas JNI de cámara y captura de pantalla ya rellenan los metadatos de video; la ruta con `AHardwareBuffer` conserva el buffer Android y lo entrega al camino GPU existente. El camino de respaldo que recibe planos YUV/RGBA reutiliza ahora un buffer CPU reciclable para evitar asignar memoria nueva en cada cuadro. La conversión YUV de ese respaldo sigue en CPU; el camino habitual en dispositivos compatibles es el de `AHardwareBuffer`/GPU.
+The contract includes no Android or Apple headers or types and does not own buffers. Each adapter must preserve the properties and lifecycle of its native resources. On Android, the camera and screen-capture JNI paths already populate video metadata; the `AHardwareBuffer` path retains the Android buffer and passes it to the existing GPU path. The fallback path receiving YUV/RGBA planes now reuses a recyclable CPU buffer to avoid allocating memory for every frame. YUV conversion in that fallback remains CPU-based; compatible devices normally use the `AHardwareBuffer`/GPU path.
 
-## Adaptadores por plataforma
+## Adaptadores by plataforma
 
-| Área | Android actual | Adaptación futura para iOS |
+| Area | Current Android implementation | Future iOS adaptation |
 | --- | --- | --- |
-| Cámara | Camera2/JNI y `AHardwareBuffer` o planos YUV | AVFoundation, `CVPixelBuffer` y sincronización de timestamps |
-| Captura de pantalla | MediaProjection y buffer GPU/RGBA | ReplayKit y `CVPixelBuffer` |
-| Codificación | MediaCodec y capacidades Android | VideoToolbox y capacidades del dispositivo |
-| Audio | Captura Android y audio de libobs | AVAudioSession/AVAudioEngine mapeados al contrato de audio |
-| Interfaz y escenas | Flutter o Qt sobre libobs; propietarios alternativos de la sesión Android | Evaluar cada frontend y adaptar libobs; la existencia de UI Flutter no acredita motor OBS iOS |
+| Camera | Camera2/JNI and `AHardwareBuffer` or YUV planes | AVFoundation, `CVPixelBuffer`, and timestamp synchronization |
+| Screen capture | MediaProjection and GPU/RGBA buffers | ReplayKit and `CVPixelBuffer` |
+| Encoding | MediaCodec and Android capabilities | VideoToolbox and device capabilities |
+| Audio | Android capture and libobs audio | Map AVAudioSession/AVAudioEngine to the audio contract |
+| UI and scenes | Flutter or Qt on libobs; alternative owners of the Android session | Evaluate each frontend and adapt libobs; a Flutter UI does not establish that an OBS iOS engine exists |
 
-La tabla describe el límite de integración previsto. `ios/` ahora contiene una prueba nativa separada de cámara/VideoToolbox; no es todavía un target de producto OBS/libobs ni conecta esas APIs al motor. La diferencia de APIs y formatos se resuelve dentro de cada adaptador antes de entregar los datos al motor común.
+The table describes the intended integration boundary. `ios/` currently contains a separate native camera/VideoToolbox probe; it is not yet an OBS/libobs product target and does not connect those APIs to the engine. API and format differences are handled inside each adapter before data is passed to the shared engine.
 
-## Siguiente etapa técnica
+## Next technical stage
 
-1. Ejecutar `ios/tcstudio-ios-probe` en Xcode y dispositivo, registrando permisos, cuadros/segundo y uso de encoder hardware.
-2. Crear un target iOS para Qt/libobs y adaptar su backend gráfico a Metal; el target Android/EGL no se puede reutilizar tal cual en iOS.
-3. Conectar la captura AVFoundation/ReplayKit y VideoToolbox al source/encoder OBS, traduciendo `CVPixelBuffer`, paquetes y timestamps a las APIs compartidas.
-4. Medir CPU, GPU, memoria y temperatura en cada plataforma antes de decidir si se sustituye otra ruta compartida, como la decodificación FFmpeg.
+1. Run `ios/tcstudio-ios-probe` in Xcode and on a device, recording permissions, frames per second, and hardware-encoder usage.
+2. Create an iOS target for Qt/libobs and adapt its graphics backend to Metal; the Android/EGL target cannot be reused unchanged on iOS.
+3. Connect AVFoundation/ReplayKit capture and VideoToolbox to OBS sources and encoders, translating `CVPixelBuffer`, packets, and timestamps to the shared APIs.
+4. Measure CPU, GPU, memory, and temperature on each platform before deciding whether to replace another shared path, such as FFmpeg decoding.
 
-Este contrato es una base inicial: no estandariza el control del ciclo de vida de los adaptadores. La prueba iOS es solo de viabilidad de captura/codificación y no sustituye la interfaz OBS.
+This contract is an initial foundation; it does not standardize adapter lifecycle control. The iOS probe tests only the feasibility of capture and encoding and does not replace the OBS interface.

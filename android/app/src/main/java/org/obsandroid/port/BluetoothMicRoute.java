@@ -20,7 +20,7 @@ final class BluetoothMicRoute implements AutoCloseable {
     static synchronized BluetoothMicRoute acquire(AudioManager manager, AudioDeviceInfo preferred) {
         if (!isBluetooth(preferred)) return null;
         if (users > 0) {
-            if (selectedId != preferred.getId()) throw new IllegalStateException("Otro micrófono Bluetooth ya está en uso");
+            if (selectedId != preferred.getId()) throw new IllegalStateException("Another Bluetooth microphone is already in use");
             ++users; return new BluetoothMicRoute();
         }
         oldMode = manager.getMode(); owner = manager; selectedId = preferred.getId();
@@ -36,7 +36,7 @@ final class BluetoothMicRoute implements AutoCloseable {
                     if (target == null && device.getProductName().equals(preferred.getProductName())) target = device;
                 }
                 if (target == null || !manager.setCommunicationDevice(target))
-                    throw new IllegalStateException("Android no pudo activar el micrófono Bluetooth seleccionado");
+                    throw new IllegalStateException("Android could not activate the selected Bluetooth microphone");
             } else {
                 manager.startBluetoothSco(); manager.setBluetoothScoOn(true);
             }

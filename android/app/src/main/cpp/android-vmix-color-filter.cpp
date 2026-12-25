@@ -117,7 +117,7 @@ struct VmixColorFilter {
 
 const char *vmix_color_get_name(void *)
 {
-	return "Corrección de color (Ruedas LGG)";
+	return "Color Correction (LGG Wheels)";
 }
 
 void vmix_color_update(void *data, obs_data_t *settings)
@@ -204,7 +204,7 @@ obs_properties_t *vmix_color_get_properties(void *)
 	obs_properties_t *props = obs_properties_create();
 	obs_properties_add_text(
 		props, "tip",
-		"Tip: Para usar las 3 ruedas de color interactivas (Lift / Gamma / Gain), abre Herramientas → Ruedas de color (LGG).",
+		"Tip: To use the 3 interactive color wheels (Lift / Gamma / Gain), open Tools → Color Wheels (LGG).",
 		OBS_TEXT_INFO);
 
 	obs_properties_add_float_slider(props, "lift_y", "Lift (Sombras) · Luminancia Y", -0.5, 0.5, 0.01);
@@ -223,10 +223,10 @@ obs_properties_t *vmix_color_get_properties(void *)
 	obs_properties_add_float_slider(props, "gain_b", "Gain · Azul (B)", 0.0, 2.0, 0.01);
 
 	obs_properties_add_float_slider(props, "hue", "Matiz (Hue °)", -180.0, 180.0, 1.0);
-	obs_properties_add_float_slider(props, "saturation", "Saturación", -1.0, 1.0, 0.01);
-	obs_properties_add_float_slider(props, "temperature", "Temperatura (Frío / Cálido)", -1.0, 1.0, 0.01);
+	obs_properties_add_float_slider(props, "saturation", "Saturation", -1.0, 1.0, 0.01);
+	obs_properties_add_float_slider(props, "temperature", "Temperature (Cool / Warm)", -1.0, 1.0, 0.01);
 	obs_properties_add_float_slider(props, "tint", "Tinte (Verde / Magenta)", -1.0, 1.0, 0.01);
-	obs_properties_add_bool(props, "split_compare", "Comparar Antes / Después (mitad de pantalla)");
+	obs_properties_add_bool(props, "split_compare", "Compare Before / After (split screen)");
 	return props;
 }
 

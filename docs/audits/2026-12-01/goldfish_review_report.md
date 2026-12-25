@@ -1,100 +1,100 @@
-# Goldfish Annotated Review Report — OBS Android (proyecto completo)
+# Goldfish Annotated Review Report — OBS Android (proyecto complete)
 
-**Fecha:** 1 de diciembre de 2026.\
-**Base auditada:** `HEAD 4569f4c` + árbol de trabajo con cambios locales (parches `0017`–`0022` sin commit, `GraphicsDriverSelector.java`, `set-android-renderer.ps1`).\
+**date:** 1 of diciembre of 2026.\
+**base auditada:** `HEAD 4569f4c` + árbol of trabajo with changes local (parches `0017`–`0022` without commit, `GraphicsDriverSelector.java`, `set-android-renderer.ps1`).\
 **Estándar:** [`../2026-11-30/criterios.md`](../2026-11-30/criterios.md).\
-**Resultado:** **no limpio**. Hay 2 Blocker, 17 Major y 6 Nit verificados. No hay convergencia EGM.
+**result:** **no limpio**. there is 2 Blocker, 17 Major and 6 Nit verificados. no there is convergencia EGM.
 
-**Seguimiento posterior:** [correcciones locales, pruebas y límites](remediation.md). El resultado anterior corresponde a la base auditada y se conserva como registro histórico.
+**Seguimiento later:** [correcciones local, tests and límites](remediation.md). the result previous corresponde to the base auditada and se conserva as record historical.
 
-## Método
+## method
 
-- Hubo cuatro revisores Goldfish independientes, de solo lectura y sin acceso al historial del padre: `codebase_details`, `design_critic`, `zoom_out` e `inventive_catalyst`. Todos terminaron su informe.
-- El Elefante (orquestador) volvió a leer en el código cada hallazgo que se conserva aquí. Se descartaron o rebajaron los hallazgos cuya cadena causal no resistió esa lectura (ver la sección *Rebajados / refutados*).
+- Hubo cuatro reviewers Goldfish independent, of only lectura and without acceso to the historial of the padre: `codebase_details`, `design_critic`, `zoom_out` e `inventive_catalyst`. all terminaron su informe.
+- the Elefante (orquestador) volvió to read en the code each finding that se conserva aquí. Se descartaron or rebajaron the findings cuya cadena causal no resistió that lectura (ver the section *Rebajados / refutados*).
 - **Comprobaciones ejecutadas:**
-  - `python scripts/verify-patch-manifest.py`: **PASS**, 22 parches y 115 entradas.
+  - `python scripts/verify-patch-manifest.py`: **PASS**, 22 parches and 115 inputs.
   - `flutter analyze --no-pub`: **PASS**, `No issues found!`.
-  - Se compiló el APK `-WithOmt -WithSceneSwitcher` y se instaló en un Samsung SM-S931B. Se verificó el brillo de la vista previa Qt en Vulkan (ANGLE) y en GLES.
+  - Se compiló the APK `-WithOmt -WithSceneSwitcher` and se instaló en to Samsung SM-S931B. Se verificó the brightness of the preview Qt en Vulkan (ANGLE) and en GLES.
 - **Límites:**
-  - No se compiló desde cero ni se ejecutaron sanitizers.
-  - No se reprodujeron en el dispositivo las carreras inferidas (grabación, UVC, NDI y encoder).
-  - Los revisores no pudieron listar directorios. La correspondencia entre los parches `0017`–`0022` y el árbol la confirmó el orquestador con `verify-patch-manifest.py`.
+  - no se compiló from cero ni se ejecutaron sanitizers.
+  - no se reprodujeron en the device the carreras inferidas (recording, UVC, NDI and encoder).
+  - the reviewers no pudieron listar directories. the correspondencia between the parches `0017`–`0022` and the árbol the confirmó the orquestador with `verify-patch-manifest.py`.
 
 ## Blockers
 
-### EGM-B1 — Flutter publica y borra la grabación antes de que el muxer MP4 termine
-- **Código:** `obs-flutter-engine.cpp:1312-1335` (`fe_stop_record_locked`); `plugins/obs-outputs/mp4-output.c:457-460,533-534`; `ObsHost.java:371-391,456-490`.
+### EGM-B1 — Flutter publica and deletes the recording before of that the muxer MP4 termine
+- **code:** `obs-flutter-engine.cpp:1312-1335` (`fe_stop_record_locked`); `plugins/obs-outputs/mp4-output.c:457-460,533-534`; `ObsHost.java:371-391,456-490`.
 - **Cadena causal:**
-  1. `obs_output_stop()` solo fija `stop_ts`.
-  2. El cierre real (`mp4_output_actual_stop`, que escribe el `moov`) ocurre después, cuando llegan paquetes con `dts ≥ stop_ts`.
-  3. Sin esperar la señal `stop`, `fe_stop_record_locked` llama a `obs_android_on_recording_finished()`.
-  4. `ObsHost` copia el archivo a MediaStore. Si la cantidad de bytes copiados coincide con `src.length()`, ejecuta `src.delete()`.
-- **Impacto:** el MP4 publicado puede quedar sin `moov`. Además, el muxer puede terminar de escribir sobre un inodo ya desvinculado, con lo que se pierde la grabación. El riesgo aparece en cada «Detener grabación» en Flutter.
-- **Propuesta:** conectar la señal `stop` de `g_rec_out` (o esperar fuera de `g_fe_mutex` a que `!obs_output_active`) y exportar solo después. Agregar una regresión que pare la grabación y valide el MP4 con `ffprobe`.
+  1. `obs_output_stop()` only fija `stop_ts`.
+  2. the cierre real (`mp4_output_actual_stop`, that writes the `moov`) ocurre after, when llegan packages with `dts ≥ stop_ts`.
+  3. without wait the señto the `stop`, `fe_stop_record_locked` llama to `obs_android_on_recording_finished()`.
+  4. `ObsHost` copies the file to MediaStore. if the cantidad of bytes copiados coincide with `src.length()`, runs `src.delete()`.
+- **Impacto:** the MP4 publicado can quedar without `moov`. in addition, the muxer can terminar of write on to inodo ya desvinculado, with lo that se pierde the recording. the risk aparece en each «stop recording» en Flutter.
+- **Propuesta:** connect the señto the `stop` of `g_rec_out` (or wait fuera of `g_fe_mutex` to that `!obs_output_active`) and export only after. add to regresión that pare the recording and valide the MP4 with `ffprobe`.
 
-### EGM-B2 — Al cerrar Flutter, se sobrescribe la configuración de salida de Qt en `basic.ini`
-- **Código:** `obs-flutter-engine.cpp:499-521` (lectura), `569-599` (escritura) y `2256` (se llama siempre en `flutterStopEngine`).
+### EGM-B2 — to the close Flutter, se sobrescribe the configuration of output of Qt en `basic.ini`
+- **code:** `obs-flutter-engine.cpp:499-521` (lectura), `569-599` (write) and `2256` (se llama always en `flutterStopEngine`).
 - **Cadena causal:**
-  1. La lectura usa solo `[SimpleOutput]` y `[AdvOut] RecTracks`.
-  2. La escritura copia esos valores sobre `[AdvOut] Encoder/RecFilePath/RecFormat2/FFVBitrate` y `[SimpleOutput] RecEncoder`, sin tener en cuenta `[Output] Mode`.
-- **Impacto:** si un usuario configuró Salida Avanzada en Qt, entra a Flutter y vuelve a Qt, pierde encoder, ruta, formato y bitrate de grabación aunque no haya editado nada. Las pistas de Qt en modo Simple (`[SimpleOutput] RecTracks`) tampoco se sincronizan.
-- **Propuesta:** persistir solo los campos que se editaron (con un flag de cambios) y respetar `[Output] Mode`. No escribir `basic.ini` al cerrar sin cambios.
+  1. the lectura uses only `[SimpleOutput]` and `[AdvOut] RecTracks`.
+  2. the write copies those values on `[AdvOut] Encoder/RecFilePath/RecFormat2/FFVBitrate` and `[SimpleOutput] RecEncoder`, without have en cuenta `[Output] Mode`.
+- **Impacto:** if to user configuró output advanced en Qt, enters to Flutter and vuelve to Qt, pierde encoder, path, formato and bitrate of recording although no haya edited nada. the pistas of Qt en mode simple (`[SimpleOutput] RecTracks`) tampoco se sincronizan.
+- **Propuesta:** persistir only the fields that se editaron (with to flag of changes) and respetar `[Output] Mode`. no write `basic.ini` to the close without changes.
 
 ## Major
 
-| ID | Hallazgo | Evidencia verificada | Propuesta |
+| ID | finding | evidence verified | Propuesta |
 | --- | --- | --- | --- |
-| M1 | Si `applyChoice()` falla, la app igual mata y reinicia el proceso. | `QtObsActivity.java:1270-1283`; `FlutterStudioActivity.java:793-813` | Validar y aplicar el driver antes de `beginUiSwitch()`, o abortar y reabrir el gate. |
-| M2 | El diálogo «Detener e ir a Escritorio» no detiene nada, desmonta la vista previa y el error se descarta. | `main.dart:466-501`; `obs_bridge.dart:840-844` | Detener salidas y esperar el estado; si falla, volver a adjuntar la vista previa. |
-| M3 | `flutterStopEngine` no llama a `obs_shutdown()`. Si se reabre la app en el mismo proceso, `obs_startup()` falla. | `obs-flutter-engine.cpp:2162,2177,2263-2264` | Hacer un shutdown completo, o permitir reentrar si `obs_initialized()`. |
-| M4 | `VtsApiServer` no valida `Origin` y entrega tokens sin aprobación. Cualquier página en el teléfono puede controlar el avatar. Pool de hilos sin límite. | `VtsApiServer.java:61,121-142,202-205` | Rechazar `Origin` web, pedir aprobación en la UI, acotar el pool y los tokens. |
-| M5 | WebView concede cámara y micrófono sin preguntar a orígenes `vdo.ninja`/`jitsi`/localhost, también dentro de iframes de overlays de terceros. | `BrowserSourceManager.java:533-559` | Opt-in por fuente y validar contra el frame principal. |
-| M6 | Se elige MKV, pero se graba MP4 con `mp4_output`. | `obs-flutter-engine.cpp:1473-1474,1507` | Implementar `.mkv` con `ffmpeg_muxer` o quitar la opción. |
-| M7 | `stop_all` desactiva el keepalive aunque la grabación siga activa, y `refresh_broadcast_keepalive` no considera `g_rec_out`. | `obs-flutter-studio-ops.cpp:96-108,461` | Un agregador único como `SyncBroadcastKeepalive` de Qt. |
-| M8 | Flutter nunca informa el estado de segundo plano: `obs_android_set_app_foreground` solo se llama desde Qt. El reposo `android_bg_idle` no actúa en el modo por defecto. | Ninguna llamada en `java/` ni en `cpp/` de la app; `obs-android.c:9`; `obs-video.c:1165,1233` | Exponerlo en `NativeBridge` y llamarlo en `onStart`/`onStop`. |
-| M9 | `AImage_delete` se ejecuta inmediatamente tras adquirir el AHB. El productor puede reescribir el buffer mientras GL lo muestrea. Además, se filtra el AHB si falla `ensure_hw_oes_ready()`. | `android-hw-video.cpp:534-537,591,688`; mismo patrón en `CameraController`/`BrowserSourceManager` | Retener el `AImage` hasta el blit, como hace `ScreenController`, y liberar el AHB fuera del `if`. |
-| M10 | No hay fence GPU entre el contexto de libobs y `encoder.egl_ctx`: solo se hace `gs_flush()`. | `obs-video.c:507-509`; `android-encoders.cpp:749-777` | `glFenceSync` en el productor y `glWaitSync` en el encoder. |
-| M11 | NDI: `android_ndi_shutdown` hace `dlclose` después de un `obs_output_stop` asíncrono. Copia punteros crudos fuera del mutex y usa un stride fijo `width*4`. | `android-ndi.cpp:732,764-775,816-835` | Esperar a que la salida quede inactiva, usar `shared_ptr` y `linesize[0]`. |
-| M12 | UVC: `REAPURB` bloqueante sin timeout, y `stop` llega desde `onReceive`, con riesgo de ANR. `startUvcCapture` no es atómico con `stop_all`. | `android-uvc.cpp:435,496-505,512-529` | `poll` con `REAPURBNDELAY`, reap tras `DISCARDURB` y un solo mutex. |
-| M13 | `gs_texture_unmap` lee un PBO que se mapeó sin `GL_MAP_READ_BIT` (intercambio BGRA), lo que es UB en GLES 3.2. | `gl-texture2d.c:201,235-237` | Usar swizzle de textura o mapear con lectura y escritura. |
-| M14 | Si el dispositivo no tiene `EGL_EXT_image_gl_colorspace`, el pbuffer sigue en sRGB y el AHB en UNORM. Reaparece el oscurecimiento de la vista previa Qt corregido hoy. | `gl-android-egl.c:145-162,312-317,505-520` | Usar un pbuffer lineal cuando `!image_gl_colorspace_supported`. |
-| M15 | `ObsHost` (host en Flutter) se desvió de `QtObsActivity`: `pickNdiLibrary` vacío, `resolveContentUri` es un stub, no hay exportación SAF ni `thermal_headroom`. | `ObsHost.java:305-343,371-410,521-531` | Un único host compartido por los dos modos. |
-| M16 | Licencias y documentación: GeckoView (MPL-2.0) no figura en ningún documento ni lockfile (0 coincidencias). Advanced Scene Switcher falta en el lock. `README` dice que `.QtObsActivity` se puede lanzar, pero no está exportada. | `build.gradle.kts:63`; `docs/LICENCIAS.md`; `dependencies-lock.json`; `README.md:16,47` | Registrar las dependencias y licencias y corregir el README. |
-| M17 | El CI usa JDK 17 (la documentación pide 21) y solo corre `gradlew help`. No compila Java/C++ ni corre `flutter analyze`. | `.github/workflows/android-ci.yml:31-33` | Alinear el JDK y agregar `flutter analyze` y compilación Java. |
+| M1 | if `applyChoice()` falla, the app equal mata and restarts the process. | `QtObsActivity.java:1270-1283`; `FlutterStudioActivity.java:793-813` | validate and apply the driver before of `beginUiSwitch()`, or abortar and reabrir the gate. |
+| M2 | the diálogo «stop e ir to Escritorio» no stops nada, desmonta the preview and the error se descarta. | `main.dart:466-501`; `obs_bridge.dart:840-844` | stop outputs and wait the state; if falla, volver to adjuntar the preview. |
+| M3 | `flutterStopEngine` no llama to `obs_shutdown()`. if se reabre the app en the same process, `obs_startup()` falla. | `obs-flutter-engine.cpp:2162,2177,2263-2264` | make to shutdown complete, or permitir reentrar if `obs_initialized()`. |
+| M4 | `VtsApiServer` no valida `Origin` and entrega tokens without aprobación. Cualquier page en the teléfono can controlar the avatar. Pool of threads without límite. | `VtsApiServer.java:61,121-142,202-205` | reject `Origin` web, pedir aprobación en the UI, acotar the pool and the tokens. |
+| M5 | WebView concede camera and microphone without preguntar to orígenes `vdo.ninja`/`jitsi`/localhost, also dentro of iframes of overlays of terceros. | `BrowserSourceManager.java:533-559` | Opt-in by source and validate against the frame main. |
+| M6 | Se elige MKV, but se records MP4 with `mp4_output`. | `obs-flutter-engine.cpp:1473-1474,1507` | Implementar `.mkv` with `ffmpeg_muxer` or quitar the option. |
+| M7 | `stop_all` disables the keepalive although the recording siga enables, and `refresh_broadcast_keepalive` no considera `g_rec_out`. | `obs-flutter-studio-ops.cpp:96-108,461` | to agregador unique as `SyncBroadcastKeepalive` of Qt. |
+| M8 | Flutter never informa the state of second plano: `obs_android_set_app_foreground` only se llama from Qt. the reposo `android_bg_idle` no actúto en the mode by default. | none llamada en `java/` ni en `cpp/` of the app; `obs-android.c:9`; `obs-video.c:1165,1233` | Exponerlo en `NativeBridge` and llamarlo en `onStart`/`onStop`. |
+| M9 | `AImage_delete` se runs inmediatamente after adquirir the AHB. the productor can reescribir the buffer while GL lo muestrea. in addition, se filters the AHB if falla `ensure_hw_oes_ready()`. | `android-hw-video.cpp:534-537,591,688`; same patrón en `CameraController`/`BrowserSourceManager` | Retener the `AImage` until the blit, as makes `ScreenController`, and liberar the AHB fuera of the `if`. |
+| M10 | no there is fence GPU between the contexto of libobs and `encoder.egl_ctx`: only se makes `gs_flush()`. | `obs-video.c:507-509`; `android-encoders.cpp:749-777` | `glFenceSync` en the productor and `glWaitSync` en the encoder. |
+| M11 | NDI: `android_ndi_shutdown` makes `dlclose` after of to `obs_output_stop` asíncrono. copies punteros crudos fuera of the mutex and uses to stride fijo `width*4`. | `android-ndi.cpp:732,764-775,816-835` | wait to that the output quede inactive, use `shared_ptr` and `linesize[0]`. |
+| M12 | UVC: `REAPURB` bloqueante without timeout, and `stop` llega from `onReceive`, with risk of ANR. `startUvcCapture` no is atómico with `stop_all`. | `android-uvc.cpp:435,496-505,512-529` | `poll` with `REAPURBNDELAY`, reap after `DISCARDURB` and to only mutex. |
+| M13 | `gs_texture_unmap` reads to PBO that se mapeó without `GL_MAP_READ_BIT` (intercambio BGRA), lo that is UB en GLES 3.2. | `gl-texture2d.c:201,235-237` | use swizzle of textura or mapear with lectura and write. |
+| M14 | if the device no has `EGL_EXT_image_gl_colorspace`, the pbuffer sigue en sRGB and the AHB en UNORM. Reaparece the oscurecimiento of the preview Qt corregido hoy. | `gl-android-egl.c:145-162,312-317,505-520` | use to pbuffer lineal when `!image_gl_colorspace_supported`. |
+| M15 | `ObsHost` (host en Flutter) se desvió of `QtObsActivity`: `pickNdiLibrary` empty, `resolveContentUri` is to stub, no there is exportación SAF ni `thermal_headroom`. | `ObsHost.java:305-343,371-410,521-531` | to unique host shared by the dos modes. |
+| M16 | licenses and documentation: GeckoView (MPL-2.0) no figura en no document ni lockfile (0 coincidencias). Advanced Scene Switcher falta en the lock. `README` dice that `.QtObsActivity` se can launch, but no is exportada. | `build.gradle.kts:63`; `docs/LICENCIAS.md`; `dependencies-lock.json`; `README.md:16,47` | log the dependencies and licenses and corregir the README. |
+| M17 | the CI uses JDK 17 (the documentation pide 21) and only corre `gradlew help`. no compila Java/C++ ni corre `flutter analyze`. | `.github/workflows/android-ci.yml:31-33` | Alinear the JDK and add `flutter analyze` and build Java. |
 
 ## Nit
 
-| ID | Hallazgo | Evidencia |
+| ID | finding | evidence |
 | --- | --- | --- |
-| N1 | Las etiquetas muestran literalmente `Pista ${i + 1}` por el `$` escapado. | `main.dart:3732`; `studio_pro_widgets.dart:879` |
-| N2 | El control de monitorización tiene 3 estados aunque Android usa `null-audio-monitoring`; «Solo monitor» salta a 2. | `studio_pro_widgets.dart:843`; `obs-flutter-engine.cpp:1756` |
-| N3 | Si `glClientWaitSync` devuelve `GL_WAIT_FAILED`, el slot nunca se libera y la fuente RGBA se congela. | `android-rgba-frame.cpp:204-206` |
+| N1 | the etiquetas muestran literalmente `Pista ${i + 1}` by the `$` escapado. | `main.dart:3732`; `studio_pro_widgets.dart:879` |
+| N2 | the control of monitorización has 3 states although Android uses `null-audio-monitoring`; «only monitor» salta to 2. | `studio_pro_widgets.dart:843`; `obs-flutter-engine.cpp:1756` |
+| N3 | if `glClientWaitSync` devuelve `GL_WAIT_FAILED`, the slot never se libera and the source RGBA se congela. | `android-rgba-frame.cpp:204-206` |
 | N4 | `mImportExec` no se apaga en `onDestroy`. | `FlutterStudioActivity.java:56,1180-1182` |
-| N5 | Harness legado de Fases 2–6 (unas 500 líneas) y 3 probes de debug obsoletas; `test-capture-device.ps1` sigue citado en el README. | `obs-session.cpp:1297-1815`; `android/app/src/debug/` |
-| N6 | Duplicaciones en Dart (`_kQuickPlatforms`, marcos de hojas, diálogos de nombre) y un `#ifdef __ANDROID__` duplicado en `SimpleOutput.cpp`. | Ver el informe de `zoom_out` |
+| N5 | Harness legado of Fases 2–6 (some 500 lines) and 3 probes of debug obsoletas; `test-capture-device.ps1` sigue citado en the README. | `obs-session.cpp:1297-1815`; `android/app/src/debug/` |
+| N6 | Duplicaciones en Dart (`_kQuickPlatforms`, marcos of hojas, diálogos of name) and to `#ifdef __ANDROID__` duplicado en `SimpleOutput.cpp`. | Ver the informe of `zoom_out` |
 
 ## Contradicciones estructurales (TRIZ, `inventive_catalyst`)
 
-1. **Zero-copy vs. contrato NV12:** el pipeline hace RGBA → NV12 → RGB (shader del encoder) → YUV (MediaCodec). Conviene un fast-path RGBA hacia la Surface del encoder, con fence.
-2. **Aislamiento por proceso vs. un solo plano de control:** dos hosts Java y tres motores C++ (Qt, Flutter y el harness legado). Conviene un `ObsHost` único y eliminar el harness.
-3. **Optimización GPU vs. sincronización:** la vista previa Qt entrega el AHB sin fence al consumidor, y `AndroidRgbaFrame` hace `memcpy` bajo el mismo mutex que el hilo gráfico. Conviene usar slots con estado y un native fence fd.
-4. **Ahorro térmico vs. bitrate dinámico:** el factor térmico multiplica sobre el bitrate ya reducido por congestión (`android-encoders.cpp:284-303`). Conviene separar base, red y factor térmico.
+1. **Zero-copy vs. contrato NV12:** the pipeline makes RGBA → NV12 → RGB (shader of the encoder) → YUV (MediaCodec). Conviene to fast-path RGBA toward the Surface of the encoder, with fence.
+2. **Aislamiento by process vs. to only plano of control:** dos hosts Java and tres motores C++ (Qt, Flutter and the harness legado). Conviene to `ObsHost` unique and delete the harness.
+3. **Optimización GPU vs. sincronización:** the preview Qt entrega the AHB without fence to the consumidor, and `AndroidRgbaFrame` makes `memcpy` under the same mutex that the thread chart. Conviene use slots with state and to native fence fd.
+4. **saving thermal vs. bitrate dynamic:** the factor thermal multiplica on the bitrate ya reducido by congestión (`android-encoders.cpp:284-303`). Conviene separar base, network and factor thermal.
 
 ## Rebajados / refutados
 
-- **Interbloqueo `g_fe_mutex` y `obs_reset_video`:** refutado. La vista previa usa `atomic_load` y el reset libera el mutex.
-- **Omitir `gs_enter_context`/`gs_begin_frame` en `obs-video.c`:** correcto. `device_begin_frame` no hace nada en `libobs-opengl`.
-- **`COPY_TYPE_ARB`:** correcto. El único par de formatos distintos posible es `SRGB8_A8` ↔ `RGBA8`, que es compatible, y existe fallback por FBO.
-- **`cur_render_target` persistente:** correcto en el caso nominal, porque cada textura tiene su propio FBO. El borde de un fallo de `glFramebufferTexture2D` queda como riesgo menor.
-- **`gl_hot_success` y errores GL «pegajosos»:** rebajado a observación. Depende de que ocurra antes un error GL real. Se recomienda verificar `ptr` de `glMapBufferRange` en lugar de `gl_success()`.
-- **UAF en `usbfs` tras `DISCARDURB`:** rebajado. usbfs copia los datos al usuario en el reap, así que se conserva solo el riesgo de bloqueo (M12).
-- **`WRITE_SECURE_SETTINGS` y componentes exportados:** sin superficie IPC. Solo `LauncherActivity` está exportada y el selector valida y revierte.
-- **Grupos Qt, error RTMP y `ModeSwitchActivity` con espera fija:** siguen corregidos, como se verificó en la ronda 3 del 30/11.
+- **Interbloqueo `g_fe_mutex` and `obs_reset_video`:** refutado. the preview uses `atomic_load` and the reset libera the mutex.
+- **Omitir `gs_enter_context`/`gs_begin_frame` en `obs-video.c`:** correct. `device_begin_frame` no makes nada en `libobs-opengl`.
+- **`COPY_TYPE_ARB`:** correct. the unique par of formatos distintos possible is `SRGB8_A8` ↔ `RGBA8`, that is compatible, and exists fallback by FBO.
+- **`cur_render_target` persistent:** correct en the caso nominal, because each textura has su propio FBO. the borde of to failure of `glFramebufferTexture2D` queda as risk smaller.
+- **`gl_hot_success` and errors GL «pegajosos»:** rebajado to observación. Depende of that ocurra before to error GL real. Se recomienda verify `ptr` of `glMapBufferRange` en lugar of `gl_success()`.
+- **UAF en `usbfs` after `DISCARDURB`:** rebajado. usbfs copies the data to the user en the reap, así that se conserva only the risk of bloqueo (M12).
+- **`WRITE_SECURE_SETTINGS` and componentes exportados:** without superficie IPC. only `LauncherActivity` is exportada and the selector valida and revierte.
+- **Grupos Qt, error RTMP and `ModeSwitchActivity` with waits fija:** siguen corregidos, as se verificó en the ronda 3 of the 30/11.
 
 ## Prioridad sugerida
 
-1. **B1** (pérdida de grabaciones) y **B2** (configuración de Qt pisada).
-2. **M1, M2, M6 y M7:** fallos visibles para el usuario con arreglos acotados.
-3. **M4 y M5:** fronteras de confianza.
-4. **M8–M14:** robustez nativa y GPU.
-5. **M15–M17:** deuda de paridad, licencias y CI.
+1. **B1** (pérdida of recordings) and **B2** (configuration of Qt pisada).
+2. **M1, M2, M6 and M7:** failures visibles for the user with arreglos acotados.
+3. **M4 and M5:** fronteras of confianza.
+4. **M8–M14:** robustez native and GPU.
+5. **M15–M17:** deuda of paridad, licenses and CI.

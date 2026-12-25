@@ -134,9 +134,9 @@ public final class DeviceDiagnostics {
         boolean likelyCgnat = cellular && !wifi && !ethernet;
         String warning = "";
         if (likelyCgnat) {
-            warning = "Estás en datos móviles (probable CGNAT): usa SRT Caller o RTMP saliente. SRT Listener y Control Remoto Web LAN requieren Wi-Fi o Ethernet.";
+            warning = "You are on mobile data (likely CGNAT): use SRT Caller or outbound RTMP. SRT Listener and Web Remote Control over LAN require Wi-Fi or Ethernet.";
         } else if (!wifi && !ethernet) {
-            warning = "Sin conexión Wi-Fi/Ethernet activa para recepción LAN (NDI/OMT/Web Remote).";
+            warning = "No active Wi-Fi/Ethernet connection for LAN reception (NDI/OMT/Web Remote).";
         }
         try {
             net.put("wifi", wifi);
@@ -187,8 +187,8 @@ public final class DeviceDiagnostics {
 
             int maxH264 = h264.optInt("maxInstances", 0);
             String codecAdvice = (maxH264 > 0 && maxH264 <= 3)
-                ? ("Este SoC limita H.264 a " + maxH264 + " instancias simultáneas: usá Mosaico 2×2 en ISO si grabás y transmitís a la vez.")
-                : (maxH264 > 0 ? ("MediaCodec H.264 soporta hasta " + maxH264 + " instancias hardware simultáneas.") : "");
+                ? ("This SoC limits H.264 to " + maxH264 + " concurrent instances: use the 2×2 ISO mosaic if recording and streaming at the same time.")
+                : (maxH264 > 0 ? ("MediaCodec H.264 supports up to " + maxH264 + " concurrent hardware instances.") : "");
             root.put("codecAdvice", codecAdvice);
 
             root.put("network", getNetworkDiagnostics(ctx));
@@ -199,7 +199,7 @@ public final class DeviceDiagnostics {
             audio.put("playbackCaptureActive", pbActive);
             audio.put("playbackSilenced", pbSilenced);
             audio.put("playbackWarning", pbSilenced
-                ? "Audio interno en silencio digital: la app abierta puede estar bloqueando AudioPlaybackCapture por políticas de Android."
+                ? "Internal audio is digitally silent: the open app may be blocking AudioPlaybackCapture due to Android policies."
                 : "");
             root.put("audio", audio);
 

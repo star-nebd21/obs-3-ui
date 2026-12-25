@@ -1,17 +1,17 @@
-# Fluidez de cámara USB UVC
+# USB UVC camera smoothness
 
-## Corrección
+## Fix
 
-El analizador nativo leía `dwDefaultFrameInterval` en el desplazamiento usado por MJPEG y vídeo sin compresión también para descriptores `FRAME_BASED`. En ese formato el intervalo predeterminado comienza en el desplazamiento 17 y el tipo de intervalos está en 21. La lectura anterior podía proponer al dispositivo una frecuencia incorrecta. Ahora se interpreta el formato según sus offsets y se elige un intervalo anunciado que se acerque a 30 FPS sin pedir una cadencia más alta cuando la cámara ofrece una alternativa compatible. Los intervalos continuos respetan mínimo, máximo y paso.
+The native parser read `dwDefaultFrameInterval` at the offset used by MJPEG and uncompressed video, including for `FRAME_BASED` descriptors. In that format, the default interval starts at offset 17 and the interval type is at 21. The previous parser could request an incorrect rate. The format is now parsed using its proper offsets, and the advertised interval closest to 30 FPS is selected without requesting a higher rate when the camera offers a compatible alternative. Continuous intervals honor their minimum, maximum, and step.
 
-La corrección no cambia la resolución de salida ni el FPS del codificador. La selección ahora penaliza modos inferiores a 30 FPS, de modo que una fuente YUY2 de 1080p5 no gane a MJPEG 1080p30 por evitar la decodificación. El log UVC registra el intervalo negociado y la tasa real de cuadros entregados cada dos segundos.
+The fix does not change output resolution or encoder FPS. Mode selection now penalizes modes below 30 FPS, so a YUY2 1080p5 source does not win over MJPEG 1080p30 merely to avoid decoding. The UVC log records the negotiated interval and the actual frame delivery rate every two seconds.
 
-Mientras UVC está activa, el modo de ahorro no limita su vista previa a 15 FPS ni StudioIdle la reduce a 5 FPS; se conserva el presupuesto térmico normal. Los niveles térmicos severos siguen aplicando el límite de seguridad previsto.
+While UVC is active, battery-saver mode does not limit its preview to 15 FPS, and StudioIdle does not reduce it to 5 FPS; the normal thermal budget is maintained. The planned safety limit still applies at severe thermal levels.
 
-## Verificación local
+## Local verification
 
-- La prueba C++ de 10 casos pasa: selección de intervalo más cuatro casos de penalización de modos lentos.
-- La prueba física con la compilación anterior encontró el fallo: YUY2 720p10 y 1080p5, cuadros incompletos y reinicios del watchdog. Esta evidencia motivó la penalización por FPS.
-- APK ARM64 v0.7.0 compilada con RustMedia y NDI: `versionCode=2026121501`, `versionName=0.7.0+uvc-fluidity-20261215`, SHA-256 `6B7A95DFF4703EF2CAB0194F0683DAA417E37CE37E303373E9743A4F7D8F9984`. Firma Android Debug.
-- La compilación r2 anterior se instaló por ADB y abrió correctamente. v0.7.0 aún no se instala en el teléfono para no interrumpir la prueba de cámara en curso.
-- Aún falta validar la fluidez, el modo negociado y los FPS reales de v0.7.0 con la BRIO conectada. La prueba requiere desconectarla para volver a ADB por USB.
+- The C++ test passes all 10 cases: interval selection plus four cases that penalize slower modes.
+- A physical test with the previous build exposed the failure: YUY2 720p10 and 1080p5, incomplete frames, and watchdog restarts. This evidence motivated the FPS-based penalty.
+- ARM64 APK v0.7.0, built with RustMedia and NDI: `versionCode=2026121501`, `versionName=0.7.0+uvc-fluidity-20261215`, SHA-256 `6B7A95DFF4703EF2CAB0194F0683DAA417E37CE37E303373E9743A4F7D8F9984`. It has an Android debug signature.
+- The previous r2 build was installed through ADB and opened successfully. v0.7.0 has not yet been installed on the phone to avoid interrupting the camera test in progress.
+- Smoothness, negotiated mode, and actual FPS for v0.7.0 with the BRIO connected still need to be validated. The test requires disconnecting it to restore USB ADB access.

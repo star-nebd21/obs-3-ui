@@ -21,17 +21,17 @@ struct Template {
 };
 
 constexpr std::array catalog{
-    Template{"gaming", "Gaming", "Pantalla del juego, cámara frontal en esquina y escena solo cámara.",
+    Template{"gaming", "Gaming", "Game screen, corner front camera, and camera-only scene.",
              Format::Gaming, "GAMING", "#53E5E0", "#081223", "#132342"},
-    Template{"event", "Eventos", "Escenario, segunda cámara y rótulo para el presentador.",
+    Template{"event", "Events", "Stage, second camera, and presenter lower third.",
              Format::Event, "EVENTO EN VIVO", "#F9BC68", "#161018", "#302038"},
-    Template{"worship", "Cultos", "Alabanza, predicación, segunda toma y lectura bíblica.",
+    Template{"worship", "Worship", "Praise, sermon, second shot, and Bible reading.",
              Format::Worship, "CULTO EN VIVO", "#F2CD86", "#102421", "#1E3732"},
-    Template{"sports", "Deportes", "Cámara de cancha, marcador editable, entretiempo y cierre.",
+    Template{"sports", "Sports", "Field camera, editable scoreboard, halftime, and closing scene.",
              Format::Sports, "DEPORTES", "#9DE66D", "#101C20", "#20341F"},
-    Template{"interview", "Entrevistas", "Presentador e invitado lado a lado, más una toma del presentador.",
+    Template{"interview", "Interviews", "Presenter and guest side by side, plus a presenter-only shot.",
              Format::Interview, "ENTREVISTA", "#D1AAFF", "#18122B", "#2B2149"},
-    Template{"irl", "IRL", "Cámara trasera para recorrer y frontal para hablar a la audiencia.",
+    Template{"irl", "IRL", "Rear camera for exploring and front camera for addressing the audience.",
              Format::Irl, "EN DIRECTO", "#FF986B", "#231620", "#3D2632"},
 };
 
@@ -114,7 +114,7 @@ class Collection {
     {
         auto items = frame();
         layer(items, "Panel", {.055, .12, .89, .76}, OBS_BOUNDS_STRETCH, true);
-        make_title(items, std::string("Título · ") + name, title, subtitle, {.085, .15, .83, .70}, 5);
+        make_title(items, std::string("Title · ") + name, title, subtitle, {.085, .15, .83, .70}, 5);
         scene(name, std::move(items));
     }
 
@@ -131,7 +131,7 @@ class Collection {
 
     void microphone(json &items) const
     {
-        layer(items, "Micrófono", 0, 0, 0, 0, OBS_BOUNDS_NONE, false);
+        layer(items, "Microphone", 0, 0, 0, 0, OBS_BOUNDS_NONE, false);
     }
 
     void live(const char *name, const std::string &primary, const char *subtitle,
@@ -147,7 +147,7 @@ class Collection {
             if (!secondary.empty())
                 video_layer(items, secondary, {.71, .545, .222, .265});
         }
-        make_title(items, std::string("Rótulo · ") + name, name, subtitle, {.05, .85, .90, .13},
+        make_title(items, std::string("Lower Third · ") + name, name, subtitle, {.05, .85, .90, .13},
                    style.format == Format::Sports ? 1 : style.format == Format::Interview ? 3 : 2);
         if (!overlay.empty()) {
             const Rect position = style.format == Format::Sports ? Rect{.06, .065, .52, .17}
@@ -164,64 +164,64 @@ public:
 
     json build(const std::string &name)
     {
-        color("Fondo", style.background);
+        color("Background", style.background);
         color("Panel", style.panel);
-        color("Acento", style.accent);
+        color("Accent", style.accent);
         // Do not start the microphone as a side effect of creating a collection.
-        source("android_microphone", "Micrófono", {{"enabled", false}});
-        slate("Inicio", name, "Comenzamos en breve");
+        source("android_microphone", "Microphone", {{"enabled", false}});
+        slate("Start", name, "Starting shortly");
 
         switch (style.format) {
         case Format::Gaming:
-            camera("Cámara frontal", "front");
-            source("android_screen", "Pantalla del juego", {
+            camera("Front Camera", "front");
+            source("android_screen", "Game Screen", {
                 {"enabled", true}, {"auto_fit", false}, {"capture_audio", true}
             });
-            live("Partida", "Pantalla del juego", "Gaming en directo", "Cámara frontal");
-            live("Solo cámara", "Cámara frontal", "Charlando con el chat");
-            slate("Pausa", "Volvemos en breve", "Gracias por esperar");
+            live("Game", "Game Screen", "Live gaming", "Front Camera");
+            live("Camera Only", "Front Camera", "Chatting with chat");
+            slate("Break", "Back shortly", "Thanks for waiting");
             break;
         case Format::Event:
-            camera("Cámara del escenario", "back");
-            camera("Cámara del presentador", "front");
-            live("Escenario", "Cámara del escenario", "Programa principal");
-            live("Dos tomas", "Cámara del escenario", "Escenario y presentador",
-                 "Cámara del presentador", true);
-            slate("Pausa", "Intermedio", "El evento continúa en breve");
+            camera("Stage Camera", "back");
+            camera("Presenter Camera", "front");
+            live("Stage", "Stage Camera", "Main show");
+            live("Two Shots", "Stage Camera", "Stage and presenter",
+                 "Presenter Camera", true);
+            slate("Break", "Intermission", "The event will continue shortly");
             break;
         case Format::Worship:
-            camera("Cámara del púlpito", "back");
-            camera("Cámara de apoyo", "front");
-            source("android_bible_source", "Texto bíblico", {{"bible_style", 0}});
-            live("Alabanza", "Cámara del púlpito", "Tiempo de alabanza", "Cámara de apoyo");
-            live("Predicación", "Cámara del púlpito", "Mensaje");
-            live("Lectura bíblica", "Cámara del púlpito", "Lectura en directo", {}, false, "Texto bíblico");
-            slate("Pausa", "Intermedio", "Continuamos en breve");
+            camera("Pulpit Camera", "back");
+            camera("Support Camera", "front");
+            source("android_bible_source", "Bible Text", {{"bible_style", 0}});
+            live("Praise", "Pulpit Camera", "Time of praise", "Support Camera");
+            live("Sermon", "Pulpit Camera", "Message");
+            live("Bible Reading", "Pulpit Camera", "Live reading", {}, false, "Bible Text");
+            slate("Break", "Intermission", "We'll continue shortly");
             break;
         case Format::Sports:
-            camera("Cámara de cancha", "back");
+            camera("Field Camera", "back");
             source("android_scoreboard_source", "Marcador", {{"sb_style", 1}, {"show_clock", true}});
-            live("Partido", "Cámara de cancha", "Cobertura en directo", {}, false, "Marcador");
-            slate("Entretiempo", "Entretiempo", "Volvemos con el partido en breve");
+            live("Game", "Field Camera", "Live coverage", {}, false, "Scoreboard");
+            slate("Halftime", "Halftime", "The game will resume shortly");
             break;
         case Format::Interview:
-            camera("Cámara del invitado", "back");
-            camera("Cámara del presentador", "front");
-            live("Entrevista", "Cámara del presentador", "Presentador e invitado", "Cámara del invitado", true);
-            live("Presentador", "Cámara del presentador", "Conversación");
-            slate("Pausa", "Volvemos en breve", "Gracias por acompañarnos");
+            camera("Guest Camera", "back");
+            camera("Presenter Camera", "front");
+            live("Interview", "Presenter Camera", "Presenter and guest", "Guest Camera", true);
+            live("Presenter", "Presenter Camera", "Conversation");
+            slate("Break", "Back shortly", "Thanks for joining us");
             break;
         case Format::Irl:
             camera("Vista del recorrido", "back");
-            camera("Cámara frontal", "front");
+            camera("Front Camera", "front");
             live("Recorrido", "Vista del recorrido", "En ruta");
-            live("Presentador", "Cámara frontal", "Desde el lugar");
-            slate("Pausa", "Volvemos en breve", "Continuamos el recorrido en un momento");
+            live("Presenter", "Front Camera", "On location");
+            slate("Break", "Back shortly", "We'll continue the tour in a moment");
             break;
         }
 
-        slate("Cierre", "Gracias por acompañarnos", name.c_str());
-        return {{"name", name}, {"current_scene", "Inicio"}, {"current_program_scene", "Inicio"},
+        slate("Closing", "Thanks for joining us", name.c_str());
+        return {{"name", name}, {"current_scene", "Start"}, {"current_program_scene", "Start"},
                 {"sources", std::move(sources)}, {"scene_order", std::move(order)}};
     }
 };

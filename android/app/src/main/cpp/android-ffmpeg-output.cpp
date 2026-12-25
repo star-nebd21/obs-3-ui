@@ -209,7 +209,7 @@ struct Output {
 #endif
                 { std::lock_guard<std::mutex> lock(mutex); if (saved) lastReplay = destination; saving = false; }
                 if (saved) { calldata_t event; calldata_init(&event); signal_handler_signal(obs_output_get_signal_handler(output), "saved", &event); calldata_free(&event); }
-                else obs_output_set_last_error(output, "No se pudo guardar el replay");
+                else obs_output_set_last_error(output, "Could not save the replay");
             }
         } else {
             MuxFile file; bool opened = false;
@@ -234,7 +234,7 @@ struct Output {
             if (rustRing) obs_rust_ring_clear(rustRing);
 #endif
         }
-        if (!ok) obs_output_set_last_error(output, "Error de escritura o límite de memoria del muxer Android");
+        if (!ok) obs_output_set_last_error(output, "Android muxer write error or memory limit reached");
         obs_output_signal_stop(output, ok ? OBS_OUTPUT_SUCCESS : OBS_OUTPUT_ERROR);
     }
     void join() { if (worker.joinable()) { if (worker.get_id() == std::this_thread::get_id()) worker.detach(); else worker.join(); } }

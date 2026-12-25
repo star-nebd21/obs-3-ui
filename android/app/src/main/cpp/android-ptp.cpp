@@ -473,16 +473,16 @@ void android_ptp_register() {
     info.type = OBS_SOURCE_TYPE_INPUT;
     info.output_flags = OBS_SOURCE_ASYNC_VIDEO | OBS_SOURCE_DO_NOT_DUPLICATE;
     info.icon_type = OBS_ICON_TYPE_CAMERA;
-    info.get_name = [](void *) { return "Cámara DSLR / Mirrorless USB (PTP)"; };
+    info.get_name = [](void *) { return "USB DSLR / Mirrorless Camera (PTP)"; };
     info.get_defaults = [](obs_data_t *s) {
         obs_data_set_default_string(s, "device_id", "default");
         obs_data_set_default_bool(s, "enabled", true);
     };
     info.get_properties = [](void *) {
         obs_properties_t *p = obs_properties_create();
-        obs_property_t *list = obs_properties_add_list(p, "device_id", "Cámara USB PTP (Canon / Nikon / Sony)",
+        obs_property_t *list = obs_properties_add_list(p, "device_id", "USB PTP Camera (Canon / Nikon / Sony)",
                                                        OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-        obs_property_list_add_string(list, "Automática (primera DSLR USB)", "default");
+        obs_property_list_add_string(list, "Automatic (first USB DSLR)", "default");
         std::string raw = call_java_list_ptp();
         size_t pos = 0;
         while (pos < raw.size()) {
@@ -494,7 +494,7 @@ void android_ptp_register() {
                 obs_property_list_add_string(list, line.substr(tab + 1).c_str(), line.substr(0, tab).c_str());
             }
         }
-        obs_properties_add_bool(p, "enabled", "Activar captura LiveView PTP");
+        obs_properties_add_bool(p, "enabled", "Enable PTP LiveView capture");
         return p;
     };
     info.create = [](obs_data_t *s, obs_source_t *src) -> void * {

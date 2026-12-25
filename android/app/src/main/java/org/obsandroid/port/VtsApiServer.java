@@ -233,7 +233,7 @@ public final class VtsApiServer {
                         if (!approved || !sRunning || s.isClosed()) {
                             respType = "APIError";
                             respData.put("errorID", 50);
-                            respData.put("message", "Autorización denegada o límite de plugins alcanzado");
+                            respData.put("message", "Authorization denied or plugin limit reached");
                         } else {
                             synchronized (sValidTokens) {
                                 if (sValidTokens.size() >= 32) throw new IOException("Plugin token limit reached");

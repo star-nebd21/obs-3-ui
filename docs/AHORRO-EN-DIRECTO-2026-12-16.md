@@ -1,31 +1,31 @@
-# Menor carga durante la transmisión en Android
+# Lower load while streaming on Android
 
-APK de depuración ARM64 `0.7.0+live-eco-20261216` en `out/artifacts/OBS-Android-Live-Eco-20261216.apk`. Compilada con RustMedia y NDI. Los ajustes de resolución, FPS y bitrate de salida se conservan. Las políticas térmicas y de red previas del codificador siguen vigentes.
+ARM64 debug APK `0.7.0+live-eco-20261216`: `out/artifacts/OBS-Android-Live-Eco-20261216.apk`. It was built with RustMedia and NDI. Output resolution, FPS, and bitrate settings are preserved, as are the encoder's existing thermal and network policies.
 
-## Vista previa
+## preview
 
-En el estudio Qt visible, tras 12 segundos sin interacción y con una salida o captura de pantalla activa, solo se limita la vista previa. El toque y el teclado recuperan el límite interactivo. Cuando hay una cámara USB activa o el panel flotante está expandido se conserva el comportamiento interactivo. El reposo a 5 FPS sigue reservado para cuando no hay actividad que exija mantener las entradas despiertas.
+In the visible Qt studio, after 12 seconds without interaction, when an output or screen capture is active, only the preview is limited. Touch and keyboard input restore the interactive frame limit. If a USB camera is active or the floating panel is expanded, interactive behavior is maintained. The 5 FPS idle rate remains reserved for cases with no activity that requires inputs to stay awake.
 
-| Nivel térmico efectivo | Monitor sin interacción | Monitor con Eco |
+| Effective thermal level | Monitor without interaction | Monitor with Eco |
 | --- | ---: | ---: |
 | 0 | 15 FPS | 10 FPS |
 | 1 | 12 FPS | 10 FPS |
 | 2 | 10 FPS | 10 FPS |
-| 3 o superior | 6 FPS | 6 FPS |
+| 3 or superior | 6 FPS | 6 FPS |
 
-El nivel efectivo incluye la previsión de Android y el ahorro de batería. El nuevo modo de monitor no reduce el ritmo de las cámaras ni de las fuentes web. Qt dibuja los medidores a 10 Hz con la vista previa entre 7 y 15 FPS y a 5 Hz por debajo de ese intervalo. El procesamiento de audio continúa. El motor evita activar el contexto gráfico de las vistas previas si ninguna necesita dibujarse. Un cambio de tamaño, la primera imagen o un cambio de espacio de color tienen prioridad.
+The effective level includes Android's forecast and battery-saver state. The new monitor mode does not reduce the frame rate of cameras or web sources. Qt draws meters at 10 Hz when the preview runs between 7 and 15 FPS, and at 5 Hz below that range. Audio processing continues. The engine avoids enabling the graphics context for preview surfaces when none needs to be drawn. Resize, first-frame, and color-space changes take priority.
 
-## Texturas de libobs
+## libobs textures
 
-El parche `0041-android-live-efficiency.patch` reserva inicialmente cuatro texturas por mezcla de codificación RGBA. Ante una cola llena puede crecer hasta diez. Si falla la ampliación se conserva la duplicación de cuadros de OBS y se suspende el crecimiento hasta reiniciar el codificador. La ruta P010 mantiene su reserva anterior.
+Patch `0041-android-live-efficiency.patch` initially reserves four RGBA-encoding textures per mix. The queue can grow to ten when full. If growth fails, OBS frame duplication is preserved and further growth is suspended until the encoder restarts. The P010 path keeps its previous reservation.
 
-Cuando el lienzo y la salida tienen el mismo tamaño se evita una textura adicional de escalado. A 1920 × 1080 con cuatro bytes por píxel, las seis texturas iniciales evitadas equivalen a 47,46 MiB y el destino de escalado a 7,91 MiB. Estas cifras son tamaños teóricos de píxeles. La asignación física, la compresión del controlador y el crecimiento de la cola pueden cambiar el consumo observado.
+When the canvas and output have the same dimensions, an additional scaling texture is avoided. At 1920 × 1080 with four bytes per pixel, the six initially avoided textures amount to 47,46 MiB, and the scaling destination to 7,91 MiB. These figures are theoretical pixel-buffer sizes. Physical allocation, driver compression, and queue growth can change observed usage.
 
-Cuando se reescala una salida RGBA, el codificador puede recibir directamente la textura de escalado a cambio de una libre. Se mantienen las barreras de sincronización y la copia de respaldo para la escena original, las capturas sin codificar simultáneas y los cuadros con varias repeticiones.
+When scaling to an RGBA output, the encoder can receive the scaled texture directly when one becomes available. Synchronization barriers and fallback copies remain in place for the original scene, simultaneous unencoded captures, and frames that are repeated more than once.
 
-## Comprobaciones
+## Checks
 
-- Compilación ARM64 de libobs, Qt y APK completada. Firma APK v2 válida. Los identificadores de compilación de libobs y Qt empaquetados coinciden con los binarios generados.
-- `python scripts/verify-patch-manifest.py --local-source out/src/obs-studio` verificó 41 parches y 130 entradas.
-- `scripts/test-thermal-policy.ps1` y `scripts/test-source-performance.ps1` pasaron en Windows. La prueba de la cola usa texturas simuladas. La simulación local del temporizador de Qt comprobó el toque, USB, inicio remoto, reposo y vuelta al primer plano. Registro en `out/live-budget/transitions.log`.
-- ADB no detectó un teléfono. Quedan pendientes la instalación y la comparación sostenida en el dispositivo. Conviene repetir la misma escena con y sin escalado, salida horizontal y vertical, y captura simultánea. Comparar temperaturas inicial y final, estado térmico, CPU, GPU, PSS, cuadros perdidos y decodificación con las mismas condiciones de brillo, carga, red y duración.
+- The ARM64 builds of libobs and Qt and the APK completed. The APK v2 signature is valid. The packaged libobs and Qt build identifiers match the generated binaries.
+- `python scripts/verify-patch-manifest.py --local-source out/src/obs-studio` verified 41 patches and 130 inputs.
+- `scripts/test-thermal-policy.ps1` and `scripts/test-source-performance.ps1` passed on Windows. The queue test uses simulated textures. Qt's local timer simulation checked touch input, USB, remote start, idle, and return to the foreground. Log: `out/live-budget/transitions.log`.
+- ADB did not detect a phone. Installation and sustained device comparison remain pending. Repeat the same scene with and without scaling, horizontal and vertical outputs, and simultaneous captures. Compare initial and final temperatures, thermal state, CPU, GPU, PSS, dropped frames, and decoding under the same brightness, charging, network, and duration conditions.

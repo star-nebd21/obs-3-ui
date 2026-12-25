@@ -280,10 +280,10 @@ obs_properties_t *frame_get_properties(void *)
 
 	obs_property_t *sh = obs_properties_add_list(
 		props, "shape", "Forma del marco", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-	obs_property_list_add_int(sh, "Rectángulo redondeado", 0);
-	obs_property_list_add_int(sh, "Círculo perfecto (1:1)", 1);
-	obs_property_list_add_int(sh, "Óvalo / Elipse", 2);
-	obs_property_list_add_int(sh, "Cápsula (Pill)", 3);
+	obs_property_list_add_int(sh, "Rounded rectangle", 0);
+	obs_property_list_add_int(sh, "Perfect circle (1:1)", 1);
+	obs_property_list_add_int(sh, "Oval / Ellipse", 2);
+	obs_property_list_add_int(sh, "Capsule (Pill)", 3);
 	obs_property_set_modified_callback(sh, on_frame_props_modified);
 
 	obs_properties_add_int_slider(props, "corner_radius", "Redondeo de esquinas (%)", 0, 50, 1);
@@ -293,18 +293,18 @@ obs_properties_t *frame_get_properties(void *)
 	obs_property_t *gr = obs_properties_add_bool(props, "border_gradient", "Borde degradado (2 colores)");
 	obs_property_set_modified_callback(gr, on_frame_props_modified);
 	obs_properties_add_color(props, "border_color2", "Segundo color del borde");
-	obs_properties_add_int_slider(props, "border_angle", "Ángulo del degradado (°)", 0, 360, 5);
+	obs_properties_add_int_slider(props, "border_angle", "Gradient angle (°)", 0, 360, 5);
 
 	obs_property_t *sw = obs_properties_add_bool(props, "shadow_enabled", "Sombra paralela (Drop Shadow)");
 	obs_property_set_modified_callback(sw, on_frame_props_modified);
 	obs_properties_add_int_slider(props, "shadow_opacity", "Opacidad de sombra (%)", 0, 100, 1);
-	obs_properties_add_int_slider(props, "shadow_blur", "Suavizado de sombra (px)", 1, 48, 1);
+	obs_properties_add_int_slider(props, "shadow_blur", "Shadow smoothing (px)", 1, 48, 1);
 	obs_properties_add_int_slider(props, "shadow_offset_x", "Sombra desplazamiento X (px)", -48, 48, 1);
 	obs_properties_add_int_slider(props, "shadow_offset_y", "Sombra desplazamiento Y (px)", -48, 48, 1);
 	obs_properties_add_color(props, "shadow_color", "Color de sombra");
 
-	obs_properties_add_int_slider(props, "source_blur", "Desenfoque de la fuente (%)", 0, 100, 1);
-	obs_properties_add_int_slider(props, "feather", "Suavizado de bordes (px)", 0, 24, 1);
+	obs_properties_add_int_slider(props, "source_blur", "Source blur (%)", 0, 100, 1);
+	obs_properties_add_int_slider(props, "feather", "Edge smoothing (px)", 0, 24, 1);
 	obs_properties_add_int_slider(props, "padding", "Margen exterior para sombra (px)", 0, 80, 2);
 
 	return props;

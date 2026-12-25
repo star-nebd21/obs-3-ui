@@ -4,7 +4,7 @@
 
 This repository is an ARM64 Android port of OBS Studio with native `libobs`, an EGL/OpenGL ES 3.2 graphics backend, and two application frontends:
 
-- **Flutter Mobile Studio**: the default touch-first interface.
+- **Flutter mobile Studio**: the default touch-first interface.
 - **Qt 6.9.3 frontend**: the full desktop-style OBS interface adapted for Android.
 
 Both frontends use the same native session and shared scene, profile, collection, audio, source, filter, output, and vertical-studio concepts. The current minimum Android level is API 29, with compile/target API 36 and the only supported ABI set to `arm64-v8a`.
@@ -15,24 +15,24 @@ Both frontends use the same native session and shared scene, profile, collection
 |---|---|---|---|---|---|
 | UI and session | Default Flutter launcher | `LauncherActivity` starts Flutter first | Yes | Switchable | Qt can be selected from the app controls |
 | UI and session | Full Qt frontend | Runs native OBS Qt frontend in `QtObsActivity` | Shared engine | Yes | Interface switch is blocked during active streaming, recording, or export |
-| UI and session | Shared collection/profile state | Scenes, audio, profiles, and collections are persistent across frontends | Yes | Yes | Flutter uses a merged collection save strategy to preserve plugins not loaded by Flutter |
+| UI and session | Shared collection/profile state | Scenes, audio, profiles, and collections persist across frontends | Yes | Yes | Flutter merges collection saves to preserve plugins it does not load |
 | UI and session | Foreground capture service | Keeps camera, microphone, screen, and special sessions active | Yes | Yes | Uses Android foreground-service notification and supported service types |
-| UI and session | Picture-in-picture | Separate monitor PiP activity | Yes | Yes | Requires Android PiP support |
+| UI and session | Picture-in-picture | Separate monitoring PiP activity | Yes | Yes | Requires Android PiP support |
 | UI and session | Safe interface switching | Switch process waits for old session shutdown and rejects active output changes | Yes | Yes | Uses isolated `:switch` process |
 | Studio | Scenes and source layers | Add, remove, move, crop, scale, rotate, lock, hide, reorder, and duplicate layers | Yes | Yes | Touch and desktop controls differ |
 | Studio | Scene collections | Create, rename, select, and persist collections | Yes | Yes | Blocked while outputs are active |
-| Studio | Profiles | Stream/record settings and profile persistence | Limited UI | Full UI | Qt has complete OBS profile controls |
+| Studio | Profiles | Stream/record settings and profile persistence | Limited UI | Full UI | Qt provides the complete OBS profile controls |
 | Studio | Studio mode | Preview and Program workflow | Yes | Yes | CUT/TR behavior is available |
 | Studio | Scene templates | Prebuilt scene setup patterns | Yes | Yes | Initial catalog includes common mobile production layouts |
 | Studio | Source properties | Native and plugin-specific source settings | Yes | Yes | Some desktop-only properties are not implemented |
 | Studio | Filters | Add, copy, move, enable/disable, and remove filters | Yes | Yes | Filter availability depends on the compiled plugin set |
-| Studio | Audio mixer | Audio channels, levels, monitor routing, and mute controls | Yes | Yes | Channels 1–6 are collection-associated |
+| Studio | Audio mixer | Audio channels, levels, monitor routing, and mute controls | Yes | Yes | Channels 1–6 are associated with the collection |
 | Studio | Touch crop editor | Pixel-level crop controls with ±1/±10 adjustments | Yes | Yes | Supports source preview and one-hand operation |
-| Studio | 3D perspective | Applies perspective transformation to a selected layer/source | Yes | Yes | Local layer effect |
-| Studio | Stinger transitions | Media and stinger transition support | Yes | Yes | Availability depends on compiled media modules |
+| Studio | 3D perspective | Applies a perspective transformation to the selected layer/source | Yes | Yes | Local layer effect |
+| Studio | Stinger transitions | Media and stinger transition support | Yes | Yes | Availability depends on the compiled media modules |
 | Studio | Move Transition | Animated source movement and transition controls | Yes | Yes | Included plugin |
 
-## 3. Vertical 9:16 studio
+## 3. Vertical 9:16 Studio
 
 | Feature | Details | Status |
 |---|---|---|
@@ -42,8 +42,8 @@ Both frontends use the same native session and shared scene, profile, collection
 | Independent transforms | Position, crop, scale, rotation, visibility, lock, and order remain per canvas | Implemented |
 | Scene links | Assigns a vertical layout to a horizontal scene | Implemented |
 | Follow Program | Uses the horizontal Program crop as the vertical output | Implemented |
-| Keep previous vertical scene | Keeps the last active vertical layout when a horizontal scene changes | Implemented |
-| Fixed output layout | Renders a fixed vertical layout | Implemented |
+| Keep previous vertical scene | Keeps the last active vertical layout when the horizontal scene changes | Implemented |
+| Fixed output layout | Renders using a fixed vertical layout | Implemented |
 | Image/blur background | Adds background output behind the vertical crop | Implemented |
 | Vertical streaming | Starts a simultaneous 9:16 stream | Implemented |
 | Vertical recording | Records an independent 9:16 output | Implemented |
@@ -51,7 +51,7 @@ Both frontends use the same native session and shared scene, profile, collection
 | Zero-copy preview | Reuses GPU surfaces where supported | Implemented |
 | Touch editor | Drag, pinch, crop, and proportional resize | Implemented in Flutter; Qt has touch-compatible controls |
 
-## 4. Captures and sources
+## 4. Capture and Sources
 
 | Source/capture | Details | Status |
 |---|---|---|
@@ -62,11 +62,11 @@ Both frontends use the same native session and shared scene, profile, collection
 | USB PTP camera | Canon/Nikon/Sony-style PTP camera support | Implemented/experimental |
 | Media playback | AMediaCodec/OES, ByteBuffer fallback, FFmpeg fallback | Implemented |
 | MediaCodec zero-copy decode | `AMediaCodec -> AImageReader/AHardwareBuffer -> EGLImageKHR -> GL_TEXTURE_EXTERNAL_OES` | Implemented |
-| Video rotation | 0°, 90°, 180°, and 270° display matrix handling | Implemented |
+| video rotation | 0°, 90°, 180°, and 270° display matrix handling | Implemented |
 | Seek/pause/loop | Playback pause, seek, and 30 FPS loop behavior | Implemented |
-| Network media | RTMP/RTSP and normal media URL support | Implemented |
+| Network media | RTMP/RTSP and standard media URL support | Implemented |
 | Transparent WebM | VP8/VP9 alpha handling | Implemented |
-| Browser/HTML | Firefox GeckoView-backed Browser and HTML sources | Implemented |
+| Browser/HTML | Firefox GeckoView-backed browser and HTML sources | Implemented |
 | Multichat | Combined YouTube, Twitch, and Kick chat in one source | Implemented |
 | Image source | Local image source | Implemented |
 | Image slideshow | Image/slideshow source | Implemented |
@@ -81,7 +81,7 @@ Both frontends use the same native session and shared scene, profile, collection
 | SRTLA source/output | Bonded Wi-Fi/mobile-data transport | Optional experimental |
 | HDMI/Miracast | External display mirroring/output | Implemented/platform-dependent |
 
-## 5. Graphics, video, and rendering
+## 5. Graphics, Video, and Rendering
 
 | Feature | Details | Status |
 |---|---|---|
@@ -99,7 +99,7 @@ Both frontends use the same native session and shared scene, profile, collection
 | Graphics driver selection | GLES/Vulkan/ANGLE-related diagnostics and renderer choice | Implemented/driver-dependent |
 | 2D/3D transforms | Scale, crop, perspective, rotation, and alignment | Implemented |
 
-## 6. Encoding and output
+## 6. Encoding and Output
 
 | Feature | Details | Formats/modes |
 |---|---|---|
@@ -115,7 +115,7 @@ Both frontends use the same native session and shared scene, profile, collection
 | SRTLA v2 | Bonded SRTLA transport | Optional experimental |
 | MP4 recording | Standard MP4 finalization | MP4 |
 | ISO recording | Multiple independent source recordings | Up to 4 configured tracks in tested paths |
-| 2×2 mosaic | One GPU encoder combining a 2×2 recording layout | Implemented |
+| 2×2 mosaic | One GPU encoder combines sources into a 2×2 recording layout | Implemented |
 | Instant Replay | Ring buffer with bounded duration and asynchronous export | Implemented |
 | Multi-stream | Multiple streaming destinations | Implemented |
 | WebRTC | Room/guest output support | Implemented/partly platform-dependent |
@@ -130,17 +130,17 @@ Both frontends use the same native session and shared scene, profile, collection
 |---|---|---|
 | Android microphone capture | `AudioRecord`/native audio capture | Implemented |
 | USB/Bluetooth microphone | Route detection and external device support | Implemented/device-dependent |
-| Dual microphone | Independent A/B mic routing | Implemented |
+| Dual microphone | Independent A/B microphone routing | Implemented |
 | AAudio monitor | Low-latency monitoring/filter output | Implemented |
 | App audio capture | Android playback capture where policy permits | Implemented/device-dependent |
 | Audio mixer | 1–6 audio channels | Implemented |
 | Volume and sync offset | Per-source volume and synchronization controls | Implemented |
 | Voice modulator | Rust-backed voice modulation | Implemented |
 | LocalVocal | Local Whisper-based speech transcription/subtitles | Optional mobile plugin |
-| Noise elimination | Audio filtering/noise suppression | Implemented where filter/plugin is available |
+| Noise elimination | audio filtering/noise suppression | Implemented where filter/plugin is available |
 | Lavalier/cable detection | USB and Bluetooth route management | Implemented/device-dependent |
 
-## 8. Live graphics and titles
+## 8. Live Graphics and Titles
 
 | Feature | Details | Status |
 |---|---|---|
@@ -151,13 +151,13 @@ Both frontends use the same native session and shared scene, profile, collection
 | Scoreboard | Editable sports scoreboard graphics | Implemented |
 | Lower third | Presenter/title lower-third graphics | Implemented |
 | Timer/clock | Count-up/countdown and clock graphics | Implemented |
-| Bible graphics | RV1909 offline database with 66 books and 31,102 verses | Implemented |
+| Bible graphics | Offline RV1909 database with 66 books and 31,102 verses | Implemented |
 | Weather graphics | Open-Meteo-based weather and multiple layouts | Implemented |
 | Date/time graphics | Live date and time output | Implemented |
 | QR/URL graphics | QR generator for remote and invitation links | Implemented |
 | Live graphics panel | Flutter control panel for scene graphics | Implemented |
 
-## 9. VTuber and AI features
+## 9. VTuber and AI Features
 
 | Feature | Details | Status |
 |---|---|---|
@@ -167,13 +167,13 @@ Both frontends use the same native session and shared scene, profile, collection
 | Inochi2D | `.inp`/`.inx`/puppet support | Implemented/partly |
 | Face tracking | MediaPipe Face Landmarker, 52 ARKit-style blendshapes | Implemented |
 | Hand tracking | MediaPipe Hand Landmarker, both hands/fingers | Implemented |
-| Background removal/Bokeh | GPU MediaPipe segmentation with PBO fallback | Implemented |
+| Background removal/Bokeh | GPU MediaPipe segmentation with a PBO fallback | Implemented |
 | VMC protocol | UDP protocol on port 39539 | Implemented |
 | VTube Studio WebSocket | WebSocket control on port 8001 | Implemented |
 | Expression state | `.veadomini`, state mapping, gestures, and loops | Implemented |
 | VMC/OSC expression control | Remote expression control | Implemented |
 
-## 10. PTZ, camera control, and automation
+## 10. PTZ, Camera Control, and Automation
 
 | Feature | Details | Status |
 |---|---|---|
@@ -183,7 +183,7 @@ Both frontends use the same native session and shared scene, profile, collection
 | PlayStation controller | DualShock 4/DualSense Bluetooth/USB camera control | Implemented |
 | PTZ presets | Camera preset/position support | Implemented |
 | Director Deck | One-touch Program/Preview/Transition/Replay/Title/mute controls | Implemented |
-| Director mobile | A/B scene automation every 3–3600 seconds | Optional mobile plugin |
+| Mobile Director | A/B scene automation every 3–3600 seconds | Optional mobile plugin |
 | Voice Director | Chooses between two microphone-directed scenes | Optional mobile plugin |
 | Advanced Scene Switcher | Macro/scene automation | Optional Qt plugin |
 | MIDI Director | A/B scene control using Note On, Program Change, and Control Change | Optional mobile plugin |
@@ -209,7 +209,7 @@ Both frontends use the same native session and shared scene, profile, collection
 | Floating scene overlay | Quick scene and production controls | Implemented |
 | VTube/WebSocket API | Local VTuber control APIs | Implemented |
 
-## 12. Security and lifecycle
+## 12. Security and Lifecycle
 
 | Feature | Details | Status |
 |---|---|---|
@@ -234,36 +234,36 @@ Both frontends use the same native session and shared scene, profile, collection
 | `srtla_native` | SRTLA packet/bonding logic | Optional Rust media core |
 | `voice_modulator` | Voice transformation kernel | Optional Rust media core |
 | `usb_proto` | UVC/PTP descriptors and protocol payload parsing | Optional Rust media core |
-| `ws_codec` | WebSocket frame encode/decode | Optional Rust media core |
+| `ws_codec` | WebSocket frame encoding/decoding | Optional Rust media core |
 | ARM NEON audio levels | Fast PCM/RMS/audio-level path | Optional Rust/NEON |
 
-Rust is a native optimization core, not the Android application framework. The CMake build enables Rust automatically only if the ARM64 Rust target/core is available; otherwise the normal C++ fallback remains.
+Rust is a native optimization core, not the Android application framework. The CMake build enables Rust automatically only if the ARM64 Rust target/core is available; otherwise, the normal C++ fallback remains.
 
-## 14. Included plugins
+## 14. Included Plugins
 
-| Plugin | Package name | Purpose | Build mode |
+| plugin | Package name | Purpose | Build mode |
 |---|---|---|---|
-| Advanced Masks | `obs-advanced-masks` | Advanced GPU masks and shape effects | Editor/Frontend |
-| Composite Blur | `obs-composite-blur` | Gaussian, Kawase, tilt-shift, and pixelate blur | Editor/Frontend |
+| Advanced Masks | `obs-advanced-masks` | Advanced GPU masks and shape effects | Editor/frontend |
+| Composite Blur | `obs-composite-blur` | Gaussian, Kawase, tilt-shift, and pixelate blur | Editor/frontend |
 | Source Clone | `obs-source-clone` | Creates a cloned source view | Frontend |
 | Downstream Keyer | `obs-downstream-keyer` | Always-on-top downstream keying/DSK | Frontend |
-| Stroke/Glow/Shadow | `obs-stroke-glow-shadow` | Text/source outline, glow, and shadow effects | Editor/Frontend |
-| Waveform | `waveform` | Audio spectrum/waveform visualization | Editor/Frontend |
-| HTML Source | `html-source` | HTML documents rendered through GeckoView | Editor/Frontend |
-| Move Transition | upstream patch/mobile adaptation | Source movement transition | Editor/Frontend |
+| Stroke/Glow/Shadow | `obs-stroke-glow-shadow` | Text/source outline, glow, and shadow effects | Editor/frontend |
+| Waveform | `waveform` | Audio spectrum/waveform visualization | Editor/frontend |
+| HTML Source | `html-source` | HTML documents rendered through GeckoView | Editor/frontend |
+| Move Transition | upstream patch/mobile adaptation | Source movement transition | Editor/frontend |
 | Advanced Scene Switcher | `advanced-scene-switcher` | Scene/macros/automation | `-WithSceneSwitcher` / `-WithMobilePlugins` |
 | OMT plugin | `libomtplugin`, `libvmx` | Open Media Transport source/output | `-WithOmt` / `-WithMobilePlugins` |
 | LocalVocal/Whisper | Mobile voice plugin | Local speech recognition/subtitles | `-WithMobilePlugins` |
-| VST2 host | `obs-vst` adaptation | Android ARM64 VST2 `.so` plugin host | Frontend/build-dependent |
-| VLC Video | `vlc-video` | LibVLC playback integration | Editor/Frontend |
-| OBS FFmpeg | `obs-ffmpeg` | Media input/mux/playback support | Editor/Frontend |
-| OBS filters | `obs-filters` | Standard OBS filters | Editor/Frontend |
+| VST2 host | `obs-vst` adaptation | Android ARM64 VST2 `.so` plugin host | frontend/build-dependent |
+| VLC video | `vlc-video` | LibVLC playback integration | Editor/frontend |
+| OBS FFmpeg | `obs-ffmpeg` | Media input/mux/playback support | Editor/frontend |
+| OBS filters | `obs-filters` | Standard OBS filters | Editor/frontend |
 | OBS transitions | `obs-transitions` | Standard OBS transitions | Core/graphics |
 | OBS outputs | `obs-outputs` | RTMP/MP4 and output modules | Streaming |
 | OBS x264 | `obs-x264` | Software H.264 encoder | Streaming |
 | OBS WebRTC | `obs-webrtc` | WebRTC/WHIP support | Streaming/build-dependent |
 
-## 15. Plugins and modules not part of the Android implementation
+## 15. Plugins and Modules Outside the Android Implementation
 
 The repository classifies upstream OBS modules in `docs/plugins.csv`.
 
@@ -276,12 +276,12 @@ The repository classifies upstream OBS modules in `docs/plugins.csv`.
 | NVIDIA/Intel hardware capture/encoders | Desktop hardware SDK/API |
 | VST3 desktop host | No Android-supported OBS VST3 module |
 | CEF desktop Browser module | Android uses GeckoView instead |
-| OBS websocket upstream module | Custom Android PC/WebSocket implementation replaces this path |
+| OBS WebSocket upstream module | Custom Android PC/WebSocket implementation replaces this path |
 | GDI/desktop text modules | Android uses its own text/freetype/image paths |
 
-This is a platform classification, not proof that every function is permanently missing. Many functions are reimplemented through Android native APIs.
+This is a platform classification, not proof that every function is permanently absent. Many functions are reimplemented using Android native APIs.
 
-## 16. Platform status
+## 16. Platform Status
 
 | Platform | Status | Details |
 |---|---|---|
@@ -290,7 +290,7 @@ This is a platform classification, not proof that every function is permanently 
 | iOS | Experimental probe only | AVFoundation camera + VideoToolbox probe |
 | macOS/Windows/Linux desktop | Not a product target | Repository contains source ports, patches, and analysis for Android adaptation only |
 
-## 17. Build feature flags
+## 17. Build Feature Flags
 
 | Flag | Effect |
 |---|---|

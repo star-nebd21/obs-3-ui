@@ -40,9 +40,9 @@ final class ThermalController {
         if (risk > lastAlert) {
             android.app.Activity activity = ObsHost.getActiveActivity();
             if (activity != null) android.widget.Toast.makeText(activity,
-                risk >= 3 ? "Calor alto. Android está limitando el rendimiento." :
-                risk == 2 ? "Carga térmica moderada. Usa la pantalla negra para reducir la carga." :
-                "La temperatura está subiendo. Se limita la vista previa.",
+                risk >= 3 ? "High temperature. Android is limiting performance." :
+                risk == 2 ? "Moderate thermal load. Use a black screen to reduce the load." :
+                "Temperature is rising. Preview is being limited.",
                 android.widget.Toast.LENGTH_LONG).show();
         }
         lastAlert = risk;

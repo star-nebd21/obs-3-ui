@@ -107,10 +107,10 @@ final class StudioAutomation {
         interval=Math.max(3,Math.min(3600,number("seconds",15)))*1000;
         nextB=true;
         if(!"off".equals(str("mode")) && (sceneA.isEmpty() || sceneB.isEmpty() || sceneA.equals(sceneB))) {
-            result.error("scene","Selecciona dos escenas diferentes",null);return;
+            result.error("scene","Select two different scenes",null);return;
         }
         if("voice".equals(str("mode")) && (inputA.isEmpty() || inputB.isEmpty() || inputA.equals(inputB))) {
-            result.error("audio","Selecciona dos entradas de audio diferentes",null);return;
+            result.error("audio","Select two different audio inputs",null);return;
         }
         if (Boolean.TRUE.equals(config.get("reconnect"))) {
             network=new ConnectivityManager.NetworkCallback(){
@@ -132,11 +132,11 @@ final class StudioAutomation {
                 midi.openDevice(info, opened->{
                     if (closed || id!=version) {
                         if(opened!=null) try {opened.close();}catch(IOException ignored){}
-                        result.error("midi","Conexión cancelada",null); return;
+                        result.error("midi","Connection cancelled",null); return;
                     }
                     device=opened;
                     port=device==null ? null : device.openOutputPort(portId);
-                    if(port==null) { stop(); result.error("midi","Puerto MIDI no disponible",null);return; }
+                    if(port==null) { stop(); result.error("midi","MIDI port unavailable",null);return; }
                     port.connect(new MidiReceiver(){
                         final DirectorPolicy.Midi parser=new DirectorPolicy.Midi();
                         @Override public void onSend(byte[] data,int offset,int count,long timestamp){
@@ -156,7 +156,7 @@ final class StudioAutomation {
             }
         }
         stop();
-        result.error("midi","Conecta un dispositivo MIDI y vuelve a abrir el panel",null);
+        result.error("midi","Connect a MIDI device and reopen the panel",null);
     }
     private void stop(){
         ++version;

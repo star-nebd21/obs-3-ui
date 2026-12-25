@@ -223,7 +223,7 @@ public final class WebRemoteServer {
             if (activity.isFinishing() || activity.isDestroyed()) return;
             ensureStarted(activity, true);
             if (!isRunning()) {
-                Toast.makeText(activity, "No se pudo iniciar el control remoto", Toast.LENGTH_LONG).show();
+                Toast.makeText(activity, "Could not start remote control", Toast.LENGTH_LONG).show();
                 ensureStarted(activity);
                 return;
             }
@@ -240,7 +240,7 @@ public final class WebRemoteServer {
             TextView subtitle = new TextView(activity);
             org.json.JSONObject netDiag = DeviceDiagnostics.getNetworkDiagnostics(activity);
             String cgnatWarn = netDiag.optString("cgnatWarning", "");
-            subtitle.setText("Escanea el código QR desde otro teléfono, tablet o PC en la misma red Wi-Fi para controlar escenas, transmisión, grabación y audio en vivo.\nUsa solo una red Wi-Fi de confianza (HTTP local).");
+            subtitle.setText("Scan the QR code from another phone, tablet, or PC on the same Wi-Fi network to control scenes, streaming, recording, and live audio.\nUse only a trusted Wi-Fi network (local HTTP).");
             subtitle.setTextSize(13f);
             subtitle.setTextColor(Color.parseColor("#D0D4DC"));
             root.addView(subtitle);
@@ -258,7 +258,7 @@ public final class WebRemoteServer {
 
             ImageView qrView = new ImageView(activity);
             qrView.setBackgroundColor(Color.WHITE);
-            qrView.setContentDescription("Código QR de Control Remoto Web");
+            qrView.setContentDescription("Web Remote Control QR code");
             int qrPx = Math.round(200 * d);
             LinearLayout.LayoutParams qrLp = new LinearLayout.LayoutParams(qrPx, qrPx);
             qrLp.topMargin = Math.round(10 * d);
@@ -277,11 +277,11 @@ public final class WebRemoteServer {
                 boolean hasLan = !"127.0.0.1".equals(lanIp);
                 String url = getRemoteUrl();
                 if (!sRunning) {
-                    urlText.setText("Servidor detenido");
+                    urlText.setText("Server stopped");
                     urlText.setTextColor(Color.parseColor("#F87171"));
                     qrView.setImageBitmap(null);
                 } else if (!hasLan) {
-                    urlText.setText("Sin conexión Wi-Fi/LAN detectada.\nConecta el teléfono a una red Wi-Fi y pulsa 'Nuevo QR'.");
+                    urlText.setText("No Wi-Fi/LAN connection detected.\nConnect your phone to a Wi-Fi network and tap 'New QR'.");
                     urlText.setTextColor(Color.parseColor("#FBBF24"));
                     qrView.setImageBitmap(null);
                 } else {
@@ -300,25 +300,25 @@ public final class WebRemoteServer {
             rowLp.topMargin = Math.round(10 * d);
 
             Button copyBtn = new Button(activity);
-            copyBtn.setText("Copiar enlace");
+            copyBtn.setText("Copy link");
             copyBtn.setOnClickListener(v -> {
                 String url = getRemoteUrl();
                 ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cm != null) {
-                    cm.setPrimaryClip(ClipData.newPlainText("OBS Control Remoto", url));
-                    Toast.makeText(activity, "Enlace copiado al portapapeles", Toast.LENGTH_SHORT).show();
+                    cm.setPrimaryClip(                    ClipData.newPlainText("OBS Remote Control", url));
+                    Toast.makeText(activity, "Link copied to clipboard", Toast.LENGTH_SHORT).show();
                 }
             });
 
             Button shareBtn = new Button(activity);
-            shareBtn.setText("Enviar enlace");
+            shareBtn.setText("Send link");
             shareBtn.setOnClickListener(v -> {
                 String url = getRemoteUrl();
                 Intent share = new Intent(Intent.ACTION_SEND);
                 share.setType("text/plain");
-                share.putExtra(Intent.EXTRA_SUBJECT, "Control Remoto OBS Studio");
-                share.putExtra(Intent.EXTRA_TEXT, "Controla OBS Studio desde tu navegador:\n" + url);
-                activity.startActivity(Intent.createChooser(share, "Enviar enlace de Control Remoto OBS"));
+                share.putExtra(                Intent.EXTRA_SUBJECT, "OBS Studio Remote Control");
+                share.putExtra(Intent.EXTRA_TEXT, "Control OBS Studio from your browser:\n" + url);
+                activity.startActivity(Intent.createChooser(share, "Send OBS Remote Control link"));
             });
 
             Button regenBtn = new Button(activity);
@@ -340,13 +340,13 @@ public final class WebRemoteServer {
 
             AlertDialog dlg = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setIcon(R.mipmap.ic_launcher)
-                .setTitle("Control Remoto Web (QR)")
+                .setTitle("Web Remote Control (QR)")
                 .setView(scroll)
-                .setPositiveButton("Cerrar", null)
-                .setNeutralButton("Desactivar LAN", (dialog, button) -> {
+                .setPositiveButton("Close", null)
+                .setNeutralButton("Disable LAN", (dialog, button) -> {
                     stop();
                     ensureStarted(activity);
-                    Toast.makeText(activity, "Acceso LAN desactivado (solo modo local)", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, "LAN access is disabled (local mode only)", Toast.LENGTH_SHORT).show();
                 })
                 .create();
             dlg.setOnDismissListener(x -> {
@@ -517,7 +517,7 @@ public final class WebRemoteServer {
 
             if (!tokenMatches(sToken, authToken)) {
                 sendResponse(out, 401, "application/json; charset=utf-8",
-                    "{\"error\":\"Token inválido\"}".getBytes(StandardCharsets.UTF_8));
+                    "{\"error\":\"Invalid token\"}".getBytes(StandardCharsets.UTF_8));
                 return;
             }
 

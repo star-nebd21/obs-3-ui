@@ -1,35 +1,35 @@
-# OBS abierto en el Samsung SM-S931B
+# OBS idle on the Samsung SM-S931B
 
-El 15 de diciembre se observó la versión local NEON con Qt, modo Eco, USB conectado, batería al 13 %, sin proyección de pantalla y con ambos contadores de salida en cero. Se dejó OBS en segundo plano sin cambiar la escena.
+On December 15, the local NEON version was observed with Qt, Eco mode, USB connected, battery at 13 %, no screen projection, and both output counters at zero. OBS was left in the background without changing the scene.
 
-## Interfaz y cámara
+## interface and camera
 
-En cada muestra se descartó la primera lectura de top. Las siguientes cubren tres intervalos de tres segundos. Los porcentajes corresponden a un núcleo por hilo. Los registros están en out/neon/idle-top.txt y out/neon/background-top.txt.
+For each sample set, the first top reading was discarded. The following readings cover three intervals of three seconds. Percentages are per-core thread usage. Records: `out/neon/idle-top.txt` and `out/neon/background-top.txt`.
 
-| Hilo | OBS visible | Segundo plano antes de suspender cámara |
+| thread | OBS visible | second plano before of suspender camera |
 |---|---:|---:|
 | qtMainLoopThread | 40,3–45,6 % | 1,3–5,0 % |
 | OBS-Camera2 | 2,3–2,6 % | 3,0–3,3 % |
 
-El perfil térmico limitaba la previsualización a 15 FPS. SurfaceFlinger registró 47,9 y 47,3 presentaciones por segundo en dos ventanas de 127 marcas de la superficie Qt. Esa superficie incluye la interfaz. La frecuencia no equivale a los FPS del vídeo. Los medidores visibles solicitan repintados cada 50 ms. No se pudo atribuir el coste a una función concreta mediante simpleperf.
+The thermal profile limited the preview to 15 FPS. SurfaceFlinger recorded 47,9 and 47,3 presentations per second in two windows of 127 Qt-surface markers. That surface includes the interface, so its presentation rate is not the video's FPS. Visible meters request redraws every 50 ms. `simpleperf` could not attribute the cost to a specific function.
 
-Camera2 abrió la frontal en 1280 × 720, rango fijo 30–30, GPU sin copia y sin lectura por CPU. La actividad se pausó a las 08:03:36. A las 08:04:06 CaptureService suspendió las entradas y Android confirmó la desconexión de la cámara. La batería marcaba 42,0 °C al pasar al fondo y 41,6 °C a las 08:04:42. El nivel térmico seguía en 2. No se midió energía ni se aisló el efecto del brillo, la carga USB o el hardware de cámara.
+Camera2 opened the front camera at 1280 × 720 with a fixed 30–30 range, GPU delivery without copies, and no CPU readback. The activity paused at 08:03:36. At 08:04:06, CaptureService suspended the inputs and Android confirmed that the camera disconnected. The battery measured 42,0 °C when the app went to the background and 41,6 °C at 08:04:42. The thermal level remained at 2. Energy use was not measured, and the effects of brightness, USB charging, and camera hardware were not isolated.
 
-## Prueba ARM64 de audio
+## ARM64 audio test
 
-El ejecutable local experiments/neon-audio/bench.cpp compara bucles equivalentes a android-sources.cpp y android-audio-monitor.cpp. Se compiló con NDK 29 y Clang -O3, fijado al núcleo 2. Se alternó el orden durante 40 rondas por caso tras cuatro de calentamiento. Se verificaron silencios, extremos de PCM16, tamaños irregulares y el cruce del límite del búfer circular estéreo. Medianas de la segunda ejecución en nanosegundos por bloque, disponibles en out/neon/audio.csv.
+The local executable `experiments/neon-audio/bench.cpp` compares loops equivalent to those in `android-sources.cpp` and `android-audio-monitor.cpp`. It was compiled with NDK 29 and Clang -O3, pinned to core 2. The order was alternated over 40 rounds per case after four warm-up rounds. Tests covered silence, PCM16 extremes, irregular sizes, and wraparound at the end of the stereo circular buffer. Medians from the second run, in nanoseconds per block, are in `out/neon/audio.csv`.
 
-| Operación | C++ optimizado | NEON |
+| Operation | Optimized C++ | NEON |
 |---|---:|---:|
-| Pico de 960 muestras | 112 | 84 |
-| Pico y energía de 960 muestras para RMS | 1025 | 233 |
-| Monitor estéreo de 192 fotogramas | 564 | 134 |
-| Monitor estéreo de 1024 fotogramas | 2989 | 665 |
+| Peak over 960 samples | 112 | 84 |
+| Peak and RMS energy over 960 samples | 1025 | 233 |
+| Stereo monitor, 192 frames | 564 | 134 |
+| Stereo monitor, 1024 frames | 2989 | 665 |
 
-El monitor combina recorrido por tramos contiguos y NEON. No se atribuye toda la diferencia a las instrucciones vectoriales. La energía para RMS solo se necesita cuando está activo el seguimiento de voz del avatar. La conversión YUV a RGBA por CPU es otro candidato para dispositivos sin la ruta GPU y no se midió aquí.
+The monitor combines contiguous-segment traversal with NEON. The entire difference is not attributed to vector instructions alone. RMS energy is needed only when avatar voice tracking is active. CPU-side YUV-to-RGBA conversion is another candidate for devices without the GPU path, but it was not measured here.
 
-## Prioridades para una próxima prueba
+## Priorities for the next test
 
-1. Medir y coordinar las actualizaciones de la interfaz, los medidores y las vistas horizontal y vertical. Comparar la misma escena con y sin medidores visibles antes de atribuirles el consumo.
-2. En modo Eco y sin salidas, comprobar los rangos Camera2 y bajar la cadencia tras inactividad si el dispositivo lo admite. Restaurar antes de grabar, emitir o usar la repetición. Evitar cambiar exposición y tasa durante una salida.
-3. Evaluar después las mejoras de audio con el monitor o avatar activos. Los microsegundos ahorrados por bloque no explican por sí solos el calor observado.
+1. Measure and coordinate updates for the interface, meters, and horizontal and vertical previews. Compare the same scene with and without visible meters before attributing usage to them.
+2. In Eco mode with no outputs, check Camera2 ranges and reduce the frame rate after inactivity if the device supports it. Restore the rate before recording, streaming, or using replay. Avoid changing exposure or frame rate during output.
+3. Evaluate the audio improvements with monitoring or the avatar active. The microseconds saved per block do not, by themselves, explain the observed heat.

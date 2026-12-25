@@ -65,7 +65,7 @@ public final class ModeSwitchActivity extends Activity {
         try {
             android.system.Os.kill(oldPid, 0);
             if (android.os.SystemClock.elapsedRealtime() - startedAt > 10000) {
-                android.widget.Toast.makeText(this, "La sesión anterior todavía no terminó. Volvé a abrir OBS.",
+                android.widget.Toast.makeText(this, "The previous session has not ended yet. Reopen OBS.",
                     android.widget.Toast.LENGTH_LONG).show();
                 finish();
                 return;

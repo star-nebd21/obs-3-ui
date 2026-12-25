@@ -96,7 +96,7 @@ void ApplyPeerOverrides(struct rist_peer_config *cfg, int buffer_ms, const std::
     }
 }
 
-// ==================== 1. FUENTE RIST (RECEIVER -> VIDEO + AUDIO) ====================
+// ==================== 1. RIST SOURCE (RECEIVER -> VIDEO + AUDIO) ====================
 
 struct RistSourceConfig {
     std::string url;
@@ -425,7 +425,7 @@ void StopRistSourceWorker(RistSourceInstance *inst)
     if (inst->worker.joinable()) inst->worker.join();
 }
 
-const char *rist_src_get_name(void *) { return "Fuente RIST (Broadcast confiable)"; }
+const char *rist_src_get_name(void *) { return "RIST Source (Reliable Broadcast)"; }
 
 void rist_src_get_defaults(obs_data_t *s)
 {
@@ -447,19 +447,19 @@ obs_properties_t *rist_src_get_properties(void *)
         "- Caller: rist://IP:1968?buffer=500",
         OBS_TEXT_INFO);
     obs_properties_add_text(p, "rist_url", "URL RIST", OBS_TEXT_DEFAULT);
-    obs_property_t *prof = obs_properties_add_list(p, "rist_profile", "Perfil RIST",
+    obs_property_t *prof = obs_properties_add_list(p, "rist_profile", "RIST profile",
                                                    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
     obs_property_list_add_int(prof, "Simple (TR-06-1)", 0);
-    obs_property_list_add_int(prof, "Main (TR-06-2, encriptacion y tunnel)", 1);
+    obs_property_list_add_int(prof, "Main (TR-06-2, encryption and tunnel)", 1);
     obs_property_list_add_int(prof, "Advanced (TR-06-3)", 2);
-    obs_properties_add_int(p, "rist_buffer_ms", "Buffer de recuperacion (ms)", 50, 4000, 50);
-    obs_properties_add_text(p, "rist_secret", "Clave PSK AES (opcional)", OBS_TEXT_PASSWORD);
-    obs_property_t *aes = obs_properties_add_list(p, "rist_aes_bits", "Cifrado AES",
+    obs_properties_add_int(p, "rist_buffer_ms", "Recovery buffer (ms)", 50, 4000, 50);
+    obs_properties_add_text(p, "rist_secret", "AES PSK key (optional)", OBS_TEXT_PASSWORD);
+    obs_property_t *aes = obs_properties_add_list(p, "rist_aes_bits", "AES encryption",
                                                   OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
     obs_property_list_add_int(aes, "AES-128", 128);
     obs_property_list_add_int(aes, "AES-256", 256);
-    obs_properties_add_bool(p, "enable_audio", "Activar audio RIST");
-    obs_properties_add_bool(p, "reconnect", "Reconexion automatica");
+    obs_properties_add_bool(p, "enable_audio", "Enable RIST audio");
+    obs_properties_add_bool(p, "reconnect", "Automatic reconnection");
     return p;
 }
 
@@ -499,7 +499,7 @@ void rist_src_destroy(void *data)
     delete inst;
 }
 
-// ==================== 2. SALIDA RIST (OBS ENCODED OUTPUT) ====================
+// ==================== 2. RIST OUTPUT (OBS ENCODED OUTPUT) ====================
 
 struct RistEncodedPkt {
     std::vector<uint8_t> data;
@@ -578,7 +578,7 @@ void RistOutputSenderLoop(RistOutputInstance *o)
     MobileReconnect retry;
     std::string url = NormalizeRistUrl(o->url);
     if (url.empty()) {
-        obs_output_set_last_error(o->output, "URL RIST vacia (ej: rist://host:1968?buffer=500)");
+        obs_output_set_last_error(o->output, "RIST URL is empty (e.g. rist://host:1968?buffer=500)");
         obs_output_signal_stop(o->output, OBS_OUTPUT_BAD_PATH);
         o->running.store(false);
         return;
@@ -593,7 +593,7 @@ void RistOutputSenderLoop(RistOutputInstance *o)
                 retry.wait(o);
                 continue;
             }
-            obs_output_set_last_error(o->output, "No se pudo inicializar el emisor libRIST.");
+            obs_output_set_last_error(o->output, "Could not initialize the libRIST sender.");
             obs_output_signal_stop(o->output, OBS_OUTPUT_CONNECT_FAILED);
             o->running.store(false);
             return;
@@ -616,7 +616,7 @@ void RistOutputSenderLoop(RistOutputInstance *o)
                 retry.wait(o);
                 continue;
             }
-            obs_output_set_last_error(o->output, "URL RIST invalida o peer inaccesible.");
+            obs_output_set_last_error(o->output, "Invalid RIST URL or unreachable peer.");
             obs_output_signal_stop(o->output, OBS_OUTPUT_CONNECT_FAILED);
             o->running.store(false);
             return;
@@ -822,7 +822,7 @@ bool rist_out_start(void *data)
         }
     }
     if (NormalizeRistUrl(o->url).empty()) {
-        obs_output_set_last_error(o->output, "Configura una URL RIST valida (rist://host:puerto).");
+        obs_output_set_last_error(o->output, "Configure a valid RIST URL (rist://host:port).");
         return false;
     }
 

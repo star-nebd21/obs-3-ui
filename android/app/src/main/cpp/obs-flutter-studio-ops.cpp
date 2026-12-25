@@ -363,7 +363,7 @@ void serialize_properties_list(obs_properties_t *props, obs_data_t *settings, js
 
 std::string unique_source_name(const std::string &base)
 {
-    std::string candidate = base.empty() ? "Fuente" : base;
+    std::string candidate = base.empty() ? "Source" : base;
     obs_source_t *check = obs_get_source_by_name(candidate.c_str());
     if (!check) return candidate;
     obs_source_release(check);
@@ -395,7 +395,7 @@ Java_org_obsandroid_port_NativeBridge_flutterMultistreamAction(JNIEnv *env, jcla
     std::string raw = j2s(env, jJson);
     json req = json::parse(raw, nullptr, false);
     if (req.is_discarded() || !req.is_object()) {
-        return env->NewStringUTF("{\"ok\":false,\"error\":\"JSON inválido\"}");
+        return env->NewStringUTF("{\"ok\":false,\"error\":\"Invalid JSON\"}");
     }
     std::string act = req.value("action", "");
     json cfg = load_multi_config();
@@ -410,7 +410,7 @@ Java_org_obsandroid_port_NativeBridge_flutterMultistreamAction(JNIEnv *env, jcla
         int bitrate = std::clamp(req.value("bitrate", 4000), 500, 20000);
         bool vertical = req.value("vertical", false);
         if (server.empty()) {
-            err = "Ingresa la URL del servidor RTMP/RTMPS.";
+            err = "Enter the RTMP/RTMPS server URL.";
         } else {
             if (id.empty()) {
                 id = "ms_" + std::to_string(uint64_t(os_gettime_ns() / 1000000ULL));
@@ -434,7 +434,7 @@ Java_org_obsandroid_port_NativeBridge_flutterMultistreamAction(JNIEnv *env, jcla
                 });
             }
             ok = save_multi_config(cfg);
-            if (!ok) err = "No se pudo guardar android-multistream.json";
+            if (!ok) err = "Could not save android-multistream.json";
         }
     } else if (act == "delete_target") {
         std::string id = req.value("id", "");
@@ -471,7 +471,7 @@ Java_org_obsandroid_port_NativeBridge_flutterMultistreamAction(JNIEnv *env, jcla
                     t.value("bitrate", 4000),
                     t.value("vertical", false),
                     vw, vh, curScene.c_str(), fit);
-                if (!ok) err = "No se pudo conectar con " + t.value("name", id);
+                if (!ok) err = "Could not connect to " + t.value("name", id);
                 android_sync_broadcast_keepalive();
                 break;
             }
@@ -500,18 +500,18 @@ Java_org_obsandroid_port_NativeBridge_flutterMultistreamAction(JNIEnv *env, jcla
         } else {
             const bool clip = act == "clip_vertical";
             const auto path = obs_flutter_vertical_path(clip);
-            if (path.empty()) err = "Espacio insuficiente para guardar el video.";
+            if (path.empty()) err = "Not enough space to save the video.";
             else ok = clip ? obs_android_vertical_save_backtrack(path.c_str())
                            : obs_android_vertical_start_record(path.c_str(), w, h, br, scene.c_str(), fit);
         }
-        if (!ok && err.empty()) err = "No se pudo completar la operación de video vertical.";
+        if (!ok && err.empty()) err = "Could not complete the vertical video operation.";
         android_sync_broadcast_keepalive();
     } else if (act == "start_vertical") {
         const auto &vc = cfg["vertical"];
         std::string srv = vc.value("server", "");
         std::string key = vc.value("key", "");
         if (srv.empty()) {
-            err = "Configura el servidor de Vertical 9:16 primero.";
+            err = "Configure the vertical 9:16 server first.";
         } else if (obs_android_vertical_is_streaming()) {
             ok = true;
         } else {
@@ -522,7 +522,7 @@ Java_org_obsandroid_port_NativeBridge_flutterMultistreamAction(JNIEnv *env, jcla
             push_vertical_params_from_cfg(vc);
             std::string sc = resolve_scene(vc);
             ok = obs_android_vertical_start_stream(srv.c_str(), key.c_str(), vw, vh, br, sc.c_str(), fit);
-            if (!ok) err = "No se pudo iniciar la transmisión Vertical 9:16.";
+            if (!ok) err = "Could not start the vertical 9:16 stream.";
             android_sync_broadcast_keepalive();
         }
     } else if (act == "stop_vertical") {
@@ -611,7 +611,7 @@ Java_org_obsandroid_port_NativeBridge_flutterSceneSourceAction(JNIEnv *env, jcla
     }
     json req = json::parse(j2s(env, jJson), nullptr, false);
     if (req.is_discarded() || !req.is_object()) {
-        return env->NewStringUTF("{\"ok\":false,\"error\":\"JSON inválido\"}");
+        return env->NewStringUTF("{\"ok\":false,\"error\":\"Invalid JSON\"}");
     }
     std::string act = req.value("action", "");
     bool ok = false;
@@ -745,7 +745,7 @@ Java_org_obsandroid_port_NativeBridge_flutterSceneSourceAction(JNIEnv *env, jcla
 
     if (act == "undo_transform" || act == "redo_transform") {
         ok = restore_editor_history(act == "redo_transform");
-        if (!ok) err = "No hay una edición disponible para restaurar.";
+        if (!ok) err = "There is no edit available to restore.";
     } else if (act == "prepare_mobile_profile") {
         bool busy = false;
         obs_enum_outputs([](void *p, obs_output_t *output) {
@@ -753,14 +753,14 @@ Java_org_obsandroid_port_NativeBridge_flutterSceneSourceAction(JNIEnv *env, jcla
             return true;
         }, &busy);
         const std::string profile = req.value("profile", "camera");
-        if (busy) err = "Detén las salidas antes de preparar una escena.";
+        if (busy) err = "Stop the outputs before preparing a scene.";
         else if (profile != "camera" && profile != "screen_camera") err = "Perfil desconocido.";
         else {
             obs_video_info video{};
-            if (!obs_get_video_info(&video)) err = "El motor de video no está preparado.";
+            if (!obs_get_video_info(&video)) err = "The video engine is not ready.";
             else {
                 const bool screen = profile == "screen_camera";
-                const std::string sceneName = unique_source_name(screen ? "Pantalla + Cámara" : "Cámara 720p30");
+                const std::string sceneName = unique_source_name(screen ? "Screen + Camera" : "Camera 720p30");
                 obs_scene_t *scene = obs_scene_create(sceneName.c_str());
                 std::vector<obs_source_t *> created;
                 auto addCapture = [&](const char *id, const char *label, bool pip) {
@@ -799,9 +799,9 @@ Java_org_obsandroid_port_NativeBridge_flutterSceneSourceAction(JNIEnv *env, jcla
                         obs_source_release(global);
                     }
                 }
-                ok = scene && (!screen || addCapture("android_screen", "Pantalla preparada", false)) &&
-                    addCapture("android_camera", "Cámara preparada", screen) &&
-                    (globalMicrophone || addCapture("android_microphone", "Micrófono preparado", false));
+                ok = scene && (!screen || addCapture("android_screen", "Screen ready", false)) &&
+                    addCapture("android_camera", "Camera ready", screen) &&
+                    (globalMicrophone || addCapture("android_microphone", "Microphone ready", false));
                 if (ok) {
                     createdName = sceneName;
                     obs_flutter_switch_scene_by_name(sceneName);
@@ -809,14 +809,14 @@ Java_org_obsandroid_port_NativeBridge_flutterSceneSourceAction(JNIEnv *env, jcla
                 } else {
                     if (scene) obs_source_remove(obs_scene_get_source(scene));
                     for (auto *source : created) obs_source_remove(source);
-                    err = "No se pudo preparar la escena. Comprueba las fuentes disponibles.";
+                    err = "Could not prepare the scene. Check the available sources.";
                 }
                 if (scene) obs_scene_release(scene);
                 for (auto *source : created) obs_source_release(source);
             }
         }
     } else if (act == "create_scene") {
-        std::string nm = unique_source_name(req.value("name", "Escena"));
+        std::string nm = unique_source_name(req.value("name", "Scene"));
         obs_scene_t *sc = obs_scene_create(nm.c_str());
         if (sc) {
             obs_scene_release(sc);
@@ -825,7 +825,7 @@ Java_org_obsandroid_port_NativeBridge_flutterSceneSourceAction(JNIEnv *env, jcla
             createdName = nm;
             ok = true;
         } else {
-            err = "No se pudo crear la escena.";
+            err = "Could not create the scene.";
         }
     } else if (act == "rename_scene") {
         std::string oldNm = req.value("oldName", "");
@@ -834,7 +834,7 @@ Java_org_obsandroid_port_NativeBridge_flutterSceneSourceAction(JNIEnv *env, jcla
             obs_source_t *existing = obs_get_source_by_name(newNm.c_str());
             if (existing) {
                 obs_source_release(existing);
-                err = "Ya existe una escena o fuente con ese nombre.";
+                err = "A scene or source with that name already exists.";
             } else {
                 obs_source_t *src = obs_get_source_by_name(oldNm.c_str());
                 if (src) {
@@ -860,7 +860,7 @@ Java_org_obsandroid_port_NativeBridge_flutterSceneSourceAction(JNIEnv *env, jcla
             },
             &allScenes);
         if (allScenes.size() <= 1) {
-            err = "Debe quedar al menos una escena activa.";
+            err = "At least one scene must remain active.";
         } else {
             std::string fallback;
             for (const auto &s : allScenes) {
@@ -913,12 +913,12 @@ Java_org_obsandroid_port_NativeBridge_flutterSceneSourceAction(JNIEnv *env, jcla
                 obs_source_release(newSrc);
             } else {
                 if (newSrc) obs_source_release(newSrc);
-                err = "No se pudo crear la fuente.";
+                err = "Could not create the source.";
             }
             obs_source_release(scSrc);
         } else {
             if (scSrc) obs_source_release(scSrc);
-            err = "Escena no encontrada.";
+            err = "Scene not found.";
         }
     } else if (act == "remove_source") {
         int64_t itemId = req.value("id", int64_t(-1));
@@ -1234,10 +1234,10 @@ Java_org_obsandroid_port_NativeBridge_flutterUpdateProperties(JNIEnv *env, jclas
     std::string fltName = j2s(env, jFilter);
     json vals = json::parse(j2s(env, jValues), nullptr, false);
     if (vals.is_discarded() || !vals.is_object()) {
-        return env->NewStringUTF("{\"ok\":false,\"error\":\"Valores inválidos\"}");
+        return env->NewStringUTF("{\"ok\":false,\"error\":\"Invalid values\"}");
     }
     obs_source_t *target = resolve_source_or_filter(srcName, fltName);
-    if (!target) return env->NewStringUTF("{\"ok\":false,\"error\":\"Fuente no encontrada\"}");
+    if (!target) return env->NewStringUTF("{\"ok\":false,\"error\":\"Source not found\"}");
 
     obs_data_t *settings = obs_source_get_settings(target);
     for (auto it = vals.begin(); it != vals.end(); ++it) {
@@ -1377,7 +1377,7 @@ Java_org_obsandroid_port_NativeBridge_flutterFilterAction(JNIEnv *env, jclass, j
 
     const auto sourceName = req.value("source", "");
     obs_source_t *src = obs_get_source_by_name(sourceName.c_str());
-    if (!src) return env->NewStringUTF("{\"ok\":false,\"error\":\"Fuente no encontrada\"}");
+    if (!src) return env->NewStringUTF("{\"ok\":false,\"error\":\"Source not found\"}");
 
     const auto name = req.value("filter", "");
     obs_source_t *flt = name.empty() ? nullptr : obs_source_get_filter_by_name(src, name.c_str());
@@ -1385,7 +1385,7 @@ Java_org_obsandroid_port_NativeBridge_flutterFilterAction(JNIEnv *env, jclass, j
     const bool canCopy = loadedFilter && (obs_source_get_output_flags(flt) & OBS_SOURCE_DO_NOT_DUPLICATE) == 0;
     bool ok = false;
     std::string createdName;
-    const char *error = "No se pudo realizar la operación";
+    const char *error = "Could not perform the operation";
     if (act == "add_filter" || act == "paste_filter" || act == "duplicate_filter") {
         obs_source_t *created = nullptr;
         if (act == "duplicate_filter" && canCopy) {
@@ -1414,7 +1414,7 @@ Java_org_obsandroid_port_NativeBridge_flutterFilterAction(JNIEnv *env, jclass, j
             obs_source_filter_add(src, created);
             ok = obs_source_filter_get_index(src, created) >= 0;
             obs_source_release(created);
-            if (!ok) error = "Este filtro no es compatible con la fuente";
+            if (!ok) error = "This filter is not compatible with the source";
         }
     } else if (flt) {
         if (act == "copy_filter" && canCopy) {
@@ -1439,7 +1439,7 @@ Java_org_obsandroid_port_NativeBridge_flutterFilterAction(JNIEnv *env, jclass, j
             const int before = obs_source_filter_get_index(src, flt);
             obs_source_filter_set_order(src, flt, act == "move_filter_up" ? OBS_ORDER_MOVE_UP : OBS_ORDER_MOVE_DOWN);
             ok = obs_source_filter_get_index(src, flt) != before;
-            if (!ok) error = "El filtro ya está en el límite de su grupo";
+            if (!ok) error = "The filter is already at the edge of its group";
         }
     }
     if (flt) obs_source_release(flt);

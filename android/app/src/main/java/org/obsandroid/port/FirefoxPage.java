@@ -79,13 +79,13 @@ final class FirefoxPage extends GeckoView {
                         || !BrowserSourceManager.sameOrigin(Uri.parse(uri), Uri.parse(currentUrl))) {
                     cb.reject(); return;
                 }
-                new android.app.AlertDialog.Builder(activity).setTitle("Fuente Navegador " + sourceId)
-                    .setMessage(Uri.parse(uri).getHost() + " solicita cámara o micrófono.")
+                new android.app.AlertDialog.Builder(activity).setTitle("Browser Source " + sourceId)
+                    .setMessage(Uri.parse(uri).getHost() + " is requesting access to your camera or microphone.")
                     .setPositiveButton("Permitir", (d,i) -> {
                         if (destroyed || !BrowserSourceManager.sameOrigin(Uri.parse(uri),Uri.parse(currentUrl))) cb.reject();
                         else cb.grant(video == null || video.length == 0 ? null : video[0],
                                       mic == null || mic.length == 0 ? null : mic[0]);
-                    }).setNegativeButton("Cancelar",(d,i) -> cb.reject()).setOnCancelListener(d -> cb.reject()).show();
+                    }).setNegativeButton("Cancel",(d,i) -> cb.reject()).setOnCancelListener(d -> cb.reject()).show();
             }
         });
         if (extension == null) extension = runtime.getWebExtensionController().ensureBuiltIn(

@@ -449,12 +449,12 @@ void gfx_destroy_common(void *data)
 }
 
 // ---- 1. Scoreboard ----
-const char *sb_get_name(void *) { return "Marcador Deportivo"; }
+const char *sb_get_name(void *) { return "Sports Scoreboard"; }
 void sb_get_defaults(obs_data_t *s)
 {
-    obs_data_set_default_string(s, "home_name", "LOCAL");
-    obs_data_set_default_string(s, "away_name", "VISITA");
-    obs_data_set_default_string(s, "league", "EN VIVO");
+    obs_data_set_default_string(s, "home_name", "HOME");
+    obs_data_set_default_string(s, "away_name", "AWAY");
+    obs_data_set_default_string(s, "league", "LIVE");
     obs_data_set_default_string(s, "home_color", "#2563EB");
     obs_data_set_default_string(s, "away_color", "#DC2626");
     obs_data_set_default_string(s, "home_logo", "");
@@ -468,36 +468,36 @@ void sb_get_defaults(obs_data_t *s)
 obs_properties_t *sb_get_properties(void *)
 {
     obs_properties_t *p = obs_properties_create();
-    obs_properties_add_button(p, "open_panel", "Abrir controles en vivo de Marcador...", on_open_scoreboard_panel);
-    obs_properties_add_text(p, "info", "Tambien puedes activar el panel independiente en Paneles -> Control: Marcador.", OBS_TEXT_INFO);
-    obs_property_t *st = obs_properties_add_list(p, "sb_style", "Diseno del Marcador", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(st, "Barra Broadcast Clasica", 0);
-    obs_property_list_add_int(st, "Esquina Compacta TV", 1);
-    obs_property_list_add_int(st, "Tarjeta Central Torneo", 2);
+    obs_properties_add_button(p, "open_panel", "Open live Scoreboard controls...", on_open_scoreboard_panel);
+    obs_properties_add_text(p, "info", "You can also enable the standalone panel at Panels -> Control: Scoreboard.", OBS_TEXT_INFO);
+    obs_property_t *st = obs_properties_add_list(p, "sb_style", "Scoreboard design", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(st, "Classic Broadcast Bar", 0);
+    obs_property_list_add_int(st, "TV Compact Corner", 1);
+    obs_property_list_add_int(st, "Tournament Center Card", 2);
     obs_property_list_add_int(st, "Esports Neon", 3);
-    obs_property_list_add_int(st, "Minimalista Claro", 4);
-    obs_properties_add_bool(p, "sync_from_props", "Aplicar nombres/colores de estas propiedades");
-    obs_properties_add_text(p, "home_name", "Equipo Local", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "away_name", "Equipo Visitante", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "league", "Torneo / Etiqueta", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "home_color", "Color Local (Hex)", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "away_color", "Color Visitante (Hex)", OBS_TEXT_DEFAULT);
-    obs_properties_add_path(p, "home_logo", "Logo Equipo Local (PNG/JPG)", OBS_PATH_FILE, "Todos los archivos (*);;Imagenes (*.png *.jpg *.webp)", nullptr);
-    obs_properties_add_path(p, "away_logo", "Logo Equipo Visitante (PNG/JPG)", OBS_PATH_FILE, "Todos los archivos (*);;Imagenes (*.png *.jpg *.webp)", nullptr);
-    obs_properties_add_bool(p, "show_clock", "Mostrar reloj de partido");
-    obs_properties_add_int(p, "width", "Ancho", 480, 1920, 16);
-    obs_properties_add_int(p, "height", "Alto", 120, 720, 8);
+    obs_property_list_add_int(st, "Light Minimalist", 4);
+    obs_properties_add_bool(p, "sync_from_props", "Apply names/colors from these properties");
+    obs_properties_add_text(p, "home_name", "Home Team", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "away_name", "Away Team", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "league", "Tournament / Label", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "home_color", "Home Color (Hex)", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "away_color", "Away Color (Hex)", OBS_TEXT_DEFAULT);
+    obs_properties_add_path(p, "home_logo", "Home Team Logo (PNG/JPG)", OBS_PATH_FILE, "All files (*);;Images (*.png *.jpg *.webp)", nullptr);
+    obs_properties_add_path(p, "away_logo", "Away Team Logo (PNG/JPG)", OBS_PATH_FILE, "All files (*);;Images (*.png *.jpg *.webp)", nullptr);
+    obs_properties_add_bool(p, "show_clock", "Show game clock");
+    obs_properties_add_int(p, "width", "Width", 480, 1920, 16);
+    obs_properties_add_int(p, "height", "Height", 120, 720, 8);
     return p;
 }
 void *sb_create(obs_data_t *s, obs_source_t *src) { return gfx_create_common("scoreboard", s, src); }
 
 // ---- 2. Lower Third ----
-const char *lt_get_name(void *) { return "Lower Third (Zocalo)"; }
+const char *lt_get_name(void *) { return "Lower Third"; }
 void lt_get_defaults(obs_data_t *s)
 {
-    obs_data_set_default_string(s, "lt_badge", "EN VIVO");
-    obs_data_set_default_string(s, "lt_title", "Nombre del Presentador");
-    obs_data_set_default_string(s, "lt_subtitle", "Cargo o Tema del Programa");
+    obs_data_set_default_string(s, "lt_badge", "LIVE");
+    obs_data_set_default_string(s, "lt_title", "Presenter Name");
+    obs_data_set_default_string(s, "lt_subtitle", "Role or Show Topic");
     obs_data_set_default_string(s, "accent_color", "#2563EB");
     obs_data_set_default_int(s, "lt_style", 0);
     obs_data_set_default_bool(s, "sync_from_props", false);
@@ -507,37 +507,37 @@ void lt_get_defaults(obs_data_t *s)
 obs_properties_t *lt_get_properties(void *)
 {
     obs_properties_t *p = obs_properties_create();
-    obs_properties_add_button(p, "open_panel", "Abrir controles en vivo de Lower Third...", on_open_lowerthird_panel);
-    obs_properties_add_text(p, "info", "Tambien puedes activar el panel independiente en Paneles -> Control: Lower Third.", OBS_TEXT_INFO);
-    obs_properties_add_bool(p, "lt_local_content", "Texto y estilo propios de esta fuente");
-    obs_properties_add_bool(p, "sync_from_props", "Aplicar textos de estas propiedades");
-    obs_properties_add_text(p, "lt_badge", "Etiqueta superior", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "lt_title", "Titulo principal", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "lt_subtitle", "Subtitulo", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "accent_color", "Color de acento (Hex)", OBS_TEXT_DEFAULT);
-    obs_property_t *st = obs_properties_add_list(p, "lt_style", "Estilo visual", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(st, "Barra Broadcast Moderna", 0);
-    obs_property_list_add_int(st, "Tarjeta Elegante", 1);
-    obs_property_list_add_int(st, "Minimalista", 2);
-    obs_property_list_add_int(st, "Noticiero / Breaking", 3);
-    obs_property_list_add_int(st, "Centrado / Conferencia", 4);
-    obs_property_list_add_int(st, "Noticiero CNN / Ultimo Momento", 5);
-    obs_property_list_add_int(st, "Noticiero 24h Doble Banda (Reloj)", 6);
-    obs_property_list_add_int(st, "Noticiero Editorial / Estudio", 7);
-    obs_property_list_add_int(st, "Noticiero Alerta Roja (Ticker)", 8);
-    obs_properties_add_int(p, "width", "Ancho", 480, 1920, 16);
-    obs_properties_add_int(p, "height", "Alto", 140, 720, 8);
+    obs_properties_add_button(p, "open_panel", "Open live Lower Third controls...", on_open_lowerthird_panel);
+    obs_properties_add_text(p, "info", "You can also enable the standalone panel at Panels -> Control: Lower Third.", OBS_TEXT_INFO);
+    obs_properties_add_bool(p, "lt_local_content", "Use this source's own text and style");
+    obs_properties_add_bool(p, "sync_from_props", "Apply text from these properties");
+    obs_properties_add_text(p, "lt_badge", "Top label", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "lt_title", "Main title", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "lt_subtitle", "Subtitle", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "accent_color", "Accent color (Hex)", OBS_TEXT_DEFAULT);
+    obs_property_t *st = obs_properties_add_list(p, "lt_style", "Visual style", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(st, "Modern Broadcast Bar", 0);
+    obs_property_list_add_int(st, "Elegant Card", 1);
+    obs_property_list_add_int(st, "Minimalist", 2);
+    obs_property_list_add_int(st, "News / Breaking", 3);
+    obs_property_list_add_int(st, "Centered / Conference", 4);
+    obs_property_list_add_int(st, "CNN News / Breaking", 5);
+    obs_property_list_add_int(st, "24-hour Double-Band News (Clock)", 6);
+    obs_property_list_add_int(st, "Editorial News / Studio", 7);
+    obs_property_list_add_int(st, "Red Alert News (Ticker)", 8);
+    obs_properties_add_int(p, "width", "Width", 480, 1920, 16);
+    obs_properties_add_int(p, "height", "Height", 140, 720, 8);
     return p;
 }
 void *lt_create(obs_data_t *s, obs_source_t *src) { return gfx_create_common("lowerthird", s, src); }
 
 // ---- 3. Timer / Stopwatch ----
-const char *tm_get_name(void *) { return "Cronometro / Temporizador"; }
+const char *tm_get_name(void *) { return "Stopwatch / Timer"; }
 void tm_get_defaults(obs_data_t *s)
 {
     obs_data_set_default_string(s, "timer_mode", "countdown");
-    obs_data_set_default_string(s, "timer_label", "COMENZAMOS EN");
-    obs_data_set_default_string(s, "timer_done", "EN VIVO");
+    obs_data_set_default_string(s, "timer_label", "STARTING IN");
+    obs_data_set_default_string(s, "timer_done", "LIVE");
     obs_data_set_default_string(s, "accent_color", "#2563EB");
     obs_data_set_default_int(s, "tm_style", 0);
     obs_data_set_default_int(s, "timer_seconds", 300);
@@ -548,29 +548,29 @@ void tm_get_defaults(obs_data_t *s)
 obs_properties_t *tm_get_properties(void *)
 {
     obs_properties_t *p = obs_properties_create();
-    obs_properties_add_button(p, "open_panel", "Abrir controles en vivo de Cronometro...", on_open_timer_panel);
-    obs_property_t *st = obs_properties_add_list(p, "tm_style", "Diseno visual", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(st, "Tarjeta Broadcast Oscura", 0);
-    obs_property_list_add_int(st, "Pildora Compacta", 1);
-    obs_property_list_add_int(st, "Anillo Circular de Progreso", 2);
-    obs_property_list_add_int(st, "Digital LED Alto Contraste", 3);
-    obs_property_list_add_int(st, "Minimalista Transparente", 4);
-    obs_properties_add_bool(p, "sync_from_props", "Aplicar configuracion de estas propiedades");
-    obs_property_t *m = obs_properties_add_list(p, "timer_mode", "Modo", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-    obs_property_list_add_string(m, "Cuenta regresiva", "countdown");
-    obs_property_list_add_string(m, "Cronometro ascendente", "stopwatch");
-    obs_properties_add_int(p, "timer_seconds", "Duracion inicial (segundos)", 5, 36000, 5);
-    obs_properties_add_text(p, "timer_label", "Etiqueta superior", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "timer_done", "Mensaje al finalizar", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "accent_color", "Color de acento (Hex)", OBS_TEXT_DEFAULT);
-    obs_properties_add_int(p, "width", "Ancho", 320, 1920, 16);
-    obs_properties_add_int(p, "height", "Alto", 140, 720, 8);
+    obs_properties_add_button(p, "open_panel", "Open live Stopwatch controls...", on_open_timer_panel);
+    obs_property_t *st = obs_properties_add_list(p, "tm_style", "Visual design", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(st, "Dark Broadcast Card", 0);
+    obs_property_list_add_int(st, "Compact Pill", 1);
+    obs_property_list_add_int(st, "Circular Progress Ring", 2);
+    obs_property_list_add_int(st, "High-Contrast LED Digital", 3);
+    obs_property_list_add_int(st, "Transparent Minimalist", 4);
+    obs_properties_add_bool(p, "sync_from_props", "Apply settings from these properties");
+    obs_property_t *m = obs_properties_add_list(p, "timer_mode", "Mode", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+    obs_property_list_add_string(m, "Countdown", "countdown");
+    obs_property_list_add_string(m, "Count up", "stopwatch");
+    obs_properties_add_int(p, "timer_seconds", "Initial duration (seconds)", 5, 36000, 5);
+    obs_properties_add_text(p, "timer_label", "Top label", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "timer_done", "Completion message", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "accent_color", "Accent color (Hex)", OBS_TEXT_DEFAULT);
+    obs_properties_add_int(p, "width", "Width", 320, 1920, 16);
+    obs_properties_add_int(p, "height", "Height", 140, 720, 8);
     return p;
 }
 void *tm_create(obs_data_t *s, obs_source_t *src) { return gfx_create_common("timer", s, src); }
 
 // ---- 5. Date, Time & Weather ----
-const char *dtw_get_name(void *) { return "Fecha, Hora y Clima"; }
+const char *dtw_get_name(void *) { return "Date, Time & Weather"; }
 bool dtw_on_props_modified(obs_properties_t *props, obs_property_t *, obs_data_t *s)
 {
     bool auto_sz = obs_data_get_bool(s, "dtw_auto_size");
@@ -588,8 +588,8 @@ bool dtw_on_props_modified(obs_properties_t *props, obs_property_t *, obs_data_t
 }
 void dtw_get_defaults(obs_data_t *s)
 {
-    obs_data_set_default_int(s, "dtw_content", 0); // 0=Todo, 1=Hora+Clima, 2=Fecha+Clima, 3=Fecha+Hora, 4=Hora, 5=Fecha, 6=Clima
-    obs_data_set_default_int(s, "dtw_layout", 0);  // 0=Horizontal, 1=Vertical centrado, 2=Vertical izq, 3=Vertical der
+    obs_data_set_default_int(s, "dtw_content", 0); // 0=All, 1=Time+Weather, 2=Date+Weather, 3=Date+Time, 4=Time, 5=Date, 6=Weather
+    obs_data_set_default_int(s, "dtw_layout", 0);  // 0=Horizontal, 1=Centered vertical, 2=Left vertical, 3=Right vertical
     obs_data_set_default_int(s, "dtw_style", 0);
     obs_data_set_default_bool(s, "dtw_24h", true);
     obs_data_set_default_bool(s, "dtw_seconds", false);
@@ -608,74 +608,74 @@ void dtw_get_defaults(obs_data_t *s)
 obs_properties_t *dtw_get_properties(void *)
 {
     obs_properties_t *p = obs_properties_create();
-    obs_property_t *content = obs_properties_add_list(p, "dtw_content", "Elementos a mostrar", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(content, "Fecha, Hora y Clima (Todo)", 0);
-    obs_property_list_add_int(content, "Solo Hora y Clima", 1);
-    obs_property_list_add_int(content, "Solo Fecha y Clima", 2);
-    obs_property_list_add_int(content, "Solo Fecha y Hora", 3);
-    obs_property_list_add_int(content, "Solo Hora", 4);
-    obs_property_list_add_int(content, "Solo Fecha", 5);
-    obs_property_list_add_int(content, "Solo Clima", 6);
+    obs_property_t *content = obs_properties_add_list(p, "dtw_content", "Items to show", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(content, "Date, Time & Weather (All)", 0);
+    obs_property_list_add_int(content, "Time & Weather only", 1);
+    obs_property_list_add_int(content, "Date & Weather only", 2);
+    obs_property_list_add_int(content, "Date & Time only", 3);
+    obs_property_list_add_int(content, "Time only", 4);
+    obs_property_list_add_int(content, "Date only", 5);
+    obs_property_list_add_int(content, "Weather only", 6);
     obs_property_set_modified_callback(content, dtw_on_props_modified);
 
-    obs_property_t *lay = obs_properties_add_list(p, "dtw_layout", "Disposición", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(lay, "Horizontal (uno al lado del otro)", 0);
-    obs_property_list_add_int(lay, "Vertical centrado (uno encima del otro)", 1);
-    obs_property_list_add_int(lay, "Vertical izquierda (uno encima del otro)", 2);
-    obs_property_list_add_int(lay, "Vertical derecha (uno encima del otro)", 3);
+    obs_property_t *lay = obs_properties_add_list(p, "dtw_layout", "Layout", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(lay, "Horizontal (side by side)", 0);
+    obs_property_list_add_int(lay, "Centered vertical (stacked)", 1);
+    obs_property_list_add_int(lay, "Left vertical (stacked)", 2);
+    obs_property_list_add_int(lay, "Right vertical (stacked)", 3);
     obs_property_set_modified_callback(lay, dtw_on_props_modified);
 
-    obs_property_t *st = obs_properties_add_list(p, "dtw_style", "Diseño visual", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(st, "Noticiero TV (Barra compacta)", 0);
-    obs_property_list_add_int(st, "Píldora Moderna (Glass)", 1);
-    obs_property_list_add_int(st, "Tarjeta Broadcast (2 líneas)", 2);
-    obs_property_list_add_int(st, "Minimalista Transparente", 3);
-    obs_property_list_add_int(st, "Editorial Claro (Fondo blanco)", 4);
-    obs_property_list_add_int(st, "Digital LED Alto Contraste", 5);
+    obs_property_t *st = obs_properties_add_list(p, "dtw_style", "Visual design", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(st, "TV News (Compact bar)", 0);
+    obs_property_list_add_int(st, "Modern Pill (Glass)", 1);
+    obs_property_list_add_int(st, "Broadcast Card (2 lines)", 2);
+    obs_property_list_add_int(st, "Transparent Minimalist", 3);
+    obs_property_list_add_int(st, "Light Editorial (White background)", 4);
+    obs_property_list_add_int(st, "High-Contrast LED Digital", 5);
     obs_property_set_modified_callback(st, dtw_on_props_modified);
 
-    obs_property_t *p24 = obs_properties_add_bool(p, "dtw_24h", "Formato 24 horas (desmarcar para AM/PM)");
+    obs_property_t *p24 = obs_properties_add_bool(p, "dtw_24h", "24-hour format (uncheck for AM/PM)");
     obs_property_set_modified_callback(p24, dtw_on_props_modified);
-    obs_property_t *psec = obs_properties_add_bool(p, "dtw_seconds", "Mostrar segundos en la hora");
+    obs_property_t *psec = obs_properties_add_bool(p, "dtw_seconds", "Show seconds in the time");
     obs_property_set_modified_callback(psec, dtw_on_props_modified);
 
-    obs_property_t *df = obs_properties_add_list(p, "dtw_date_fmt", "Formato de fecha", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(df, "Larga (Jue, 26 Nov 2026)", 0);
-    obs_property_list_add_int(df, "Corta (26/11/2026)", 1);
-    obs_property_list_add_int(df, "Completa (Jueves 26 de Noviembre)", 2);
-    obs_property_list_add_int(df, "Compacta (26 NOV)", 3);
+    obs_property_t *df = obs_properties_add_list(p, "dtw_date_fmt", "Date format", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(df, "Long (Thu, Nov 26, 2026)", 0);
+    obs_property_list_add_int(df, "Short (11/26/2026)", 1);
+    obs_property_list_add_int(df, "Full (Thursday, November 26)", 2);
+    obs_property_list_add_int(df, "Compact (NOV 26)", 3);
     obs_property_set_modified_callback(df, dtw_on_props_modified);
 
-    obs_properties_add_bool(p, "dtw_auto_weather", "Clima automático por internet (Open-Meteo)");
-    obs_properties_add_text(p, "dtw_city", "Ciudad (para clima)", OBS_TEXT_DEFAULT);
-    obs_property_t *pshowCity = obs_properties_add_bool(p, "dtw_show_city", "Mostrar nombre de la ciudad");
+    obs_properties_add_bool(p, "dtw_auto_weather", "Automatic weather from the internet (Open-Meteo)");
+    obs_properties_add_text(p, "dtw_city", "City (for weather)", OBS_TEXT_DEFAULT);
+    obs_property_t *pshowCity = obs_properties_add_bool(p, "dtw_show_city", "Show city name");
     obs_property_set_modified_callback(pshowCity, dtw_on_props_modified);
 
-    obs_property_t *unit = obs_properties_add_list(p, "dtw_unit", "Unidad de temperatura", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+    obs_property_t *unit = obs_properties_add_list(p, "dtw_unit", "Temperature unit", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
     obs_property_list_add_string(unit, "Celsius (°C)", "C");
     obs_property_list_add_string(unit, "Fahrenheit (°F)", "F");
 
-    obs_properties_add_int(p, "dtw_manual_temp", "Temperatura manual / respaldo", -40, 60, 1);
-    obs_property_t *cond = obs_properties_add_list(p, "dtw_manual_cond", "Condición manual / respaldo", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(cond, "Soleado / Despejado", 0);
-    obs_property_list_add_int(cond, "Parcialmente nublado", 1);
-    obs_property_list_add_int(cond, "Nublado", 2);
-    obs_property_list_add_int(cond, "Lluvia", 3);
-    obs_property_list_add_int(cond, "Tormenta", 4);
-    obs_property_list_add_int(cond, "Noche despejada", 5);
-    obs_property_list_add_int(cond, "Niebla", 6);
+    obs_properties_add_int(p, "dtw_manual_temp", "Manual temperature / fallback", -40, 60, 1);
+    obs_property_t *cond = obs_properties_add_list(p, "dtw_manual_cond", "Manual condition / fallback", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(cond, "Sunny / Clear", 0);
+    obs_property_list_add_int(cond, "Partly cloudy", 1);
+    obs_property_list_add_int(cond, "Cloudy", 2);
+    obs_property_list_add_int(cond, "Rain", 3);
+    obs_property_list_add_int(cond, "Storm", 4);
+    obs_property_list_add_int(cond, "Clear night", 5);
+    obs_property_list_add_int(cond, "Fog", 6);
 
-    obs_properties_add_text(p, "accent_color", "Color de acento (Hex)", OBS_TEXT_DEFAULT);
-    obs_property_t *pauto = obs_properties_add_bool(p, "dtw_auto_size", "Ajustar tamaño automáticamente al diseño y disposición");
+    obs_properties_add_text(p, "accent_color", "Accent color (Hex)", OBS_TEXT_DEFAULT);
+    obs_property_t *pauto = obs_properties_add_bool(p, "dtw_auto_size", "Automatically adjust size to the design and layout");
     obs_property_set_modified_callback(pauto, dtw_on_props_modified);
-    obs_properties_add_int(p, "width", "Ancho manual", 260, 1920, 16);
-    obs_properties_add_int(p, "height", "Alto manual", 120, 1080, 8);
+    obs_properties_add_int(p, "width", "Manual width", 260, 1920, 16);
+    obs_properties_add_int(p, "height", "Manual height", 120, 1080, 8);
     return p;
 }
 void *dtw_create(obs_data_t *s, obs_source_t *src) { return gfx_create_common("datetime_weather", s, src); }
 
 // ---- 6. Advanced Animated Title Generator ----
-const char *at_get_name(void *) { return "Títulos Avanzados (Animados)"; }
+const char *at_get_name(void *) { return "Advanced Titles (Animated)"; }
 void at_get_defaults(obs_data_t *s)
 {
     obs_data_set_default_bool(s, "at_local_mode", false);
@@ -686,10 +686,10 @@ void at_get_defaults(obs_data_t *s)
     obs_data_set_default_int(s, "at_out_ms", 450);
     obs_data_set_default_int(s, "at_auto_hide_sec", 0);
     obs_data_set_default_bool(s, "at_shimmer", true);
-    obs_data_set_default_string(s, "at_badge", "EN VIVO");
-    obs_data_set_default_string(s, "at_title", "TÍTULO PRINCIPAL DEL PROGRAMA");
-    obs_data_set_default_string(s, "at_subtitle", "Subtítulo o descripción en pantalla");
-    obs_data_set_default_string(s, "at_ticker", "ÚLTIMO MOMENTO  •  TRANSMISIÓN EN DIRECTO  •  SÍGUENOS EN REDES SOCIALES  •  ");
+    obs_data_set_default_string(s, "at_badge", "LIVE");
+    obs_data_set_default_string(s, "at_title", "SHOW MAIN TITLE");
+    obs_data_set_default_string(s, "at_subtitle", "On-screen subtitle or description");
+    obs_data_set_default_string(s, "at_ticker", "BREAKING NEWS  •  LIVE BROADCAST  •  FOLLOW US ON SOCIAL MEDIA  •  ");
     obs_data_set_default_string(s, "at_accent_color", "#2563EB");
     obs_data_set_default_string(s, "at_bg_color", "#0F172A");
     obs_data_set_default_string(s, "at_text_color", "#FFFFFF");
@@ -702,56 +702,56 @@ void at_get_defaults(obs_data_t *s)
 obs_properties_t *at_get_properties(void *)
 {
     obs_properties_t *p = obs_properties_create();
-    obs_properties_add_text(p, "info", "Controla y lanza títulos animados en vivo desde Herramientas -> Generador Avanzado de Títulos (o el panel Control: Títulos Animados).", OBS_TEXT_INFO);
-    obs_properties_add_bool(p, "at_local_mode", "Usar texto y diseño propios de esta fuente (ignorar panel en vivo)");
+    obs_properties_add_text(p, "info", "Control and launch animated live titles from Tools -> Advanced Title Generator (or the Control: Animated Titles panel).", OBS_TEXT_INFO);
+    obs_properties_add_bool(p, "at_local_mode", "Use this source's own text and design (ignore live panel)");
 
-    obs_property_t *tpl = obs_properties_add_list(p, "at_template", "Plantilla visual", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(tpl, "Noticiero Doble Barra", 0);
-    obs_property_list_add_int(tpl, "Deportes / Impacto Diagonal", 1);
-    obs_property_list_add_int(tpl, "Minimalista Cinematográfico", 2);
+    obs_property_t *tpl = obs_properties_add_list(p, "at_template", "Visual template", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(tpl, "Double-bar news", 0);
+    obs_property_list_add_int(tpl, "Sports / Diagonal impact", 1);
+    obs_property_list_add_int(tpl, "Cinematic minimalist", 2);
     obs_property_list_add_int(tpl, "Glassmorphism / Podcast", 3);
-    obs_property_list_add_int(tpl, "Marquesina / Ticker Continuo", 4);
-    obs_property_list_add_int(tpl, "Intro Pantalla Completa", 5);
-    obs_property_list_add_int(tpl, "Tarjeta Redes Sociales", 6);
-    obs_property_list_add_int(tpl, "Cita / Frase Destacada", 7);
+    obs_property_list_add_int(tpl, "Marquee / Continuous ticker", 4);
+    obs_property_list_add_int(tpl, "Full-screen intro", 5);
+    obs_property_list_add_int(tpl, "Social media card", 6);
+    obs_property_list_add_int(tpl, "Quote / Featured phrase", 7);
 
-    obs_property_t *ain = obs_properties_add_list(p, "at_anim_in", "Animación de entrada", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(ain, "Deslizar Izquierda (Broadcast)", 0);
-    obs_property_list_add_int(ain, "Revelado Cortina (Wipe)", 1);
-    obs_property_list_add_int(ain, "Zoom / Pop Elástico", 2);
-    obs_property_list_add_int(ain, "Subir Desde Abajo (Rise)", 3);
-    obs_property_list_add_int(ain, "Máquina de Escribir (Typewriter)", 4);
-    obs_property_list_add_int(ain, "Desvanecer Cinematográfico", 5);
-    obs_property_list_add_int(ain, "Separación Central (Split)", 6);
+    obs_property_t *ain = obs_properties_add_list(p, "at_anim_in", "Entrance animation", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(ain, "Slide from left (Broadcast)", 0);
+    obs_property_list_add_int(ain, "Curtain reveal (Wipe)", 1);
+    obs_property_list_add_int(ain, "Zoom / Elastic pop", 2);
+    obs_property_list_add_int(ain, "Rise from below", 3);
+    obs_property_list_add_int(ain, "Typewriter", 4);
+    obs_property_list_add_int(ain, "Cinematic fade", 5);
+    obs_property_list_add_int(ain, "Center split", 6);
 
-    obs_property_t *aout = obs_properties_add_list(p, "at_anim_out", "Animación de salida", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(aout, "Inversa de la entrada", 0);
-    obs_property_list_add_int(aout, "Desvanecer suave", 1);
-    obs_property_list_add_int(aout, "Bajar y ocultar", 2);
-    obs_property_list_add_int(aout, "Cortina rápida", 3);
+    obs_property_t *aout = obs_properties_add_list(p, "at_anim_out", "Exit animation", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(aout, "Reverse entrance", 0);
+    obs_property_list_add_int(aout, "Soft fade", 1);
+    obs_property_list_add_int(aout, "Drop and hide", 2);
+    obs_property_list_add_int(aout, "Quick curtain", 3);
 
-    obs_properties_add_int(p, "at_in_ms", "Duración entrada (ms)", 200, 2500, 50);
-    obs_properties_add_int(p, "at_out_ms", "Duración salida (ms)", 150, 2000, 50);
-    obs_properties_add_int(p, "at_auto_hide_sec", "Auto-ocultar tras (0 = manual, seg)", 0, 120, 1);
-    obs_properties_add_bool(p, "at_shimmer", "Brillo animado continuo (Shimmer)");
+    obs_properties_add_int(p, "at_in_ms", "Entrance duration (ms)", 200, 2500, 50);
+    obs_properties_add_int(p, "at_out_ms", "Exit duration (ms)", 150, 2000, 50);
+    obs_properties_add_int(p, "at_auto_hide_sec", "Auto-hide after (0 = manual, sec)", 0, 120, 1);
+    obs_properties_add_bool(p, "at_shimmer", "Continuous animated shimmer");
 
-    obs_properties_add_text(p, "at_badge", "Etiqueta / Badge", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "at_title", "Título principal", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "at_subtitle", "Subtítulo / Cargo", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "at_ticker", "Texto marquesina / extra", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "at_accent_color", "Color acento (Hex)", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "at_bg_color", "Color fondo (Hex)", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "at_text_color", "Color texto (Hex)", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "at_badge", "Label / Badge", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "at_title", "Main title", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "at_subtitle", "Subtitle / Role", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "at_ticker", "Marquee / extra text", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "at_accent_color", "Accent color (Hex)", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "at_bg_color", "Background color (Hex)", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "at_text_color", "Text color (Hex)", OBS_TEXT_DEFAULT);
 
-    obs_property_t *al = obs_properties_add_list(p, "at_align", "Posición en lienzo", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(al, "Izquierda", 0);
-    obs_property_list_add_int(al, "Centro", 1);
-    obs_property_list_add_int(al, "Derecha", 2);
+    obs_property_t *al = obs_properties_add_list(p, "at_align", "Canvas position", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(al, "Left", 0);
+    obs_property_list_add_int(al, "Center", 1);
+    obs_property_list_add_int(al, "Right", 2);
 
-    obs_properties_add_int(p, "at_scale", "Escala de texto (%)", 60, 140, 5);
-    obs_properties_add_path(p, "at_logo", "Logo opcional (PNG/JPG)", OBS_PATH_FILE, "Imágenes (*.png *.jpg *.webp);;Todos (*)", nullptr);
-    obs_properties_add_int(p, "width", "Ancho", 480, 1920, 16);
-    obs_properties_add_int(p, "height", "Alto", 140, 1080, 16);
+    obs_properties_add_int(p, "at_scale", "Text scale (%)", 60, 140, 5);
+    obs_properties_add_path(p, "at_logo", "Optional logo (PNG/JPG)", OBS_PATH_FILE, "Images (*.png *.jpg *.webp);;All (*)", nullptr);
+    obs_properties_add_int(p, "width", "Width", 480, 1920, 16);
+    obs_properties_add_int(p, "height", "Height", 140, 1080, 16);
     return p;
 }
 void *at_create(obs_data_t *s, obs_source_t *src) { return gfx_create_common("advanced_title", s, src); }
@@ -809,7 +809,7 @@ static bool on_import_bible_clicked(obs_properties_t *props, obs_property_t *, v
     { std::lock_guard<std::mutex> lock(g_gfx_mutex); mid = g_mid_gfx_exec; }
     char out[32768]{};
     bool ok = false;
-    std::string status_msg = "No se pudo importar el archivo de Biblia.";
+    std::string status_msg = "Could not import the Bible file.";
     std::string new_id;
     if (mid && call_gfx_string(mid, req.dump().c_str(), out, sizeof(out))) {
         try {
@@ -862,14 +862,14 @@ static bool on_delete_bible_clicked(obs_properties_t *props, obs_property_t *, v
     if (props) {
         bb_populate_version_list(obs_properties_get(props, "bible_version"));
         if (obs_property_t *st = obs_properties_get(props, "import_bible_status")) {
-            obs_property_set_description(st, "Versión eliminada. Volviendo a Reina-Valera 1909.");
+            obs_property_set_description(st, "Version deleted. Reverting to Reina-Valera 1909.");
         }
     }
     return true;
 }
 
 // ---- 4. Bible ----
-const char *bb_get_name(void *) { return "Biblia (Versiculos)"; }
+const char *bb_get_name(void *) { return "Bible (Verses)"; }
 void bb_get_defaults(obs_data_t *s)
 {
     obs_data_set_default_string(s, "accent_color", "#D97706");
@@ -886,38 +886,38 @@ void bb_get_defaults(obs_data_t *s)
 obs_properties_t *bb_get_properties(void *)
 {
     obs_properties_t *p = obs_properties_create();
-    obs_properties_add_button(p, "open_panel", "Abrir selector de Biblia en vivo...", on_open_bible_panel);
-    obs_property_t *ver = obs_properties_add_list(p, "bible_version", "Versión de la Biblia", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+    obs_properties_add_button(p, "open_panel", "Open live Bible selector...", on_open_bible_panel);
+    obs_property_t *ver = obs_properties_add_list(p, "bible_version", "Bible version", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
     bb_populate_version_list(ver);
-    obs_properties_add_bool(p, "show_version", "Mostrar sigla de versión en pantalla");
+    obs_properties_add_bool(p, "show_version", "Show version abbreviation on screen");
     obs_properties_add_path(
-        p, "import_bible_file", "Importar otra Biblia (.xml, .xmm, .json, .fsb, .vpc, .sqlite, .bbli, .ont, .usfm, .tsv, .csv, .txt, .zip)",
+        p, "import_bible_file", "Import another Bible (.xml, .xmm, .json, .fsb, .vpc, .sqlite, .bbli, .ont, .usfm, .tsv, .csv, .txt, .zip)",
         OBS_PATH_FILE,
-        "Archivos de Biblia (*.xml *.xmm *.osis *.usfx *.usfm *.sfm *.json *.fsb *.vpc *.sqlite *.sqlite3 *.bblx *.bbli *.mybible *.db *.ont *.nt *.ot *.ontx *.ntx *.otx *.tsv *.csv *.txt *.bib *.zip *.gz);;Todos los archivos (*.*)",
+        "Bible files (*.xml *.xmm *.osis *.usfx *.usfm *.sfm *.json *.fsb *.vpc *.sqlite *.sqlite3 *.bblx *.bbli *.mybible *.db *.ont *.nt *.ot *.ontx *.ntx *.otx *.tsv *.csv *.txt *.bib *.zip *.gz);;All files (*.*)",
         nullptr);
-    obs_properties_add_text(p, "import_bible_name", "Nombre de la nueva versión (opcional)", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "import_bible_abbr", "Sigla (opcional, ej. RVR60, NVI, NTV)", OBS_TEXT_DEFAULT);
-    obs_properties_add_button(p, "import_bible_btn", "Importar versión de Biblia", on_import_bible_clicked);
-    obs_properties_add_button(p, "delete_bible_btn", "Eliminar versión importada seleccionada", on_delete_bible_clicked);
+    obs_properties_add_text(p, "import_bible_name", "New version name (optional)", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "import_bible_abbr", "Abbreviation (optional, e.g. RVR60, NVI, NTV)", OBS_TEXT_DEFAULT);
+    obs_properties_add_button(p, "import_bible_btn", "Import Bible version", on_import_bible_clicked);
+    obs_properties_add_button(p, "delete_bible_btn", "Delete selected imported version", on_delete_bible_clicked);
     obs_properties_add_text(p, "import_bible_status",
-        "Incluye RV1909 offline (66 libros, 31.102 versículos). Compatibles sin cifrar: OpenSong (.xmm), Zefania, OSIS, Beblia, USFX, USFM (.usfm/.sfm), TheWord (.ont/.nt/.ot), SQLite (MyBible/MySword/e-Sword/OpenLP), JSON (FreeShow .fsb / VideoPsalm .vpc), TSV, CSV, TXT y ZIP/GZ.",
+        "Includes RV1909 offline (66 books, 31,102 verses). Supported unencrypted formats: OpenSong (.xmm), Zefania, OSIS, Beblia, USFX, USFM (.usfm/.sfm), TheWord (.ont/.nt/.ot), SQLite (MyBible/MySword/e-Sword/OpenLP), JSON (FreeShow .fsb / VideoPsalm .vpc), TSV, CSV, TXT, and ZIP/GZ.",
         OBS_TEXT_INFO);
-    obs_property_t *st = obs_properties_add_list(p, "bible_style", "Diseno en pantalla", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(st, "Zocalo Inferior Elegante", 0);
-    obs_property_list_add_int(st, "Tarjeta Centrada Lectura", 1);
-    obs_property_list_add_int(st, "Clasico Iglesia / Dorado", 2);
-    obs_property_list_add_int(st, "Moderno Minimalista Lateral", 3);
-    obs_property_list_add_int(st, "Pantalla Completa Predica", 4);
-    obs_properties_add_text(p, "accent_color", "Color de acento (Hex)", OBS_TEXT_DEFAULT);
-    obs_properties_add_int(p, "font_size", "Tamano de texto", 20, 64, 2);
-    obs_properties_add_int(p, "width", "Ancho", 480, 1920, 16);
-    obs_properties_add_int(p, "height", "Alto", 180, 1080, 16);
+    obs_property_t *st = obs_properties_add_list(p, "bible_style", "On-screen design", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(st, "Elegant Lower Third", 0);
+    obs_property_list_add_int(st, "Centered Reading Card", 1);
+    obs_property_list_add_int(st, "Classic Church / Gold", 2);
+    obs_property_list_add_int(st, "Modern Minimalist Side", 3);
+    obs_property_list_add_int(st, "Full-screen Sermon", 4);
+    obs_properties_add_text(p, "accent_color", "Accent color (Hex)", OBS_TEXT_DEFAULT);
+    obs_properties_add_int(p, "font_size", "Text size", 20, 64, 2);
+    obs_properties_add_int(p, "width", "Width", 480, 1920, 16);
+    obs_properties_add_int(p, "height", "Height", 180, 1080, 16);
     return p;
 }
 void *bb_create(obs_data_t *s, obs_source_t *src) { return gfx_create_common("bible", s, src); }
 
 // ---- 4b. Native FreeType-compatible Text Source (text_ft2_source / text_ft2_source_v2) ----
-const char *ft2_get_name(void *) { return "Texto (FreeType / Android)"; }
+const char *ft2_get_name(void *) { return "Text (FreeType / Android)"; }
 void ft2_get_defaults(obs_data_t *s)
 {
     obs_data_t *font = obs_data_create();
@@ -927,7 +927,7 @@ void ft2_get_defaults(obs_data_t *s)
     obs_data_set_default_obj(s, "font", font);
     obs_data_release(font);
 
-    obs_data_set_default_string(s, "text", "Texto en vivo");
+    obs_data_set_default_string(s, "text", "Live text");
     obs_data_set_default_bool(s, "from_file", false);
     obs_data_set_default_string(s, "text_file", "");
     obs_data_set_default_int(s, "font_size", 48);
@@ -946,24 +946,24 @@ void ft2_get_defaults(obs_data_t *s)
 obs_properties_t *ft2_get_properties(void *)
 {
     obs_properties_t *p = obs_properties_create();
-    obs_properties_add_text(p, "text", "Texto", OBS_TEXT_MULTILINE);
-    obs_properties_add_bool(p, "from_file", "Leer desde archivo (.txt)");
-    obs_properties_add_path(p, "text_file", "Archivo de texto", OBS_PATH_FILE, "Texto (*.txt);;Todos (*.*)", nullptr);
-    obs_properties_add_int(p, "font_size", "Tamaño de fuente", 14, 220, 2);
-    obs_properties_add_bool(p, "bold", "Negrita");
-    obs_properties_add_bool(p, "italic", "Cursiva");
-    obs_properties_add_color(p, "color1", "Color superior");
-    obs_properties_add_color(p, "color2", "Color inferior (degradado)");
-    obs_properties_add_bool(p, "outline", "Contorno");
-    obs_properties_add_int(p, "outline_size", "Grosor de contorno", 1, 16, 1);
-    obs_properties_add_color(p, "outline_color", "Color de contorno");
-    obs_properties_add_bool(p, "drop_shadow", "Sombra paralela");
-    obs_property_t *al = obs_properties_add_list(p, "align", "Alineación", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
-    obs_property_list_add_string(al, "Izquierda", "left");
-    obs_property_list_add_string(al, "Centro", "center");
-    obs_property_list_add_string(al, "Derecha", "right");
-    obs_properties_add_int(p, "custom_width", "Ancho máximo (0 = automático)", 0, 1920, 16);
-    obs_properties_add_bool(p, "word_wrap", "Ajuste automático de línea");
+    obs_properties_add_text(p, "text", "Text", OBS_TEXT_MULTILINE);
+    obs_properties_add_bool(p, "from_file", "Read from file (.txt)");
+    obs_properties_add_path(p, "text_file", "Text file", OBS_PATH_FILE, "Text (*.txt);;All (*.*)", nullptr);
+    obs_properties_add_int(p, "font_size", "Font size", 14, 220, 2);
+    obs_properties_add_bool(p, "bold", "Bold");
+    obs_properties_add_bool(p, "italic", "Italic");
+    obs_properties_add_color(p, "color1", "Top color");
+    obs_properties_add_color(p, "color2", "Bottom color (gradient)");
+    obs_properties_add_bool(p, "outline", "Outline");
+    obs_properties_add_int(p, "outline_size", "Outline thickness", 1, 16, 1);
+    obs_properties_add_color(p, "outline_color", "Outline color");
+    obs_properties_add_bool(p, "drop_shadow", "Drop shadow");
+    obs_property_t *al = obs_properties_add_list(p, "align", "Alignment", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_STRING);
+    obs_property_list_add_string(al, "Left", "left");
+    obs_property_list_add_string(al, "Center", "center");
+    obs_property_list_add_string(al, "Right", "right");
+    obs_properties_add_int(p, "custom_width", "Maximum width (0 = automatic)", 0, 1920, 16);
+    obs_properties_add_bool(p, "word_wrap", "Automatic line wrapping");
     return p;
 }
 void *ft2_create(obs_data_t *s, obs_source_t *src) { return gfx_create_common("text_ft2", s, src); }
@@ -1161,21 +1161,21 @@ void mask_get_defaults(obs_data_t *s)
 obs_properties_t *mask_get_properties(void *)
 {
     obs_properties_t *p = obs_properties_create();
-    obs_property_t *sh = obs_properties_add_list(p, "shape", "Forma de mascara", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(sh, "Circulo perfecto (Webcam / Podcast)", 0);
-    obs_property_list_add_int(sh, "Ovalo / Elipse", 1);
-    obs_property_list_add_int(sh, "Rectangulo redondeado (PIP)", 2);
-    obs_property_list_add_int(sh, "Rombo / Diamante", 3);
-    obs_property_list_add_int(sh, "Vineta suave (Cine / Noticiero)", 4);
-    obs_property_list_add_int(sh, "Recorte diagonal (Noticiero PIP)", 5);
-    obs_properties_add_float_slider(p, "scale", "Escala (%)", 10.0, 100.0, 1.0);
-    obs_properties_add_float_slider(p, "corner_radius", "Redondeo esquinas (%)", 0.0, 50.0, 1.0);
-    obs_properties_add_float_slider(p, "feather", "Suavizado de borde (%)", 0.0, 35.0, 0.5);
-    obs_properties_add_float_slider(p, "offset_x", "Desplazamiento X (%)", -50.0, 50.0, 1.0);
-    obs_properties_add_float_slider(p, "offset_y", "Desplazamiento Y (%)", -50.0, 50.0, 1.0);
-    obs_properties_add_bool(p, "invert", "Invertir mascara");
-    obs_properties_add_float_slider(p, "border_width", "Grosor de borde (0 = sin borde)", 0.0, 24.0, 0.5);
-    obs_properties_add_color(p, "border_color", "Color de borde");
+    obs_property_t *sh = obs_properties_add_list(p, "shape", "Mask shape", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+    obs_property_list_add_int(sh, "Perfect circle (Webcam / Podcast)", 0);
+    obs_property_list_add_int(sh, "Oval / Ellipse", 1);
+    obs_property_list_add_int(sh, "Rounded rectangle (PIP)", 2);
+    obs_property_list_add_int(sh, "Rhombus / Diamond", 3);
+    obs_property_list_add_int(sh, "Soft vignette (Film / News)", 4);
+    obs_property_list_add_int(sh, "Diagonal crop (News PIP)", 5);
+    obs_properties_add_float_slider(p, "scale", "Scale (%)", 10.0, 100.0, 1.0);
+    obs_properties_add_float_slider(p, "corner_radius", "Corner rounding (%)", 0.0, 50.0, 1.0);
+    obs_properties_add_float_slider(p, "feather", "Edge softness (%)", 0.0, 35.0, 0.5);
+    obs_properties_add_float_slider(p, "offset_x", "X offset (%)", -50.0, 50.0, 1.0);
+    obs_properties_add_float_slider(p, "offset_y", "Y offset (%)", -50.0, 50.0, 1.0);
+    obs_properties_add_bool(p, "invert", "Invert mask");
+    obs_properties_add_float_slider(p, "border_width", "Border width (0 = no border)", 0.0, 24.0, 0.5);
+    obs_properties_add_color(p, "border_color", "Border color");
     return p;
 }
 
@@ -1349,10 +1349,10 @@ void perspective_defaults(obs_data_t *s)
 obs_properties_t *perspective_properties(void *)
 {
     auto *props = obs_properties_create();
-    obs_properties_add_float_slider(props, "pitch", "Inclinacion vertical (X)", -65, 65, 1);
-    obs_properties_add_float_slider(props, "yaw", "Giro lateral (Y)", -65, 65, 1);
-    obs_properties_add_float_slider(props, "roll", "Rotacion (Z)", -180, 180, 1);
-    obs_properties_add_float_slider(props, "zoom", "Escala (%)", 25, 175, 1);
+    obs_properties_add_float_slider(props, "pitch", "Vertical tilt (X)", -65, 65, 1);
+    obs_properties_add_float_slider(props, "yaw", "Side rotation (Y)", -65, 65, 1);
+    obs_properties_add_float_slider(props, "roll", "Rotation (Z)", -180, 180, 1);
+    obs_properties_add_float_slider(props, "zoom", "Scale (%)", 25, 175, 1);
     return props;
 }
 

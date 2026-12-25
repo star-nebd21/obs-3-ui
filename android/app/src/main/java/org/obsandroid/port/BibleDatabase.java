@@ -66,15 +66,15 @@ public final class BibleDatabase {
 
     public static final int BOOK_COUNT = 73;
     public static final String[] BOOK_NAMES = {
-        "Génesis", "Éxodo", "Levítico", "Números", "Deuteronomio", "Josué", "Jueces", "Rut",
-        "1 Samuel", "2 Samuel", "1 Reyes", "2 Reyes", "1 Crónicas", "2 Crónicas", "Esdras", "Nehemías", "Ester",
-        "Job", "Salmos", "Proverbios", "Eclesiastés", "Cantares", "Isaías", "Jeremías", "Lamentaciones", "Ezequiel", "Daniel",
-        "Oseas", "Joel", "Amós", "Abdías", "Jonás", "Miqueas", "Nahúm", "Habacuc", "Sofonías", "Hageo", "Zacarías", "Malaquías",
-        "Mateo", "Marcos", "Lucas", "Juan", "Hechos", "Romanos", "1 Corintios", "2 Corintios", "Gálatas", "Efesios",
-        "Filipenses", "Colosenses", "1 Tesalonicenses", "2 Tesalonicenses", "1 Timoteo", "2 Timoteo", "Tito", "Filemón",
-        "Hebreos", "Santiago", "1 Pedro", "2 Pedro", "1 Juan", "2 Juan", "3 Juan", "Judas", "Apocalipsis",
+        "Genesis", "Exodus", "Leviticus", "Numbers", "Deuteronomy", "Joshua", "Judges", "Ruth",
+        "1 Samuel", "2 Samuel", "1 Kings", "2 Kings", "1 Chronicles", "2 Chronicles", "Ezra", "Nehemiah", "Esther",
+        "Job", "Psalms", "Proverbs", "Ecclesiastes", "Song of Songs", "Isaiah", "Jeremiah", "Lamentations", "Ezekiel", "Daniel",
+        "Hosea", "Joel", "Amos", "Obadiah", "Jonah", "Micah", "Nahum", "Habakkuk", "Zephaniah", "Haggai", "Zechariah", "Malachi",
+        "Matthew", "Mark", "Luke", "John", "Acts", "Romans", "1 Corinthians", "2 Corinthians", "Galatians", "Ephesians",
+        "Philippians", "Colossians", "1 Thessalonians", "2 Thessalonians", "1 Timothy", "2 Timothy", "Titus", "Philemon",
+        "Hebrews", "James", "1 Peter", "2 Peter", "1 John", "2 John", "3 John", "Jude", "Revelation",
         // Deuterocanonical books (indices 66..72, preserving 0..65 compatibility)
-        "Tobías", "Judit", "1 Macabeos", "2 Macabeos", "Sabiduría", "Eclesiástico", "Baruc"
+        "Tobit", "Judith", "1 Maccabees", "2 Maccabees", "Wisdom", "Sirach", "Baruch"
     };
 
     private static final Map<Integer, Integer> MYBIBLE_BOOK_MAP = new HashMap<>();
@@ -483,22 +483,22 @@ public final class BibleDatabase {
     }
 
     private static final String SUPPORTED_FORMATS_HELP =
-        "Formatos compatibles: XML (OpenSong .xmm, Zefania, OSIS, Beblia, USFX, VerseVIEW/EasySlides), "
+        "Supported formats: XML (OpenSong .xmm, Zefania, OSIS, Beblia, USFX, VerseVIEW/EasySlides), "
         + "SQLite (MyBible, MySword .bbl.mybible, e-Sword .bbli/.bblx, OpenLP), "
         + "JSON (FreeShow .fsb, VideoPsalm .vpc), TheWord (.ont/.nt/.ot), USFM (.usfm/.sfm), "
-        + "TSV, CSV, TXT y archivos .zip/.gz.";
+        + "TSV, CSV, TXT, and .zip/.gz files.";
 
     public static synchronized ImportResult importBible(Context ctx, String sourcePath, String customName, String customAbbr) {
         if (ctx == null || sourcePath == null || sourcePath.trim().isEmpty()) {
-            return new ImportResult(false, "", "", "", 0, "Selecciona un archivo de Biblia para importar.");
+            return new ImportResult(false, "", "", "", 0, "Select a Bible file to import.");
         }
         ensureCatalog(ctx);
         File src = new File(sourcePath.trim());
         if (!src.isFile() || !src.canRead()) {
-            return new ImportResult(false, "", "", "", 0, "No se puede leer el archivo seleccionado.");
+            return new ImportResult(false, "", "", "", 0, "Cannot read the selected file.");
         }
         if (src.length() <= 0 || src.length() > MAX_IMPORT_BYTES) {
-            return new ImportResult(false, "", "", "", 0, "Archivo vacío o demasiado grande (máx. 64 MB).");
+            return new ImportResult(false, "", "", "", 0, "File is empty or too large (max. 64 MB).");
         }
 
         List<File> tempFiles = new ArrayList<>();
@@ -528,7 +528,7 @@ public final class BibleDatabase {
 
             if (parsed.verses.size() < 10) {
                 return new ImportResult(false, "", "", "", parsed.verses.size(),
-                    "No se encontraron suficientes versículos válidos (detectados: " + parsed.verses.size()
+                    "Not enough valid verses found (detected: " + parsed.verses.size()
                     + "). " + SUPPORTED_FORMATS_HELP);
             }
 
@@ -584,7 +584,7 @@ public final class BibleDatabase {
             sLoaded = false;
             ensureLoaded(ctx);
 
-            String msg = "Versión importada: " + finalName + " (" + finalAbbr + ") · " + sorted.size() + " versículos.";
+            String msg = "Version imported: " + finalName + " (" + finalAbbr + ") · " + sorted.size() + " verses.";
             Log.i(TAG, msg);
             return new ImportResult(true, id, finalName, finalAbbr, sorted.size(), msg);
         } catch (EncryptedBibleException ebe) {
@@ -592,7 +592,7 @@ public final class BibleDatabase {
             return new ImportResult(false, "", "", "", 0, ebe.getMessage());
         } catch (Throwable t) {
             Log.e(TAG, "Bible import failed", t);
-            return new ImportResult(false, "", "", "", 0, "Error importando Biblia: " + t.getMessage());
+            return new ImportResult(false, "", "", "", 0, "Error importing Bible: " + t.getMessage());
         } finally {
             for (File f : tempFiles) {
                 try { if (f != null && f.exists()) f.delete(); } catch (Throwable ignored) {}
@@ -705,7 +705,7 @@ public final class BibleDatabase {
         if (isSqlite) {
             if (!(sample.length >= 16 && sampleAscii.startsWith("SQLite format 3"))) {
                 throw new EncryptedBibleException(
-                    "El archivo seleccionado no es una base SQLite sin cifrar válida. " + SUPPORTED_FORMATS_HELP);
+                    "The selected file is not a valid unencrypted SQLite database. " + SUPPORTED_FORMATS_HELP);
             }
             return parseSqliteBible(file);
         }
@@ -713,9 +713,9 @@ public final class BibleDatabase {
         if (looksLikeEncryptedOrBinary(sample)) {
             String ext = getExt(lowerName);
             throw new EncryptedBibleException(
-                "Este archivo (" + ext + ") está cifrado o usa un formato binario propietario "
-                + "(como los módulos .bib/.bip de Holyrics o .ewb cifrados) y no puede leerse directamente.\n\n"
-                + "Descarga o exporta tu Biblia en un formato abierto sin cifrar. " + SUPPORTED_FORMATS_HELP);
+                "This file (" + ext + ") is encrypted or uses a proprietary binary format "
+                + "(such as Holyrics .bib/.bip modules or encrypted .ewb files) and cannot be read directly.\n\n"
+                + "Download or export your Bible in an open, unencrypted format. " + SUPPORTED_FORMATS_HELP);
         }
 
         String headText = decodeTextAuto(sample).trim();
@@ -784,7 +784,7 @@ public final class BibleDatabase {
                     while ((n = zis.read(buf)) > 0) {
                         totalUnpacked += n;
                         if (totalUnpacked > MAX_IMPORT_BYTES) {
-                            throw new IOException("El archivo ZIP descomprimido excede el límite de 64 MB.");
+                            throw new IOException("The uncompressed ZIP file exceeds the 64 MB limit.");
                         }
                         fos.write(buf, 0, n);
                     }
@@ -794,7 +794,7 @@ public final class BibleDatabase {
             }
         }
         if (extracted.isEmpty()) {
-            throw new IOException("El archivo ZIP no contiene archivos de Biblia compatibles. " + SUPPORTED_FORMATS_HELP);
+            throw new IOException("The ZIP file does not contain supported Bible files. " + SUPPORTED_FORMATS_HELP);
         }
 
         // Multi-file USFM/SFM or multi-book XML archive (e.g., eBible.org 66-book USFM ZIP)
@@ -944,7 +944,7 @@ public final class BibleDatabase {
                 } catch (Throwable ignored) {}
             }
             if (tableName == null) {
-                throw new IOException("No se encontró una tabla de versículos en la base SQLite.");
+                throw new IOException("No verse table was found in the SQLite database.");
             }
 
             List<int[]> rawNums = new ArrayList<>();
@@ -1599,7 +1599,7 @@ public final class BibleDatabase {
                 total += n;
                 if (total > MAX_IMPORT_BYTES) {
                     out.delete();
-                    throw new IOException("Archivo descomprimido excede el límite de 64 MB.");
+                    throw new IOException("Uncompressed file exceeds the 64 MB limit.");
                 }
                 fos.write(buf, 0, n);
             }
@@ -1614,7 +1614,7 @@ public final class BibleDatabase {
         long total = 0;
         while ((n = in.read(buf)) > 0) {
             total += n;
-            if (total > maxBytes) throw new IOException("Archivo excede el límite permitido.");
+            if (total > maxBytes) throw new IOException("File exceeds the allowed limit.");
             out.write(buf, 0, n);
         }
         return out.toByteArray();
@@ -1776,7 +1776,7 @@ public final class BibleDatabase {
         clean = clean.replaceFirst("^[0-9a-fA-F]{8,16}_", "");
         clean = clean.replaceFirst("^(?:import_)?\\d{10,}_", "");
         clean = clean.replace('_', ' ').replace('-', ' ').replaceAll("\\s+", " ").trim();
-        return clean.isEmpty() ? "Biblia importada" : clean;
+        return clean.isEmpty() ? "Imported Bible" : clean;
     }
 
     private static String deriveAbbr(String name, String fallback) {

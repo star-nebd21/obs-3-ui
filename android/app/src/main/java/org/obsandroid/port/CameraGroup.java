@@ -220,7 +220,7 @@ final class CameraGroup {
         String omitted = unavailable.toString();
         if (!unavailable.isEmpty() && !omitted.equals(lastUnavailable)) {
             Log.w(TAG, "Camera selectors unavailable together: " + omitted);
-            Toast.makeText(context, "Una cámara no está disponible con la selección actual", Toast.LENGTH_SHORT).show();
+            Toast.makeText(context, "A camera is unavailable with the current selection", Toast.LENGTH_SHORT).show();
         }
         lastUnavailable = omitted;
         return plan;

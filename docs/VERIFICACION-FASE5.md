@@ -1,20 +1,20 @@
-# MediaCodec y RTMP: fase 5 verificada
+# MediaCodec and RTMP: Phase 5 verification
 
-23/11/2026, Samsung SM-S931B conectado mediante ADB Wi-Fi. APK `artifacts/phase5/obs-android-rtmp-arm64-debug.apk`, SHA256 `5DA6E503444AB1C0E5040C85C4566D11C1EC350545E00D30E6D291D8B801E51A`.
+November 23, 2026; Samsung SM-S931B connected over ADB Wi-Fi. APK `artifacts/phase5/obs-android-rtmp-arm64-debug.apk`, SHA256 `5DA6E503444AB1C0E5040C85C4566D11C1EC350545E00D30E6D291D8B801E51A`.
 
-Se compila el módulo original `obs-outputs` y se registra su servicio original `rtmp_custom` sin el catálogo de proveedores/curl del escritorio. Mbed TLS 3.6.8 se compila desde el commit y submódulo fijados en `dependencies-lock.json`. La integración Android añade adaptadores `obs_encoder_info` que entregan paquetes de MediaCodec al encoder/output/interleaver originales de libobs. La UI permite servidor, clave, bitrate e intervalo de keyframes. El core mantiene reconexión configurada a 20 intentos cada 2 s.
+The original `obs-outputs` module was built, and its original `rtmp_custom` service was logged without the desktop provider/curl catalog. Mbed TLS 3.6.8 was built from the commit and submodule pinned in `dependencies-lock.json`. Android integration adds `obs_encoder_info` adapters that pass MediaCodec packets to the original libobs encoder/output/interleaver. The UI accepts the server, key, bitrate, and keyframe interval. The core is configured to reconnect 20 times at 2-second intervals.
 
-## Resultado de la prueba con cámara y micrófono
+## Test results with camera and microphone
 
-- Codificador H.264 **hardware** `c2.qti.avc.encoder`; NV12, Baseline, 1280×720/30, CBR solicitado 2500 kbps, keyframes de 2 s, sin B frames.
-- AAC LC `c2.android.aac.encoder`, **software del sistema**, estéreo 48 kHz/160 kbps. No apareció un AAC hardware compatible en la selección de este dispositivo. No se presenta como aceleración hardware de audio.
-- Salida original RTMP: 771 frames, 0 descartados informados por OBS, 2.473.558 bytes enviados. El receptor local almacenó 2.473.980 bytes FLV. El servicio continuó mientras el teléfono estaba en Inicio.
-- Decodificación real del archivo recibido usando FFmpeg fijado: **771 frames H.264**, **1.233.920 muestras AAC**; 13 keyframes, separación máxima 2,000 s; **0 errores**. Duración video 25,666 s, audio 25,707 s; RMS de audio 0,0074302, con micrófono real. La diferencia de duración no mide sincronía labial.
-- El fundido original cambió la escena a mitad del envío: el píxel de fondo decodificado pasó de luminancia 71 a 101. La cámara PIP y el micrófono entraron en las escenas durante la prueba; no se guardan capturas privadas en esta documentación.
+- Hardware H.264 encoder `c2.qti.avc.encoder`; NV12, Baseline, 1280×720/30, requested CBR 2500 kbps, 2-second keyframes, no B-frames.
+- AAC LC `c2.android.aac.encoder`, **system software encoder**, stereo 48 kHz/160 kbps. No compatible hardware AAC encoder appeared in this device's selection. This is not described as hardware audio acceleration.
+- Original RTMP output: 771 frames, 0 drops reported by OBS, 2.473.558 bytes sent. The local receiver stored 2.473.980 bytes of FLV. The service continued while the phone was on the home screen.
+- The received file was decoded using the pinned FFmpeg build: **771 H.264 frames**, **1.233.920 AAC samples**; 13 keyframes, maximum interval 2,000 s; **0 errors**. Video duration was 25,666 s, audio duration 25,707 s; audio RMS was 0,0074302 with a real microphone. The duration difference is not a lip-sync measurement.
+- The original fade transition changed scenes halfway through transmission: decoded background-pixel luminance increased from 71 to 101. The camera PIP and microphone were included in the scenes during the test; private captures are not included in this documentation.
 
-Evidencias: `out/phase5/report.json`, `stream-probe-camera-mic.json`, `decoded-camera-mic.json`, `received-camera-mic.flv`. Una prueba previa con audio silencioso también pasó. Se conservó un fallo real del ejecutable de análisis por faltar el enlace a swresample; se corrigió añadiendo la biblioteca, sin ocultar símbolos ni ignorar errores del enlazador.
+Evidence: `out/phase5/report.json`, `stream-probe-camera-mic.json`, `decoded-camera-mic.json`, `received-camera-mic.flv`. A previous test with silent audio also passed. The real analysis-executable failure caused by a missing swresample link was retained and fixed by adding the library, without hiding symbols or ignoring linker errors.
 
-## Reproducir
+## play
 
 ```powershell
 & .\scripts\build-stream-dependencies.ps1
@@ -22,15 +22,15 @@ Evidencias: `out/phase5/report.json`, `stream-probe-camera-mic.json`, `decoded-c
 & .\scripts\build-libobs.ps1 -Streaming
 & .\scripts\build-apk.ps1
 adb -s '<serial>' install -r android/app/build/outputs/apk/debug/app-debug.apk
-# Abrir StudioActivity y conceder cámara/micrófono si se probarán esas entradas.
+# Open StudioActivity and grant camera/microphone permissions if testing those inputs.
 npm ci --prefix scripts/rtmp-receiver --ignore-scripts
 & .\scripts\test-stream-device.ps1 -Serial '<serial>' -WithCaptures
 ```
 
-El receptor de diagnóstico Node Media Server 2.7.4, fijado mediante package-lock, escucha solamente en 127.0.0.1. `adb reverse tcp:1935 tcp:1935` transporta RTMP hacia ese receptor. El teléfono ejecuta motor/capturas/encoder/RTMP; el ordenador actúa únicamente como destino de prueba. Para transmitir desde el teléfono de forma autónoma se configura un servidor RTMP accesible en su red. No se ha probado aquí una plataforma pública ni internet móvil.
+The diagnostic receiver, Node Media Server 2.7.4 pinned by package-lock, listens only on 127.0.0.1. `adb reverse tcp:1935 tcp:1935` forwards RTMP to that receiver. The phone runs the engine, capture, encoder, and RTMP output; the computer serves only as the test destination. For standalone phone streaming, configure an RTMP server reachable on its network. A public platform and mobile internet were not tested here.
 
-## Límites
+## Limitations
 
-Esta ruta inicial realiza lectura/conversión CPU de la composición GPU hacia buffers YUV; el video se codifica por hardware. El encoder de superficie sin copias, HEVC, 1080p/60, control térmico y bitrate dinámico siguen pendientes. La negociación CBR del codec no demuestra un bitrate constante medido en todas las escenas.
+This initial path reads/converts the GPU composition on the CPU into YUV buffers; video is then hardware-encoded. A zero-copy surface encoder, HEVC, 1080p/60, thermal control, and dynamic bitrate remain pending. The codec's CBR negotiation does not demonstrate a constant measured bitrate across all scenes.
 
-RTMPS está bloqueado en la UI/JNI de esta fase: el código original busca certificados Unix en `/etc/ssl/certs`; falta integrar y verificar el almacén Android conservando validación TLS. No se desactiva la validación. SRT y grabación son fases posteriores. La reconexión está configurada, pero aún no se ha sometido a cortes de red. El servicio usa tipos camera/microphone/mediaProjection para capturas y specialUse declarado para transmisión de escenas sin captura en API 34+; la aceptación por una tienda y ejecución durante horas no se han validado.
+RTMPS is blocked in the UI/JNI for this phase: the original code looks for Unix certificates in `/etc/ssl/certs`; Android's certificate store still needs to be integrated and verified while preserving TLS validation. Validation is not disabled. SRT and recording belong to later phases. Reconnection is configured but has not yet been tested against network outages. The service uses camera/microphone/mediaProjection types for capture and declares specialUse for scene streaming without capture on API 34+; store acceptance and long-duration operation have not been validated.

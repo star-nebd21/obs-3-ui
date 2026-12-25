@@ -821,7 +821,7 @@ struct Encoder {
             {"mode", bitrate_mode}, {"codec", codec_name}, {"hardware", hardware}, {"hdr10", hdr_10bit}};
         char selected[1024] = {};
         if (!obs_android_select_video_codec(req.dump().c_str(), selected, sizeof(selected)))
-            return fail("No se pudieron verificar las capacidades MediaCodec de Android");
+            return fail("Could not verify Android MediaCodec capabilities");
         auto choice = nlohmann::json::parse(selected, nullptr, false);
         if ((choice.is_discarded() || !choice.contains("codec")) && hdr_10bit) {
             blog(LOG_WARNING, "[android-encoder] HDR 10-bit codec unavailable for %s; falling back to 8-bit SDR", mime);
@@ -833,8 +833,8 @@ struct Encoder {
             }
         }
         if (choice.is_discarded() || !choice.contains("codec"))
-            return fail(hardware ? "No hay códec hardware Surface compatible con los ajustes seleccionados"
-                                 : "No hay códec software CPU compatible con los ajustes seleccionados");
+                                 return fail(hardware ? "No Surface hardware encoder is compatible with the selected settings"
+                                 : "No CPU software encoder is compatible with the selected settings");
         codec_name = choice.value("codec", "");
         hdr10_profile = choice.value("hdr10_profile", 0);
         const int max_br_bps = choice.value("max_bitrate", 0);
@@ -843,7 +843,7 @@ struct Encoder {
         {
             std::lock_guard<std::mutex> lock(codec_budget_mutex);
             int &count = active_codec_counts[codec_name];
-            if (count >= limit) return fail("Límite de codificadores simultáneos alcanzado; comparte la salida o reduce destinos independientes");
+            if (count >= limit) return fail("Maximum number of simultaneous encoders reached; share the output or reduce independent destinations");
             ++count;
             budget_reserved = true;
         }
@@ -851,7 +851,7 @@ struct Encoder {
         if (!codec_name.empty()) codec = AMediaCodec_createCodecByName(codec_name.c_str());
         if (!codec) {
             reset_codec(); // Release the concurrency reservation before a later retry.
-            return fail("No se pudo crear el codificador hardware verificado (recursos no disponibles)");
+            return fail("Could not create the verified hardware encoder (resources unavailable)");
         }
 
         const int init_tier = obs_android_get_thermal_tier();
@@ -1224,7 +1224,7 @@ const char *name(void *td) {
     if (kind == 1) return "Android MediaCodec AAC";
     if (kind == 2) return "Android MediaCodec HEVC / H.265 (GPU)";
     if (kind == 3) return "Android CPU H.264 (Software)";
-    if (kind == 4) return "Android MediaCodec AV1 (GPU, requiere hardware compatible)";
+    if (kind == 4) return "Android MediaCodec AV1 (GPU, requires compatible hardware)";
     return "Android MediaCodec H.264 (GPU)";
 }
 
@@ -1476,36 +1476,36 @@ void audio_defaults(obs_data_t *settings) {
 
 obs_properties_t *video_properties(void *) {
     obs_properties_t *props = obs_properties_create();
-    obs_property_t *rc = obs_properties_add_list(props, "bitrate_mode", "Control de tasa",
+    obs_property_t *rc = obs_properties_add_list(props, "bitrate_mode", "Rate control",
                                                  OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(rc, "CBR (Constante · Streaming estable)", 2);
-    obs_property_list_add_int(rc, "VBR (Variable · Mayor calidad)", 1);
-    obs_property_list_add_int(rc, "CQ (Calidad constante)", 0);
-    obs_property_t *p = obs_properties_add_int(props, "bitrate", "Tasa de bits (Bitrate)", 500, 50000, 50);
+    obs_property_list_add_int(rc, "CBR (Constant · Stable streaming)", 2);
+    obs_property_list_add_int(rc, "VBR (Variable · Higher quality)", 1);
+    obs_property_list_add_int(rc, "CQ (Constant quality)", 0);
+    obs_property_t *p = obs_properties_add_int(props, "bitrate", "Bitrate", 500, 50000, 50);
     obs_property_int_set_suffix(p, " Kbps");
-    p = obs_properties_add_int(props, "keyint_sec", "Intervalo de fotogramas clave (0=auto)", 1, 10, 1);
+    p = obs_properties_add_int(props, "keyint_sec", "Keyframe interval (0=auto)", 1, 10, 1);
     obs_property_int_set_suffix(p, " s");
-    obs_property_t *prof = obs_properties_add_list(props, "profile", "Perfil de codificación",
+    obs_property_t *prof = obs_properties_add_list(props, "profile", "Encoding profile",
                                                    OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(prof, "High (Recomendado · mejor calidad)", 8);
-    obs_property_list_add_int(prof, "Main (Estándar streaming)", 2);
-    obs_property_list_add_int(prof, "Baseline (Máxima compatibilidad / baja latencia)", 1);
-    obs_property_t *bf = obs_properties_add_int(props, "max_bframes", "Máximo de B-frames (0 = requerido por MediaCodec DTS)", 0, 0, 1);
+    obs_property_list_add_int(prof, "High (Recommended · best quality)", 8);
+    obs_property_list_add_int(prof, "Main (Streaming standard)", 2);
+    obs_property_list_add_int(prof, "Baseline (Maximum compatibility / low latency)", 1);
+    obs_property_t *bf = obs_properties_add_int(props, "max_bframes", "Maximum B-frames (0 = required by MediaCodec DTS)", 0, 0, 1);
     obs_property_set_enabled(bf, false);
-    obs_properties_add_bool(props, "low_latency", "Modo baja latencia en tiempo real (MediaCodec)");
+    obs_properties_add_bool(props, "low_latency", "Real-time low-latency mode (MediaCodec)");
     obs_properties_add_bool(props, "hdr_10bit", "HDR 10-bit Main10 (BT.2020 PQ / P010 · HEVC/AV1)");
-    obs_properties_add_bool(props, "android_thermal_bitrate", "Permitir reducir el bitrate por temperatura");
+    obs_properties_add_bool(props, "android_thermal_bitrate", "Allow bitrate reduction due to temperature");
     return props;
 }
 
 obs_properties_t *audio_properties(void *) {
     obs_properties_t *props = obs_properties_create();
-    obs_property_t *p = obs_properties_add_int(props, "bitrate", "Bitrate de audio", 64, 320, 32);
+    obs_property_t *p = obs_properties_add_int(props, "bitrate", "Audio bitrate", 64, 320, 32);
     obs_property_int_set_suffix(p, " Kbps");
-    obs_property_t *ap = obs_properties_add_list(props, "aac_profile", "Perfil AAC",
+    obs_property_t *ap = obs_properties_add_list(props, "aac_profile", "AAC profile",
                                                  OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(ap, "AAC-LC (Estándar compatible)", 2);
-    obs_property_list_add_int(ap, "HE-AAC (Bajo bitrate)", 5);
+    obs_property_list_add_int(ap, "AAC-LC (Compatible standard)", 2);
+    obs_property_list_add_int(ap, "HE-AAC (Low bitrate)", 5);
     return props;
 }
 } // namespace

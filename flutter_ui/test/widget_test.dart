@@ -17,7 +17,7 @@ void main() {
     const channel = MethodChannel('org.obsandroid.port/studio');
     final messenger = TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
     final calls = <bool>[];
-    var scene = 'Entrada';
+    var scene = 'Input';
     var elapsed = 4;
     messenger.setMockMethodCallHandler(channel, (call) async {
       expect(call.method, 'getState');
@@ -29,9 +29,9 @@ void main() {
         'streamSec': elapsed,
         'extraActiveCount': 1,
         if (full) ...{
-          'scenes': ['Entrada', 'Programa'],
+          'scenes': ['Input', 'Program'],
           'sources': [
-            {'id': scene == 'Entrada' ? 1 : 2, 'name': scene},
+            {'id': scene == 'Input' ? 1 : 2, 'name': scene},
           ],
         },
       });
@@ -47,9 +47,9 @@ void main() {
     expect(live.streamSec, 5);
     expect(live.extraActiveCount, 1);
 
-    scene = 'Programa';
+    scene = 'Program';
     final moved = await bridge.getState(includeSceneDetails: false, previous: live);
-    expect(moved.activeScene, 'Programa');
+    expect(moved.activeScene, 'Program');
     expect(moved.sources.single.id, 2);
     expect(moved.editorState, isNot(live.editorState));
     expect(calls, [true, false, false, true]);

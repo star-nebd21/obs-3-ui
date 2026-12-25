@@ -29,8 +29,8 @@ void main() {
             'vertical': {
               'res': 1,
               'bitrate': 12000,
-              'scene': 'Retrato',
-              'sceneChoices': ['Retrato'],
+              'scene': 'Portrait',
+              'sceneChoices': ['Portrait'],
               'key': 'test-key',
             },
           });
@@ -74,7 +74,7 @@ void main() {
 
   for (final size in [const Size(390, 840), const Size(840, 390)]) {
     testWidgets('IME keeps native browser visible at $size', (tester) async {
-      await openTab(tester, size, 'Paneles');
+      await openTab(tester, size, 'Panels');
       expect(bounds.last['visible'], isTrue);
       final initial = bounds.last;
       bounds.clear();
@@ -104,8 +104,8 @@ void main() {
   ) async {
     await openTab(tester, const Size(390, 840), 'Vertical');
     expect(find.text('1080 × 1920  ·  12000 kbps'), findsOneWidget);
-    expect(find.text('Escena · Retrato'), findsOneWidget);
-    await tester.tap(find.text('Emisión'));
+    expect(find.text('Scene · Portrait'), findsOneWidget);
+    await tester.tap(find.text('Streaming'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 350));
     expect(
@@ -114,7 +114,7 @@ void main() {
     );
     await tester.tap(find.text('720x1280'));
     await tester.pump();
-    await tester.tap(find.text('Guardar'));
+    await tester.tap(find.text('Save'));
     await tester.pump();
     await tester.pump(const Duration(milliseconds: 700));
     expect(actions.single['action'], 'save_vertical');

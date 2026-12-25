@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no">
@@ -564,7 +564,7 @@ async function ensureLive2dCore() {
       const okCore = await loadScript('/vtuber/live2dcubismcore.min.js' + bust);
       if (!okCore || !window.Live2DCubismCore) {
         console.warn('live2dcubismcore.min.js not imported yet.');
-        live2dStatusText = 'Importa live2dcubismcore.min.js en Propiedades';
+        live2dStatusText = 'Import live2dcubismcore.min.js in Properties';
         return false;
       }
     }
@@ -573,7 +573,7 @@ async function ensureLive2dCore() {
     }
     cubismReady = !!(window.Live2DCubismCore && window.PIXI && window.PIXI.live2d);
     if (!cubismReady) {
-      live2dStatusText = 'Error al inicializar Cubism4 Runtime';
+      live2dStatusText = 'Error initializing Cubism4 Runtime';
     }
     return cubismReady;
   })();
@@ -809,11 +809,11 @@ async function loadLive2dModel(url) {
     };
     if (cfg.live2dPreparing) live2dStatusText = 'Descomprimiendo modelo Live2D (.zip)...';
     else if (cfg.live2dPrepError) live2dStatusText = cfg.live2dPrepError;
-    else live2dStatusText = 'Selecciona un .zip o .model3.json en Propiedades';
+    else live2dStatusText = 'Select a .zip or .model3.json in Properties';
     return;
   }
   if (url === loadedLive2dUrl && live2dModel) { live2dStatusText = ''; return; }
-  live2dStatusText = 'Cargando Live2D...';
+  live2dStatusText = 'Loading Live2D...';
   const ready = await ensureLive2dCore();
   if (!ready || seq !== live2dLoadSeq) return;
   loadedLive2dUrl = url;
@@ -856,7 +856,7 @@ async function loadLive2dModel(url) {
     console.log('Loaded Live2D model successfully: ' + url);
   } catch (e) {
     loadedLive2dUrl = '';
-    live2dStatusText = 'Error Live2D: ' + ((e && e.message) ? e.message.slice(0, 60) : 'modelo incompatible');
+    live2dStatusText = 'Live2D error: ' + ((e && e.message) ? e.message.slice(0, 60) : 'incompatible model');
     console.error('Live2D load failed:', e && e.stack ? e.stack : e);
   }
 }

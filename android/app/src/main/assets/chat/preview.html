@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
@@ -82,7 +82,7 @@
       .badge { background: ${acRgba(0.22)}; color: ${accent}; border: 1px solid ${acRgba(0.55)}; }
       .text { color: #f1f5f9; }`;
   } else if (style === 1) {
-    // 1: Nombre Flotante (Streamer Top)
+    // 1: Floating Name (Top Streamer)
     css += `
       #list { gap: 0.75em; }
       .msg { padding-top: 0.72em; }
@@ -104,7 +104,7 @@
       }
       .text { display: block; color: #fff; }`;
   } else if (style === 2) {
-    // 2: Cristal Frosted (Glassmorphism)
+    // 2: Frosted Glass (Glassmorphism)
     css += `
       .msg {
         background: linear-gradient(135deg, rgba(255,255,255,${(op * 0.22).toFixed(2)}), rgba(255,255,255,${(op * 0.10).toFixed(2)}));
@@ -117,7 +117,7 @@
       .author { color: ${accent}; }
       .badge { background: ${accent}; color: #0b1120; border-radius: 999px; }`;
   } else if (style === 3) {
-    // 3: Minimal Flotante (Sin cajas)
+    // 3: Minimal Floating (No boxes)
     css += `
       #list { gap: 6px; }
       .msg {
@@ -146,7 +146,7 @@
       .badge { background: ${accent}; color: #050814; border-radius: 2px; }
       .text { display: block; color: #f8fafc; }`;
   } else if (style === 5) {
-    // 5: Kawaii / VTuber Soft
+    // 5: Soft Kawaii / VTuber
     css += `
       .msg {
         background: rgba(255,248,253,${opHi});
@@ -161,7 +161,7 @@
       .badge { background: ${accent}; color: #fff; border-radius: 999px; }
       .text { color: #3b234a; font-weight: 600; }`;
   } else if (style === 6) {
-    // 6: YouTube / Twitch Limpio
+    // 6: Clean YouTube / Twitch
     css += `
       #list {
         background: rgba(15,17,24,${op.toFixed(2)});
@@ -175,7 +175,7 @@
       .badge { background: ${acRgba(0.25)}; color: ${accent}; }
       .text { color: #e2e8f0; }`;
   } else if (style === 7) {
-    // 7: Degradado Neón (RGB Glow)
+    // 7: Neon Gradient (RGB Glow)
     css += `
       .msg {
         background: linear-gradient(rgba(13,14,26,${opHi}), rgba(13,14,26,${opHi})) padding-box,
@@ -189,7 +189,7 @@
       .badge { background: linear-gradient(135deg, ${accent}, #EC4899); color: #fff; border-radius: 999px; }
       .text { color: #fff; }`;
   } else if (style === 8) {
-    // 8: Podcast / Estudio Pro
+    // 8: Podcast / Pro Studio
     css += `
       .msg {
         background: rgba(15,23,42,${opHi});
@@ -203,7 +203,7 @@
       .badge { background: rgba(255,255,255,.12); color: #e2e8f0; border-radius: 3px; }
       .text { display: block; color: #f8fafc; font-weight: 400; }`;
   } else {
-    // 9: Burbujas Chat (Estilo App)
+    // 9: Chat Bubbles (App Style)
     css += `
       .msg { display: flex; flex-direction: column; align-items: flex-start; }
       .row { align-items: flex-end; }
@@ -235,10 +235,10 @@
   document.head.appendChild(st);
 
   const sample = [
-    ['MOD', 'AlexGG', '#38BDF8', '¡Bienvenidos al directo! 🔥'],
-    ['VIP', 'LunaPlay', '#A855F7', 'Se ve súper fluido a 60 FPS'],
-    ['', 'Carlos_99', '#22C55E', 'Pega tu link de YouTube, Twitch o Kick en Propiedades'],
-    ['SUB', 'SofiStream', '#EC4899', '¡Me encanta este diseño de chat! ✨']
+    ['MOD', 'AlexGG', '#38BDF8', 'Welcome to the stream! 🔥'],
+    ['VIP', 'LunaPlay', '#A855F7', 'It looks super smooth at 60 FPS'],
+    ['', 'Carlos_99', '#22C55E', 'Paste your YouTube, Twitch, or Kick link in Properties'],
+    ['SUB', 'SofiStream', '#EC4899', 'I love this chat design! ✨']
   ];
   const list = document.getElementById('list');
   let idx = 0;

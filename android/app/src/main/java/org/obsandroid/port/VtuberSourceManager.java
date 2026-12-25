@@ -732,9 +732,9 @@ public final class VtuberSourceManager {
     }
 
     public static String installCubismCore(Context ctx, String sourcePath) {
-        if (ctx == null || sourcePath == null || sourcePath.isEmpty()) return "ERR\tArchivo vacío.";
+        if (ctx == null || sourcePath == null || sourcePath.isEmpty()) return "ERR\tFile is empty.";
         File src = new File(sourcePath);
-        if (!src.isFile() || !src.canRead()) return "ERR\tNo se puede leer el archivo.";
+        if (!src.isFile() || !src.canRead()) return "ERR\tCannot read the file.";
         File dstDir = new File(ctx.getFilesDir(), "obs-studio/vtuber");
         if (!dstDir.isDirectory()) dstDir.mkdirs();
         File dst = new File(dstDir, "live2dcubismcore.min.js");
@@ -743,13 +743,13 @@ public final class VtuberSourceManager {
             boolean extracted = false;
             if (magic == 0x504B) { // ZIP archive (e.g. CubismSdkForWeb-*.zip)
                 extracted = extractCubismFromZip(src, dst);
-                if (!extracted) return "ERR\tEl archivo .zip no contiene live2dcubismcore.min.js.";
+                if (!extracted) return "ERR\tThe .zip file does not contain live2dcubismcore.min.js.";
             } else if (magic == 0x1F8B) { // GZIP / .tgz archive (e.g. live2dcubismcore-*.tgz)
                 extracted = extractCubismFromTgz(src, dst);
-                if (!extracted) return "ERR\tEl archivo .tgz/.gz no contiene live2dcubismcore.min.js.";
+                if (!extracted) return "ERR\tThe .tgz/.gz file does not contain live2dcubismcore.min.js.";
             } else {
                 if (src.length() > 8L * 1024L * 1024L) {
-                    return "ERR\tEl archivo es demasiado grande; selecciona live2dcubismcore.min.js, el .zip o el .tgz del SDK.";
+                    return "ERR\tThe file is too large; select live2dcubismcore.min.js, the SDK .zip, or the .tgz.";
                 }
                 File tmp = new File(dstDir, "live2dcubismcore.min.js.tmp");
                 try (InputStream in = new FileInputStream(src); FileOutputStream out = new FileOutputStream(tmp)) {
@@ -758,7 +758,7 @@ public final class VtuberSourceManager {
                     while ((r = in.read(buf)) != -1) out.write(buf, 0, r);
                 }
                 if (dst.exists()) dst.delete();
-                if (!tmp.renameTo(dst)) return "ERR\tNo se pudo guardar live2dcubismcore.min.js.";
+                if (!tmp.renameTo(dst)) return "ERR\tCould not save live2dcubismcore.min.js.";
                 Log.i(TAG, "Installed live2dcubismcore.min.js (" + dst.length() + " bytes)");
             }
             sMain.post(() -> {
@@ -903,7 +903,7 @@ public final class VtuberSourceManager {
                             JSONObject upd = new JSONObject(baseJson);
                             upd.put("live2dFile", modelUrl);
                             upd.put("live2dPreparing", false);
-                            upd.put("live2dPrepError", modelUrl.isEmpty() ? "No se encontró .model3.json/.moc3 dentro del .zip" : "");
+                            upd.put("live2dPrepError", modelUrl.isEmpty() ? "No .model3.json/.moc3 file was found in the .zip" : "");
                             String finalJson = upd.toString();
                             zipTarget.pendingConfigJson = finalJson;
                             if (zipTarget.webView != null && zipTarget.pageReady) {

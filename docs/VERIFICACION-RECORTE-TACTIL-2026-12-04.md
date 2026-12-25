@@ -1,42 +1,42 @@
-# Recorte táctil de fuentes — 4 de diciembre de 2026
+# Touch cropping for sources — December 4, 2026
 
-Se añadieron controles de recorte utilizables sin teclado ni mouse en Qt, Flutter y Compose. El recorte modifica el elemento de la escena, como la transformación de OBS; no añade un filtro a todas las instancias de la fuente.
+Touch-friendly cropping controls were added to Qt, Flutter, and Compose. Cropping modifies the scene item, like an OBS transform; it does not add a filter to every instance of the source.
 
-## Uso
+## usage
 
-1. Seleccionar una fuente en el lienzo o en Fuentes.
-2. Pulsar **Recortar**. En Qt también está en **Herramientas → Recorte táctil de fuente…**.
-3. Deslizar **Izquierda**, **Derecha**, **Arriba** o **Abajo**. Los botones **− / +** ajustan en pasos de **1 o 10 píxeles**. El resultado cambia en la vista previa.
-4. **Quitar recorte** elimina únicamente los cuatro márgenes. **Volver al inicial** recupera los valores presentes al abrir el panel. **Listo** guarda y cierra.
+1. Select a source on the canvas or in the source list.
+2. Tap **Crop**. In Qt, it is also available under **Tools → Touch Crop Source…**.
+3. Drag **Left**, **Right**, **Top**, or **Bottom**. The **− / +** buttons adjust by **1 or 10 pixels**. The preview updates immediately.
+4. **Clear Crop** removes only the four margins. **Reset to Initial** restores the values that were present when the panel opened. **Done** saves and closes.
 
-El panel Qt es independiente y se coloca a un lado en horizontal o en la mitad inferior en vertical. Flutter y Compose usan un panel inferior desplazable. Los botones de ajuste tienen objetivos táctiles de al menos 44 unidades lógicas. Los deslizadores permiten recortar más del 45% de una dimensión y limitan cada borde según el opuesto para conservar al menos un píxel.
+The Qt panel is independent and docks beside the preview in landscape or in the lower half in portrait. Flutter and Compose use a scrollable bottom panel. Adjustment buttons have touch targets of at least 44 logical units. Sliders can crop more than 45% of a dimension and constrain each edge against the opposite edge, preserving at least one pixel.
 
-Las fuentes bloqueadas o sin dimensiones de video no se editan. Flutter y Compose fijan la escena de destino al abrir el editor y serializan los cambios hacia JNI, combinando los eventos intermedios de un deslizamiento rápido. Guardan al soltar y al cerrar. En Qt, cerrar el panel añade una operación de deshacer que restaura únicamente los márgenes del elemento editado.
+Locked sources and sources without video dimensions cannot be edited. Flutter and Compose pin the destination scene when the editor opens and serialize changes through JNI, coalescing intermediate events from fast slider movements. Changes are saved on release and on close. In Qt, closing the panel adds an undo operation that restores only the edited item's margins.
 
-## Archivos
+## Files
 
-- Flutter: `flutter_ui/lib/widgets/touch_crop_editor.dart`, acceso desde `studio_pro_widgets.dart` y `main.dart`.
-- Compose: `SourceCropSheet.kt`, acceso desde `ObsStudioApp.kt`; `ObsModels.kt` y `ComposeStudioActivity.kt` transportan dimensiones y márgenes existentes.
-- JNI: `obs-flutter-studio-ops.cpp` valida los márgenes contra las dimensiones reales y permite fijar la escena para `transform_set`.
-- Qt reproducible: `patches/obs-studio/0030-android-touch-source-crop.patch` y hashes en `android/source-manifest.json`. El parche incorpora `frontend/utility/android-touch-crop.hpp` y los accesos en `android-tools.cpp`.
+- Flutter: `flutter_ui/lib/widgets/touch_crop_editor.dart`, accessed from `studio_pro_widgets.dart` and `main.dart`.
+- Compose: `SourceCropSheet.kt`, accessed from `ObsStudioApp.kt`; `ObsModels.kt` and `ComposeStudioActivity.kt` pass existing dimensions and margins.
+- JNI: `obs-flutter-studio-ops.cpp` validates margins against actual dimensions and can pin the scene for `transform_set`.
+- Reproducible Qt change: `patches/obs-studio/0030-android-touch-source-crop.patch` and hashes in `android/source-manifest.json`. The patch adds `frontend/utility/android-touch-crop.hpp` and access points in `android-tools.cpp`.
 
-## Verificación
+## Verification
 
-- **PASS:** análisis Flutter sin incidencias.
-- **PASS:** siete pruebas de widgets: recortes existentes grandes; límites de bordes opuestos; botones de 1/10 px; escritura ordenada y guardado al volver atrás; quitar/restaurar sin restablecer la transformación; fuentes bloqueadas/sin dimensiones; pantallas de 320×640 y 780×360 sin desbordamiento. Algunos casos se agrupan en la misma prueba.
-- **PASS:** compilación y enlace ARM64 del frontend Qt.
-- **PASS:** compilación Kotlin del módulo Compose y su puente Android.
-- **PASS:** el parche reconstruye exactamente los dos archivos Qt; todos los hashes del manifiesto coinciden con las fuentes preparadas.
-- **PASS:** APK ARM64 de depuración generado con OMT y Advanced Scene Switcher. Las tres bibliotecas del APK (Qt, JNI y Flutter AOT) coinciden con sus salidas finales de empaquetado; Flutter coincide además con el AAR y el identificador de compilación Qt coincide con el frontend recién enlazado. Evidencia: `out/touch-crop/package-check.json`.
+- **PASS:** Flutter analysis completed without issues.
+- **PASS:** Seven widget tests covered existing large crops; opposite-edge limits; 1/10 px buttons; ordered writes and saving on Back; clearing/restoring without resetting transforms; locked/dimensionless sources; and 320×640 and 780×360 screens without overflow. Some cases are grouped in the same test.
+- **PASS:** Qt frontend ARM64 build and link.
+- **PASS:** Compose module and Android bridge Kotlin build.
+- **PASS:** The patch reproduces both Qt files exactly; all manifest hashes match the prepared source.
+- **PASS:** ARM64 debug APK built with OMT and Advanced Scene Switcher. The APK's three libraries (Qt, JNI, and Flutter AOT) match their final packaged outputs; Flutter also matches the AAR, and the Qt build identifier matches the newly linked frontend. Evidence: `out/touch-crop/package-check.json`.
 
-Las pruebas Flutter usan un puente simulado: verifican interacción, valores y orden de peticiones, no los píxeles renderizados por libobs. `adb devices -l` no mostró dispositivos conectados. Quedan pendientes la instalación, la comprobación visual con video real, el uso físico de los controles en las tres interfaces y la persistencia al reiniciar en un teléfono.
+Flutter tests use a simulated bridge: they verify interactions, values, and request ordering, not pixels rendered by libobs. `adb devices -l` found no connected devices. Installation, visual checks with real video, physical use of the controls in all three interfaces, and persistence across a phone restart remain pending.
 
-Los registros de esta ejecución están en `out/touch-crop/`. El APK se genera en `android/app/build/outputs/apk/debug/app-debug.apk`, incluyendo OMT y Advanced Scene Switcher.
+Records from this run are in `out/touch-crop/`. The APK is built at `android/app/build/outputs/apk/debug/app-debug.apk`, including OMT and Advanced Scene Switcher.
 
-SHA256 del APK verificado: `6d53401b47890821d9b9d5e1f1f58d6acbb5fdc42470d0998ae247bd3bdfc691`.
+SHA256 of the APK verified: `6d53401b47890821d9b9d5e1f1f58d6acbb5fdc42470d0998ae247bd3bdfc691`.
 
-## Comprobación posterior en el teléfono
+## Later phone check
 
-El mismo 4 de diciembre se instaló el APK en el paquete principal y, durante la revisión de producto, se comprobó el recorrido de recorte **0 → 1 → 0 px** en Qt y Compose sobre Pantalla y en Flutter sobre Cámara. Qt respetó también el bloqueo de Cámara. Se volvió a Qt y se restauraron los márgenes y el bloqueo; la comparación detectó una diferencia en la coordenada relativa de Cámara, con posición absoluta y escala conservadas. No se presenta como una restauración exacta de todos los campos.
+The APK was installed in the main package on the same December 4. During the product review, the **0 → 1 → 0 px** crop workflow was checked in Qt and Compose on screen sources and in Flutter on the camera. Qt also respected the camera lock. After returning to Qt, the margins and lock were restored; comparison found a difference in the camera's relative coordinate, while absolute position and scale were preserved. This is not described as an exact restoration of every field.
 
-Las capturas reales mostraron limitaciones de espacio en los paneles, diferencias entre interfaces y un recorrido de consentimiento de captura que necesita mejoras. El detalle, la evidencia y los criterios de cierre están en el [plan de consolidación móvil](PLAN-CONSOLIDACION-MOVIL-2026-12-04.md).
+Real captures exposed panel-space limitations, differences between interfaces, and a capture-consent flow that needs improvement. Details, evidence, and closure criteria are in the [mobile consolidation plan](PLAN-CONSOLIDACION-MOVIL-2026-12-04.md).

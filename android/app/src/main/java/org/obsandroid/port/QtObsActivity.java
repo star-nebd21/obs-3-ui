@@ -178,7 +178,7 @@ public final class QtObsActivity extends QtActivity {
                     else if (name.startsWith("ap") || name.startsWith("swlan") || name.startsWith("softap")) label = "Hotspot";
                     else if (name.startsWith("rndis") || name.startsWith("ncm") || name.startsWith("usb") || name.startsWith("eth")) label = "USB/Ethernet";
                     else if (name.startsWith("tun") || name.startsWith("wg") || name.startsWith("tailscale") || name.startsWith("zt")) label = "VPN";
-                    else if (name.startsWith("rmnet") || name.startsWith("ccmni") || name.startsWith("pdp") || name.startsWith("wwan")) label = "Datos móviles";
+                    else if (name.startsWith("rmnet") || name.startsWith("ccmni") || name.startsWith("pdp") || name.startsWith("wwan")) label = "Mobile data";
                     else continue;
 
                     java.util.Enumeration<java.net.InetAddress> addrs = nic.getInetAddresses();
@@ -205,7 +205,7 @@ public final class QtObsActivity extends QtActivity {
                         LinkProperties lp = cm.getLinkProperties(active);
                         if (caps != null && lp != null) {
                             String label = caps.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) ? "Wi-Fi"
-                                : caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? "Datos móviles"
+                                : caps.hasTransport(NetworkCapabilities.TRANSPORT_CELLULAR) ? "Mobile data"
                                 : caps.hasTransport(NetworkCapabilities.TRANSPORT_VPN) ? "VPN"
                                 : caps.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET) ? "Ethernet/USB" : "Red";
                             for (LinkAddress la : lp.getLinkAddresses()) {
@@ -230,7 +230,7 @@ public final class QtObsActivity extends QtActivity {
 
     public static String installPlugin(String sourcePath) {
         QtObsActivity activity = sInstance;
-        if (activity == null) return "ERR\tActividad de Android no disponible.";
+        if (activity == null) return "ERR\tAndroid activity is unavailable.";
         return PluginInstaller.installFromPath(activity, sourcePath);
     }
 
@@ -540,7 +540,7 @@ public final class QtObsActivity extends QtActivity {
         });
 
         Button clearBtn = new Button(this);
-        clearBtn.setText("Borrar todo");
+        clearBtn.setText("Clear all");
         clearBtn.setOnClickListener(v -> {
             edit.setText("");
             edit.requestFocus();
@@ -551,7 +551,7 @@ public final class QtObsActivity extends QtActivity {
         container.addView(actions, actionsParams);
 
         AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle((displayTitle != null && !displayTitle.isEmpty()) ? displayTitle : "Editar texto")
+            .setTitle((displayTitle != null && !displayTitle.isEmpty()) ? displayTitle : "Edit text")
             .setView(container)
             .setPositiveButton("Aceptar", (d, w) -> {
                 if (!completed[0]) {
@@ -559,7 +559,7 @@ public final class QtObsActivity extends QtActivity {
                     NativeBridge.onNativeTextInputResult(requestId, true, edit.getText().toString());
                 }
             })
-            .setNegativeButton("Cancelar", (d, w) -> {
+            .setNegativeButton("Cancel", (d, w) -> {
                 if (!completed[0]) {
                     completed[0] = true;
                     NativeBridge.onNativeTextInputResult(requestId, false, "");
@@ -720,7 +720,7 @@ public final class QtObsActivity extends QtActivity {
                     Log.i("QtObsActivity", "SAF export tree selected: " + treeUri + " (staging=" + chosenPath + ")");
                     Toast.makeText(
                         this,
-                        "Carpeta seleccionada (las grabaciones se exportarán automáticamente al detenerse)",
+                        "Selected folder (recordings will be exported automatically when stopped)",
                         Toast.LENGTH_LONG).show();
                 }
             }
@@ -736,8 +736,8 @@ public final class QtObsActivity extends QtActivity {
                 String res = VtuberSourceManager.installCubismCore(this, localPath);
                 String[] parts = res.split("\t", 2);
                 final String msg = (parts.length >= 1 && "OK".equals(parts[0]))
-                    ? "live2dcubismcore.min.js instalado correctamente. Vuelve a seleccionar tu modelo Live2D (.zip / .model3.json)."
-                    : ("No se pudo instalar Live2D Cubism Core: " + (parts.length >= 2 ? parts[1] : ""));
+                    ? "live2dcubismcore.min.js installed successfully. Select your Live2D model again (.zip / .model3.json)."
+                    : ("Could not install Live2D Cubism Core: " + (parts.length >= 2 ? parts[1] : ""));
                 runOnUiThread(() -> {
                     if (!isFinishing() && !isDestroyed()) {
                         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
@@ -864,7 +864,7 @@ public final class QtObsActivity extends QtActivity {
 
     private void switchToMobileMode(String targetMode) {
         if (!ObsHost.reserveUiSwitch()) {
-            Toast.makeText(this, "Esperá a que terminen las grabaciones o exportaciones antes de cambiar de interfaz.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Wait for recordings or exports to finish before switching interfaces.", Toast.LENGTH_LONG).show();
             return;
         }
         new Thread(() -> {
@@ -874,7 +874,7 @@ public final class QtObsActivity extends QtActivity {
             if (!ready) {
                 ObsHost.cancelUiSwitch();
                 runOnUiThread(() -> Toast.makeText(this,
-                    "Detené las salidas y esperá las operaciones pendientes antes de cambiar de interfaz.", Toast.LENGTH_LONG).show());
+                    "Stop the outputs and wait for pending operations before switching interfaces.", Toast.LENGTH_LONG).show());
                 return;
             }
             getSharedPreferences(PREFS_NAME, MODE_PRIVATE).edit().putString(KEY_UI_MODE, targetMode).commit();
@@ -884,7 +884,7 @@ public final class QtObsActivity extends QtActivity {
 
     void applyGraphicsDriverAndRestart(String driverChoice) {
         if (!ObsHost.reserveUiSwitch()) {
-            Toast.makeText(this, "Esperá a que terminen las grabaciones o exportaciones antes de cambiar el controlador gráfico.", Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Wait for recordings or exports to finish before changing the graphics driver.", Toast.LENGTH_LONG).show();
             return;
         }
         new Thread(() -> {
@@ -894,17 +894,17 @@ public final class QtObsActivity extends QtActivity {
             if (!ready) {
                 ObsHost.cancelUiSwitch();
                 runOnUiThread(() -> Toast.makeText(this,
-                    "Detené las salidas y esperá las operaciones pendientes antes de cambiar el controlador gráfico.", Toast.LENGTH_LONG).show());
+                    "Stop the outputs and wait for pending operations before changing the graphics driver.", Toast.LENGTH_LONG).show());
                 return;
             }
             String previousChoice = GraphicsDriverSelector.currentChoice(getApplicationContext());
-            String applyError = previousChoice == null ? "No se pudo leer el controlador anterior."
+            String applyError = previousChoice == null ? "Could not read the previous driver."
                 : GraphicsDriverSelector.applyChoice(getApplicationContext(), driverChoice);
             if (applyError == null) {
                 applyError = GraphicsDiagnostics.validateBlocking(getApplicationContext(), driverChoice);
                 if (applyError != null) {
                     String rollback = GraphicsDriverSelector.applyChoice(getApplicationContext(), previousChoice);
-                    if (rollback != null) applyError += " No se pudo restaurar la selección anterior: " + rollback;
+                    if (rollback != null) applyError += " Could not restore the previous selection: " + rollback;
                 }
             }
             final String applyFailure = applyError;
@@ -945,7 +945,7 @@ public final class QtObsActivity extends QtActivity {
         } catch (Throwable t) {
             ObsHost.cancelUiSwitch();
             Log.e("QtObsActivity", "Failed to restart into " + targetMode, t);
-            Toast.makeText(this, "No se pudo reiniciar OBS: " + t.getMessage(), Toast.LENGTH_LONG).show();
+            Toast.makeText(this, "Could not restart OBS: " + t.getMessage(), Toast.LENGTH_LONG).show();
         }
     }
 
@@ -1118,7 +1118,7 @@ public final class QtObsActivity extends QtActivity {
                 if (qr != null) {
                     android.widget.ImageView iv = new android.widget.ImageView(act);
                     iv.setBackgroundColor(android.graphics.Color.WHITE);
-                    iv.setContentDescription("Código QR de invitación");
+                    iv.setContentDescription("Invitation QR code");
                     iv.setImageBitmap(qr);
                     int sz = Math.round(200 * density);
                     box.addView(iv, new LinearLayout.LayoutParams(sz, sz));
@@ -1137,18 +1137,18 @@ public final class QtObsActivity extends QtActivity {
                     act.mActiveQrDialog = null;
                 }
                 AlertDialog dlg = new AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle(title != null && !title.isEmpty() ? title : "Código QR")
+                    .setTitle(title != null && !title.isEmpty() ? title : "QR code")
                     .setView(scroll)
-                    .setPositiveButton("WhatsApp / Enviar", (d, w) ->
-                        shareText(title, "¡Hola! Entra a la transmisión en vivo tocando este enlace (no necesitas instalar nada):\n" + url))
-                    .setNeutralButton("Copiar enlace", (d, w) -> {
+                    .setPositiveButton("WhatsApp / Send", (d, w) ->
+                        shareText(title, "Hello! Join the live stream by tapping this link (no installation required):\n" + url))
+                    .setNeutralButton("Copy link", (d, w) -> {
                         ClipboardManager cm = (ClipboardManager) act.getSystemService(Context.CLIPBOARD_SERVICE);
                         if (cm != null) {
                             cm.setPrimaryClip(ClipData.newPlainText("Llamada", url));
-                            Toast.makeText(act, "Enlace copiado", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(act, "Link copied", Toast.LENGTH_SHORT).show();
                         }
                     })
-                    .setNegativeButton("Cerrar", null)
+                    .setNegativeButton("Close", null)
                     .create();
                 dlg.setOnDismissListener(d -> {
                     if (act.mActiveQrDialog == dlg) act.mActiveQrDialog = null;
@@ -1171,7 +1171,7 @@ public final class QtObsActivity extends QtActivity {
                 send.setType("text/plain");
                 if (title != null && !title.isEmpty()) send.putExtra(Intent.EXTRA_SUBJECT, title);
                 send.putExtra(Intent.EXTRA_TEXT, text);
-                act.startActivity(Intent.createChooser(send, title != null && !title.isEmpty() ? title : "Compartir enlace"));
+                act.startActivity(Intent.createChooser(send, title != null && !title.isEmpty() ? title : "Share link"));
             } catch (Throwable t) {
                 Log.w("QtObsActivity", "shareText failed: " + t.getMessage());
             }

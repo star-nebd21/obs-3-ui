@@ -111,14 +111,14 @@ public final class FloatingSceneOverlay {
             if (isEnabled(act)) {
                 setEnabled(act, false);
                 hide();
-                Toast.makeText(act, "Boton flotante de escenas desactivado", Toast.LENGTH_SHORT).show();
+                Toast.makeText(act, "Floating scene button disabled", Toast.LENGTH_SHORT).show();
                 return;
             }
             if (!Settings.canDrawOverlays(act)) {
                 new AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-                    .setTitle("Boton flotante de escenas")
-                    .setMessage("Para mostrar el boton flotante sobre otras aplicaciones cuando salgas de OBS, habilita el permiso 'Mostrar sobre otras aplicaciones'.")
-                    .setPositiveButton("Abrir permiso", (d, w) -> {
+                    .setTitle("Floating scene button")
+                    .setMessage("To show the floating button over other apps when you leave OBS, enable the 'Display over other apps' permission.")
+                    .setPositiveButton("Open permission settings", (d, w) -> {
                         try {
                             Intent i = new Intent(Settings.ACTION_MANAGE_OVERLAY_PERMISSION,
                                 Uri.parse("package:" + act.getPackageName()));
@@ -128,12 +128,12 @@ public final class FloatingSceneOverlay {
                             Log.e(TAG, "Failed to open overlay settings", e);
                         }
                     })
-                    .setNegativeButton("Cancelar", null)
+                    .setNegativeButton("Cancel", null)
                     .show();
                 return;
             }
             setEnabled(act, true);
-            Toast.makeText(act, "Boton flotante activado: aparecera al salir de OBS", Toast.LENGTH_LONG).show();
+            Toast.makeText(act, "Floating button enabled: it will appear when you leave OBS", Toast.LENGTH_LONG).show();
         });
     }
 
@@ -155,7 +155,7 @@ public final class FloatingSceneOverlay {
                     NativeBridge.remoteExecuteAction("{\"action\":\"pick_stream_destinations\"}");
                 } catch (Throwable t) {
                     Log.e(TAG, "Could not open stream destination picker", t);
-                    sMain.post(() -> Toast.makeText(activity, "No se pudo abrir la selección de destinos", Toast.LENGTH_SHORT).show());
+                    sMain.post(() -> Toast.makeText(activity, "Could not open destination selection", Toast.LENGTH_SHORT).show());
                 }
             }), 450L);
         });
@@ -282,7 +282,7 @@ public final class FloatingSceneOverlay {
         TextView pip = makeActionChip(ctx, "PiP", Color.parseColor("#34363D"), () -> {
             setExpanded(ctx, false);
             try { ctx.startActivity(new Intent(ctx, PictureInPictureActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
-            catch (RuntimeException unavailable) { Toast.makeText(ctx, "No se pudo abrir la vista flotante", Toast.LENGTH_SHORT).show(); }
+            catch (RuntimeException unavailable) { Toast.makeText(ctx, "Could not open the floating view", Toast.LENGTH_SHORT).show(); }
         });
         pip.setContentDescription("Vista flotante del Programa"); header.addView(pip);
         TextView minimize = makeActionChip(ctx, "—", Color.parseColor("#34363D"), () -> setExpanded(ctx, false));
@@ -291,9 +291,9 @@ public final class FloatingSceneOverlay {
         TextView close = makeActionChip(ctx, "×", Color.parseColor("#34363D"), () -> {
             setEnabled(ctx, false);
             hide();
-            Toast.makeText(ctx, "Control flotante desactivado", Toast.LENGTH_SHORT).show();
+            Toast.makeText(ctx, "Floating control disabled", Toast.LENGTH_SHORT).show();
         });
-        close.setContentDescription("Desactivar control flotante");
+        close.setContentDescription("Disable floating controls");
         LinearLayout.LayoutParams closeLp = new LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         closeLp.leftMargin = Math.round(4 * d);
@@ -319,7 +319,7 @@ public final class FloatingSceneOverlay {
         container.addView(statusRow, statusLp);
 
         TextView sceneHeader = new TextView(ctx);
-        sceneHeader.setText("ESCENAS · PROGRAMA");
+        sceneHeader.setText("SCENES · PROGRAM");
         sceneHeader.setTextColor(Color.parseColor("#AEB0B5"));
         sceneHeader.setTextSize(10f);
         sceneHeader.setTypeface(null, android.graphics.Typeface.BOLD);
@@ -337,15 +337,15 @@ public final class FloatingSceneOverlay {
         firstActions.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(sPanelWidthPx, ViewGroup.LayoutParams.WRAP_CONTENT);
         rowLp.topMargin = Math.round(6 * d);
-        sStreamButton = makeActionChip(ctx, "Iniciar transmisión", Color.parseColor("#3559B8"), () -> {
+        sStreamButton = makeActionChip(ctx, "Start stream", Color.parseColor("#3559B8"), () -> {
             if (sLastStreaming) {
-                runRemoteAction(ctx, "{\"action\":\"stop_all_streams\"}", "Transmisiones detenidas", "No se pudieron detener");
+                runRemoteAction(ctx, "{\"action\":\"stop_all_streams\"}", "Streams stopped", "Could not stop streams");
             } else {
                 requestStreamPicker(ctx);
             }
         });
-        sRecordButton = makeActionChip(ctx, "Iniciar grabación", Color.parseColor("#34363D"),
-            () -> runRemoteAction(ctx, "{\"action\":\"toggle_record\"}", "Grabación actualizada", "No se pudo cambiar la grabación"));
+        sRecordButton = makeActionChip(ctx, "Start recording", Color.parseColor("#34363D"),
+            () -> runRemoteAction(ctx, "{\"action\":\"toggle_record\"}", "Recording updated", "Could not change recording"));
         LinearLayout.LayoutParams half = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
         half.rightMargin = Math.round(4 * d);
         firstActions.addView(sStreamButton, half);
@@ -358,7 +358,7 @@ public final class FloatingSceneOverlay {
         row2Lp.topMargin = Math.round(4 * d);
         TextView lowerThird = makeActionChip(ctx, "Lower Third", Color.parseColor("#34363D"),
             () -> LiveGraphicsManager.executeActionJson(ctx, "{\"action\":\"lt_toggle\"}"));
-        TextView openObs = makeActionChip(ctx, "Abrir OBS", Color.parseColor("#34363D"), () -> {
+        TextView openObs = makeActionChip(ctx, "Open OBS", Color.parseColor("#34363D"), () -> {
             try {
                 Intent i = new Intent(ctx, LauncherActivity.class);
                 i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_SINGLE_TOP | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT);
@@ -377,7 +377,7 @@ public final class FloatingSceneOverlay {
         thirdActions.setOrientation(LinearLayout.HORIZONTAL);
         LinearLayout.LayoutParams row3Lp = new LinearLayout.LayoutParams(sPanelWidthPx, ViewGroup.LayoutParams.WRAP_CONTENT);
         row3Lp.topMargin = Math.round(4 * d);
-        sChatButton = makeActionChip(ctx, "Chat Flotante (Gaming)", Color.parseColor("#2563EB"), () -> {
+        sChatButton = makeActionChip(ctx, "Floating Chat (Gaming)", Color.parseColor("#2563EB"), () -> {
             FloatingChatOverlay.toggleQuick(ctx);
             refreshExpandedPanel();
         });
@@ -432,25 +432,25 @@ public final class FloatingSceneOverlay {
             sStatusDot.setTextColor(streaming ? Color.parseColor("#F04452") : Color.parseColor("#747780"));
         }
         if (sStatusText != null) {
-            String stateText = streaming ? "TRANSMITIENDO" : "TRANSMISIÓN DETENIDA";
+            String stateText = streaming ? "STREAMING" : "STREAM STOPPED";
             if (recording) stateText += "  ·  GRABANDO";
             sStatusText.setText(stateText);
         }
         if (sStreamButton != null) {
-            sStreamButton.setText(streaming ? "Detener transmisión" : "Iniciar transmisión");
+            sStreamButton.setText(streaming ? "Stop stream" : "Start stream");
             sStreamButton.setBackground(roundedBg(
                 streaming ? Color.parseColor("#C83E48") : Color.parseColor("#3559B8"),
                 5 * d, Color.parseColor("#464950"), Math.round(d)));
         }
         if (sRecordButton != null) {
-            sRecordButton.setText(recording ? "Detener grabación" : "Iniciar grabación");
+            sRecordButton.setText(recording ? "Stop recording" : "Start recording");
             sRecordButton.setBackground(roundedBg(
                 recording ? Color.parseColor("#C83E48") : Color.parseColor("#34363D"),
                 5 * d, Color.parseColor("#464950"), Math.round(d)));
         }
         if (sChatButton != null) {
             boolean chatOn = FloatingChatOverlay.isShowing();
-            sChatButton.setText(chatOn ? "Ocultar Chat Flotante" : "Chat Flotante (Gaming)");
+            sChatButton.setText(chatOn ? "Hide Floating Chat" : "Floating Chat (Gaming)");
             sChatButton.setBackground(roundedBg(
                 chatOn ? Color.parseColor("#C83E48") : Color.parseColor("#2563EB"),
                 5 * d, Color.parseColor("#464950"), Math.round(d)));
@@ -473,7 +473,7 @@ public final class FloatingSceneOverlay {
                 sSceneButtons.clear();
                 if (incoming.isEmpty()) {
                     TextView empty = new TextView(ctx);
-                    empty.setText("No se cargaron escenas. Toca para actualizar.");
+                    empty.setText("No scenes loaded. Tap to refresh.");
                     empty.setTextColor(Color.parseColor("#AEB0B5"));
                     empty.setTextSize(11f);
                     empty.setGravity(Gravity.CENTER_VERTICAL);
@@ -486,7 +486,7 @@ public final class FloatingSceneOverlay {
                         TextView btn = makeActionChip(ctx, scene, Color.parseColor("#303238"),
                             () -> runRemoteAction(ctx,
                                 "{\"action\":\"switch_scene\",\"scene\":" + JSONObject.quote(scene) + "}",
-                                "Escena cambiada", "No se pudo cambiar la escena"));
+                                "Scene changed", "Could not change scene"));
                         btn.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
                         btn.setSingleLine(true);
                         btn.setEllipsize(android.text.TextUtils.TruncateAt.END);
@@ -546,7 +546,7 @@ public final class FloatingSceneOverlay {
         } catch (Throwable t) {
             sPendingStreamPicker = false;
             Log.e(TAG, "Could not bring OBS to foreground", t);
-            Toast.makeText(ctx, "No se pudo abrir OBS", Toast.LENGTH_SHORT).show();
+            Toast.makeText(ctx, "Could not open OBS", Toast.LENGTH_SHORT).show();
         }
     }
 

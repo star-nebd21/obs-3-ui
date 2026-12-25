@@ -1,8 +1,8 @@
-# Rust y NEON en audio y cámara ARM64
+# Rust and NEON for ARM64 audio and camera processing
 
-La opción local `-PobsRustMedia=true` activa Rust para el pico y la energía PCM16, la lectura y la escritura del monitor, el pico de mezcla y la conversión de cámara por CPU. La entrada mono VST se mantiene en C++ en ambas variantes. Para aislar el medidor PCM16 se puede usar `-PobsRustLevels=true` en su lugar. Las funciones operan sobre memoria prestada, sin asignaciones ni hilos adicionales. OBS conserva el control de los índices atómicos del monitor, la vida útil de los búferes, la GPU, los codificadores y la transmisión.
+The local `-PobsRustMedia=true` option enables Rust for PCM16 peak and energy measurement, monitor reads and writes, mix peak measurement, and CPU-based camera conversion. The mono VST input remains in C++ in both variants. To isolate PCM16 metering, use `-PobsRustLevels=true` instead. The functions operate on borrowed memory without allocations or additional threads. OBS retains control of monitor atomic indices, buffer lifetimes, the GPU, encoders, and transmission.
 
-La compilación predeterminada usa C++ con NEON. Para la variante experimental, instalar el destino Rust `aarch64-linux-android` y disponer de `rustc` en PATH o en `out/rust-ab/tool/bin`. Los comandos se ejecutan desde la raíz del proyecto con las dependencias Android preparadas.
+The default build uses C++ with NEON. For the experimental variant, install the Rust target `aarch64-linux-android` and make `rustc` available on PATH or in `out/rust-ab/tool/bin`. Run these commands from the project root after preparing the Android dependencies.
 
 ```powershell
 . ./scripts/common.ps1
@@ -20,73 +20,73 @@ python -B experiments/rust-levels/check.py
 python -B experiments/rust-levels/media.py
 ```
 
-## Verificación inicial del 15 de diciembre de 2026
+## Initial verification, December 15, 2026
 
-Los resultados de esta sección son anteriores al cambio de VST. La prueba actual comprueba que no se exporta el símbolo de mezcla mono de Rust.
+The results in this section predate the VST change. The current test checks that the Rust mono-mix symbol is not exported.
 
-Las dos APK de depuración con NDI pasaron la verificación de firma. Unicorn ejecuta las bibliotecas JNI extraídas de las APK y comprueba que las llamadas de la variante Rust llegan al código Rust. Los búferes terminan junto a páginas sin asignar.
+Both debug APKs with NDI passed signature verification. Unicorn runs the JNI libraries extracted from the APK and verifies that calls in the Rust variant reach the Rust code. The buffers end next to guard pages without allocating them.
 
-- 760 casos de pico PCM16 y energía para RMS frente a una referencia matemática.
-- 1.177 comprobaciones de monitor, mezcla mono y pico flotante, incluidos bloques parciales, canales compartidos, ganancia, saturación, cruce del final del anillo y desbordamiento de la posición de 32 bits.
-- 336 filas de cámara comparadas byte a byte con C++, con anchos de 2 a 4096 píxeles, cuatro combinaciones de pasos de crominancia, BT.601 y BT.709, rango completo y limitado.
+- 760 PCM16 peak and RMS-energy cases compared with the mathematical reference.
+- 1.177 monitor, mono-mix, and floating-point peak checks, including partial blocks, shared channels, gain, saturation, ring-buffer wraparound, and 32-bit position overflow.
+- 336 camera rows compared byte for byte with C++, at widths from 2 to 4096 pixels, across four chroma-step combinations, BT.601 and BT.709, and full and limited ranges.
 
-Se contaron instrucciones ARM64 en emulación, incluidos los saltos a Rust. Se usaron 1024 muestras PCM16, 1024 cuadros de audio para el resto y una fila de 1920 píxeles BT.709 de rango limitado con paso de crominancia 2. Los informes quedan en `out/rust-ab/levels.json` y `out/rust-ab/media.json`.
+ARM64 instructions were counted under emulation, including the transitions into Rust. The tests used 1024 PCM16 samples, 1024 audio frames for the other cases, and one 1920-pixel BT.709 limited-range row with chroma step 2. Reports are in `out/rust-ab/levels.json` and `out/rust-ab/media.json`.
 
-| Operación | C++ | Rust |
+| Operation | C++ | Rust |
 | --- | ---: | ---: |
-| Pico PCM16 | 783 | 535 |
-| Pico y energía PCM16 | 1299 | 1053 |
-| Escritura del monitor | 9220 | 1561 |
-| Lectura del monitor | 7190 | 4123 |
-| Pico de la mezcla | 12292 | 4108 |
-| Entrada mono VST | 1557 | 1107 |
-| Conversión YUV420 a RGBA por CPU | 80692 | 27904 |
+| PCM16 peak | 783 | 535 |
+| PCM16 peak and energy | 1299 | 1053 |
+| Monitor write | 9220 | 1561 |
+| Monitor read | 7190 | 4123 |
+| Mix peak | 12292 | 4108 |
+| Mono VST input | 1557 | 1107 |
+| CPU YUV420-to-RGBA conversion | 80692 | 27904 |
 
-Una instrucción vectorial puede costar varios ciclos. Para comparar tiempo, temperatura y consumo hay que ejecutar las dos APK en el mismo teléfono con escenas y condiciones equivalentes. La conversión de cámara solo interviene al recibir planos YUV por CPU. La ruta directa de GPU omite este trabajo. El cálculo RMS depende del avatar y el monitor y VST requieren activar sus filtros. Queda pendiente verificar también la emisión y grabación local con audio y video en Android.
+Vector instructions can take several cycles. Comparing time, temperature, and resource use requires running both APKs on the same phone with equivalent scenes and conditions. Camera conversion is used only when receiving YUV planes on the CPU; the direct GPU path bypasses this work. RMS calculation depends on the avatar, while the monitor and VST require their filters to be enabled. Local audio-and-video streaming and recording on Android still need verification.
 
-## Pruebas iniciales por ADB en Samsung SM-S931B, 15 de diciembre de 2026
+## Initial ADB tests on Samsung SM-S931B, December 15, 2026
 
-En la primera comparación se instaló la APK principal 0.6.0+media-20261215-rust. En reposo Qt configuró la vista previa a 6 FPS y la cámara a 15 FPS. Se midió el tiempo de CPU del proceso principal con /proc/PID/stat a 100 ticks/s. En 12 segundos consumió el equivalente al 31 % de un núcleo. Al pasar a segundo plano la cámara volvió a 30 FPS antes de liberarse unos 30 segundos después. Durante la transición el proceso usó un 21 % de un núcleo. Una muestra de 6 segundos una vez liberada dio 4 % con la prueba aislada en paralelo. Se excluyen los procesos secundarios.
+The first comparison used the main APK, 0.6.0+mean-20261215-rust. While idle, Qt set the preview to 6 FPS and the camera to 15 FPS. CPU time for the main process was measured from `/proc/PID/stat` at 100 ticks/s. Over 12 seconds, it used the equivalent of 31 % of one core. After the app moved to the background, the camera returned to 30 FPS before being released roughly 30 seconds later. During that transition, the process used 21 % of one core. A six-second sample after release showed 4 %, with the isolated test running in parallel. Secondary processes are excluded.
 
-La prueba aislada usó -PegmRegressionApp=true y -PwithNdi=true para ambas compilaciones y -PobsRustMedia=true solo para Rust. La biblioteca libobs-android-jni.so de cada una coincidió por SHA-256 con su APK principal. Se ejecutó scripts/test-performance-device.py con --mode vertical --seconds 24 --package org.obsandroid.port.egmtest. Las dos variantes entregaron 30 FPS, cero descartes RTMP y cero errores de decodificación de cinco archivos cada una. Hubo dos salidas horizontales, dos verticales y una grabación horizontal con audio. No hubo codificación de video por CPU. Se retiró el paquete aislado al finalizar.
+The isolated test used `-PegmRegressionApp=true` and `-PwithNdi=true` for both builds, and `-PobsRustMedia=true` only for Rust. Each `libobs-android-jni.so` matched the corresponding main APK by SHA-256. The test ran `scripts/test-performance-device.py --mode vertical --seconds 24 --package org.obsandroid.port.egmtest`. Both variants delivered 30 FPS, with zero RTMP drops and zero decoding errors across five files each. The run used two horizontal outputs, two vertical outputs, and one horizontal recording with audio. No video was encoded on the CPU. The isolated package was removed afterward.
 
-| Variante | Mediana de renderizado desde la tercera muestra | PSS máximo | Temperatura de batería en la prueba | Estado térmico máximo |
+| Variant | Median render time from the third sample | Maximum PSS | Battery temperature during the test | Maximum thermal state |
 | --- | ---: | ---: | ---: | ---: |
-| Rust | 1,208 ms | 479 MB | 36,3 a 37,8 °C | 0 |
-| C++ | 1,272 ms | 441 MB | 37,8 a 37,8 °C | 0 |
+| Rust | 1,208 ms | 479 MB | 36,3 to 37,8 °C | 0 |
+| C++ | 1,272 ms | 441 MB | 37,8 to 37,8 °C | 0 |
 
-Informes locales en out/performance-checks/vertical-20261215-132436 y vertical-20261215-132603. Una ejecución corta por variante, en ese orden, con carga USB y distinta temperatura inicial. No permite atribuir diferencias térmicas, de memoria ni de autonomía a Rust.
+Local reports: `out/performance-checks/vertical-20261215-132436` and `vertical-20261215-132603`. The runs were separated by variant, in that order, with USB charging and different initial temperatures. They do not support attributing thermal, memory, or battery-life differences to Rust.
 
-El microbenchmark independiente device.cpp usa el mismo código fuente nativo con optimización O3. Para reproducir, ejecutar experiments/rust-levels/build-device.ps1 desde la raíz, copiar out/rust-ab/device a /data/local/tmp mediante adb push, habilitar su ejecución y pasar como argumento el índice de CPU 3 o 7. Cada operación usa dos rondas de calentamiento y 16 pares alternando el orden. Se mide tiempo de CPU del hilo en datos sintéticos con búferes reutilizados. Los resultados son medianas de la reducción relativa por par. CSV locales en out/rust-ab/core3.csv y core7.csv.
+The independent `device.cpp` microbenchmark uses the same native source code with O3 optimization. To reproduce it, run `experiments/rust-levels/build-device.ps1` from the project root, use `adb push` to copy `out/rust-ab/device` to `/data/local/tmp`, enable execution, and pass CPU index 3 or 7 as an argument. Each operation uses two warm-up rounds and 16 pairs with alternating order. Thread CPU time is measured on synthetic data with reused buffers. Results are median relative reductions per pair. CSV files: `out/rust-ab/core3.csv` and `out/rust-ab/core7.csv`.
 
-| Operación | CPU 3 | CPU 7 |
+| Operation | CPU 3 | CPU 7 |
 | --- | ---: | ---: |
-| Pico PCM16 | 30,9 % | 45,5 % |
-| Pico y energía | 41,9 % | 44,8 % |
-| Escritura del monitor | 62,4 % | 65,2 % |
-| Lectura del monitor | 27,9 % | 21,5 % |
-| Pico de mezcla | 85,6 % | 88,4 % |
+| PCM16 peak | 30,9 % | 45,5 % |
+| Peak and energy | 41,9 % | 44,8 % |
+| Monitor write | 62,4 % | 65,2 % |
+| Monitor read | 27,9 % | 21,5 % |
+| Mix peak | 85,6 % | 88,4 % |
 | Mono VST | −3,0 % | 0,3 % |
-| Fila YUV420 a RGBA por CPU | 59,9 % | 57,3 % |
+| CPU YUV420-to-RGBA row | 59,9 % | 57,3 % |
 
-La entrada mono VST carece de ventaja consistente. El nuevo benchmark mide dos compilaciones de C++ como control en esa fila. La fila de cámara solo representa la ruta por CPU. Las mediciones de funciones individuales no predicen el ahorro global.
-## Revisión de RAM y mezcla mono, 15 de diciembre de 2026
+The mono VST input has no consistent advantage. The new benchmark measures two C++ builds as controls for that row. The camera row represents only the CPU path. Measurements of individual functions do not predict overall savings.
+## RAM and mono-mix review, December 15, 2026
 
-La versión `0.6.0+ram-20261215-rust-b` conserva Rust con NEON en las operaciones que mejoraron en ambos núcleos. La mezcla mono VST vuelve a C++. Las 2.273 comprobaciones se repitieron en las bibliotecas ARM64 con el resultado esperado. El código mono ejecutó 1.557 instrucciones en ambas. Las dos pruebas de audio del navegador pasaron, incluida la reutilización del búfer al cambiar el tamaño del bloque.
+Version `0.6.0+ram-20261215-rust-b` retains Rust with NEON for operations that improved on both cores. Mono VST mixing returns to C++. All 2.273 checks were repeated against the ARM64 libraries and produced the expected result. The mono code executed 1.557 instructions in both builds. Both browser audio tests passed, including buffer reuse when the block size changes.
 
-La diferencia inicial de 38 MiB entre máximos comparaba el primer arranque de un perfil de Firefox con otro ya inicializado. Para contrastarlo, se instaló desde cero únicamente el paquete aislado para las pruebas con perfil nuevo. En las repeticiones se cerró el proceso y se conservaron los datos. Las pruebas usaron 30 segundos de grabación horizontal y cuatro destinos RTMP locales con una página de prueba, dos horizontales y dos verticales. Las cifras de memoria se refieren al PSS del proceso principal que reporta la aplicación, redondeado a MiB enteros, con caché de unos tres segundos. No incluyen el total de los procesos secundarios. La mediana corresponde a la segunda mitad de cada prueba.
+The initial 38 MiB difference between peak values compared a first Firefox profile startup with one that was already initialized. To investigate, only the isolated test package was freshly installed for the new-profile tests. For repeat runs, the process was closed while its data was retained. Tests used 30 seconds of horizontal recording and four local RTMP destinations with a test page: two horizontal and two vertical. Memory figures are the main process's PSS, as reported by the app, rounded to whole MiB, with a cache of about three seconds. They exclude secondary processes. The median covers the second half of each test.
 
-| Variante y perfil | Pico | Mediana | Carpeta en out/performance-checks |
+| Variant and profile | Peak | Median | Folder under out/performance-checks |
 | --- | ---: | ---: | --- |
-| Rust anterior, nuevo | 485 | 423 | vertical-20261215-132841 |
-| Rust anterior, reutilizado | 405 | 399 | vertical-20261215-132949 |
-| C++ anterior, nuevo | 480 | 417 | vertical-20261215-133057 |
-| Ajuste descartado, nuevo | 478 | 474 | vertical-20261215-133323 |
-| Rust actualizado, nuevo | 483 | 420 | vertical-20261215-133522 |
-| Rust actualizado, reutilizado | 399 | 395 | vertical-20261215-133832 |
+| Previous Rust, new profile | 485 | 423 | vertical-20261215-132841 |
+| Previous Rust, reused profile | 405 | 399 | vertical-20261215-132949 |
+| Previous C++, new profile | 480 | 417 | vertical-20261215-133057 |
+| Rejected setting, new profile | 478 | 474 | vertical-20261215-133323 |
+| Updated Rust, new profile | 483 | 420 | vertical-20261215-133522 |
+| Updated Rust, reused profile | 399 | 395 | vertical-20261215-133832 |
 
-El muestreo independiente de /proc/PID/smaps en el paquete de prueba mostró que la memoria privada modificada de [anon:js-gc-heap] con perfil nuevo alcanzó 101,8 MiB en C++ y 65,8 MiB en la compilación final. En esta última volvió a 10,1 MiB en la siguiente muestra y se mantuvo entre 9 y 10 MiB con el perfil reutilizado. No se midió ese desglose en el primer arranque de Rust anterior. Las frecuencias de muestreo y los momentos de cada máximo difieren. Los 38 MiB iniciales no se reprodujeron al comparar perfiles equivalentes. El pico de memoria total en el primer arranque persiste. Una ejecución por condición no demuestra una mejora sostenida ni excluye fugas lentas.
+Independent sampling of `/proc/PID/smaps` in the test package showed that private-dirty memory for `[anon:js-gc-heap]` with a new profile reached 101,8 MiB in C++ and 65,8 MiB in the final build. In the latter, it returned to 10,1 MiB in the next sample and remained between 9 and 10 MiB with the reused profile. That breakdown was not measured during the first startup of the previous Rust build. Sampling rates and the times of each peak differ. The initial 38 MiB gap did not recur when equivalent profiles were compared. The total-memory peak on first startup remains. A single run per condition does not demonstrate sustained improvement or rule out slow leaks.
 
-Se adelantó el umbral de recolección de JavaScript y se acortó a 1,5 segundos la espera del trabajador de Remote Settings de Gecko una vez completadas las operaciones. El ajuste descartado alteraba el crecimiento del heap sin acortar esa espera. Se reutilizan los búferes de PCM y Base64, se libera el bitmap de captura al ocultar la fuente una vez terminado PixelCopy y se devuelve el almacenamiento auxiliar de CPU al recuperarse el búfer de hardware. No se fuerza el recolector ni se limita el tamaño máximo de las páginas.
+The JavaScript collection threshold was lowered, and Gecko's Remote Settings worker wait was shortened to 1,5 seconds after operations finish. The rejected setting changed heap growth without shortening that wait. PCM and Base64 buffers are reused; the capture bitmap is released after PixelCopy completes when the source is hidden; and temporary CPU storage is returned when the hardware buffer is recovered. Garbage collection is not forced, and the pages' maximum size is not limited.
 
-Las dos pruebas finales mantuvieron 30 FPS y no registraron descartes RTMP. El teléfono cargaba por USB y registró estado térmico 1. La APK principal conservó los datos, arrancó en Qt y se dejó en segundo plano con la cámara liberada. Las transmisiones fueron locales en el paquete auxiliar con la misma biblioteca JNI, que se retiró después de verificar las salidas.
+Both final tests maintained 30 FPS and recorded no RTMP drops. The phone was charging over USB and reported thermal state 1. The main APK retained its data, launched in Qt, and was left in the background with the camera released. Streams were local and ran in the auxiliary package using the same JNI library; the package was removed after output verification.

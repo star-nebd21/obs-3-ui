@@ -1,35 +1,35 @@
-# Ahorro de capturas y vistas previas — 24/11/2026
+# Capture and preview savings — 2026-11-24
 
-## Cambios aplicados
+## Applied changes
 
-El ajuste reduce trabajo auxiliar de CPU, GPU y memoria. No mueve la composición de video a un lienzo software ni modifica los FPS, resolución o codificador configurados para transmitir/grabar.
+The settings reduce auxiliary CPU, GPU, and memory work. They do not move video composition to a software canvas or change the configured FPS, resolution, or encoder for streaming/recording.
 
-### Navegador
+### Browser
 
-- Las copias `PixelCopy` se solicitan por avisos de nuevos frames de la superficie, respetando el máximo de FPS de la fuente y el límite térmico. Una página quieta no mantiene un temporizador de capturas periódicas.
-- `BrowserFrameGate` conserva la revisión pendiente cuando llega una imagen nueva durante una copia en curso. Solo se marca entregada la revisión que realmente se copió; una copia fallida se reintenta con espera.
-- Solo puede haber una copia pendiente por fuente. Se agrupan los avisos para evitar acumular tareas en el hilo principal.
-- Al ocultar una fuente se detienen sus copias y se oculta la ventana privada, aunque la opción antigua `shutdown` esté desmarcada. Puede completarse una entrega que ya hubiera comenzado.
-- La opción se presenta como **Pausar también la página cuando no esté visible**: desmarcada conserva la sesión, marcada también llama a la pausa de WebView. No se garantiza detener toda la decodificación/red de Chromium conservando la sesión.
-- Al mostrar la fuente o abrir Interactuar se solicita un frame nuevo. Interactuar utiliza avisos de dibujo del diálogo; al cerrar vuelve a la superficie privada.
+- `PixelCopy` requests are triggered by new surface-frame notifications, respecting the source's FPS cap and thermal limit. A static page does not keep a periodic capture timer running.
+- `BrowserFrameGate` retains a pending request when a new image arrives during an active copy. Only a request that was actually copied is marked delivered; failed copies are retried with backoff.
+- Each source can have at most one pending copy. Notifications are coalesced to avoid accumulating tasks on the main thread.
+- Hiding a source stops its copies and hides the private window, even if the legacy `shutdown` option is disabled. A delivery that already started may finish.
+- The option is labeled **Pause the page when not visible**: when unchecked, the session is retained; when checked, WebView is also paused. Chromium decoding/network activity is not guaranteed to stop while preserving the session.
+- Showing a source or opening Interact requests a new frame. Interact uses dialog draw notifications; closing it returns to the private surface.
 
-### Vistas previas y estado térmico
+### Preview displays and thermal state
 
-El límite se aplica en `render_display`, antes de dibujar y presentar cada display auxiliar. Las vistas de OBS no vuelven a aplicar un segundo límite que pudiera reducir accidentalmente la frecuencia por jitter. Un cambio de tamaño/color fuerza un refresco inmediato.
+The limit is applied in `render_display` before drawing and presenting each auxiliary display. OBS previews do not apply a second limit that could inadvertently reduce frequency because of jitter. Dimension/color changes force an immediate refresh.
 
-| Estado Android | Máximo de vistas previas | Máximo de captura de navegador |
+| Android state | Preview display maximum | Browser capture maximum |
 |---|---:|---:|
 | Normal (0) | 15 FPS | 60 FPS |
-| Leve (1) | 15 FPS | 30 FPS |
-| Moderado (2) | 12 FPS | 24 FPS |
-| Severo (3) | 10 FPS | 15 FPS |
-| Crítico o superior (4–6) | 5 FPS | 10 FPS |
+| Light (1) | 15 FPS | 30 FPS |
+| Moderate (2) | 12 FPS | 24 FPS |
+| Severe (3) | 10 FPS | 15 FPS |
+| Critical or higher (4–6) | 5 FPS | 10 FPS |
 
-El navegador siempre respeta un FPS solicitado inferior al máximo térmico. La carga baja en cuanto aumenta el estado térmico; la recuperación espera 20 segundos sin un nuevo cambio de estado para evitar oscilaciones. La opción de FPS de la fuente no se sobrescribe.
+The browser always respects a requested FPS below the thermal maximum. The cap decreases as the thermal state rises; recovery waits 20 seconds without another state change to avoid oscillation. The source FPS setting is not overwritten.
 
-El controlador escucha a `PowerManager` usando el contexto de aplicación. La interfaz de salud informa los límites efectivos y explica en su tooltip que la temperatura mostrada es la de batería. Las transiciones y gráficos conservan su contenido y sus ajustes.
+The controller listens to `PowerManager` through the application context. The health interface reports the effective limits and its tooltip explains that the displayed temperature is the battery temperature. Transitions and graphics retain their content and settings.
 
-## Compilación e instalación
+## build e installation
 
 ```powershell
 & .\tools\cmake-3.30.8-windows-x86_64\bin\cmake.exe --build out/libobs-arm64 --target libobs obs-studio --parallel 6
@@ -37,44 +37,44 @@ El controlador escucha a `PowerManager` usando el contexto de aplicación. La in
 & .\scripts\test-thermal-policy.ps1
 ```
 
-- Motor, frontend, JNI y Java compilados; APK generado correctamente.
-- Instalado por ADB con `install -r` y abierto en Samsung SM-S931B, Android API 37, conservando datos.
+- Engine, frontend, JNI, and Java compiled; APK generated successfully.
+- Installed through ADB with `install -r` and launched on Samsung SM-S931B, Android API 37, preserving data.
 - APK: `artifacts/thermal/obs-android-thermal-arm64-debug.apk` (114.525.681 bytes).
 - SHA256: `82DE8AC2DF8187EC19506319D42768D513F7ACB1F2E6B963F88604945F117D19`.
-- Integridad ZIP y firma de depuración v2 verificadas. Las 29 bibliotecas ARM64 mantienen alineación mínima de 16 KB; las clases térmicas y la API de límites están empaquetadas.
+- ZIP integrity and debug v2 signature verified. All 29 ARM64 libraries retain minimum 16 KB alignment; thermal classes and the limit API are packaged.
 
-## Pruebas locales
+## Local tests
 
-- `THERMAL_POLICY_PASS`: límites para estados 0–6, respeto a FPS solicitados, clamping y comportamiento de imágenes quietas.
-- Notificaciones concurrentes: 20.000 avisos desde dos hilos sin pérdida de revisiones.
-- Regresión de una imagen recibida durante `PixelCopy`: la entrega anterior conserva pendiente la imagen nueva.
-- `PREVIEW_PACING_PASS`: motor simulado a 30/60 Hz, vistas a 5/10/12/15 Hz, jitter, cambios de tamaño y recuperación tras una pausa sin ráfagas de frames atrasados.
-- Los tests compilan el código de política/compuerta y el helper de pacing utilizados por producción.
+- `THERMAL_POLICY_PASS`: limits for states 0–6, respect for requested FPS, clamping, and static-image behavior.
+- Concurrent notifications: 20,000 notifications from two threads without losing request versions.
+- Regression for a new image arriving during `PixelCopy`: the earlier delivery preserves the new pending image.
+- `PREVIEW_PACING_PASS`: simulated engine at 30/60 Hz, previews at 5/10/12/15 Hz, jitter, dimension changes, and recovery after pauses without bursts of stale frames.
+- The tests compile the production policy/gate code and pacing helper.
 
-## Prueba de dispositivo con escena fija
+## Device test with a fixed scene
 
-Con colaboración del usuario se mantuvo **Camara +biblia** durante 31,9 segundos, con siete muestras:
+With the user's assistance, **Camera + Bible** ran for 31,9 seconds across seven samples:
 
-- Motor: 30 FPS informados en todas las muestras; sin grabación ni transmisión activas.
-- Estado térmico: moderado (2). El controlador aplicó vistas hasta 12 FPS y captura de navegador hasta 24 FPS.
-- VDO.Ninja: video activo, 1334×768, `readyState=4`, sin error del elemento video. Los frames decodificados avanzaron de 232 a 396; se mantuvo la recepción durante el periodo completo.
-- Los contadores de copias GPU progresaron aproximadamente al ritmo del contenido recibido, por debajo de los 30 FPS configurados de la fuente.
-- GPU: lecturas del driver entre 17 y 19 %. CPU del medidor de la app: media 22,4 %. Estas lecturas no atribuyen todo el consumo del dispositivo a la app ni incluyen necesariamente todos los procesos Chromium en el porcentaje CPU.
-- Batería: 44,6 → 45,0 °C. **Esta prueba no demuestra una reducción térmica sostenida.** La muestra anterior mezcló escenas y no sirve para calcular un porcentaje controlado de mejora; además el teléfono estaba conectado por USB.
+- Engine: 30 FPS reported in every sample; no recording or streaming was active.
+- Thermal state: moderate (2). The controller capped previews at 12 FPS and browser capture at 24 FPS.
+- VDO.Ninja: video active at 1334×768, `readyState=4`, with no video-element error. Decoded frames advanced from 232 to 396; reception continued throughout the test.
+- GPU-copy counters advanced at roughly the rate of received content, below the source's configured 30 FPS.
+- GPU: driver readings between 17 and 19%. App CPU meter: 22,4% average. These readings do not attribute all device usage to the app or necessarily include every Chromium process in the CPU percentage.
+- Battery: 44,6 → 45,0 °C. **This test does not demonstrate sustained thermal reduction.** The earlier samples mixed scenes and cannot be used to calculate a controlled improvement percentage; the phone was also connected over USB.
 
-En el primer arranque, mientras se cambiaban escenas, los registros comprobaron pausas y reanudaciones del navegador conservando la sesión (`pageKept=true`). Durante los intervalos ocultos el contador se mantuvo estable, salvo una entrega ya iniciada antes de ocultar la fuente.
+During the first launch, while scenes were switched, logs confirmed browser pauses and resumes while retaining the session (`pageKept=true`). During hidden intervals, the counter remained stable except for a delivery already in progress when the source was hidden.
 
-Evidencia: `out/thermal-checks/host-tests.log`, `native-build.log`, `apk-build.log`, `runtime-initial.log`, `fixed-scene-runtime.log`, `fixed-scene-verification.json`, `device-summary.json` y `apk-verification.json`.
+evidence: `out/thermal-checks/host-tests.log`, `native-build.log`, `apk-build.log`, `runtime-initial.log`, `fixed-scene-runtime.log`, `fixed-scene-verification.json`, `device-summary.json` and `apk-verification.json`.
 
-## Límites y seguimiento
+## Limitations and follow-up
 
-- Se requiere una prueba más larga, con la misma escena, condiciones de carga y ambiente comparables, para cuantificar consumo y temperatura.
-- No se inició una transmisión/grabación real ni se forzaron estados térmicos del sistema. Los estados adicionales se verificaron mediante las pruebas de política; el estado moderado sí se observó en Android.
-- Interactuar, sesiones largas en segundo plano, muchas fuentes simultáneas y cambios de tamaño no tienen una nueva prueba de dispositivo completa en esta tarea.
-- Al retirar la app desde Recientes se registraron mensajes `FORTIFY` durante la salida voluntaria del proceso. Ese comportamiento también aparece en versiones anteriores a estos ajustes y queda fuera de la corrección térmica; no se afirma resuelto.
+- Longer tests with the same scene and comparable workload/environment conditions are needed to quantify usage and temperature.
+- No real stream/recording was started, and system thermal states were not forced. Additional states were verified with policy tests; moderate state was observed on Android.
+- Interact, long background sessions, many simultaneous sources, and dimension changes did not receive a new full device test in this task.
+- When removing the app from Recents, `FORTIFY` messages were recorded during voluntary process exit. This also occurs in versions predating these settings and is outside the thermal fix; it is not claimed to be resolved.
 
-## Reproducción del árbol adaptado
+## Replaying the adapted tree
 
-`patches/obs-studio/0025-android-thermal-preview-pacing.patch` contiene únicamente el cambio sobre los archivos OBS intervenidos y el helper nuevo. Se verificó con `git apply --check --reverse`. Se actualizaron sus entradas en `android/source-manifest.json`; los cambios Android están directamente en `android/app/src/main/`.
+`patches/obs-studio/0025-android-thermal-preview-pacing.patch` contains only changes to the modified OBS files and the new helper. It was checked with `git apply --check --reverse`. Its inputs were updated in `android/source-manifest.json`; Android changes are directly under `android/app/src/main/`.
 
-La copia anterior de los archivos intervenidos está en `out/thermal-checks/baseline/`. Se conservaron los cambios previos del usuario y las mejoras de Move, Stinger y VDO.Ninja de esta sesión.
+Prior copies of the modified files are in `out/thermal-checks/baseline/`. The user's earlier changes and this session's Move, Stinger, and VDO.Ninja improvements were preserved.

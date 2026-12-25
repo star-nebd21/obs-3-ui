@@ -1,49 +1,49 @@
-# Rendimiento móvil en OBS Android
+# Mobile performance in OBS Android
 
-Compilación de depuración ARM64 `0.7.0+2195b172b626`. En el estudio Flutter, pulsa el velocímetro de la barra superior **Rendimiento y modo de una mano**. Desplaza la barra horizontalmente si hace falta.
+ARM64 debug build `0.7.0+2195b172b626`. In Flutter Studio, tap the speedometer in the top bar for **Performance and one-handed mode**. Scroll the bar horizontally if needed.
 
-## Elegir un perfil
+## Choose a profile
 
-La [actualización de captura web](OPTIMIZACION-WEB-2026-12-16.md) incorpora una excepción en nivel térmico 2 para una fuente por hardware a 30 Hz y reduce el ritmo de la vista previa local en ese nivel.
+The [web capture update](OPTIMIZACION-WEB-2026-12-16.md) adds an exception at thermal level 2 for a 30 Hz hardware source and reduces local preview rate at that level.
 
-Para reducir la carga durante un directo, empieza con **Eco** y comprueba la fluidez de los elementos web que se ven en el programa. Estos son los topes de cada perfil. La inactividad, la carga y el estado térmico pueden reducirlos.
+To reduce workload during a live stream, start with **Eco** and check the smoothness of web content shown in Program. These are the caps for each profile; inactivity, workload, and thermal state may lower them.
 
-| Perfil | Vista previa | Captura de fuentes web |
+| Profile | Preview | Web source capture |
 | --- | ---: | ---: |
 | Eco | 15 FPS | 15 FPS |
-| Equilibrado | 24 FPS | 30 FPS |
+| Balanced | 24 FPS | 30 FPS |
 | Pro | 30 FPS | 60 FPS |
 
-**Automático** selecciona Eco si Android indica poca RAM, hay hasta 4096 MiB de memoria o hasta cuatro núcleos. Selecciona Pro a partir de 7600 MiB, ocho núcleos y clase multimedia 33. En los demás casos usa Equilibrado. Se respeta la preferencia Eco de instalaciones anteriores.
+**Automatic** selects Eco if Android reports low RAM, up to 4096 MiB of memory, or up to four cores. It selects Pro starting at 7600 MiB, eight cores, and multimedia class 33. Otherwise, it uses Balanced. The Eco preference from earlier installations is preserved.
 
-La vista previa con cámara USB mantiene su propia política. Los perfiles conservan la resolución, los FPS y el bitrate configurados de salida. Una animación web puede verse menos fluida en la transmisión al reducir su frecuencia de captura. La reducción térmica de bitrate sigue siendo opcional.
+Preview with a USB camera retains its own policy. Profiles preserve the configured output resolution, FPS, and bitrate. Web animation may look less smooth in the stream when its capture rate is reduced. Thermal bitrate reduction remains optional.
 
-Cuando Android aporta un pronóstico térmico a diez segundos, dos subidas consecutivas cerca del umbral pueden activar la protección anticipada. Limita la vista previa sin USB a 12 FPS y el navegador a 24 FPS como máximo. Cuando falta el pronóstico, siguen aplicándose los límites por estado térmico.
+When Android provides a ten-second thermal forecast, two consecutive rises near the threshold can enable anticipatory protection. It caps preview without USB at 12 FPS and browser capture at 24 FPS. When no forecast is available, thermal-state limits continue to apply.
 
-## Diagnóstico y controles
+## Diagnostics and controls
 
-- Pulsa **Medir durante 20 segundos** en una escena representativa. El panel ordena fuentes y filtros por tiempo de actualización y dibujo medido en CPU por libobs. Los tiempos pueden solaparse. No equivalen a porcentajes de GPU ni a energía consumida.
-- Activa **Modo de una mano** para tener accesos inferiores en pantallas verticales con altura suficiente. La preferencia se guarda en el dispositivo.
-- El motor reutiliza gráficos sin cambios y reduce sincronizaciones de texturas. Sigue componiendo vídeo, transiciones y fuentes animadas al ritmo de salida.
-- La recuperación incorpora reintentos espaciados de micrófono, cámara y captura web. SRT y RIST descartan los cuadros pendientes tras una desconexión y esperan un cuadro clave al reconectar. Conviene comprobar estas rutas con los periféricos y receptores reales.
+- Tap **Measure for 20 seconds** on a representative scene. The panel ranks sources and filters by update and draw time measured on the CPU by libobs. Timings may overlap; they are not GPU percentages or energy measurements.
+- Enable **One-handed mode** to move controls toward the bottom on sufficiently tall portrait screens. The preference is saved on the device.
+- The engine reuses graphics without changes and reduces texture synchronization. It continues composing video, transitions, and animated sources at the output rate.
+- Recovery adds spaced retries for microphone, camera, and web capture. SRT and RIST discard queued frames after disconnection and wait for a keyframe after reconnecting. Test these flows with real peripherals and receivers.
 
-## Prueba aislada en Windows
+## Isolated test on Windows
 
-Se necesitan un teléfono ARM64 desbloqueado con ADB autorizado, espacio para grabar, Android SDK, Python, Node.js con las dependencias de `scripts/rtmp-receiver`, FFmpeg y FFprobe. Desde la raíz del proyecto, sustituye `SERIAL` por el identificador de `adb devices -l`.
+Requires an unlocked ARM64 phone with authorized ADB, recording space, Android SDK, Python, Node.js with dependencies for `scripts/rtmp-receiver`, FFmpeg, and FFprobe. From the project root, replace `SERIAL` with the identifier shown by `adb devices -l`.
 
 ```powershell
 adb -s SERIAL install -r out/artifacts/OBS-Android-Perfiles-Pruebas-20261216.apk
 python scripts/test-performance-device.py --serial SERIAL --minutes 15
 ```
 
-Elige 15, 30 o 60 minutos por ejecución. Con `--minutes` el script siempre usa `org.obsandroid.port.egmtest`, separado de `org.obsandroid.port`. La prueba predeterminada usa una escena sintética, grabación MP4 y dos destinos RTMP locales a través de ADB. Los puertos 1935 y 18081 deben estar libres. El tiempo total incluye arranque, muestreo y decodificación.
+Choose 15, 30, or 60 minutes per run. With `--minutes`, the script always uses `org.obsandroid.port.egmtest`, isolated from `org.obsandroid.port`. The default test uses a synthetic scene, MP4 recording, and two local RTMP destinations through ADB. Ports 1935 and 18081 must be available. Total runtime includes startup, sampling, and decoding.
 
-Cada ejecución crea una carpeta en `out/performance-checks`. En `telemetry.ndjson` quedan las muestras guardadas en el PC aproximadamente cada tres segundos. Ante una interrupción conserva ese archivo. Consulta `telemetry-summary.json` para conocer los segundos cubiertos y `summary-host.json` para confirmar la validación audiovisual. Comprueba `media_validated` antes de considerar completa una prueba.
+Each run creates a folder under `out/performance-checks`. `telemetry.ndjson` stores samples on the PC approximately every three seconds. Preserve this file if interrupted. Check `telemetry-summary.json` for covered seconds and `summary-host.json` for audiovisual validation. Confirm `media_validated` before treating the test as complete.
 
-La CPU corresponde al proceso principal y 100 % equivale a un núcleo. La GPU es global del dispositivo y solo se registra con un contador compatible. Un valor nulo significa que no hay lectura. PSS estima la RAM del proceso. La temperatura es la de la batería. Los promedios omiten el arranque hasta el segundo 15. Compara la misma escena, brillo, alimentación, red y temperatura inicial.
+CPU represents the main process, with 100% equal to one core. GPU usage is device-wide and recorded only when a compatible counter is available; a null value means no reading was available. PSS estimates process RAM. Temperature is the battery temperature. Averages exclude startup through the first 15 seconds. Compare runs using the same scene, brightness, power, network, and initial temperature.
 
-## Qué se verificó
+## What was verified
 
-Se comprobaron la firma de ambas APK, las políticas de carga en Windows, 13 pruebas Flutter y tres pruebas de telemetría simulada. El método de escritura del informe procesó 3600 muestras sintéticas con un límite de 24 MiB de heap Java en el PC. Falta medir esta compilación en el teléfono.
+Signatures for both APKs, Windows workload policies, 13 Flutter tests, and three simulated telemetry tests were checked. The report-writing method processed 3600 synthetic samples within a 24 MiB Java heap limit on the PC. This build still needs to be measured on the phone.
 
-La comparación previa de 68 segundos corresponde exclusivamente a `0.6.0+uvc-fluidity-r2-20261215` y `0.7.0+mobile-cadence-20261216`. Entre los segundos 16 y 68 el PSS medio pasó de 552 a 471 MB, la CPU de 61,7 a 62,5 % y la GPU global de 37,6 a 34,7 %. Ambas rondas mantuvieron 30 FPS. La batería terminó en 40,0 y 40,2 °C respectivamente. Estos datos no demuestran una reducción de temperatura sostenida.
+The prior 68-second comparison applies only to `0.6.0+uvc-fluidity-r2-20261215` and `0.7.0+mobile-cadence-20261216`. From seconds 16 to 68, average PSS changed from 552 to 471 MB, CPU from 61,7 to 62,5%, and global GPU from 37,6 to 34,7%. Both runs maintained 30 FPS. Battery temperatures ended at 40,0 and 40,2 °C, respectively. These data do not demonstrate sustained temperature reduction.

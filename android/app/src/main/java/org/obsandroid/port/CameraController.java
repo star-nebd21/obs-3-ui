@@ -254,11 +254,11 @@ final class CameraController {
             for (String id : manager.getCameraIdList()) {
                 CameraCharacteristics c = manager.getCameraCharacteristics(id);
                 Integer lens = c.get(CameraCharacteristics.LENS_FACING);
-                String facing = "Cámara";
+                String facing = "Camera";
                 if (lens != null) {
-                    if (lens == CameraCharacteristics.LENS_FACING_BACK) facing = "Cámara trasera";
-                    else if (lens == CameraCharacteristics.LENS_FACING_FRONT) facing = "Cámara frontal";
-                    else if (lens == CameraCharacteristics.LENS_FACING_EXTERNAL) facing = "Cámara USB externa";
+                    if (lens == CameraCharacteristics.LENS_FACING_BACK) facing = "Rear camera";
+                    else if (lens == CameraCharacteristics.LENS_FACING_FRONT) facing = "Front camera";
+                    else if (lens == CameraCharacteristics.LENS_FACING_EXTERNAL) facing = "External USB camera";
                 }
                 float[] focals = c.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS);
                 String focalInfo = (focals != null && focals.length > 0)

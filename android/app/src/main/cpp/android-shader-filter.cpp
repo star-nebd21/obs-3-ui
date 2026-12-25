@@ -70,7 +70,7 @@ float4 PSMain(VertData v_in) : TARGET
 	float4 src = image.Sample(linearSampler, uv);
 	float k = clamp(intensity, 0.0, 1.0);
 
-	// 0 = Viñeta cinematográfica
+	// 0 = Cinematic vignette
 	if (preset == 0) {
 		float2 d = (uv - 0.5) * 2.0;
 		float dist = length(d) * max(0.35, param_scale);
@@ -91,7 +91,7 @@ float4 PSMain(VertData v_in) : TARGET
 		return col;
 	}
 
-	// 2 = Aberración Cromática (RGB Split)
+	// 2 = Chromatic aberration (RGB split)
 	if (preset == 2) {
 		float2 shift = (uv - 0.5) * 0.025 * k * max(0.25, param_scale);
 		float r = image.Sample(linearSampler, clamp(uv + shift, 0.0, 1.0)).r;
@@ -117,7 +117,7 @@ float4 PSMain(VertData v_in) : TARGET
 		return float4(saturate(src.rgb + bright * (1.8 * k)), src.a);
 	}
 
-	// 4 = B&N / Sepia cinemático
+	// 4 = B&W / cinematic sepia
 	if (preset == 4) {
 		float luma = dot(src.rgb, float3(0.2126, 0.7152, 0.0722));
 		float3 sepia = float3(luma * 1.07, luma * 0.94, luma * 0.76);
@@ -188,7 +188,7 @@ struct ShaderFilter {
 };
 
 const char *shader_name(void *) {
-    return "Filtro Shader GPU (Efectos)";
+    return "GPU Shader Filter (Effects)";
 }
 
 void shader_defaults(obs_data_t *settings) {
@@ -256,9 +256,9 @@ obs_properties_t *shader_properties(void *) {
     obs_properties_t *props = obs_properties_create();
     obs_property_t *list = obs_properties_add_list(
         props, "preset", "Efecto GPU", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-    obs_property_list_add_int(list, "Viñeta cinematográfica", 0);
+    obs_property_list_add_int(list, "Cinematic vignette", 0);
     obs_property_list_add_int(list, "CRT Retro / Scanlines", 1);
-    obs_property_list_add_int(list, "Aberración cromática (RGB Split)", 2);
+    obs_property_list_add_int(list, "Chromatic aberration (RGB split)", 2);
     obs_property_list_add_int(list, "Resplandor / Bloom", 3);
     obs_property_list_add_int(list, "Blanco y Negro / Sepia", 4);
     obs_property_list_add_int(list, "Nitidez (Sharpen)", 5);
@@ -268,14 +268,14 @@ obs_properties_t *shader_properties(void *) {
     obs_property_list_add_int(list, "Espejo horizontal", 9);
     obs_property_list_add_int(list, "Espejo vertical", 10);
     obs_property_list_add_int(list, "Espejo horizontal y vertical", 11);
-    obs_property_list_add_int(list, "Shader personalizado · expresión float4", 12);
+    obs_property_list_add_int(list, "Custom shader · float4 expression", 12);
     obs_property_set_visible(obs_properties_add_text(props, "expression",
-        "Código (src, uv, elapsed_time, param_scale)", OBS_TEXT_DEFAULT), false);
+        "Code (src, uv, elapsed_time, param_scale)", OBS_TEXT_DEFAULT), false);
 
     obs_properties_add_float_slider(props, "intensity", "Intensidad", 0.0, 1.0, 0.01);
     obs_properties_add_float_slider(props, "param_scale", "Escala / Radio / Tono", 0.2, 3.0, 0.05);
-    obs_properties_add_float_slider(props, "speed", "Velocidad animación", 0.0, 5.0, 0.1);
-    obs_property_set_visible(obs_properties_add_int_slider(props, "pixel_size", "Tamaño de bloque (px)", 2, 128, 1), false);
+    obs_properties_add_float_slider(props, "speed", "Animation speed", 0.0, 5.0, 0.1);
+    obs_property_set_visible(obs_properties_add_int_slider(props, "pixel_size", "Block size (px)", 2, 128, 1), false);
     obs_property_set_modified_callback(list, shader_preset_changed);
     return props;
 }

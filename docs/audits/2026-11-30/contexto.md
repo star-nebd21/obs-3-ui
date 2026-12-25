@@ -1,64 +1,64 @@
-# Base de revisión EGM — OBS Android, 30 de noviembre de 2026
+# EGM review baseline — OBS Android, November 30, 2026
 
-## Objetivo y alcance
+## Objective and scope
 
-Evaluar si el port experimental conserva una operación coherente y segura al editar escenas, capturar, emitir y grabar, especialmente después de incorporar un segundo frontend Flutter. Identificar defectos verificables y diferencias entre documentación y código; no implementar funciones ni corregir código durante esta ronda.
+Evaluate whether the experimental port remains coherent and safe when editing scenes, capturing, streaming, and recording, especially after adding the second Flutter frontend. Identify verifiable defects and differences between documentation and code; do not implement features or fix code during this round.
 
-La revisión es estática. Una compilación, una instalación, una interacción en dispositivo y una transmisión real son evidencias diferentes. Los informes históricos no demuestran que el HEAD actual haya repetido esas pruebas. No se presume aptitud para producción ni compatibilidad universal.
+This is a static review. A build, installation, device interaction, and real transmission are distinct forms of evidence. Historical reports do not establish that the current HEAD repeated those tests. Do not assume production readiness or universal compatibility.
 
-## Referencia de fuentes
+## Source references
 
-- Raíz del proyecto: raíz del checkout activo.
-- HEAD al iniciar la revisión: `711c1456a24b8e2149ba59f6a4258bc9d97ebf22`.
-- Estado inicial: `git status --short` vacío.
-- OBS upstream fijado en el proyecto: `0c790bd0151fb9f574867e025ecf57e6eedc58e2`; comprobar `source-lock.json`.
-- Código Android propio: `android/app/src/main/cpp/`, `android/app/src/main/java/org/obsandroid/port/` y `android/app/src/main/assets/`.
-- Frontend nuevo: `flutter_ui/lib/`; puente `FlutterStudioActivity.java`, `obs-flutter-engine.cpp` y `obs-flutter-studio-ops.cpp`.
-- Cambios del frontend Qt: `patches/obs-studio/`; árbol derivado local `out/src/obs-studio/`. Este último es generado e ignorado por Git: verificar correspondencia antes de basar una conclusión en él.
-- Scripts de preparación y compilación: `scripts/`; contrato de fuente preparada: `android/source-manifest.json`.
-- No modificar `upstream/`, `out/src/`, código Android ni Flutter durante esta revisión.
+- Project root: root of the active checkout.
+- HEAD at the start of the review: `711c1456a24b8e2149ba59f6a4258bc9d97ebf22`.
+- Initial state: `git status --short` was empty.
+- OBS upstream pinned by the project: `0c790bd0151fb9f574867e025ecf57e6eedc58e2`; see `source-lock.json`.
+- Project Android code: `android/app/src/main/cpp/`, `android/app/src/main/java/org/obsandroid/port/`, and `android/app/src/main/assets/`.
+- New frontend: `flutter_ui/lib/`; bridge files `FlutterStudioActivity.java`, `obs-flutter-engine.cpp`, and `obs-flutter-studio-ops.cpp`.
+- Qt frontend changes: `patches/obs-studio/`; local derived tree `out/src/obs-studio/`. The latter is generated and ignored by Git; verify correspondence before relying on it for a conclusion.
+- Preparation and build scripts: `scripts/`; prepared-source contract: `android/source-manifest.json`.
+- Do not modify `upstream/`, `out/src/`, Android code, or Flutter during this review.
 
-## Afirmaciones que se deben contrastar
+## Claims to verify
 
-1. `README.md` presenta Qt como interfaz del motor OBS y describe captura, grabación, ISO/replay y salidas RTMP/SRT/NDI/HDMI. Determinar límites reales de implementación y evidencia sin convertir una lista de funciones en una certificación.
-2. `docs/ARQUITECTURA.md` afirma cierre ordenado y reapertura entre sesiones mediante `obs_android_prepare_shutdown`, `android_session_close` y `NativeBridge.reopenSession`. Verificar alcance al coexistir Qt y Flutter y al cambiar de modo.
-3. `docs/AUDITORIA-EGM-2026-11-26.md`, sección 6, declara cerradas correcciones de recursos, concurrencia, workers y cierre. Verificar esas declaraciones contra el código actual; conservar el contexto histórico de las secciones anteriores.
-4. Los commits recientes agregan Flutter directo sobre libobs, edición de escenas/fuentes, multistream, lienzo vertical, medidores, colecciones y preview doble. Verificar que los controles llamen operaciones reales, que el estado persista y que las transiciones de ciclo de vida no produzcan acceso concurrente inválido o pérdida de recursos.
-5. `README.md` describe una compilación reproducible con scripts y fuentes fijadas. Verificar que manifiestos, parches y dependencias cubran el frontend actual, sin confundir artefactos locales previos con reconstrucción limpia.
+1. `README.md` presents Qt as the OBS engine interface and describes capture, recording, ISO/replay, and RTMP/SRT/NDI/HDMI outputs. Determine implementation limits and evidence without treating a feature list as certification.
+2. `docs/ARQUITECTURA.md` claims orderly shutdown and reopening between sessions through `obs_android_prepare_shutdown`, `android_session_close`, and `NativeBridge.reopenSession`. Verify the scope for Qt/Flutter coexistence and mode switching.
+3. Section 6 of `docs/AUDITORIA-EGM-2026-11-26.md` declares fixes for resources, concurrency, workers, and shutdown complete. Compare those claims with current code while retaining the historical context of earlier sections.
+4. Recent commits add Flutter directly on libobs, scene/source editing, multistreaming, a vertical canvas, meters, collections, and dual preview. Verify that controls invoke real operations, state persists, and lifecycle transitions do not cause invalid concurrent access or resource loss.
+5. `README.md` describes reproducible builds using pinned sources and scripts. Verify that manifests, patches, and dependencies cover the current frontend without confusing prior local artifacts with a clean rebuild.
 
-## Recorridos críticos
+## Critical flows
 
-- Lanzar por `LauncherActivity`; abrir Flutter o Qt; alternar modos; salir y reabrir.
-- Crear/duplicar/borrar escenas y fuentes, cambiar Program/Preview y persistir colecciones.
-- Iniciar/detener grabación y emisión; fallar al iniciar; cerrar durante una exportación o detención.
-- Ciclo de vida cámara/micrófono/pantalla/servicio, liberación de superficies y sincronización JNI.
-- Control remoto HTTP, WebView/GeckoView, plugins y límites de confianza de archivos recibidos.
-- Reproducir fuentes parcheadas desde `upstream/` sin depender de modificaciones no preservadas.
+- Launch through `LauncherActivity`; open Flutter or Qt; switch modes; exit and relaunch.
+- Create/duplicate/delete scenes and sources, change Program/Preview, and persist collections.
+- Start/stop recording and streaming; handle startup failures; close during export or shutdown.
+- Camera/microphone/screen/service lifecycle, surface release, and JNI synchronization.
+- HTTP remote control, WebView/GeckoView, plugins, and trust boundaries for received files.
+- Reproduce patched sources from `upstream/` without relying on unpreserved modifications.
 
-## Contexto de lectura explícito
+## Explicit reading context
 
-Los revisores pueden leer estos archivos/directorios y seguir sus referencias de código dentro de la raíz:
+Reviewers may read these files/directories and follow their code references within the project root:
 
 - `README.md`, `docs/ARQUITECTURA.md`, `docs/DEPENDENCIAS.md`, `docs/LICENCIAS.md`, `docs/PLATAFORMAS-MOVILES.md`.
-- `docs/AUDITORIA-EGM-2026-11-26.md` y `docs/VERIFICACION-*.md` como evidencia histórica delimitada.
+- `docs/AUDITORIA-EGM-2026-11-26.md` and `docs/VERIFICACION-*.md` as evidence historical delimitada.
 - `source-lock.json`, `dependencies-lock.json`, `android/source-manifest.json`, `android/app/build.gradle.kts`, `android/settings.gradle.kts`, `android/app/src/main/AndroidManifest.xml`.
 - `android/app/src/main/`, `android/app/src/debug/`, `flutter_ui/lib/`, `flutter_ui/pubspec.yaml`, `scripts/`, `patches/obs-studio/`.
-- `out/src/obs-studio/frontend/utility/android-tools.cpp`, `out/src/obs-studio/frontend/OBSApp.cpp`, `out/src/obs-studio/frontend/CMakeLists.txt`, `out/src/obs-studio/frontend/cmake/os-android.cmake` y otros archivos referenciados por los parches.
+- `out/src/obs-studio/frontend/utility/android-tools.cpp`, `out/src/obs-studio/frontend/OBSApp.cpp`, `out/src/obs-studio/frontend/CMakeLists.txt`, `out/src/obs-studio/frontend/cmake/os-android.cmake` and other files referenciados by the parches.
 
-No leer memoria de conversaciones, rollouts ni historial de chats. El contexto de conversación del autor no es material de revisión.
+Do not read conversation memory, rollouts, or chat history. The author's conversation context is not review material.
 
-## Entregable esperado
+## Expected deliverable
 
-Hallazgos con severidad EGM (Blocker/Major/Nit), archivo y líneas actuales, recorrido que dispara el problema, evidencia concreta, consecuencia y corrección propuesta. Distinguir defecto confirmado, riesgo por verificar y ausencia de evidencia. No declarar fallos de ejecución sin haberlos observado. Cero hallazgos no significa validación de dispositivo.
+Findings should include EGM severity (Blocker/Major/Nit), current file and lines, the flow triggering the problem, concrete evidence, consequence, and proposed fix. Distinguish confirmed defects, risks requiring verification, and missing evidence. Do not claim execution failures that were not observed. Zero findings does not mean device validation.
 
-## Configuración de ronda 1
+## Round 1 configuration
 
-- TargetFile: este archivo completo, contrastando las afirmaciones con las fuentes listadas.
+- TargetFile: this file complete, contrastando the afirmaciones with the sources listadas.
 - SemanticTarget: `full file`.
-- Revisores: `codebase_details`, `design_critic`, `zoom_out`, en contextos nuevos sin heredar turnos.
-- Standards: `criterios.md` para todos; adicionalmente `resources/document_standards/zoom-out-standard.md` del paquete EGM para `zoom_out`.
-- Una primera ronda de auditoría y resolución documental; cambios y rondas posteriores quedan sujetos a la decisión del usuario. No equivale a convergencia EGM.
+- Reviewers: `codebase_details`, `design_critic`, `zoom_out`, in fresh contexts without inherited turns.
+- Standards: `criterios.md` for all; additionally, the EGM package's `resources/document_standards/zoom-out-standard.md` for `zoom_out`.
+- This is the initial audit and documentary resolution round; changes and later rounds remain subject to the user's decision. It does not constitute EGM convergence.
 
-## Resolución posterior a la ronda 1
+## Later resolution of Round 1
 
-Las primeras 60 líneas conservan el target revisado. El usuario aceptó las ocho correcciones; el estado implementado, mapa de propietarios Qt/Flutter, SDK Flutter fijado, cierre ISO y persistencia se documentan en `remediacion.md`, README y Arquitectura actualizados. La revisión inicial no equivale a una aprobación independiente de esas correcciones ni a convergencia. No se agregan advertencias «pendientes» que describan como vigente el código ya corregido.
+The first 60 lines retain the reviewed target. The user accepted all eight corrections; implementation status, Qt/Flutter ownership map, pinned Flutter SDK, ISO shutdown, and persistence are documented in `remediacion.md`, with README and Architecture updated. The initial review is not independent approval of those corrections or evidence of convergence. Do not add “pending” warnings that describe already-fixed code as current.

@@ -297,7 +297,7 @@ void destroy_java_instance(int64_t id)
 
 const char *bg_get_name(void *)
 {
-	return "Quitar Fondo / Bokeh IA (GPU)";
+	return "AI Background Removal / Bokeh (GPU)";
 }
 
 void bg_get_defaults(obs_data_t *s)
@@ -325,24 +325,24 @@ obs_properties_t *bg_get_properties(void *)
 	obs_properties_t *props = obs_properties_create();
 
 	obs_property_t *mode = obs_properties_add_list(
-		props, "bg_mode", "Modo de fondo IA", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+		props, "bg_mode", "AI background mode", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
 	obs_property_list_add_int(mode, "Fondo transparente (Recorte sin croma)", 0);
-	obs_property_list_add_int(mode, "Modo Retrato / Bokeh (Fondo borroso)", 1);
-	obs_property_list_add_int(mode, "Fondo de color sólido", 2);
+	obs_property_list_add_int(mode, "Portrait / Bokeh mode (Blurred background)", 1);
+	obs_property_list_add_int(mode, "Solid color background", 2);
 	obs_property_set_modified_callback(mode, on_bg_mode_modified);
 
 	obs_properties_add_int_slider(props, "threshold", "Umbral de persona (%)", 10, 90, 1);
-	obs_properties_add_int_slider(props, "feather", "Suavizado de bordes (%)", 0, 100, 1);
-	obs_properties_add_int_slider(props, "temporal_smooth", "Estabilización anti-parpadeo (%)", 0, 90, 5);
+	obs_properties_add_int_slider(props, "feather", "Edge smoothing (%)", 0, 100, 1);
+	obs_properties_add_int_slider(props, "temporal_smooth", "Anti-flicker stabilization (%)", 0, 90, 5);
 	obs_properties_add_int_slider(props, "despill", "Recorte fino de halo (%)", 0, 100, 5);
 	obs_properties_add_int_slider(props, "blur_strength", "Intensidad de Bokeh (%)", 10, 100, 5);
 	obs_properties_add_color(props, "bg_color", "Color de fondo virtual");
 
 	obs_property_t *fps = obs_properties_add_list(
-		props, "infer_fps", "Frecuencia de segmentación IA", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
-	obs_property_list_add_int(fps, "15 FPS (ahorro de batería)", 15);
+		props, "infer_fps", "AI segmentation frequency", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+	obs_property_list_add_int(fps, "15 FPS (saves battery)", 15);
 	obs_property_list_add_int(fps, "24 FPS (equilibrado)", 24);
-	obs_property_list_add_int(fps, "30 FPS (máxima fluidez)", 30);
+	obs_property_list_add_int(fps, "30 FPS (maximum smoothness)", 30);
 
 	return props;
 }

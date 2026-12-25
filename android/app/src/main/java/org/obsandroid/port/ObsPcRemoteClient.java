@@ -59,22 +59,22 @@ public final class ObsPcRemoteClient {
 
     static {
         // Common video filters (present in OBS Desktop and OBS Android libobs)
-        registerKnownFilter("color_filter_v2", "Corrección de color", "video", true);
-        registerKnownFilter("chroma_key_filter_v2", "Clave cromática (Chroma Key)", "video", true);
+        registerKnownFilter("color_filter_v2", "Color correction", "video", true);
+        registerKnownFilter("chroma_key_filter_v2", "Chroma key", "video", true);
         registerKnownFilter("color_key_filter_v2", "Clave de color (Color Key)", "video", true);
         registerKnownFilter("luma_key_filter", "Clave de luminancia (Luma Key)", "video", true);
         registerKnownFilter("sharpness_filter_v2", "Enfocar / Nitidez", "video", true);
         registerKnownFilter("crop_filter", "Recortar / Acolchar", "video", true);
-        registerKnownFilter("scale_filter", "Escalado / Relación de aspecto", "video", true);
+        registerKnownFilter("scale_filter", "Scaling / Aspect ratio", "video", true);
         registerKnownFilter("scroll_filter", "Desplazamiento (Scroll)", "video", true);
-        registerKnownFilter("mask_filter", "Imagen máscara / Mezcla", "video", true);
-        registerKnownFilter("clut_filter", "Aplicar LUT", "video", true);
+        registerKnownFilter("mask_filter", "Image mask / Blend", "video", true);
+        registerKnownFilter("clut_filter", "Apply LUT", "video", true);
         registerKnownFilter("hdr_tonemap_filter", "Mapeo de tonos HDR (Override)", "video", true);
         registerKnownFilter("gpu_delay", "Retardo de renderizado", "video", true);
-        registerKnownFilter("async_delay_filter", "Retardo de video (asíncrono)", "video", true);
+        registerKnownFilter("async_delay_filter", "Video delay (async)", "video", true);
         // Common audio filters
         registerKnownFilter("gain_filter", "Ganancia de audio", "audio", true);
-        registerKnownFilter("noise_suppress_filter_v2", "Eliminación de ruido", "audio", true);
+        registerKnownFilter("noise_suppress_filter_v2", "Noise suppression", "audio", true);
         registerKnownFilter("noise_gate_filter", "Puerta antirruidos", "audio", true);
         registerKnownFilter("compressor_filter", "Compresor", "audio", true);
         registerKnownFilter("limiter_filter", "Limitador", "audio", true);
@@ -83,7 +83,7 @@ public final class ObsPcRemoteClient {
         registerKnownFilter("invert_polarity_filter", "Invertir polaridad", "audio", true);
         registerKnownFilter("upward_compressor_filter", "Compresor ascendente", "audio", true);
         // Common OBS Android / PC plugin filters
-        registerKnownFilter("advanced_masks_filter", "Máscaras avanzadas", "video", true);
+        registerKnownFilter("advanced_masks_filter", "Advanced masks", "video", true);
         registerKnownFilter("stroke_glow_shadow_filter", "Borde / Brillo / Sombra", "video", true);
         registerKnownFilter("composite_blur_filter", "Desenfoque compuesto", "video", true);
         // Desktop-only well-known filters
@@ -95,31 +95,31 @@ public final class ObsPcRemoteClient {
         registerKnownFilter("shader_filter", "User-defined Shader", "video", false);
 
         // Well-known PC input kinds
-        registerKnownInput("dshow_input", "Dispositivo de captura de video", true, true);
-        registerKnownInput("game_capture", "Captura de juego", true, false);
-        registerKnownInput("window_capture", "Captura de ventana", true, false);
-        registerKnownInput("monitor_capture", "Captura de pantalla", true, false);
-        registerKnownInput("display_capture", "Captura de pantalla", true, false);
-        registerKnownInput("screen_capture", "Captura de pantalla", true, false);
+        registerKnownInput("dshow_input", "Video capture device", true, true);
+        registerKnownInput("game_capture", "Game capture", true, false);
+        registerKnownInput("window_capture", "Window capture", true, false);
+        registerKnownInput("monitor_capture", "Screen capture", true, false);
+        registerKnownInput("display_capture", "Screen capture", true, false);
+        registerKnownInput("screen_capture", "Screen capture", true, false);
         registerKnownInput("browser_source", "Navegador", true, true);
         registerKnownInput("image_source", "Imagen", true, false);
-        registerKnownInput("slideshow", "Galería de imágenes", true, false);
-        registerKnownInput("slideshow_v2", "Galería de imágenes", true, false);
-        registerKnownInput("ffmpeg_source", "Fuente multimedia", true, true);
-        registerKnownInput("vlc_source", "Fuente de video VLC", true, true);
+        registerKnownInput("slideshow", "Image slideshow", true, false);
+        registerKnownInput("slideshow_v2", "Image slideshow", true, false);
+        registerKnownInput("ffmpeg_source", "Media source", true, true);
+        registerKnownInput("vlc_source", "VLC video source", true, true);
         registerKnownInput("color_source_v3", "Origen de color", true, false);
         registerKnownInput("color_source", "Origen de color", true, false);
         registerKnownInput("text_gdiplus_v3", "Texto (GDI+)", true, false);
         registerKnownInput("text_gdiplus_v2", "Texto (GDI+)", true, false);
         registerKnownInput("text_ft2_source_v2", "Texto (FreeType 2)", true, false);
-        registerKnownInput("wasapi_input_capture", "Captura de entrada de audio", false, true);
-        registerKnownInput("wasapi_output_capture", "Captura de salida de audio", false, true);
-        registerKnownInput("wasapi_process_output_capture", "Captura de audio de aplicación", false, true);
-        registerKnownInput("coreaudio_input_capture", "Captura de entrada de audio", false, true);
-        registerKnownInput("coreaudio_output_capture", "Captura de salida de audio", false, true);
-        registerKnownInput("pulse_input_capture", "Captura de entrada de audio", false, true);
-        registerKnownInput("pulse_output_capture", "Captura de salida de audio", false, true);
-        registerKnownInput("ndi_source", "Fuente NDI", true, true);
+        registerKnownInput("wasapi_input_capture", "Audio input capture", false, true);
+        registerKnownInput("wasapi_output_capture", "Audio output capture", false, true);
+        registerKnownInput("wasapi_process_output_capture", "Application audio capture", false, true);
+        registerKnownInput("coreaudio_input_capture", "Audio input capture", false, true);
+        registerKnownInput("coreaudio_output_capture", "Audio output capture", false, true);
+        registerKnownInput("pulse_input_capture", "Audio input capture", false, true);
+        registerKnownInput("pulse_output_capture", "Audio output capture", false, true);
+        registerKnownInput("ndi_source", "NDI source", true, true);
     }
 
     private static void registerKnownFilter(String id, String label, String category, boolean common) {
@@ -301,7 +301,7 @@ public final class ObsPcRemoteClient {
                 } catch (NumberFormatException ignored) {}
             }
             if (h.isEmpty()) {
-                lastError = "Ingresá la dirección IP del PC (ej. 192.168.1.50).";
+                lastError = "Enter the PC's IP address (e.g. 192.168.1.50).";
                 return errorResult(lastError);
             }
 
@@ -359,22 +359,22 @@ public final class ObsPcRemoteClient {
 
                 String headerBlock = readHttpHeaders(in);
                 if (headerBlock == null || !headerBlock.startsWith("HTTP/1.1 101")) {
-                    throw new IOException("El servidor no aceptó WebSocket (respuesta: "
-                        + (headerBlock == null ? "vacía" : headerBlock.split("\r\n")[0]) + ")");
+                    throw new IOException("Server did not accept WebSocket (response: "
+                        + (headerBlock == null ? "empty" : headerBlock.split("\r\n")[0]) + ")");
                 }
                 String expectedAccept = computeWsAccept(wsKey);
                 if (!headerBlock.contains(expectedAccept)) {
-                    throw new IOException("Sec-WebSocket-Accept inválido");
+                    throw new IOException("Invalid Sec-WebSocket-Accept");
                 }
 
                 // Read Op 0 Hello
                 WsFrame helloFrame = readMessage(in);
                 if (helloFrame == null || helloFrame.opcode != 0x1) {
-                    throw new IOException("No se recibió saludo Hello de OBS WebSocket v5");
+                    throw new IOException("Did not receive the OBS WebSocket v5 Hello message");
                 }
                 JSONObject hello = new JSONObject(new String(helloFrame.payload, StandardCharsets.UTF_8));
                 if (hello.optInt("op", -1) != 0) {
-                    throw new IOException("Protocolo inesperado (op=" + hello.optInt("op", -1) + "). Requiere OBS 28+ con WebSocket v5.");
+                    throw new IOException("Unexpected protocol (op=" + hello.optInt("op", -1) + "). Requires OBS 28+ with WebSocket v5.");
                 }
                 JSONObject hd = hello.optJSONObject("d");
                 if (hd == null) hd = new JSONObject();
@@ -389,7 +389,7 @@ public final class ObsPcRemoteClient {
                     String salt = authObj.optString("salt", "");
                     String pwd = password != null ? password : "";
                     if (pwd.isEmpty()) {
-                        throw new IOException("El OBS de tu PC requiere contraseña WebSocket.");
+                        throw new IOException("Your PC's OBS requires a WebSocket password.");
                     }
                     identifyD.put("authentication", computeObsAuth(pwd, salt, challenge));
                 }
@@ -401,21 +401,21 @@ public final class ObsPcRemoteClient {
                 // Wait for Op 2 Identified
                 WsFrame idFrame = readMessage(in);
                 if (idFrame == null) {
-                    throw new IOException("OBS cerró la conexión durante la autenticación.");
+                    throw new IOException("OBS closed the connection during authentication.");
                 }
                 if (idFrame.opcode == 0x8) {
                     int closeCode = parseCloseCode(idFrame.payload);
                     if (closeCode == 4009) {
-                        throw new IOException("Contraseña incorrecta del servidor WebSocket de OBS en el PC.");
+                        throw new IOException("Incorrect password for the OBS WebSocket server on the PC.");
                     }
-                    throw new IOException("OBS rechazó la conexión (código " + closeCode + ").");
+                    throw new IOException("OBS rejected the connection (code " + closeCode + ").");
                 }
                 if (idFrame.opcode != 0x1) {
-                    throw new IOException("Respuesta inesperada tras Identify.");
+                    throw new IOException("Unexpected response after Identify.");
                 }
                 JSONObject idMsg = new JSONObject(new String(idFrame.payload, StandardCharsets.UTF_8));
                 if (idMsg.optInt("op", -1) != 2) {
-                    throw new IOException("Autenticación fallida (op=" + idMsg.optInt("op", -1) + ").");
+                    throw new IOException("Authentication failed (op=" + idMsg.optInt("op", -1) + ").");
                 }
 
                 s.setSoTimeout(15000);
@@ -451,8 +451,8 @@ public final class ObsPcRemoteClient {
                 String msg = t.getMessage();
                 if (msg == null || msg.isEmpty()) msg = t.getClass().getSimpleName();
                 if (msg.contains("ECONNREFUSED") || msg.contains("failed to connect") || msg.contains("timed out")) {
-                    msg = "No se pudo conectar a " + h + ":" + p
-                        + ". Activá en OBS de PC: Herramientas → Ajustes del servidor WebSocket (puerto " + p + ").";
+                    msg = "Could not connect to " + h + ":" + p
+                        + ". Enable it in OBS on your PC: Tools → WebSocket Server Settings (port " + p + ").";
                 }
                 lastError = msg;
                 return errorResult(msg);
@@ -476,7 +476,7 @@ public final class ObsPcRemoteClient {
             try { s.close(); } catch (Throwable ignored) {}
         }
         for (Map.Entry<String, CompletableFuture<JSONObject>> e : pending.entrySet()) {
-            e.getValue().completeExceptionally(new IOException("Desconectado de OBS PC"));
+            e.getValue().completeExceptionally(new IOException("Disconnected from OBS PC"));
         }
         pending.clear();
         for (Map.Entry<String, CompletableFuture<byte[]>> e : pendingShot.entrySet()) {
@@ -512,7 +512,7 @@ public final class ObsPcRemoteClient {
                 if (frame == null) break;
                 if (frame.opcode == 0x8) {
                     int code = parseCloseCode(frame.payload);
-                    if (code > 0 && code != 1000) lastError = "Conexión cerrada por OBS PC (código " + code + ")";
+                    if (code > 0 && code != 1000) lastError = "Connection closed by OBS PC (code " + code + ")";
                     break;
                 }
                 if (frame.opcode == 0x9) {
@@ -570,7 +570,7 @@ public final class ObsPcRemoteClient {
             }
         } catch (Throwable t) {
             if (connected.get()) {
-                lastError = "Se perdió la conexión con OBS PC: " + t.getMessage();
+                lastError = "Connection to OBS PC was lost: " + t.getMessage();
                 Log.d(TAG, "Reader loop ended: " + t.getMessage());
             }
         } finally {
@@ -639,13 +639,13 @@ public final class ObsPcRemoteClient {
     private void sendClientFrameLocked(int opcode, byte[] payload) throws IOException {
         synchronized (writeLock) {
             OutputStream out = this.outStream;
-            if (out == null) throw new IOException("No conectado");
+            if (out == null) throw new IOException("Not connected");
             sendClientFrame(out, opcode, payload);
         }
     }
 
     public JSONObject callRequest(String requestType, JSONObject requestData, long timeoutMs) throws Exception {
-        if (!connected.get()) throw new IOException("No conectado a OBS PC");
+        if (!connected.get()) throw new IOException("Not connected to OBS PC");
         String reqId = "r" + reqSeq.getAndIncrement();
         JSONObject d = new JSONObject();
         d.put("requestType", requestType);
@@ -674,7 +674,7 @@ public final class ObsPcRemoteClient {
     }
 
     private JSONArray callBatch(List<JSONObject> requests, long timeoutMs) throws Exception {
-        if (!connected.get()) throw new IOException("No conectado a OBS PC");
+        if (!connected.get()) throw new IOException("Not connected to OBS PC");
         String reqId = "b" + reqSeq.getAndIncrement();
         JSONArray arr = new JSONArray();
         for (JSONObject r : requests) arr.put(r);
@@ -1119,7 +1119,7 @@ public final class ObsPcRemoteClient {
                     boolean isAudio = "audio".equals(cat);
                     JSONObject item = new JSONObject();
                     item.put("id", id);
-                    item.put("name", label + (common ? " · Común" : " · PC"));
+                    item.put("name", label + (common ? " · Common" : " · PC"));
                     item.put("video", !isAudio);
                     item.put("audio", isAudio);
                     item.put("common", common);
@@ -1206,8 +1206,8 @@ public final class ObsPcRemoteClient {
     }
 
     public String getScreenshotJson(String sourceName, int width, int height, int quality) {
-        if (!connected.get()) return errorResult("No conectado a OBS PC");
-        if (sourceName == null || sourceName.isEmpty()) return errorResult("Falta nombre de escena/fuente");
+        if (!connected.get()) return errorResult("Not connected to OBS PC");
+        if (sourceName == null || sourceName.isEmpty()) return errorResult("Scene/source name is missing");
         try {
             String b64 = fetchScreenshotBase64(sourceName, width, height, quality);
             JSONObject out = new JSONObject();
@@ -1245,7 +1245,7 @@ public final class ObsPcRemoteClient {
     }
 
     public String executeActionJson(String jsonStr) {
-        if (!connected.get()) return errorResult("No conectado a OBS PC");
+        if (!connected.get()) return errorResult("Not connected to OBS PC");
         try {
             JSONObject req = new JSONObject(jsonStr != null ? jsonStr : "{}");
             String action = req.optString("action", "");
@@ -1315,7 +1315,7 @@ public final class ObsPcRemoteClient {
                                     if (tid.equals(tKind)) { resolvedName = tName; }
                                 }
                                 if (!exact && resolvedName.equals(tid)) {
-                                    return errorResult("Transición '" + tid + "' no disponible en OBS PC.");
+                                    return errorResult("Transition '" + tid + "' is not available in OBS PC.");
                                 }
                             }
                         } catch (Throwable ignored) {}
@@ -1409,7 +1409,7 @@ public final class ObsPcRemoteClient {
                     break;
                 case "set_audio_advanced": {
                     String src = req.optString("source", "");
-                    if (src.isEmpty()) return errorResult("Falta fuente de audio");
+                    if (src.isEmpty()) return errorResult("Audio source is required");
                     if (req.has("balance")) {
                         double bal = Math.max(0.0, Math.min(1.0, req.optDouble("balance", 0.5)));
                         callRequest("SetInputAudioBalance", new JSONObject()
@@ -1446,7 +1446,7 @@ public final class ObsPcRemoteClient {
                             ? req.optJSONObject("transform") : new JSONObject()), 5000);
                     break;
                 default:
-                    return errorResult("Acción no soportada en OBS PC: " + action);
+                    return errorResult("Action not supported in OBS PC: " + action);
             }
             pcStateDirty = true;
             return new JSONObject().put("ok", true).toString();
@@ -1456,15 +1456,15 @@ public final class ObsPcRemoteClient {
     }
 
     public String sceneSourceActionJson(String jsonStr) {
-        if (!connected.get()) return errorResult("No conectado a OBS PC");
+        if (!connected.get()) return errorResult("Not connected to OBS PC");
         try {
             JSONObject req = new JSONObject(jsonStr != null ? jsonStr : "{}");
             String act = req.optString("action", "");
             String createdName = "";
             switch (act) {
                 case "create_scene": {
-                    String nm = req.optString("name", "Escena").trim();
-                    if (nm.isEmpty()) nm = "Escena";
+                    String nm = req.optString("name", "Scene").trim();
+                    if (nm.isEmpty()) nm = "Scene";
                     callRequest("CreateScene", new JSONObject().put("sceneName", nm), 5000);
                     try {
                         if (lastStudioMode) {
@@ -1479,7 +1479,7 @@ public final class ObsPcRemoteClient {
                 case "rename_scene": {
                     String oldNm = req.optString("oldName", "");
                     String newNm = req.optString("newName", "").trim();
-                    if (oldNm.isEmpty() || newNm.isEmpty()) return errorResult("Falta nombre de escena");
+                    if (oldNm.isEmpty() || newNm.isEmpty()) return errorResult("Scene name is missing");
                     callRequest("SetSceneName", new JSONObject()
                         .put("sceneName", oldNm)
                         .put("newSceneName", newNm), 5000);
@@ -1488,7 +1488,7 @@ public final class ObsPcRemoteClient {
                 case "delete_scene":
                 case "remove_scene": {
                     String nm = req.optString("name", "");
-                    if (nm.isEmpty()) return errorResult("Falta nombre de escena");
+                    if (nm.isEmpty()) return errorResult("Scene name is missing");
                     callRequest("RemoveScene", new JSONObject().put("sceneName", nm), 5000);
                     break;
                 }
@@ -1496,7 +1496,7 @@ public final class ObsPcRemoteClient {
                     String scene = resolveTargetScene(req);
                     String typeId = req.optString("typeId", "");
                     String baseName = req.optString("name", "").trim();
-                    if (scene.isEmpty() || typeId.isEmpty()) return errorResult("Falta escena o tipo de fuente");
+                    if (scene.isEmpty() || typeId.isEmpty()) return errorResult("Scene or source type is missing");
                     if (baseName.isEmpty()) {
                         Object[] known = KNOWN_INPUTS.get(typeId);
                         baseName = known != null ? (String) known[0] : prettifyId(typeId);
@@ -1545,7 +1545,7 @@ public final class ObsPcRemoteClient {
                     String dir = req.optString("direction", "up");
                     JSONObject listResp = callRequest("GetSceneItemList", new JSONObject().put("sceneName", scene), 5000);
                     JSONArray items = listResp.optJSONArray("sceneItems");
-                    if (items == null || items.length() == 0) return errorResult("Escena sin fuentes");
+                    if (items == null || items.length() == 0) return errorResult("Scene has no sources");
                     int curIdx = -1;
                     for (int i = 0; i < items.length(); ++i) {
                         JSONObject it = items.optJSONObject(i);
@@ -1554,7 +1554,7 @@ public final class ObsPcRemoteClient {
                             break;
                         }
                     }
-                    if (curIdx < 0) return errorResult("Fuente no encontrada");
+                    if (curIdx < 0) return errorResult("Source not found");
                     // In OBS, higher sceneItemIndex = visually higher (top of list)
                     int maxIdx = items.length() - 1;
                     int nextIdx = curIdx;
@@ -1600,7 +1600,7 @@ public final class ObsPcRemoteClient {
                         JSONObject curResp = callRequest("GetSceneItemTransform", new JSONObject()
                             .put("sceneName", scene).put("sceneItemId", id), 4000);
                         cur = curResp.optJSONObject("sceneItemTransform");
-                        if (cur == null) return errorResult("No se pudo leer transformación");
+                        if (cur == null) return errorResult("Could not read transform");
                     }
                     double posX = cur.optDouble("positionX", 0.0) + dx;
                     double posY = cur.optDouble("positionY", 0.0) + dy;
@@ -1739,19 +1739,19 @@ public final class ObsPcRemoteClient {
                 }
                 case "switch_collection": {
                     String nm = req.optString("name", req.optString("id", ""));
-                    if (nm.isEmpty()) return errorResult("Falta nombre de colección");
+                    if (nm.isEmpty()) return errorResult("Collection name is missing");
                     callRequest("SetCurrentSceneCollection", new JSONObject().put("sceneCollectionName", nm), 6000);
                     break;
                 }
                 case "create_collection": {
                     String nm = req.optString("name", "").trim();
-                    if (nm.isEmpty()) return errorResult("Falta nombre de colección");
+                    if (nm.isEmpty()) return errorResult("Collection name is missing");
                     callRequest("CreateSceneCollection", new JSONObject().put("sceneCollectionName", nm), 6000);
                     createdName = nm;
                     break;
                 }
                 default:
-                    return errorResult("Acción de escena/fuente no soportada en OBS PC: " + act);
+                    return errorResult("Scene/source action is not supported in OBS PC: " + act);
             }
             JSONObject resp = new JSONObject().put("ok", true);
             if (!createdName.isEmpty()) resp.put("name", createdName);
@@ -1793,7 +1793,7 @@ public final class ObsPcRemoteClient {
     }
 
     public String getSourceFiltersJson(String sourceName, Set<String> localFilterKinds) {
-        if (!connected.get()) return errorResult("No conectado a OBS PC");
+        if (!connected.get()) return errorResult("Not connected to OBS PC");
         try {
             JSONObject resp = callRequest("GetSourceFilterList",
                 new JSONObject().put("sourceName", sourceName), 5000);
@@ -1829,7 +1829,7 @@ public final class ObsPcRemoteClient {
     }
 
     public String getFilterDetailJson(String sourceName, String filterName, String filterKindHint) {
-        if (!connected.get()) return errorResult("No conectado a OBS PC");
+        if (!connected.get()) return errorResult("Not connected to OBS PC");
         try {
             JSONObject detail = callRequest("GetSourceFilter", new JSONObject()
                 .put("sourceName", sourceName)
@@ -1880,7 +1880,7 @@ public final class ObsPcRemoteClient {
     }
 
     public String filterActionJson(String jsonStr) {
-        if (!connected.get()) return errorResult("No conectado a OBS PC");
+        if (!connected.get()) return errorResult("Not connected to OBS PC");
         try {
             JSONObject req = new JSONObject(jsonStr != null ? jsonStr : "{}");
             String action = req.optString("action", "");
@@ -1889,7 +1889,7 @@ public final class ObsPcRemoteClient {
                 return new JSONObject().put("ok", avail).put("available", avail).toString();
             }
             String source = req.optString("source", "");
-            if (source.isEmpty()) return errorResult("Falta nombre de fuente/escena");
+            if (source.isEmpty()) return errorResult("Source/scene name is missing");
             String filterName = req.optString("filter", req.optString("name", ""));
 
             switch (action) {
@@ -1897,7 +1897,7 @@ public final class ObsPcRemoteClient {
                 case "add_filter": {
                     String kind = req.optString("kind", req.optString("typeId", ""));
                     String name = req.optString("name", "").trim();
-                    if (kind.isEmpty()) return errorResult("Falta tipo de filtro");
+                    if (kind.isEmpty()) return errorResult("Filter type is required");
                     if (name.isEmpty()) name = friendlyFilterLabel(kind);
                     JSONObject settings = req.optJSONObject("settings");
                     String uniqueName = uniqueRemoteFilterName(source, name);
@@ -1966,7 +1966,7 @@ public final class ObsPcRemoteClient {
                 case "move_filter_down": {
                     JSONObject list = callRequest("GetSourceFilterList", new JSONObject().put("sourceName", source), 5000);
                     JSONArray arr = list.optJSONArray("filters");
-                    if (arr == null || arr.length() <= 1) return errorResult("No hay más filtros para reordenar");
+                    if (arr == null || arr.length() <= 1) return errorResult("There are no more filters to reorder");
                     int curIdx = -1;
                     for (int i = 0; i < arr.length(); ++i) {
                         JSONObject f = arr.optJSONObject(i);
@@ -1975,11 +1975,11 @@ public final class ObsPcRemoteClient {
                             break;
                         }
                     }
-                    if (curIdx < 0) return errorResult("Filtro no encontrado");
+                    if (curIdx < 0) return errorResult("Filter not found");
                     int nextIdx = "move_filter_up".equals(action)
                         ? Math.max(0, curIdx - 1)
                         : Math.min(arr.length() - 1, curIdx + 1);
-                    if (nextIdx == curIdx) return errorResult("El filtro ya está en el límite");
+                    if (nextIdx == curIdx) return errorResult("The filter is already at the limit");
                     callRequest("SetSourceFilterIndex", new JSONObject()
                         .put("sourceName", source)
                         .put("filterName", filterName)
@@ -1998,7 +1998,7 @@ public final class ObsPcRemoteClient {
                 }
                 case "paste_filter": {
                     ClipboardFilter cb = filterClipboard;
-                    if (cb == null || cb.kind.isEmpty()) return errorResult("No hay ningún filtro copiado");
+                    if (cb == null || cb.kind.isEmpty()) return errorResult("No filter has been copied");
                     String uniqueName = uniqueRemoteFilterName(source, cb.name);
                     callRequest("CreateSourceFilter", new JSONObject()
                         .put("sourceName", source)
@@ -2029,7 +2029,7 @@ public final class ObsPcRemoteClient {
                     return new JSONObject().put("ok", true).put("name", uniqueName).toString();
                 }
                 default:
-                    return errorResult("Acción de filtro desconocida: " + action);
+                    return errorResult("Unknown filter action: " + action);
             }
             pcStateDirty = true;
             return new JSONObject().put("ok", true).toString();
@@ -2078,7 +2078,7 @@ public final class ObsPcRemoteClient {
                 JSONArray props = new JSONArray();
                 props.put(new JSONObject()
                     .put("name", "_pc_info")
-                    .put("label", "OBS PC: " + (t.getMessage() != null ? t.getMessage() : "Sin propiedades disponibles"))
+                    .put("label", "OBS PC: " + (t.getMessage() != null ? t.getMessage() : "No properties available"))
                     .put("type", "info")
                     .put("enabled", true));
                 out.put("properties", props);
@@ -2088,7 +2088,7 @@ public final class ObsPcRemoteClient {
     }
 
     public String updatePropertiesJson(String sourceName, String filterName, String valuesJson) {
-        if (!connected.get()) return errorResult("No conectado a OBS PC");
+        if (!connected.get()) return errorResult("Not connected to OBS PC");
         try {
             JSONObject vals = new JSONObject(valuesJson != null && !valuesJson.isEmpty() ? valuesJson : "{}");
             if (filterName != null && !filterName.isEmpty()) {
@@ -2166,8 +2166,8 @@ public final class ObsPcRemoteClient {
         if (props.length() == 0) {
             props.put(new JSONObject()
                 .put("name", "_pc_empty")
-                .put("label", "OBS PC (" + (typeId == null || typeId.isEmpty() ? "fuente" : typeId)
-                    + "): este elemento no expone ajustes editables por WebSocket.")
+                .put("label", "OBS PC (" + (typeId == null || typeId.isEmpty() ? "source" : typeId)
+                    + "): this item does not expose settings editable over WebSocket.")
                 .put("type", "info")
                 .put("enabled", true));
         }
@@ -2231,7 +2231,7 @@ public final class ObsPcRemoteClient {
     public String getSettingsJson() {
         JSONObject out = new JSONObject();
         try {
-            if (!connected.get()) return errorResult("No conectado a OBS PC");
+            if (!connected.get()) return errorResult("Not connected to OBS PC");
             List<JSONObject> batch = new ArrayList<>();
             batch.add(batchReq("GetStreamServiceSettings", null)); // 0
             batch.add(batchReq("GetVideoSettings", null));         // 1
@@ -2298,7 +2298,7 @@ public final class ObsPcRemoteClient {
     }
 
     public String saveSettingsJson(String jsonStr) {
-        if (!connected.get()) return errorResult("No conectado a OBS PC");
+        if (!connected.get()) return errorResult("Not connected to OBS PC");
         try {
             JSONObject req = new JSONObject(jsonStr != null ? jsonStr : "{}");
             // Read current settings to avoid touching video when streaming/unchanged
@@ -2364,13 +2364,13 @@ public final class ObsPcRemoteClient {
             if (req.has("vBitrate") && req.optInt("vBitrate", current.optInt("vBitrate", 6000)) != current.optInt("vBitrate", 6000)) unsupportedChanged.add("bitrate de video");
             if (req.has("aBitrate") && req.optInt("aBitrate", current.optInt("aBitrate", 160)) != current.optInt("aBitrate", 160)) unsupportedChanged.add("bitrate de audio");
             if (req.has("encoder") && !req.optString("encoder", current.optString("encoder", "")).equals(current.optString("encoder", ""))) unsupportedChanged.add("codificador");
-            if (req.has("recFormat") && !req.optString("recFormat", current.optString("recFormat", "")).equals(current.optString("recFormat", ""))) unsupportedChanged.add("formato de grabación");
+            if (req.has("recFormat") && !req.optString("recFormat", current.optString("recFormat", "")).equals(current.optString("recFormat", "")))             unsupportedChanged.add("recording format");
             if (req.has("sampleRate") && req.optInt("sampleRate", current.optInt("sampleRate", 48000)) != current.optInt("sampleRate", 48000)) unsupportedChanged.add("frecuencia de muestreo");
             if (req.has("channels") && !req.optString("channels", current.optString("channels", "")).equals(current.optString("channels", ""))) unsupportedChanged.add("canales de audio");
 
             pcStateDirty = true;
             if (!unsupportedChanged.isEmpty()) {
-                return errorResult("Algunos ajustes no son editables remotamente en OBS PC: " + String.join(", ", unsupportedChanged));
+                return errorResult("Some settings cannot be edited remotely in OBS PC: " + String.join(", ", unsupportedChanged));
             }
             return new JSONObject().put("ok", true).toString();
         } catch (Throwable t) {
@@ -2383,7 +2383,7 @@ public final class ObsPcRemoteClient {
     // -------------------------------------------------------------------------
 
     public String dispatchOp(Context ctx, String op, String a1, String a2, String a3, Set<String> localFilterIds) {
-        if (op == null) return errorResult("Operación nula");
+        if (op == null) return errorResult("Operation is null");
         try {
             switch (op) {
                 case "status":
@@ -2439,7 +2439,7 @@ public final class ObsPcRemoteClient {
                 case "save_settings":
                     return saveSettingsJson(a1 != null ? a1 : "{}");
                 default:
-                    return errorResult("Operación remota desconocida: " + op);
+                    return errorResult("Unknown remote operation: " + op);
             }
         } catch (Throwable t) {
             return errorResult(t.getMessage());
@@ -2580,7 +2580,7 @@ public final class ObsPcRemoteClient {
     }
 
     private static String friendlyFilterLabel(String kind) {
-        if (kind == null || kind.isEmpty()) return "Filtro";
+        if (kind == null || kind.isEmpty()) return "Filter";
         String[] known = KNOWN_FILTERS.get(kind);
         if (known != null) return known[0];
         String clean = kind;
@@ -2696,7 +2696,7 @@ public final class ObsPcRemoteClient {
         try {
             o.put("ok", false);
             o.put("connected", false);
-            o.put("error", msg != null && !msg.isEmpty() ? msg : "Error de conexión con OBS PC");
+            o.put("error", msg != null && !msg.isEmpty()             ? msg : "Connection error with OBS PC");
         } catch (Throwable ignored) {}
         return o.toString();
     }
@@ -2780,7 +2780,7 @@ public final class ObsPcRemoteClient {
             if (next == null) return null;
             if (next.opcode >= 0x8) continue;
             if (assembled.size() + next.payload.length > MAX_FRAME_BYTES) {
-                throw new IOException("Mensaje WebSocket excede límite de 16 MB");
+                throw new IOException("WebSocket message exceeds the 16 MB limit");
             }
             assembled.write(next.payload);
             if (next.fin) {

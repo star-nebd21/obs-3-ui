@@ -266,7 +266,7 @@ json perspective(const json &req)
         obs_data_set_double(values, key, req.value(key, 0.0));
     if (!filter) {
         filter = obs_source_create_private("android_perspective_filter", "Perspectiva 3D", values);
-        if (!filter) return {{"ok", false}, {"error", "Filtro de perspectiva no disponible."}};
+        if (!filter) return {{"ok", false}, {"error", "Perspective filter is unavailable."}};
         if (!holder) {
             const auto name = std::string("3D · ") + obs_source_get_name(obs_sceneitem_get_source(item));
             auto *group = obs_scene_insert_group2(scene, name.c_str(), &item, 1, true);
@@ -285,7 +285,7 @@ json perspective(const json &req)
 json details(const std::string &name)
 {
     OBSSourceAutoRelease source = find_layout(name);
-    if (!source) return {{"ok", false}, {"error", "La escena vertical ya no está en esta colección."}};
+    if (!source) return {{"ok", false}, {"error", "The vertical scene is no longer in this collection."}};
     OBSDataArrayAutoRelease items = obs_data_array_create();
     obs_flutter_collect_scene_items(obs_scene_from_source(source), items);
     OBSDataAutoRelease data = obs_data_create();
@@ -327,7 +327,7 @@ bool configure(json &cfg, const json &req, std::string &error)
     const auto scene = req.value("scene", "");
     auto names = vertical_layout_choices(vc);
     auto current = std::find(names.begin(), names.end(), scene);
-    if (!scene.empty() && current == names.end()) return fail("La escena vertical ya no está en esta colección.");
+    if (!scene.empty() && current == names.end()) return fail("The vertical scene is no longer in this collection.");
     bool changedCollection = false;
     if (action == "save_vertical") {
         for (auto field : {"server", "key", "background"})
@@ -349,28 +349,28 @@ bool configure(json &cfg, const json &req, std::string &error)
     } else if (action == "layout_link") {
         const auto main = req.value("main", "");
         OBSSourceAutoRelease src = obs_get_source_by_name(main.c_str());
-        if (!src || !obs_source_is_scene(src)) return fail("No se encuentra la escena horizontal.");
+        if (!src || !obs_source_is_scene(src)) return fail("The landscape scene was not found.");
         links[main] = !scene.empty() ? scene : req.value("hold", false) ? "__UNLINKED__" : "__FOLLOW__";
         set_mode(vc, 4);
     } else {
         auto name = req.value("name", "");
         if (action == "layout_create" || action == "layout_rename") {
             if (name.rfind("[V] ", 0) != 0) name = "[V] " + name;
-            if (name.size() <= 4) return fail("Escribe un nombre para la escena.");
+            if (name.size() <= 4) return fail("Enter a name for the scene.");
             OBSSourceAutoRelease existing = find_layout(name);
             OBSSourceAutoRelease main = obs_get_source_by_name(name.c_str());
-            if (existing || main) return fail("Ya existe una escena o fuente con ese nombre.");
+            if (existing || main) return fail("A scene or source with that name already exists.");
         }
         if (action == "layout_create") {
             const bool program = req.value("program", false);
             OBSSourceAutoRelease from = program ? obs_get_source_by_name(obs_flutter_active_scene().c_str())
                                                 : find_layout(scene, true);
             if ((program || !scene.empty()) && (!from || !obs_source_is_scene(from)))
-                return fail("No se encuentra la escena que se quiere copiar.");
+                return fail("The scene to copy was not found.");
             OBSCanvasAutoRelease canvas = obs_flutter_ensure_vertical_canvas();
-            if (!canvas) return fail("No se pudo crear el lienzo 9:16.");
+            if (!canvas) return fail("Could not create the 9:16 canvas.");
             OBSSceneAutoRelease layout = obs_canvas_scene_create(canvas, name.c_str());
-            if (!layout) return fail("No se pudo crear la escena 9:16.");
+            if (!layout) return fail("Could not create the 9:16 scene.");
             auto *source = obs_scene_get_source(layout);
             OBSDataAutoRelease settings = obs_source_get_settings(source);
             obs_data_set_bool(settings, "custom_size", true);
@@ -386,7 +386,7 @@ bool configure(json &cfg, const json &req, std::string &error)
             } else if (current + 1 != names.end()) std::iter_swap(current, current + 1);
         } else if ((action == "layout_rename" || action == "layout_delete") && current != names.end()) {
             OBSSourceAutoRelease src = find_layout(scene);
-            if (!src) return fail("Duplica esta escena antigua antes de editarla.");
+            if (!src)             return fail("Duplicate this legacy scene before editing it.");
             if (action == "layout_delete") {
                 name.clear();
                 obs_source_remove(src);
@@ -401,11 +401,11 @@ bool configure(json &cfg, const json &req, std::string &error)
             std::lock_guard<std::mutex> lock(lastMutex);
             if (lastScene == scene) lastScene = name;
             changedCollection = true;
-        } else return fail("Operación vertical no disponible.");
+        } else return fail("Vertical operation unavailable.");
         vc["scenes"] = names;
     }
-    if (changedCollection && !obs_flutter_save_collection_merged()) return fail("No se pudo guardar la colección.");
-    if (!save_multi_config(cfg)) return fail("No se pudo guardar la configuración vertical.");
+    if (changedCollection && !obs_flutter_save_collection_merged()) return fail("Could not save the collection.");
+    if (!save_multi_config(cfg)) return fail("Could not save the vertical configuration.");
     obs_flutter_sync_vertical(false);
     return true;
 }

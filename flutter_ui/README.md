@@ -1,6 +1,6 @@
 # obs_flutter_ui
 
-A new Flutter module project.
+to new Flutter module project.
 
 ## Getting Started
 

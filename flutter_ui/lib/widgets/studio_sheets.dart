@@ -39,7 +39,7 @@ void _disposeAfterRoute(Iterable<ChangeNotifier> list) {
 }
 
 // ============================================================================
-// 1. MULTISTREAMING + PRINCIPAL + VERTICAL 9:16 GO-LIVE SHEET
+// 1. MULTISTREAMING + PRIMARY + VERTICAL 9:16 GO-LIVE SHEET
 // ============================================================================
 Future<void> showMultistreamGoLiveSheet({
   required BuildContext context,
@@ -111,7 +111,7 @@ Future<void> showMultistreamGoLiveSheet({
                       ),
                       const SizedBox(width: 8),
                       Text(
-                        'Transmitir / Multistreaming',
+                        'Stream / Multistreaming',
                         style: TextStyle(
                           fontSize: 15.5,
                           fontWeight: FontWeight.w800,
@@ -140,7 +140,7 @@ Future<void> showMultistreamGoLiveSheet({
                               },
                         icon: const Icon(Icons.add_rounded, size: 15),
                         label: const Text(
-                          'Destino',
+                          'Destination',
                           style: TextStyle(fontSize: 11.5),
                         ),
                       ),
@@ -156,21 +156,21 @@ Future<void> showMultistreamGoLiveSheet({
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    'Seleccioná una o varias plataformas para transmitir en simultáneo (sincronizado con Escritorio):',
+                    'Select one or more platforms to stream to simultaneously (synced with Desktop):',
                     style: TextStyle(fontSize: 11.5, color: palette.textMuted),
                   ),
                   const SizedBox(height: 10),
 
-                  // --- PRINCIPAL (service.json) ---
+                  // --- PRIMARY (service.json) ---
                   _destinationCard(
                     palette: palette,
                     checked: checkMain,
                     active: liveState.streaming,
                     reconnecting: liveState.reconnecting,
-                    title: 'Principal · ${_friendlyPlatform(cfg.platform)}',
+                    title: 'Primary · ${_friendlyPlatform(cfg.platform)}',
                     subtitle: cfg.server.isNotEmpty
                         ? '${cfg.server} · ${cfg.vBitrate} kbps'
-                        : 'Sin servidor configurado (toca editar)',
+                        : 'No server configured (tap to edit)',
                     badge: '16:9',
                     onCheck: (v) => setSheet(() => checkMain = v),
                     onEdit: () async {
@@ -254,10 +254,10 @@ Future<void> showMultistreamGoLiveSheet({
                     checked: checkVertical,
                     active: ms.vertical.active,
                     reconnecting: ms.vertical.reconnecting,
-                    title: 'Salida Vertical (Reels / TikTok / Shorts)',
+                    title: 'Vertical Output (Reels / TikTok / Shorts)',
                     subtitle: ms.vertical.configured
                         ? '${ms.vertical.server} · ${ms.vertical.bitrate} kbps'
-                        : 'No configurada (toca editar para configurar)',
+                        : 'Not configured (tap to set up)',
                     badge: '9:16',
                     onCheck: (v) => setSheet(() => checkVertical = v),
                     onEdit: () async {
@@ -307,7 +307,7 @@ Future<void> showMultistreamGoLiveSheet({
                                     await onStateChanged();
                                     if (ctx.mounted) Navigator.pop(ctx);
                                     onSnack(
-                                      'Todas las transmisiones detenidas',
+                                      'All streams stopped',
                                     );
                                   },
                             icon: const Icon(
@@ -315,7 +315,7 @@ Future<void> showMultistreamGoLiveSheet({
                               size: 17,
                             ),
                             label: const Text(
-                              'Detener todo',
+                              'Stop all',
                               style: TextStyle(fontSize: 12),
                             ),
                           ),
@@ -349,7 +349,7 @@ Future<void> showMultistreamGoLiveSheet({
                                     if (r.ok) {
                                       started++;
                                     } else {
-                                      errors.add('Principal: ${r.error}');
+                                      errors.add('Primary: ${r.error}');
                                     }
                                   }
                                   for (final t in ms.targets) {
@@ -385,11 +385,11 @@ Future<void> showMultistreamGoLiveSheet({
                                   } else if (started > 0) {
                                     if (ctx.mounted) Navigator.pop(ctx);
                                     onSnack(
-                                      'Transmitiendo en $started destino(s)',
+                                      'Streaming to $started destination(s)',
                                     );
                                   } else {
                                     onSnack(
-                                      'Selecciona al menos un destino inactivo',
+                                      'Select at least one inactive destination',
                                     );
                                   }
                                 },
@@ -404,7 +404,7 @@ Future<void> showMultistreamGoLiveSheet({
                                 )
                               : const Icon(Icons.sensors_rounded, size: 17),
                           label: Text(
-                            busy ? 'Conectando...' : 'INICIAR SELECCIONADOS',
+                            busy ? 'Connecting...' : 'START SELECTED',
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w800,
@@ -507,7 +507,7 @@ Widget _destinationCard({
                         borderRadius: BorderRadius.circular(3),
                       ),
                       child: Text(
-                        reconnecting ? 'RECON...' : 'EN VIVO',
+                        reconnecting ? 'RECONNECTING...' : 'LIVE',
                         style: const TextStyle(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w800,
@@ -530,13 +530,13 @@ Widget _destinationCard({
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
-          tooltip: 'Editar',
+          tooltip: 'Edit',
           onPressed: onEdit,
           icon: Icon(Icons.edit_rounded, size: 17, color: palette.textMuted),
         ),
         IconButton(
           visualDensity: VisualDensity.compact,
-          tooltip: active ? 'Detener' : 'Iniciar solo este',
+          tooltip: active ? 'Stop' : 'Start this only',
           onPressed: onToggleSingle,
           icon: Icon(
             active ? Icons.stop_circle_rounded : Icons.play_arrow_rounded,
@@ -568,7 +568,7 @@ Future<void> _showEditMainStreamDialog({
         scrollable: true,
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         title: const Text(
-          'Emisión principal',
+          'Primary stream',
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
         ),
         content: Column(
@@ -600,7 +600,7 @@ Future<void> _showEditMainStreamDialog({
             TextField(
               controller: srvCtrl,
               decoration: InputDecoration(
-                labelText: 'Servidor RTMP / RTMPS / SRT',
+                labelText: 'RTMP / RTMPS / SRT server',
                 hintText: presetForId(plat).serverHint,
               ),
             ),
@@ -609,7 +609,7 @@ Future<void> _showEditMainStreamDialog({
               controller: keyCtrl,
               obscureText: obscure,
               decoration: InputDecoration(
-                labelText: 'Clave de emisión',
+                labelText: 'Stream key',
                 suffixIcon: IconButton(
                   icon: Icon(
                     obscure
@@ -626,7 +626,7 @@ Future<void> _showEditMainStreamDialog({
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () async {
@@ -641,7 +641,7 @@ Future<void> _showEditMainStreamDialog({
               if (!ok) {
                 ScaffoldMessenger.of(ctx).showSnackBar(
                   const SnackBar(
-                    content: Text('No se pudo guardar la configuración.'),
+                    content: Text('Could not save settings.'),
                     backgroundColor: Color(0xFFB91C1C),
                   ),
                 );
@@ -649,7 +649,7 @@ Future<void> _showEditMainStreamDialog({
               }
               Navigator.pop(ctx);
             },
-            child: const Text('Guardar'),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -684,7 +684,7 @@ Future<void> _showEditTargetDialog({
         scrollable: true,
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         title: Text(
-          existing == null ? 'Agregar destino Multistream' : 'Editar destino',
+          existing == null ? 'Add multistream destination' : 'Edit destination',
           style: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
         ),
         content: Column(
@@ -715,14 +715,14 @@ Future<void> _showEditTargetDialog({
             TextField(
               controller: nameCtrl,
               decoration: const InputDecoration(
-                labelText: 'Nombre (ej. YouTube, Kick)',
+                labelText: 'Name (e.g., YouTube, Kick)',
               ),
             ),
             const SizedBox(height: 8),
             TextField(
               controller: srvCtrl,
               decoration: const InputDecoration(
-                labelText: 'Servidor RTMP / RTMPS',
+                labelText: 'RTMP / RTMPS server',
               ),
             ),
             const SizedBox(height: 8),
@@ -730,7 +730,7 @@ Future<void> _showEditTargetDialog({
               controller: keyCtrl,
               obscureText: obscure,
               decoration: InputDecoration(
-                labelText: 'Clave de emisión',
+                labelText: 'Stream key',
                 suffixIcon: IconButton(
                   icon: Icon(
                     obscure
@@ -758,7 +758,7 @@ Future<void> _showEditTargetDialog({
               dense: true,
               contentPadding: EdgeInsets.zero,
               title: const Text(
-                'Formato Vertical 9:16',
+                'Vertical Format 9:16',
                 style: TextStyle(fontSize: 12.5),
               ),
               value: vertical,
@@ -776,11 +776,11 @@ Future<void> _showEditTargetDialog({
                 });
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: Text('Eliminar', style: TextStyle(color: palette.liveRed)),
+              child: Text('Delete', style: TextStyle(color: palette.liveRed)),
             ),
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () async {
@@ -788,7 +788,7 @@ Future<void> _showEditTargetDialog({
                 'action': 'save_target',
                 if (existing != null) 'id': existing.id,
                 'name': nameCtrl.text.trim().isEmpty
-                    ? 'Destino'
+                    ? 'Destination'
                     : nameCtrl.text.trim(),
                 'server': normalizeStreamServer(srvCtrl.text),
                 'key': keyCtrl.text.trim(),
@@ -802,7 +802,7 @@ Future<void> _showEditTargetDialog({
                     content: Text(
                       res.error.isNotEmpty
                           ? res.error
-                          : 'No se pudo guardar el destino.',
+                          : 'Could not save destination.',
                     ),
                     backgroundColor: const Color(0xFFB91C1C),
                   ),
@@ -811,7 +811,7 @@ Future<void> _showEditTargetDialog({
               }
               Navigator.pop(ctx);
             },
-            child: const Text('Guardar'),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -844,7 +844,7 @@ Future<void> showEditVerticalDialog({
         scrollable: true,
         insetPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         title: const Text(
-          'Salida Vertical 9:16',
+          'Vertical Output 9:16',
           style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
         ),
         content: Column(
@@ -874,7 +874,7 @@ Future<void> showEditVerticalDialog({
             TextField(
               controller: srvCtrl,
               decoration: const InputDecoration(
-                labelText: 'Servidor RTMP / RTMPS',
+                labelText: 'RTMP / RTMPS server',
               ),
             ),
             const SizedBox(height: 8),
@@ -884,7 +884,7 @@ Future<void> showEditVerticalDialog({
               autocorrect: false,
               enableSuggestions: false,
               decoration: InputDecoration(
-                labelText: 'Clave de emisión',
+                labelText: 'Stream key',
                 suffixIcon: IconButton(
                   icon: Icon(
                     obscure
@@ -901,7 +901,7 @@ Future<void> showEditVerticalDialog({
               initialValue: scene,
               isExpanded: true,
               decoration: const InputDecoration(
-                labelText: 'Escena de la salida vertical',
+                labelText: 'Vertical output scene',
               ),
               items: [
                 for (final name in sceneChoices)
@@ -910,8 +910,8 @@ Future<void> showEditVerticalDialog({
                     child: Text(
                       name.isEmpty
                           ? (vert.linked
-                                ? 'Escenas vinculadas'
-                                : 'Seguir Programa')
+                                ? 'Linked scenes'
+                                : 'Follow Program')
                           : name,
                       overflow: TextOverflow.ellipsis,
                     ),
@@ -947,7 +947,7 @@ Future<void> showEditVerticalDialog({
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx),
-            child: const Text('Cancelar'),
+            child: const Text('Cancel'),
           ),
           FilledButton(
             onPressed: () async {
@@ -965,12 +965,12 @@ Future<void> showEditVerticalDialog({
               } else {
                 setD(
                   () => error = result.error.isEmpty
-                      ? 'No se pudo guardar la salida vertical.'
+                      ? 'Could not save vertical output.'
                       : result.error,
                 );
               }
             },
-            child: const Text('Guardar'),
+            child: const Text('Save'),
           ),
         ],
       ),
@@ -1077,7 +1077,7 @@ Future<String?> showAddSourceSheet({
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Agregar fuente a la escena',
+                  'Add source to scene',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -1097,7 +1097,7 @@ Future<String?> showAddSourceSheet({
 
           final searchField = TextField(
             decoration: const InputDecoration(
-              hintText: 'Buscar fuente (Cámara, Imagen, Video, Navegador...)',
+              hintText: 'Search sources (Camera, Image, Video, Browser...)',
               prefixIcon: Icon(Icons.search_rounded, size: 18),
             ),
             onChanged: (v) => setSheet(() => filterText = v),
@@ -1228,8 +1228,11 @@ Future<void> showDynamicPropertiesSheet({
               final message = '${p['value'] ?? label}';
               final isError =
                   message.toLowerCase().contains('no se pudo') ||
+                  message.toLowerCase().contains('could not') ||
                   message.toLowerCase().contains('no exporta') ||
-                  message.toLowerCase().contains('no se reconoce');
+                  message.toLowerCase().contains('does not export') ||
+                  message.toLowerCase().contains('no se reconoce') ||
+                  message.toLowerCase().contains('not recognized');
               return Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
@@ -1373,7 +1376,7 @@ Future<void> showDynamicPropertiesSheet({
                     const Padding(
                       padding: EdgeInsets.only(top: 3),
                       child: Text(
-                        'Usa un VST2 compilado para Android ARM64 (.so). Los plugins VST3 y DLL de escritorio no se pueden cargar en Android.',
+                        'Use a VST2 plugin built for Android ARM64 (.so). Desktop VST3 and DLL plugins cannot be loaded on Android.',
                         style: TextStyle(
                           fontSize: 10.5,
                           color: Color(0xFF94A3B8),
@@ -1384,7 +1387,7 @@ Future<void> showDynamicPropertiesSheet({
                     const Padding(
                       padding: EdgeInsets.only(top: 3),
                       child: Text(
-                        'Elige el ZIP completo del modelo para conservar texturas y archivos relacionados.',
+                        'Choose the complete model ZIP to preserve textures and related files.',
                         style: TextStyle(
                           fontSize: 10.5,
                           color: Color(0xFF94A3B8),
@@ -1395,7 +1398,7 @@ Future<void> showDynamicPropertiesSheet({
                     const Padding(
                       padding: EdgeInsets.only(top: 3),
                       child: Text(
-                        'Luego tocá "Importar versión de Biblia" para agregarla a la lista de versiones.',
+                        'Then tap "Import Bible version" to add it to the list of versions.',
                         style: TextStyle(
                           fontSize: 10.5,
                           color: Color(0xFF94A3B8),
@@ -1428,7 +1431,7 @@ Future<void> showDynamicPropertiesSheet({
                             : null,
                         icon: const Icon(Icons.folder_open_rounded, size: 16),
                         label: const Text(
-                          'Elegir',
+                          'Choose',
                           style: TextStyle(fontSize: 11.5),
                         ),
                       ),
@@ -1581,8 +1584,8 @@ Future<void> showDynamicPropertiesSheet({
               Expanded(
                 child: Text(
                   filterName.isEmpty
-                      ? 'Propiedades · $sourceName'
-                      : 'Filtro · $filterName',
+                      ? 'Properties · $sourceName'
+                      : 'Filter · $filterName',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
@@ -1617,7 +1620,7 @@ Future<void> showDynamicPropertiesSheet({
                 }
                 if (ctx.mounted) Navigator.pop(ctx);
               },
-              child: const Text('Listo'),
+              child: const Text('Done'),
             ),
           );
 
@@ -1643,7 +1646,7 @@ Future<void> showDynamicPropertiesSheet({
                               padding: const EdgeInsets.symmetric(vertical: 16),
                               child: Center(
                                 child: Text(
-                                  'Esta fuente/filtro no tiene propiedades editables.',
+                                  'This source/filter has no editable properties.',
                                   style: TextStyle(
                                     color: palette.textMuted,
                                     fontSize: 12.5,
@@ -1677,7 +1680,7 @@ Future<void> showDynamicPropertiesSheet({
                         child: props.isEmpty
                             ? Center(
                                 child: Text(
-                                  'Esta fuente/filtro no tiene propiedades editables.',
+                                  'This source/filter has no editable properties.',
                                   style: TextStyle(
                                     color: palette.textMuted,
                                     fontSize: 12.5,
@@ -1767,9 +1770,9 @@ Future<void> showSourceFiltersSheet({
               if (ok && action == 'copy_filter') canPaste = true;
               feedback = !ok
                   ? (result['error'] as String? ??
-                        'No se pudo aplicar el cambio')
+                        'Could not apply the change')
                   : action == 'copy_filter'
-                  ? 'Filtro copiado'
+                  ?                   'Filter copied'
                   : null;
             });
             if (ok && action != 'copy_filter') await reload();
@@ -1793,7 +1796,7 @@ Future<void> showSourceFiltersSheet({
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(
-                          'Filtros · $sourceName',
+                          'Filters · $sourceName',
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           style: TextStyle(
@@ -1804,7 +1807,7 @@ Future<void> showSourceFiltersSheet({
                         ),
                       ),
                       IconButton(
-                        tooltip: 'Pegar filtro',
+                        tooltip: 'Paste filter',
                         onPressed: canPaste
                             ? () => filterCommand('paste_filter')
                             : null,
@@ -1830,7 +1833,7 @@ Future<void> showSourceFiltersSheet({
                                   vertical: 12,
                                 ),
                                 title: const Text(
-                                  'Agregar filtro',
+                                  'Add filter',
                                   style: TextStyle(fontSize: 15),
                                 ),
                                 content: SizedBox(
@@ -1871,7 +1874,7 @@ Future<void> showSourceFiltersSheet({
                         },
                         icon: const Icon(Icons.add_rounded, size: 15),
                         label: const Text(
-                          'Filtro',
+                          'Filter',
                           style: TextStyle(fontSize: 11.5),
                         ),
                       ),
@@ -1892,7 +1895,7 @@ Future<void> showSourceFiltersSheet({
                     child: filters.isEmpty
                         ? Center(
                             child: Text(
-                              'Esta fuente aún no tiene filtros.',
+                              'This source has no filters yet.',
                               style: TextStyle(
                                 color: palette.textMuted,
                                 fontSize: 12.5,
@@ -1946,7 +1949,7 @@ Future<void> showSourceFiltersSheet({
                                     ),
                                     IconButton(
                                       visualDensity: VisualDensity.compact,
-                                      tooltip: 'Ajustar filtro',
+                                      tooltip: 'Configure filter',
                                       onPressed: () async {
                                         await showDynamicPropertiesSheet(
                                           context: ctx,
@@ -1963,33 +1966,33 @@ Future<void> showSourceFiltersSheet({
                                       ),
                                     ),
                                     PopupMenuButton<String>(
-                                      tooltip: 'Acciones del filtro',
+                                      tooltip: 'Filter actions',
                                       onSelected: (action) =>
                                           filterCommand(action, flt.name),
                                       itemBuilder: (_) => const [
                                         PopupMenuItem(
                                           value: 'move_filter_up',
-                                          child: Text('Subir'),
+                                          child: Text('Move up'),
                                         ),
                                         PopupMenuItem(
                                           value: 'move_filter_down',
-                                          child: Text('Bajar'),
+                                          child: Text('Move down'),
                                         ),
                                         PopupMenuItem(
                                           value: 'copy_filter',
-                                          child: Text('Copiar'),
+                                          child: Text('Copy'),
                                         ),
                                         PopupMenuItem(
                                           value: 'duplicate_filter',
-                                          child: Text('Duplicar'),
+                                          child: Text('Duplicate'),
                                         ),
                                         PopupMenuItem(
                                           value: 'reset_filter',
-                                          child: Text('Restablecer valores'),
+                                          child: Text('Reset values'),
                                         ),
                                         PopupMenuItem(
                                           value: 'remove_filter',
-                                          child: Text('Eliminar'),
+                                          child: Text('Delete'),
                                         ),
                                       ],
                                     ),

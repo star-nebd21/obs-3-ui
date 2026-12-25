@@ -32,7 +32,7 @@ class FakeMobile extends ObsBridge {
     samples.add(enabled);
     return [
       {'name': 'Web', 'tickMs': .01, 'renderMs': .10},
-      {'name': 'Filtro', 'parent': 'Cámara', 'tickMs': .05, 'renderMs': .33},
+      {'name': 'Filter', 'parent': 'Camera', 'tickMs': .05, 'renderMs': .33},
     ];
   }
 }
@@ -77,13 +77,13 @@ void main() {
 
       await press('Eco');
       expect(bridge.selected, 'ECO');
-      await press('Modo de una mano');
+      await press('One-handed mode');
       expect(layout, isTrue);
-      await press('Medir durante 20 segundos');
+      await press('Measure for 20 seconds');
       await tester.pump(const Duration(seconds: 2));
       await tester.scrollUntilVisible(find.text('Web'), 80, scrollable: scroll);
       expect(
-        tester.getTopLeft(find.text('Cámara › Filtro')).dy,
+        tester.getTopLeft(find.text('Camera › Filter')).dy,
         lessThan(tester.getTopLeft(find.text('Web')).dy),
       );
       await tester.pump(const Duration(seconds: 21));

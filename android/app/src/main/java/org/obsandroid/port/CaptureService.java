@@ -219,7 +219,7 @@ public final class CaptureService extends Service {
             Notification n = new Notification.Builder(this, "obs_capture")
                 .setSmallIcon(R.drawable.ic_stat_obs)
                 .setContentTitle("OBS Studio")
-                .setContentText("Finalizando sesión...")
+                .setContentText("Ending session...")
                 .build();
             if (android.os.Build.VERSION.SDK_INT >= 34) {
                 startForeground(301, n, ServiceInfo.FOREGROUND_SERVICE_TYPE_SPECIAL_USE);
@@ -382,7 +382,7 @@ public final class CaptureService extends Service {
             });
         wakeLock = getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "obsandroid:capture");
         wakeLock.setReferenceCounted(false);
-        getSystemService(NotificationManager.class).createNotificationChannel(new NotificationChannel("obs_capture", "Captura OBS", NotificationManager.IMPORTANCE_LOW));
+        getSystemService(NotificationManager.class).createNotificationChannel(        new NotificationChannel("obs_capture", "OBS capture", NotificationManager.IMPORTANCE_LOW));
         try {
             AudioManager am = getSystemService(AudioManager.class);
             if (am != null) {
@@ -512,10 +512,10 @@ public final class CaptureService extends Service {
         PendingIntent open = PendingIntent.getActivity(this, 0, new Intent(this, LauncherActivity.class), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         PendingIntent stop = PendingIntent.getService(this, 1, new Intent(this, CaptureService.class).setAction(STOP), PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
         String statusText = sleeping ? "Vista previa en reposo" : (qtBroadcastActive)
-            ? "Transmisión / grabación OBS activa"
+            ? "OBS streaming / recording active"
             : (cameraActive || microphoneActive || screenActive || uvcActive)
-                ? "Captura activa · cámara, micrófono, USB o pantalla"
-                : "Sesión de estudio activa en segundo plano";
+                ? "Capture active · camera, microphone, USB, or screen"
+                : "Studio session active in background";
         Notification.Builder nb = new Notification.Builder(this, "obs_capture")
             .setSmallIcon(R.drawable.ic_stat_obs)
             .setLargeIcon(Icon.createWithResource(this, R.mipmap.ic_launcher))
@@ -524,13 +524,13 @@ public final class CaptureService extends Service {
             .setOngoing(true)
             .setContentIntent(open);
         if (cameraActive || microphoneActive || screenActive || uvcActive) {
-            nb.addAction(android.R.drawable.ic_media_pause, "Detener captura", stop);
+            nb.addAction(android.R.drawable.ic_media_pause, "Stop capture", stop);
         }
         if (screenActive) {
             PendingIntent end = PendingIntent.getService(this, 2,
                 new Intent(this, CaptureService.class).setAction(STOP_SCREEN),
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE);
-            nb.addAction(android.R.drawable.ic_menu_close_clear_cancel, "Detener pantalla", end);
+            nb.addAction(android.R.drawable.ic_menu_close_clear_cancel, "Stop screen", end);
         }
         Notification notification = nb.build();
         // If already foreground with the exact same FGS types, just update the notification without

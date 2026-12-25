@@ -57,9 +57,9 @@ obs_properties_t *freeze_properties(void *data) {
     obs_properties_t *props = obs_properties_create();
     obs_properties_add_bool(props, "freeze", "Congelar fotograma actual");
     obs_property_t *dur = obs_properties_add_float_slider(
-        props, "auto_unfreeze_sec", "Auto-descongelar (0 = manual)", 0.0, 60.0, 0.5);
+        props, "auto_unfreeze_sec", "Auto-unfreeze (0 = manual)", 0.0, 60.0, 0.5);
     obs_property_float_set_suffix(dur, " s");
-    obs_properties_add_button2(props, "recapture", "Capturar nuevo fotograma", on_recapture_clicked, data);
+    obs_properties_add_button2(props, "recapture", "Capture new frame", on_recapture_clicked, data);
     return props;
 }
 

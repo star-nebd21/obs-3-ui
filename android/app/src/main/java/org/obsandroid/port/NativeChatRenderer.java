@@ -574,7 +574,7 @@ final class NativeChatRenderer {
                 mStrokePaint.setColor(Color.argb(Math.round(op * 115f), acR, acG, acB));
                 canvas.drawRoundRect(mRect, 12f, 12f, mStrokePaint);
             } else if (style == 1) {
-                // Nombre Flotante (Streamer Top)
+                // Floating Name (Top Streamer)
                 mRect.set(bubbleLeft, cardTop, bubbleRight, cardBottom);
                 mPaint.setColor(Color.argb(Math.round(opHi * 255f), 13, 16, 26));
                 drawCustomCorners(canvas, mRect, 4f, 16f, 16f, 16f, mPaint);
@@ -627,7 +627,7 @@ final class NativeChatRenderer {
                 mPaint.setColor(Color.argb(Math.round(op * 18f), 255, 255, 255));
                 canvas.drawRoundRect(mRect, 8f, 8f, mPaint);
             } else if (style == 7) {
-                // Degradado Neón (RGB Glow)
+                // Neon Gradient (RGB Glow)
                 mRect.set(bubbleLeft, cardTop, bubbleRight, cardBottom);
                 mPaint.setColor(Color.argb(Math.round(opHi * 255f), 13, 14, 26));
                 canvas.drawRoundRect(mRect, 14f, 14f, mPaint);
@@ -645,7 +645,7 @@ final class NativeChatRenderer {
                 mPaint.setColor(ac);
                 canvas.drawRect(bubbleLeft, cardTop, bubbleLeft + 4f, cardBottom, mPaint);
             } else {
-                // 9: Burbujas Chat (Estilo App)
+                // 9: Chat Bubbles (App Style)
                 mRect.set(bubbleLeft, cardTop, bubbleRight, cardBottom);
                 mPaint.setShader(new LinearGradient(bubbleLeft, cardTop, bubbleRight, cardBottom,
                     Color.argb(Math.round(opHi * 255f), 24, 30, 48),

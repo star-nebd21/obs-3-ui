@@ -1,32 +1,32 @@
-# Índice de Documentación — OBS Android Port
+# Documentation Index — OBS Android port
 
-## 1. Documentación Troncal Vigente
-- [README principal](../README.md) — Resumen del port, capacidades y flujo rápido de compilación.
-- [Arquitectura actual y glosario](ARQUITECTURA.md) — Frontends (`FlutterStudioActivity` por defecto + `QtObsActivity`), backend EGL/GLES 3.2, capa JNI y seguridad.
-- [Dependencias y comandos de compilación](DEPENDENCIAS.md) — Toolchains fijados, tabla de dependencias, flags de `build-apk.ps1` y secuencia completa.
-- [Licencias y distribución](LICENCIAS.md) — Licenciamiento `GPL-3.0-or-later` de la obra combinada, inventario completo y exclusiones Release.
-- [Base común Android/iOS](PLATAFORMAS-MOVILES.md) — Contrato de medios (`mobile-media-contract.h`) y hoja de ruta multiplataforma.
+## 1. Core Documentation
+- [Main README](../README.md) — Port overview and quick build guide.
+- [Current architecture and glossary](ARQUITECTURA.md) — Frontends (`FlutterStudioActivity` by default and `QtObsActivity`), EGL/GLES 3.2 backend, JNI layer, and security.
+- [Dependencies and build commands](DEPENDENCIAS.md) — Pinned toolchains, dependency table, `build-apk.ps1` flags, and complete build sequence.
+- [Licenses and distribution](LICENCIAS.md) — `GPL-3.0-or-later` licensing for the combined work, full component inventory, and Release exclusions.
+- [Shared Android/iOS foundation](PLATAFORMAS-MOVILES.md) — Media contract (`mobile-media-contract.h`) and cross-platform roadmap.
 
-## 2. Guías de Funciones e Informes Recientes
-- [Zero-Copy OES, rotación, WebM alfa y prueba térmica de 10 min (18/12/2026)](HANDOFF-GEMINI-2026-12-18.md) — Resumen de parches `0048`–`0051`, perfil de hilos y resultados térmicos en doble salida.
-- [Verificación multimedia 56/56 (18/12/2026)](VERIFICACION-MULTIMEDIA-2026-12-18.md) — Rotación `0°/90°/180°/270°`, vista previa 9:16 antes de emitir, alfa WebM VP8/VP9, RTMP/RTSP, teclado Flutter y Qt.
-- [Handoff técnico OES y lienzo vertical Flutter (18/12/2026)](HANDOFF-CODEX-2026-12-18.md) y [Plan térmico inicial (18/12/2026)](PLAN-GEMINI-NEON-2026-12-18.md).
-- [Plugins móviles y automatización](PLUGINS-MOVILES-2026-12-17.md) — Director, subtítulos locales, MIDI, shader, monitor de audio, OMT, SRTLA y pantalla negra.
-- [Captura web y consumo en Samsung](OPTIMIZACION-WEB-2026-12-16.md) — Medición conjunta de procesos y comprobación del movimiento recibido por RTMP.
-- [Perfiles móviles y pruebas de rendimiento](PERFILES-MOVILES-2026-12-16.md) — Vista previa, diagnóstico por fuente, controles de una mano y pruebas aisladas.
-- [Waveform y HTML Source](PLUGINS-WAVEFORM-HTML-SOURCE.md) — Visualizador de espectro y fuente HTML sobre Firefox GeckoView.
-- [Multichat](MULTICHAT.md) — Combinación de hasta 6 canales YouTube, Twitch y Kick.
-- [Captura por sesión](CAPTURA-POR-SESION.md) — Permisos y ciclo de vida de capturas.
-- [Plantillas de escenas](PLANTILLAS-DE-ESCENAS.md) — Catálogo de plantillas prearmadas.
-- [Estudio vertical 9:16](ESTUDIO-VERTICAL-2026-12-04.md) — Lienzo vertical independiente y backtrack.
-- [Cámara USB UVC y FPS](CAMARA-USB-UVC-FPS-2026-12-15.md) — Capturadoras y cámaras USB UVC.
-- [Firefox GeckoView y reposo](FIREFOX-Y-REPOSO.md) / [Ahorro en directo](AHORRO-EN-DIRECTO-2026-12-16.md) / [Ajustes de ciclos Android](AJUSTES-CICLOS-ANDROID-2026-12-16.md).
+## 2. Feature Guides and Recent Reports
+- [Zero-Copy OES, rotation, WebM alpha, and 10-minute thermal test (18/12/2026)](HANDOFF-GEMINI-2026-12-18.md) — Summary of patches `0048`–`0051`, thread profiles, and thermal results under dual output.
+- [Multimedia verification, 56/56 (18/12/2026)](VERIFICACION-MULTIMEDIA-2026-12-18.md) — Rotation `0°/90°/180°/270°`, 9:16 preview before streaming, VP8/VP9 WebM alpha, RTMP/RTSP, and Flutter/Qt keyboard support.
+- [OES and Flutter vertical-canvas technical handoff](HANDOFF-CODEX-2026-12-18.md) and [initial thermal plan](PLAN-GEMINI-NEON-2026-12-18.md).
+- [Mobile plugins and automation](PLUGINS-MOVILES-2026-12-17.md) — Director, local captions, MIDI, shaders, audio monitoring, OMT, SRTLA, and black-screen mode.
+- [Web capture and usage on Samsung](OPTIMIZACION-WEB-2026-12-16.md) — Combined process measurements and verification of motion received over RTMP.
+- [Mobile profiles and performance tests](PERFILES-MOVILES-2026-12-16.md) — Preview, per-source diagnostics, one-handed controls, and isolated tests.
+- [Waveform and HTML Source](PLUGINS-WAVEFORM-HTML-SOURCE.md) — Visualizador of espectro and source HTML on Firefox GeckoView.
+- [Multichat](MULTICHAT.md) — Combine up to six YouTube, Twitch, and Kick channels.
+- [Session-based capture](CAPTURA-POR-SESION.md) — Capture permissions and lifecycle.
+- [Scene templates](PLANTILLAS-DE-ESCENAS.md) — Catalog of ready-made templates.
+- [9:16 vertical studio](ESTUDIO-VERTICAL-2026-12-04.md) — Independent vertical canvas and backtrack.
+- [USB UVC camera and FPS](CAMARA-USB-UVC-FPS-2026-12-15.md) — UVC USB capture devices and cameras.
+- [Firefox GeckoView and idle behavior](FIREFOX-Y-REPOSO.md) / [reduced streaming load](AHORRO-EN-DIRECTO-2026-12-16.md) / [Android lifecycle settings](AJUSTES-CICLOS-ANDROID-2026-12-16.md).
 
-## 3. Plataformas Experimentales
-- [Spike de viabilidad iOS (`ios/`)](../ios/README.md) — Prueba nativa AVFoundation + VideoToolbox (requiere macOS/Xcode; no integra `libobs`).
+## 3. Experimental Platforms
+- [iOS feasibility probe (`ios/`)](../ios/README.md) — Native AVFoundation and VideoToolbox test (requires macOS/Xcode; does not integrate `libobs`).
 
-## 4. Documentación Histórica y Verificaciones por Hito
-- [Plan original Android](PLAN-ANDROID.md) y [Clasificación de plugins upstream](plugins.csv).
-- [Plan de consolidación móvil](PLAN-CONSOLIDACION-MOVIL-2026-12-04.md) y [Verificación de consolidación](VERIFICACION-CONSOLIDACION-MOVIL-2026-12-04.md).
-- Informes históricos de fases: `VERIFICACION-FASE1.md` a `VERIFICACION-FASE12.md`, `VERIFICACION-FASES2-3.md`.
-- Informes técnicos puntuales: [Rendimiento](VERIFICACION-RENDIMIENTO-2026-11-25.md), [Gráficos y ADPF](VERIFICACION-GRAFICOS-ADPF-2026-12-01.md), [Mejoras juegos/PGO](VERIFICACION-MEJORAS-JUEGOS-2026-12-03.md), [Recorte táctil](VERIFICACION-RECORTE-TACTIL-2026-12-04.md), [Ahorro térmico](VERIFICACION-AHORRO-TERMICO.md), [Move & Stinger](VERIFICACION-MOVE-STINGER.md), [Director automático](VERIFICACION-DIRECTOR-AUTOMATICO.md), [Navegador VDO.Ninja](VERIFICACION-NAVEGADOR-VDO-NINJA.md).
+## 4. Historical Documentation and Milestone Verifications
+-- [Original Android plan](PLAN-ANDROID.md) and [upstream plugin classification](plugins.csv).
+- [Mobile consolidation plan](PLAN-CONSOLIDACION-MOVIL-2026-12-04.md) and [consolidation verification](VERIFICACION-CONSOLIDACION-MOVIL-2026-12-04.md).
+- Historical phase reports: `VERIFICACION-FASE1.md` through `VERIFICACION-FASE12.md`, plus `VERIFICACION-FASES2-3.md`.
+- Focused technical reports: [performance](VERIFICACION-RENDIMIENTO-2026-11-25.md), [graphics and ADPF](VERIFICACION-GRAFICOS-ADPF-2026-12-01.md), [game improvements/PGO](VERIFICACION-MEJORAS-JUEGOS-2026-12-03.md), [touch cropping](VERIFICACION-RECORTE-TACTIL-2026-12-04.md), [thermal savings](VERIFICACION-AHORRO-TERMICO.md), [Move & Stinger](VERIFICACION-MOVE-STINGER.md), [automatic Director](VERIFICACION-DIRECTOR-AUTOMATICO.md), and [VDO.Ninja browser](VERIFICACION-NAVEGADOR-VDO-NINJA.md).

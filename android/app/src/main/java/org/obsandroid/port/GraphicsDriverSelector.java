@@ -75,12 +75,12 @@ final class GraphicsDriverSelector {
 
     static boolean showDialog(Activity activity) {
         if (activity == null || activity.isFinishing() || activity.isDestroyed()) return false;
-        new AlertDialog.Builder(activity).setTitle("Gráficos y rendimiento")
-            .setItems(new String[]{"Controlador gráfico", "Comprobar compatibilidad", "Rendimiento adaptativo (ADPF)"}, (dialog, item) -> {
+        new AlertDialog.Builder(activity).setTitle("Graphics and performance")
+            .setItems(new String[]{"Graphics driver", "Check compatibility", "Adaptive performance (ADPF)"}, (dialog, item) -> {
                 if (item == 0) showDriverDialog(activity);
                 else if (item == 1) GraphicsDiagnostics.show(activity);
                 else GraphicsPerformanceSettings.show(activity);
-            }).setNegativeButton("Cerrar", null).show();
+            }).setNegativeButton("Close", null).show();
         return true;
     }
 
@@ -109,26 +109,26 @@ final class GraphicsDriverSelector {
         final String cmd = grantCommand(activity);
         String currentLabel = choiceLabel(state.error == null ? state.currentChoice : CHOICE_DEFAULT);
         String message = "Controlador configurado actualmente: " + currentLabel + "\n\n"
-            + "Para cambiar entre Vulkan (ANGLE) y OpenGL ES directamente desde el celular, "
-            + "otorgá este permiso una sola vez por ADB:\n\n"
+            + "To switch between Vulkan (ANGLE) and OpenGL ES directly from your phone, "
+            + "grant this permission once via ADB:\n\n"
             + cmd;
         AlertDialog dialog = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Controlador gráfico")
+            .setTitle("Graphics driver")
             .setMessage(message)
             .setPositiveButton("Copiar comando", (d, w) -> {
                 ClipboardManager cm = (ClipboardManager) activity.getSystemService(Context.CLIPBOARD_SERVICE);
                 if (cm != null) {
-                    cm.setPrimaryClip(ClipData.newPlainText("Permiso ADB OBS", cmd));
+                    cm.setPrimaryClip(ClipData.newPlainText("OBS ADB permission", cmd));
                     Toast.makeText(activity, "Comando ADB copiado", Toast.LENGTH_SHORT).show();
                 }
             })
-            .setNeutralButton("Opciones del sistema", (d, w) -> {
+            .setNeutralButton("System options", (d, w) -> {
                 if (!openSystemGraphicsSettings(activity)) {
                     Toast.makeText(activity, "Android no ofrece este panel. Puedes usar ADB.",
                         Toast.LENGTH_LONG).show();
                 }
             })
-            .setNegativeButton("Cerrar", null)
+            .setNegativeButton("Close", null)
             .create();
         dialog.setOnDismissListener(d -> ObsHost.reapplyImmersiveMode(activity));
         dialog.show();
@@ -136,15 +136,15 @@ final class GraphicsDriverSelector {
 
     private static void showConfigMismatchDialog(Activity activity, String error) {
         AlertDialog dialog = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Controlador gráfico")
+            .setTitle("Graphics driver")
             .setMessage(error)
-            .setPositiveButton("Opciones del sistema", (d, w) -> {
+            .setPositiveButton("System options", (d, w) -> {
                 if (!openSystemGraphicsSettings(activity)) {
                     Toast.makeText(activity, "Android no ofrece este panel. Puedes usar ADB.",
                         Toast.LENGTH_LONG).show();
                 }
             })
-            .setNegativeButton("Cerrar", null)
+            .setNegativeButton("Close", null)
             .create();
         dialog.setOnDismissListener(d -> ObsHost.reapplyImmersiveMode(activity));
         dialog.show();
@@ -163,9 +163,9 @@ final class GraphicsDriverSelector {
         scroll.addView(container);
 
         TextView subtitle = new TextView(activity);
-        String note = "Al aplicar un cambio, OBS guarda la colección, prueba el controlador en otro proceso y se reinicia si supera la comprobación.";
+        String note = "When you apply a change, OBS saves the collection, tests the driver in another process, and restarts if the test succeeds.";
         if (state.allAngleForced) {
-            note += "\n\nAviso: Android tiene ANGLE forzado para todas las apps en Opciones de desarrollador.";
+            note += "\n\nNote: Android has ANGLE forced for all apps in Developer options.";
         }
         subtitle.setText(note);
         subtitle.setTextSize(13f);
@@ -177,7 +177,7 @@ final class GraphicsDriverSelector {
 
         final String[] choices = new String[]{CHOICE_DEFAULT, CHOICE_NATIVE, CHOICE_ANGLE};
         final String[] labels = new String[]{
-            "Predeterminado de Android",
+            "Android default",
             "OpenGL ES nativo",
             "Vulkan mediante ANGLE"
         };
@@ -198,9 +198,9 @@ final class GraphicsDriverSelector {
         container.addView(group);
 
         AlertDialog dialog = new AlertDialog.Builder(activity, android.R.style.Theme_DeviceDefault_Dialog_Alert)
-            .setTitle("Controlador gráfico")
+            .setTitle("Graphics driver")
             .setView(scroll)
-            .setPositiveButton("Aplicar y reiniciar", (d, w) -> {
+            .setPositiveButton("Apply and restart", (d, w) -> {
                 int selectedId = group.getCheckedRadioButtonId();
                 String selectedChoice = CHOICE_DEFAULT;
                 for (int i = 0; i < ids.length; i++) {
@@ -210,7 +210,7 @@ final class GraphicsDriverSelector {
                     }
                 }
                 if (selectedChoice.equals(state.currentChoice)) {
-                    Toast.makeText(activity, "Ese controlador ya está seleccionado.", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(activity, "That driver is already selected.", Toast.LENGTH_SHORT).show();
                     return;
                 }
                 if (activity instanceof FlutterStudioActivity) {
@@ -220,11 +220,11 @@ final class GraphicsDriverSelector {
                 } else {
                     String err = applyChoice(activity.getApplicationContext(), selectedChoice);
                     Toast.makeText(activity,
-                        err != null ? err : "Controlador guardado. Reiniciá OBS para aplicarlo.",
+                        err != null ? err : "Driver saved. Restart OBS to apply it.",
                         Toast.LENGTH_LONG).show();
                 }
             })
-            .setNegativeButton("Cancelar", null)
+            .setNegativeButton("Cancel", null)
             .create();
         dialog.setOnDismissListener(d -> ObsHost.reapplyImmersiveMode(activity));
         dialog.show();
@@ -235,14 +235,14 @@ final class GraphicsDriverSelector {
      * Returns null on success, or a Spanish error message if the change could not be applied.
      */
     static String applyChoice(Context ctx, String requestedChoice) {
-        if (ctx == null) return "Contexto de Android no disponible.";
+        if (ctx == null) return "Android context is unavailable.";
         if (!canWriteSecureSettings(ctx)) {
-            return "Falta el permiso WRITE_SECURE_SETTINGS para cambiar el controlador desde el celular.";
+            return "The WRITE_SECURE_SETTINGS permission is required to change the driver from this phone.";
         }
         if (!CHOICE_DEFAULT.equals(requestedChoice)
                 && !CHOICE_NATIVE.equals(requestedChoice)
                 && !CHOICE_ANGLE.equals(requestedChoice)) {
-            return "Controlador gráfico no válido.";
+            return "Invalid graphics driver.";
         }
 
         DriverState state = readState(ctx);
@@ -299,7 +299,7 @@ final class GraphicsDriverSelector {
             } catch (Throwable rollbackError) {
                 Log.w(TAG, "Rollback of Android ANGLE settings failed", rollbackError);
             }
-            return "Android no permitió guardar el controlador gráfico.";
+            return "Android did not allow the graphics driver to be saved.";
         }
     }
 
@@ -328,20 +328,20 @@ final class GraphicsDriverSelector {
 
         if (!isValidSettingText(rawPkgs) || !isValidSettingText(rawVals)) {
             return new DriverState(rawPkgs, rawVals, new ArrayList<>(), new ArrayList<>(), -1, CHOICE_DEFAULT, allAngle,
-                "Formato inesperado en la configuración de ANGLE del teléfono. Revisala en Opciones de desarrollador.");
+                "Unexpected format in the phone's ANGLE configuration. Check it in Developer options.");
         }
 
         List<String> pkgs = splitCsv(rawPkgs);
         List<String> vals = splitCsv(rawVals);
         if (pkgs.size() != vals.size() || pkgs.contains("")) {
             return new DriverState(rawPkgs, rawVals, pkgs, vals, -1, CHOICE_DEFAULT, allAngle,
-                "Las listas de ANGLE del dispositivo no coinciden. Revisalas en Opciones de desarrollador antes de cambiar OBS.");
+                "The device's ANGLE lists do not match. Check them in Developer options before changing OBS.");
         }
 
         int firstIdx = pkgs.indexOf(pkgName);
         if (firstIdx >= 0 && pkgs.lastIndexOf(pkgName) != firstIdx) {
             return new DriverState(rawPkgs, rawVals, pkgs, vals, firstIdx, CHOICE_DEFAULT, allAngle,
-                "Hay más de una entrada de OBS en las opciones de ANGLE del dispositivo.");
+                "There is more than one OBS entry in the device's ANGLE options.");
         }
 
         String choice = CHOICE_DEFAULT;
@@ -403,7 +403,7 @@ final class GraphicsDriverSelector {
     private static String choiceLabel(String choice) {
         if (CHOICE_ANGLE.equals(choice)) return "Vulkan mediante ANGLE";
         if (CHOICE_NATIVE.equals(choice)) return "OpenGL ES nativo";
-        return "Predeterminado de Android";
+        return "Android default";
     }
 
     private GraphicsDriverSelector() {}

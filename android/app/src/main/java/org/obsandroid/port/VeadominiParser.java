@@ -133,7 +133,7 @@ public final class VeadominiParser {
         // Fallback heuristic: map images by filename keywords or order (0=closed, 1=open, 2=blinkClosed, 3=blinkOpen)
         if (avatar.states.isEmpty()) {
             AvatarState st = new AvatarState();
-            st.name = "Principal";
+            st.name = "Main";
             List<Bitmap> ordered = new ArrayList<>(decoded.values());
             for (Map.Entry<String, Bitmap> kv : decoded.entrySet()) {
                 String k = kv.getKey().toLowerCase(Locale.US);

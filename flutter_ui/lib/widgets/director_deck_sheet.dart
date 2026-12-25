@@ -56,7 +56,7 @@ class DirectorDeckSheet extends StatelessWidget {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          'Director Deck en Vivo',
+                          'Live Director Deck',
                           style: TextStyle(
                             color: p.text,
                             fontSize: 15,
@@ -86,7 +86,7 @@ class DirectorDeckSheet extends StatelessWidget {
                     ),
                   ),
                   IconButton(
-                    tooltip: 'Cerrar',
+                    tooltip: 'Close',
                     onPressed: () => Navigator.of(context).pop(),
                     icon: Icon(Icons.close_rounded, color: p.textMuted),
                   ),
@@ -106,7 +106,7 @@ class DirectorDeckSheet extends StatelessWidget {
                       runSpacing: 8,
                       children: [
                         _actionTile(
-                          label: state.streaming ? 'DETENER EN VIVO' : 'TRANSMITIR',
+                          label: state.streaming ? 'STOP STREAM' : 'GO LIVE',
                           icon: Icons.sensors_rounded,
                           bg: state.streaming ? const Color(0xFFDC2626) : p.bgButton,
                           fg: state.streaming ? Colors.white : p.text,
@@ -114,7 +114,7 @@ class DirectorDeckSheet extends StatelessWidget {
                           onTap: onToggleStream,
                         ),
                         _actionTile(
-                          label: state.recording ? 'DETENER GRAB.' : 'GRABAR',
+                          label: state.recording ? 'STOP RECORDING' : 'RECORD',
                           icon: Icons.fiber_manual_record_rounded,
                           bg: state.recording ? const Color(0xFFD97706) : p.bgButton,
                           fg: state.recording ? Colors.white : p.text,
@@ -122,7 +122,7 @@ class DirectorDeckSheet extends StatelessWidget {
                           onTap: onToggleRecord,
                         ),
                         _actionTile(
-                          label: state.studioMode ? 'ESTUDIO: ON' : 'ESTUDIO: OFF',
+                          label: state.studioMode ? 'STUDIO: ON' : 'STUDIO: OFF',
                           icon: Icons.view_column_rounded,
                           bg: state.studioMode ? p.primary : p.bgButton,
                           fg: state.studioMode ? Colors.white : p.text,
@@ -131,7 +131,7 @@ class DirectorDeckSheet extends StatelessWidget {
                         ),
                         if (state.studioMode)
                           _actionTile(
-                            label: 'TRANSICIÓN',
+                            label: 'TRANSITION',
                             icon: Icons.swap_horiz_rounded,
                             bg: const Color(0xFF16A34A),
                             fg: Colors.white,
@@ -142,7 +142,7 @@ class DirectorDeckSheet extends StatelessWidget {
                     ),
                     const SizedBox(height: 14),
                     Text(
-                      'ESCENAS (${state.scenes.length})',
+                      'SCENES (${state.scenes.length})',
                       style: TextStyle(
                         color: p.textMuted,
                         fontSize: 11,
@@ -155,7 +155,7 @@ class DirectorDeckSheet extends StatelessWidget {
                       Padding(
                         padding: const EdgeInsets.symmetric(vertical: 16),
                         child: Text(
-                          'No hay escenas disponibles.',
+                          'No scenes available.',
                           textAlign: TextAlign.center,
                           style: TextStyle(color: p.textMuted, fontSize: 12),
                         ),
@@ -213,7 +213,7 @@ class DirectorDeckSheet extends StatelessWidget {
                                     ),
                                     if (isProgram || isPreview)
                                       Text(
-                                        isProgram ? 'PROGRAMA' : 'VISTA PREVIA',
+                                        isProgram ? 'PROGRAM' : 'PREVIEW',
                                         style: TextStyle(
                                           color: isProgram
                                               ? const Color(0xFF86EFAC)
@@ -232,7 +232,7 @@ class DirectorDeckSheet extends StatelessWidget {
                     if (state.audio.isNotEmpty) ...[
                       const SizedBox(height: 14),
                       Text(
-                        'AUDIO RÁPIDO',
+                        'QUICK AUDIO',
                         style: TextStyle(
                           color: p.textMuted,
                           fontSize: 11,
