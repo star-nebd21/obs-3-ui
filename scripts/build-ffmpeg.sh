@@ -30,6 +30,7 @@ cc="$(cygpath -m "$llvm/clang.exe") --target=aarch64-linux-android29"
 if [[ ! -f ffbuild/config.mak || ! -f ffbuild/android-config-v3-tls ]]; then
   bash "$src/configure" \
     --prefix="$(cygpath -m "$prefix")" \
+    --sysroot="$(cygpath -m "$ndk/toolchains/llvm/prebuilt/$host_tag/sysroot")" \
     --target-os=android --arch=aarch64 --enable-cross-compile \
     --cc="$cc" --cxx="$(cygpath -m "$llvm/clang++.exe") --target=aarch64-linux-android29" \
     --host-cc="$cc" \
