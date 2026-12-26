@@ -36,7 +36,7 @@ public final class PcRemoteClientTest {
         final JSONObject camSettings = new JSONObject();
         String programScene = "Juego PC";
         String previewScene = "Charla PC";
-        String currentCollection = "Producción Principal";
+        String currentCollection = "Primary Production";
         String currentProfile = "Streaming 1080p";
         String streamServer = "rtmps://a.rtmps.youtube.com:443/live2";
         String streamKey = "pc-key-1234";
@@ -57,7 +57,7 @@ public final class PcRemoteClientTest {
             scenes.add("Juego PC");
             camSettings.put("video_device_id", "Elgato Cam Link 4K").put("buffering", 0).put("flip_vertically", false);
             filters.add(new JSONObject()
-                .put("filterName", "Corrección de color")
+                .put("filterName", "Color Correction")
                 .put("filterKind", "color_filter_v2")
                 .put("filterEnabled", true)
                 .put("filterIndex", 0)
@@ -125,7 +125,7 @@ public final class PcRemoteClientTest {
                     .put("eventType", "InputVolumeMeters")
                     .put("eventIntent", 65536)
                     .put("eventData", new JSONObject().put("inputs", new JSONArray()
-                        .put(new JSONObject().put("inputName", "Micrófono USB").put("inputLevelsMul", new JSONArray()
+                        .put(new JSONObject().put("inputName", "USB Microphone").put("inputLevelsMul", new JSONArray()
                             .put(new JSONArray().put(0.25).put(0.5).put(0.5))
                             .put(new JSONArray().put(0.20).put(0.4).put(0.4)))))));
                 sendText(out, meterEvt.toString());
@@ -236,14 +236,14 @@ public final class PcRemoteClientTest {
                     break;
                 case "GetProfileList":
                     rd.put("currentProfileName", currentProfile)
-                        .put("profiles", new JSONArray().put("Streaming 1080p").put("Grabación 4K"));
+                        .put("profiles", new JSONArray().put("Streaming 1080p").put("Recording 4K"));
                     break;
                 case "SetCurrentProfile":
                     currentProfile = data.getString("profileName");
                     break;
                 case "GetSceneCollectionList":
                     rd.put("currentSceneCollectionName", currentCollection)
-                        .put("sceneCollections", new JSONArray().put("Producción Principal").put("Podcast PC"));
+                        .put("sceneCollections", new JSONArray().put("Primary Production").put("Podcast PC"));
                     break;
                 case "SetCurrentSceneCollection":
                     currentCollection = data.getString("sceneCollectionName");
@@ -253,8 +253,8 @@ public final class PcRemoteClientTest {
                     break;
                 case "GetInputList":
                     rd.put("inputs", new JSONArray()
-                        .put(new JSONObject().put("inputName", "Cámara PC").put("inputKind", "dshow_input"))
-                        .put(new JSONObject().put("inputName", "Micrófono USB").put("inputKind", "wasapi_input_capture")));
+                        .put(new JSONObject().put("inputName", "PC Camera").put("inputKind", "dshow_input"))
+                        .put(new JSONObject().put("inputName", "USB Microphone").put("inputKind", "wasapi_input_capture")));
                     break;
                 case "GetInputSettings":
                     rd.put("inputKind", "dshow_input").put("inputSettings", camSettings);
@@ -277,7 +277,7 @@ public final class PcRemoteClientTest {
                             .put("sceneItemLocked", false).put("sceneItemIndex", 0)
                             .put("sceneItemTransform", new JSONObject().put("positionX", 0.0).put("positionY", 0.0)
                                 .put("width", 1920.0).put("height", 1080.0).put("sourceWidth", 1920.0).put("sourceHeight", 1080.0)))
-                        .put(new JSONObject().put("sceneItemId", 12).put("sourceName", "Cámara PC")
+                        .put(new JSONObject().put("sceneItemId", 12).put("sourceName", "PC Camera")
                             .put("inputKind", "dshow_input").put("sceneItemEnabled", sourceVisible)
                             .put("sceneItemLocked", false).put("sceneItemIndex", 1)
                             .put("sceneItemTransform", new JSONObject().put("positionX", 1400.0).put("positionY", 700.0)
@@ -294,27 +294,27 @@ public final class PcRemoteClientTest {
                     break;
                 }
                 case "GetInputMute":
-                    if (!"Micrófono USB".equals(data.optString("inputName"))) { ok = false; code = 604; comment = "No audio"; }
+                    if (!"USB Microphone".equals(data.optString("inputName"))) { ok = false; code = 604; comment = "No audio"; }
                     else rd.put("inputMuted", micMuted);
                     break;
                 case "GetInputVolume":
-                    if (!"Micrófono USB".equals(data.optString("inputName"))) { ok = false; code = 604; comment = "No audio"; }
+                    if (!"USB Microphone".equals(data.optString("inputName"))) { ok = false; code = 604; comment = "No audio"; }
                     else rd.put("inputVolumeMul", micVolume).put("inputVolumeDb", -1.4);
                     break;
                 case "GetInputAudioBalance":
-                    if (!"Micrófono USB".equals(data.optString("inputName"))) { ok = false; code = 604; }
+                    if (!"USB Microphone".equals(data.optString("inputName"))) { ok = false; code = 604; }
                     else rd.put("inputAudioBalance", 0.5);
                     break;
                 case "GetInputAudioSyncOffset":
-                    if (!"Micrófono USB".equals(data.optString("inputName"))) { ok = false; code = 604; }
+                    if (!"USB Microphone".equals(data.optString("inputName"))) { ok = false; code = 604; }
                     else rd.put("inputAudioSyncOffset", 25);
                     break;
                 case "GetInputAudioMonitorType":
-                    if (!"Micrófono USB".equals(data.optString("inputName"))) { ok = false; code = 604; }
+                    if (!"USB Microphone".equals(data.optString("inputName"))) { ok = false; code = 604; }
                     else rd.put("monitorType", "OBS_MONITORING_TYPE_MONITOR_ONLY");
                     break;
                 case "GetInputAudioTracks":
-                    if (!"Micrófono USB".equals(data.optString("inputName"))) { ok = false; code = 604; }
+                    if (!"USB Microphone".equals(data.optString("inputName"))) { ok = false; code = 604; }
                     else rd.put("inputAudioTracks", new JSONObject().put("1", true).put("2", true));
                     break;
                 case "GetSourceFilterKindList":
@@ -477,7 +477,7 @@ public final class PcRemoteClientTest {
             // 1. Wrong password fails cleanly
             JSONObject bad = new JSONObject(client.connect("127.0.0.1", server.port(), "wrong-pass"));
             check(!bad.optBoolean("ok"), "Wrong password should fail");
-            check(bad.optString("error").contains("Contraseña"), "Should mention password error: " + bad);
+            check(bad.optString("error").contains("Password"), "Should mention password error: " + bad);
 
             // 2. Valid connect
             JSONObject conn = new JSONObject(client.connect("127.0.0.1:" + server.port(), 4455, PASSWORD));
@@ -487,8 +487,8 @@ public final class PcRemoteClientTest {
             // Wait briefly for InputVolumeMeters event to arrive
             Thread.sleep(60);
             JSONObject meters = new JSONObject(client.getAudioLevelsJson());
-            check(meters.has("Micrófono USB"), "Live VU meters missing: " + meters);
-            JSONArray micLv = meters.getJSONArray("Micrófono USB");
+            check(meters.has("USB Microphone"), "Live VU meters missing: " + meters);
+            JSONArray micLv = meters.getJSONArray("USB Microphone");
             check(micLv.length() == 4 && micLv.getDouble(2) > -10.0, "Unexpected VU dB: " + micLv);
 
             // 3. Unified Studio State (identical contract to local libobs flutterGetState)
@@ -496,9 +496,9 @@ public final class PcRemoteClientTest {
             JSONObject st = new JSONObject(client.getUnifiedStudioStateJson(localFilters));
             check(st.optBoolean("pcRemoteMode") && "pc_remote".equals(st.optString("engineMode")), "pcRemoteMode missing: " + st);
             check(st.getInt("baseW") == 1920 && st.getInt("baseH") == 1080, "Base canvas mismatch");
-            check("Producción Principal".equals(st.getString("sceneCollection")), "Collection mismatch");
+            check("Primary Production".equals(st.getString("sceneCollection")), "Collection mismatch");
             check(st.getJSONArray("scenes").length() == 2 && "Juego PC".equals(st.getJSONArray("scenes").getString(0)), "Scenes order mismatch");
-            check(st.getJSONArray("sources").length() == 2 && "Cámara PC".equals(st.getJSONArray("sources").getJSONObject(1).getString("name")), "Sources bottom-to-top order mismatch");
+            check(st.getJSONArray("sources").length() == 2 && "PC Camera".equals(st.getJSONArray("sources").getJSONObject(1).getString("name")), "Sources bottom-to-top order mismatch");
             JSONObject micCh = st.getJSONArray("audio").getJSONObject(0);
             check(micCh.getInt("syncOffsetMs") == 25 && micCh.getInt("monitoring") == 1 && micCh.getInt("audioMixers") == 3, "Audio mixer detail mismatch: " + micCh);
 
@@ -507,38 +507,38 @@ public final class PcRemoteClientTest {
             check(cat.getJSONArray("sources").length() == 4, "Expected 4 PC source kinds");
             check(cat.getJSONArray("filters").length() == 5, "Expected 5 PC filter kinds");
             JSONObject colls = new JSONObject(client.getCollectionsJson());
-            check("Producción Principal".equals(colls.getString("current")) && colls.getJSONArray("collections").length() == 2, "Collections failed: " + colls);
+            check("Primary Production".equals(colls.getString("current")) && colls.getJSONArray("collections").length() == 2, "Collections failed: " + colls);
 
             // 5. Native Flutter/Compose Filter contract: getFiltersArrayJson + add_filter / getProperties / updateProperties / copy / paste / remove
             JSONObject addRes = new JSONObject(client.filterActionJson(new JSONObject()
                 .put("action", "add_filter")
-                .put("source", "Cámara PC")
+                .put("source", "PC Camera")
                 .put("typeId", "streamfx_blur_filter")
-                .put("name", "Desenfoque StreamFX").toString()));
+                .put("name", "StreamFX Blur").toString()));
             check(addRes.optBoolean("ok"), "add_filter failed: " + addRes);
 
-            JSONArray fltArr = new JSONArray(client.getFiltersArrayJson("Cámara PC"));
+            JSONArray fltArr = new JSONArray(client.getFiltersArrayJson("PC Camera"));
             check(fltArr.length() == 2, "Expected 2 filters in array");
 
-            JSONObject fltProps = new JSONObject(client.getPropertiesJson("Cámara PC", "Desenfoque StreamFX"));
+            JSONObject fltProps = new JSONObject(client.getPropertiesJson("PC Camera", "StreamFX Blur"));
             check(fltProps.getJSONArray("properties").length() == 3, "Expected 3 filter properties: " + fltProps);
-            JSONObject updFlt = new JSONObject(client.updatePropertiesJson("Cámara PC", "Desenfoque StreamFX",
+            JSONObject updFlt = new JSONObject(client.updatePropertiesJson("PC Camera", "StreamFX Blur",
                 new JSONObject().put("Filter.Blur.Size", 14.5).put("Filter.Blur.Mask", true).toString()));
             check(updFlt.optBoolean("ok"), "updateProperties filter failed");
 
             // Dynamic PC Source properties (empty filterName -> GetInputSettings/SetInputSettings)
-            JSONObject srcProps = new JSONObject(client.getPropertiesJson("Cámara PC", ""));
+            JSONObject srcProps = new JSONObject(client.getPropertiesJson("PC Camera", ""));
             check(srcProps.getJSONArray("properties").length() >= 3, "Source properties missing: " + srcProps);
-            JSONObject updSrc = new JSONObject(client.updatePropertiesJson("Cámara PC", "",
+            JSONObject updSrc = new JSONObject(client.updatePropertiesJson("PC Camera", "",
                 new JSONObject().put("flip_vertically", true).toString()));
             check(updSrc.optBoolean("ok") && server.camSettings.getBoolean("flip_vertically"), "Source property update failed");
 
             // Copy / paste / move / remove filter
-            check(new JSONObject(client.filterActionJson("{\"action\":\"copy_filter\",\"source\":\"Cámara PC\",\"filter\":\"Desenfoque StreamFX\"}")).optBoolean("ok"), "copy_filter failed");
+            check(new JSONObject(client.filterActionJson("{\"action\":\"copy_filter\",\"source\":\"PC Camera\",\"filter\":\"StreamFX Blur\"}")).optBoolean("ok"), "copy_filter failed");
             check(new JSONObject(client.filterActionJson("{\"action\":\"filter_clipboard_status\"}")).optBoolean("available"), "clipboard status failed");
-            check(new JSONObject(client.filterActionJson("{\"action\":\"paste_filter\",\"source\":\"Cámara PC\"}")).optBoolean("ok"), "paste_filter failed");
-            check(new JSONObject(client.filterActionJson("{\"action\":\"move_filter_up\",\"source\":\"Cámara PC\",\"filter\":\"Desenfoque StreamFX\"}")).optBoolean("ok"), "move_filter_up failed");
-            check(new JSONObject(client.filterActionJson("{\"action\":\"remove_filter\",\"source\":\"Cámara PC\",\"filter\":\"Desenfoque StreamFX\"}")).optBoolean("ok"), "remove_filter failed");
+            check(new JSONObject(client.filterActionJson("{\"action\":\"paste_filter\",\"source\":\"PC Camera\"}")).optBoolean("ok"), "paste_filter failed");
+            check(new JSONObject(client.filterActionJson("{\"action\":\"move_filter_up\",\"source\":\"PC Camera\",\"filter\":\"StreamFX Blur\"}")).optBoolean("ok"), "move_filter_up failed");
+            check(new JSONObject(client.filterActionJson("{\"action\":\"remove_filter\",\"source\":\"PC Camera\",\"filter\":\"StreamFX Blur\"}")).optBoolean("ok"), "remove_filter failed");
 
             // 6. Scene/source actions + settings + dispatchOp
             check(new JSONObject(client.sceneSourceActionJson("{\"action\":\"create_scene\",\"name\":\"Escena Invitado\"}")).optBoolean("ok"), "create_scene failed");
@@ -554,9 +554,9 @@ public final class PcRemoteClientTest {
                 .put("server", "rtmps://live.twitch.tv:443/app")
                 .put("key", "new-twitch-key")
                 .put("baseW", 1280).put("baseH", 720).put("outW", 1280).put("outH", 720).put("fps", 30)
-                .put("recPath", "D:/Capturas")
-                .put("profile", "Grabación 4K").toString())).optBoolean("ok"), "saveSettings failed");
-            check("D:/Capturas".equals(server.recordDir) && server.fpsNum == 30 && "Grabación 4K".equals(server.currentProfile), "PC settings not updated");
+                .put("recPath", "D:/Captures")
+                .put("profile", "Recording 4K").toString())).optBoolean("ok"), "saveSettings failed");
+            check("D:/Captures".equals(server.recordDir) && server.fpsNum == 30 && "Recording 4K".equals(server.currentProfile), "PC settings not updated");
 
             // 7. Native Qt dispatchOp + raw binary JPEG fast-path sanity check
             JSONObject dispShot = new JSONObject(client.dispatchOp(null, "screenshot", "Charla PC", "1280", "88", localFilters));

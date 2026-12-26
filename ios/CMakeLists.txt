@@ -38,6 +38,6 @@ target_compile_options(tcstudio-ios-probe PRIVATE
 set_target_properties(tcstudio-ios-probe PROPERTIES
     MACOSX_BUNDLE TRUE
     XCODE_ATTRIBUTE_PRODUCT_BUNDLE_IDENTIFIER "org.obsandroid.port.iosprobe"
-    XCODE_ATTRIBUTE_INFOPLIST_KEY_NSCameraUsageDescription "TC Studio prueba la cámara para evaluar la captura nativa de iOS."
+    XCODE_ATTRIBUTE_INFOPLIST_KEY_NSCameraUsageDescription "TC Studio uses the camera to test native iOS capture."
     XCODE_ATTRIBUTE_INFOPLIST_KEY_UIUserInterfaceStyle "Dark"
 )

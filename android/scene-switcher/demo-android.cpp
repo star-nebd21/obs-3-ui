@@ -197,7 +197,7 @@ const bool registered = [] {
             MacroConditionFactory::Deregister(id);
         for (const char *id : {"window", "run", "systray_notification", "source_interaction"})
             MacroActionFactory::Deregister(id);
-        auto toggle = static_cast<QAction *>(obs_frontend_add_tools_menu_qaction("Director automático"));
+        auto toggle = static_cast<QAction *>(obs_frontend_add_tools_menu_qaction("Automatic Director"));
         toggle->setCheckable(true);
         toggle->setChecked(false);
         toggle->setToolTip("Encender o apagar las macros. Siempre inicia apagado.");
@@ -211,12 +211,12 @@ const bool registered = [] {
         };
         AddStartStep([sync] { sync(true); });
         AddStopStep([sync] { sync(false); });
-        auto action = static_cast<QAction *>(obs_frontend_add_tools_menu_qaction("Probar Director automático (9 s)"));
+        auto action = static_cast<QAction *>(obs_frontend_add_tools_menu_qaction("Test Automatic Director (9 s)"));
         QObject::connect(action, &QAction::triggered, qApp, [] {
             if (QMessageBox::question(static_cast<QWidget *>(obs_frontend_get_main_window()),
-                    "Prueba del Director automático",
-                    "Mostrará dos escenas temporales durante 9 segundos y volverá a tu escena."
-                    "\nLa automatización quedará detenida al finalizar. ¿Iniciar prueba?") == QMessageBox::Yes)
+                    "Automatic Director Test",
+                    "It will show two temporary scenes for 9 seconds and return to your scene."
+                    "\nAutomation will stop when the test finishes. Start the test?") == QMessageBox::Yes)
                 runDemo();
         });
     });

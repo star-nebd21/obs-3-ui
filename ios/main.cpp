@@ -16,7 +16,7 @@ int main(int argc, char **argv)
 
 	auto *central = new QWidget(&window);
 	auto *layout = new QVBoxLayout(central);
-	auto *title = new QLabel(QStringLiteral("Captura de cámara + VideoToolbox"), central);
+	auto *title = new QLabel(QStringLiteral("Camera Capture + VideoToolbox"), central);
 	auto *status = new QLabel(QStringLiteral("Preparando prueba…"), central);
 	title->setAlignment(Qt::AlignCenter);
 	status->setAlignment(Qt::AlignCenter);

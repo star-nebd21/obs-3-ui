@@ -77,18 +77,18 @@ public final class ObsPcRemoteClient {
         registerKnownFilter("noise_suppress_filter_v2", "Noise suppression", "audio", true);
         registerKnownFilter("noise_gate_filter", "Puerta antirruidos", "audio", true);
         registerKnownFilter("compressor_filter", "Compresor", "audio", true);
-        registerKnownFilter("limiter_filter", "Limitador", "audio", true);
-        registerKnownFilter("expander_filter", "Expansor", "audio", true);
-        registerKnownFilter("eq_3band_filter", "Ecualizador 3 bandas", "audio", true);
-        registerKnownFilter("invert_polarity_filter", "Invertir polaridad", "audio", true);
-        registerKnownFilter("upward_compressor_filter", "Compresor ascendente", "audio", true);
+        registerKnownFilter("limiter_filter", "Limiter", "audio", true);
+        registerKnownFilter("expander_filter", "Expander", "audio", true);
+        registerKnownFilter("eq_3band_filter", "3-Band Equalizer", "audio", true);
+        registerKnownFilter("invert_polarity_filter", "Invert Polarity", "audio", true);
+        registerKnownFilter("upward_compressor_filter", "Upward Compressor", "audio", true);
         // Common OBS Android / PC plugin filters
         registerKnownFilter("advanced_masks_filter", "Advanced masks", "video", true);
-        registerKnownFilter("stroke_glow_shadow_filter", "Borde / Brillo / Sombra", "video", true);
-        registerKnownFilter("composite_blur_filter", "Desenfoque compuesto", "video", true);
+        registerKnownFilter("stroke_glow_shadow_filter", "Stroke / Glow / Shadow", "video", true);
+        registerKnownFilter("composite_blur_filter", "Composite Blur", "video", true);
         // Desktop-only well-known filters
-        registerKnownFilter("vst_filter", "Plugin VST 2.x", "audio", false);
-        registerKnownFilter("nv_greenscreen_filter", "NVIDIA Broadcast Fondo", "video", false);
+        registerKnownFilter("vst_filter", "VST 2.x Plugin", "audio", false);
+        registerKnownFilter("nv_greenscreen_filter", "NVIDIA Broadcast Background", "video", false);
         registerKnownFilter("nv_noise_suppress_filter", "NVIDIA Broadcast Audio", "audio", false);
         registerKnownFilter("move_source_filter", "Move Source", "video", false);
         registerKnownFilter("move_value_filter", "Move Value", "video", false);

@@ -48,9 +48,9 @@ public final class MultichatRegressionActivity extends Activity {
         LinearLayout root = new LinearLayout(this); root.setOrientation(LinearLayout.VERTICAL);
         root.setBackgroundColor(Color.rgb(25, 29, 39));
         label = new TextView(this); label.setTextColor(Color.WHITE);
-        label.setText(live ? "Comprobando YouTube y Kick…" : "Verificando Multichat con datos aislados…");
+        label.setText(live ? "Checking YouTube and Kick…" : "Testing Multichat with isolated data…");
         root.addView(label);
-        Button channels = new Button(this); channels.setText("Canales / Iniciar sesión");
+        Button channels = new Button(this); channels.setText("Channels / Sign in");
         channels.setOnClickListener(v -> NativeChatManager.interact(chatId)); root.addView(channels);
         image = new ImageView(this); image.setScaleType(ImageView.ScaleType.FIT_CENTER);
         root.addView(image, new LinearLayout.LayoutParams(-1, 0, 1)); setContentView(root);

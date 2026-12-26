@@ -475,7 +475,7 @@ public final class PtzControlManager {
             final int pNum = hatDir;
             final boolean save = sSaveModifierHeld;
             sNet.post(() -> doPreset(cam, pNum, save));
-            showPadToast((save ? "Guardado " : "Ir a ") + "Preset " + pNum + " (" + cam.name + ")");
+            showPadToast((save ? "Saved " : "Go to ") + "Preset " + pNum + " (" + cam.name + ")");
         }
         sLastHatDir = hatDir;
 
@@ -578,7 +578,7 @@ public final class PtzControlManager {
             final int pNum = preset;
             final boolean save = sSaveModifierHeld;
             sNet.post(() -> doPreset(cam, pNum, save));
-            showPadToast((save ? "Guardado " : "Ir a ") + "Preset " + pNum + " (" + cam.name + ")");
+            showPadToast((save ? "Saved " : "Go to ") + "Preset " + pNum + " (" + cam.name + ")");
             return true;
         }
         return false;

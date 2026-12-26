@@ -63,7 +63,7 @@ final class UsbUvcController {
                 if (!isUvcDevice(dev)) continue;
                 String name = dev.getProductName();
                 if (name == null || name.isEmpty()) name = dev.getManufacturerName();
-                if (name == null || name.isEmpty()) name = "Camara/Capturadora USB";
+                if (name == null || name.isEmpty()) name = "USB Camera/Capture Device";
                 String label = String.format(Locale.US, "USB UVC: %s (%04X:%04X)",
                     name, dev.getVendorId(), dev.getProductId());
                 sb.append(dev.getDeviceName()).append('\t').append(label).append('\n');

@@ -38,7 +38,7 @@ static void compression_output(void *refCon, void *, OSStatus status, VTEncodeIn
 	if (status == noErr && sampleBuffer && CMSampleBufferDataIsReady(sampleBuffer)) {
 		capture->framesEncoded.fetch_add(1, std::memory_order_relaxed);
 	} else if (status != noErr) {
-		capture.lastError = [NSString stringWithFormat:@"VideoToolbox falló (OSStatus %d)", (int)status];
+		capture.lastError = [NSString stringWithFormat:@"VideoToolbox failed (OSStatus %d)", (int)status];
 	}
 }
 
@@ -55,7 +55,7 @@ static void compression_output(void *refCon, void *, OSStatus status, VTEncodeIn
 		hardwareEncoder.store(false);
 		stopped.store(false);
 		_captureQueue = dispatch_queue_create("org.obsandroid.port.ios-probe.capture", DISPATCH_QUEUE_SERIAL);
-		_lastError = @"Esperando permiso de cámara…";
+		_lastError = @"Waiting for camera permission…";
 	}
 	return self;
 }
@@ -67,12 +67,12 @@ static void compression_output(void *refCon, void *, OSStatus status, VTEncodeIn
 		[AVCaptureDevice requestAccessForMediaType:AVMediaTypeVideo completionHandler:^(BOOL granted) {
 			if (self->stopped.load(std::memory_order_relaxed)) return;
 			if (granted) dispatch_async(dispatch_get_main_queue(), ^{ [self configureCapture]; });
-			else self.lastError = @"Permiso de cámara denegado.";
+			else self.lastError = @"Camera permission denied.";
 		}];
 	} else if (auth == AVAuthorizationStatusAuthorized) {
 		[self configureCapture];
 	} else {
-		self.lastError = @"Activa el permiso de cámara para TC Studio en Ajustes.";
+		self.lastError = @"Enable camera permission for TC Studio in Settings.";
 	}
 }
 
@@ -81,13 +81,13 @@ static void compression_output(void *refCon, void *, OSStatus status, VTEncodeIn
 	if (stopped.load(std::memory_order_relaxed) || self.captureSession) return;
 	AVCaptureDevice *device = [AVCaptureDevice defaultDeviceWithMediaType:AVMediaTypeVideo];
 	if (!device) {
-		self.lastError = @"No se encontró una cámara disponible.";
+		self.lastError = @"No available camera was found.";
 		return;
 	}
 	NSError *error = nil;
 	AVCaptureDeviceInput *input = [AVCaptureDeviceInput deviceInputWithDevice:device error:&error];
 	if (!input) {
-		self.lastError = error.localizedDescription ?: @"No se pudo abrir la cámara.";
+		self.lastError = error.localizedDescription ?: @"Could not open the camera.";
 		return;
 	}
 
@@ -98,7 +98,7 @@ static void compression_output(void *refCon, void *, OSStatus status, VTEncodeIn
 	output.alwaysDiscardsLateVideoFrames = YES;
 	output.videoSettings = @{ (id)kCVPixelBufferPixelFormatTypeKey : @(kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange) };
 	if (![session canAddInput:input] || ![session canAddOutput:output]) {
-		self.lastError = @"La sesión no acepta la cámara o la salida de video.";
+		self.lastError = @"The session does not accept the camera or video output.";
 		return;
 	}
 	[session beginConfiguration];
@@ -108,7 +108,7 @@ static void compression_output(void *refCon, void *, OSStatus status, VTEncodeIn
 	[output setSampleBufferDelegate:self queue:self.captureQueue];
 	self.captureSession = session;
 	self.videoOutput = output;
-	self.lastError = @"Iniciando captura…";
+	self.lastError = @"Starting capture…";
 	dispatch_async(dispatch_get_global_queue(QOS_CLASS_USER_INITIATED, 0), ^{ [session startRunning]; });
 }
 
@@ -143,7 +143,7 @@ static void compression_output(void *refCon, void *, OSStatus status, VTEncodeIn
 			kCMVideoCodecType_H264, (__bridge CFDictionaryRef)encoderSpecification, nullptr, nullptr, compression_output,
 			(__bridge void *)self, &compression);
 		if (result != noErr || !compression) {
-			self.lastError = [NSString stringWithFormat:@"No se creó VideoToolbox (OSStatus %d)", (int)result];
+			self.lastError = [NSString stringWithFormat:@"VideoToolbox was not created (OSStatus %d)", (int)result];
 			return;
 		}
 		self.compressionSession = compression;
@@ -167,9 +167,9 @@ static void compression_output(void *refCon, void *, OSStatus status, VTEncodeIn
 		CMSampleBufferGetPresentationTimeStamp(sampleBuffer), CMSampleBufferGetDuration(sampleBuffer),
 		nullptr, nullptr, &flags);
 	if (result != noErr)
-		self.lastError = [NSString stringWithFormat:@"No se codificó un cuadro (OSStatus %d)", (int)result];
+		self.lastError = [NSString stringWithFormat:@"Could not encode a frame (OSStatus %d)", (int)result];
 	else
-		self.lastError = @"Captura y codificación activas.";
+		self.lastError = @"Capture and encoding are active.";
 }
 
 - (void)stop
@@ -193,10 +193,10 @@ static void compression_output(void *refCon, void *, OSStatus status, VTEncodeIn
 
 - (NSString *)summary
 {
-	return [NSString stringWithFormat:@"%@\n\nEntrada: %llu cuadros\nVideoToolbox: %llu cuadros H.264\nTamaño: %u × %u\nEncoder hardware: %@",
+	return [NSString stringWithFormat:@"%@\n\nInput: %llu frames\nVideoToolbox: %llu H.264 frames\nSize: %u × %u\nHardware encoder: %@",
 		self.lastError ?: @"", framesIn.load(std::memory_order_relaxed),
 		framesEncoded.load(std::memory_order_relaxed), frameWidth.load(std::memory_order_relaxed),
-		frameHeight.load(std::memory_order_relaxed), hardwareEncoder.load(std::memory_order_relaxed) ? @"sí" : @"no / no informado"];
+		frameHeight.load(std::memory_order_relaxed), hardwareEncoder.load(std::memory_order_relaxed) ? @"yes" : @"no / unknown"];
 }
 
 @end

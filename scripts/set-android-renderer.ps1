@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: GPL-2.0-or-later
 <#
 .SYNOPSIS
-Elige el controlador gráfico para OBS Android y consulta qué cargó libobs.
+Choose the graphics driver for OBS Android and check which one libobs loaded.
 .EXAMPLE
 .\scripts\set-android-renderer.ps1 -Renderer Vulkan -Restart
 .EXAMPLE
@@ -32,7 +32,7 @@ $adb = if ($SdkRoot -or -not $adbOnPath) {
 function Invoke-RendererAdb {
     param([string[]]$AdbArgs, [int[]]$AllowExit = @(0))
     $output = @(& $adb -s $Serial @AdbArgs)
-    if ($LASTEXITCODE -notin $AllowExit) { throw "Error de ADB: $($AdbArgs -join ' ')" }
+    if ($LASTEXITCODE -notin $AllowExit) { throw "ADB error: $($AdbArgs -join ' ')" }
     return ($output -join "`n").Trim()
 }
 
@@ -41,7 +41,7 @@ function Get-DriverSetting {
     $value = Invoke-RendererAdb @('shell', 'settings', 'get', 'global', $Key)
     if ($value -ceq 'null') { return $null }
     if ($value -notmatch '^[A-Za-z0-9.,_:-]*$') {
-        throw "Formato inesperado en $Key. Se necesita revisar la configuración de ANGLE del teléfono."
+        throw "Unexpected format in $Key. Review the phone's ANGLE configuration."
     }
     return $value
 }
@@ -51,17 +51,17 @@ function Set-DriverSetting {
     if ($null -eq $Value) {
         $null = Invoke-RendererAdb @('shell', 'settings', 'delete', 'global', $Key)
     } else {
-        if ($Value -notmatch '^[A-Za-z0-9.,_:-]*$') { throw "Valor inválido para $Key." }
+        if ($Value -notmatch '^[A-Za-z0-9.,_:-]*$') { throw "Invalid value for $Key." }
         $null = Invoke-RendererAdb @('shell', "settings put global $Key '$Value'")
     }
-    if ((Get-DriverSetting $Key) -cne $Value) { throw "Android no aplicó el cambio en $Key." }
+    if ((Get-DriverSetting $Key) -cne $Value) { throw "Android did not apply the change to $Key." }
 }
 
-if ($Renderer -eq 'Status' -and $Restart) { throw '-Restart solo se usa al cambiar o restaurar el controlador.' }
+if ($Renderer -eq 'Status' -and $Restart) { throw '-Restart is only used when changing or restoring the driver.' }
 if (-not $Serial) {
     $Serial = (& $adb get-serialno)
     if ($LASTEXITCODE -ne 0 -or -not $Serial -or $Serial -eq 'unknown') {
-        throw 'Conecta el teléfono por ADB. Si hay varios dispositivos, indica -Serial.'
+        throw 'Connect the phone by ADB. If several devices are connected, specify -Serial.'
     }
 }
 
@@ -72,11 +72,11 @@ $values = [System.Collections.Generic.List[string]]::new()
 if ($rawPackages) { $packages.AddRange([string[]]($rawPackages -csplit ',')) }
 if ($rawValues) { $values.AddRange([string[]]($rawValues -csplit ',')) }
 if ($packages.Count -ne $values.Count -or $packages.Contains('')) {
-    throw 'Las listas de ANGLE del dispositivo no coinciden. Revísalas en las opciones de desarrollador antes de cambiar OBS.'
+    throw 'The device ANGLE lists do not match. Review them in developer options before changing OBS.'
 }
 $index = $packages.IndexOf($packageName)
 if ($index -ge 0 -and $packages.LastIndexOf($packageName) -ne $index) {
-    throw 'Hay más de una entrada de OBS en las opciones de ANGLE del dispositivo.'
+    throw 'There is more than one OBS entry in the device ANGLE options.'
 }
 $currentChoice = if ($index -ge 0) { $values[$index] }
 $forceAngle = (Get-DriverSetting 'angle_gl_driver_all_angle') -ceq '1'
@@ -119,7 +119,7 @@ function Show-RendererStatus {
     }
     Write-Host "Controlador activo de OBS (PID $($active.Pid)): $($active.Log)"
     if ($Choice -ceq 'angle' -and ($active.Log -notmatch 'ANGLE' -or $active.Log -notmatch 'Vulkan')) {
-        Write-Warning 'OBS todavía no confirma Vulkan mediante ANGLE. Comprueba que el teléfono ofrece ese controlador y reinicia OBS.'
+        Write-Warning 'OBS still does not confirm Vulkan through ANGLE. Check that the phone provides that driver and restart OBS.'
     } elseif ($Choice -ceq 'native' -and $active.Log -match 'ANGLE') {
         Write-Warning 'OBS sigue usando ANGLE. Reinicia OBS y vuelve a consultar el estado.'
     }
@@ -136,14 +136,14 @@ $snapshotPath = Join-Path $outDir "$serialKey.json"
 $snapshot = if (Test-Path -LiteralPath $snapshotPath) {
     Get-Content -LiteralPath $snapshotPath -Raw | ConvertFrom-Json
 }
-if ($snapshot -and $snapshot.Serial -cne $Serial) { throw 'La copia de la configuración corresponde a otro dispositivo.' }
+if ($snapshot -and $snapshot.Serial -cne $Serial) { throw 'The configuration snapshot belongs to another device.' }
 
 $newChoice = switch ($Renderer) {
     'Vulkan' { 'angle' }
     'OpenGLES' { 'native' }
     'Default' { if ($index -ge 0) { 'default' } }
     'Restore' {
-        if (-not $snapshot) { throw 'No hay una configuración original de OBS guardada para este dispositivo.' }
+        if (-not $snapshot) { throw 'No original OBS configuration is saved for this device.' }
         $snapshot.Choice
     }
 }
@@ -153,7 +153,7 @@ if ($newChoice -cne $currentChoice) {
         # Some Android versions keep EGL feature overrides in another list using the same indices.
         $features = Get-DriverSetting 'angle_egl_features'
         if ($index -lt ($packages.Count - 1) -and $features -and ($features -csplit ',').Count -gt ($index + 1)) {
-            throw 'Quitar la entrada de OBS desplazaría las opciones EGL de otra app. Usa -Renderer Default para dejar que Android elija.'
+            throw 'Removing the OBS entry would shift another app EGL options. Use -Renderer Default to let Android choose.'
         }
         $packages.RemoveAt($index)
         $values.RemoveAt($index)
@@ -167,7 +167,7 @@ if ($newChoice -cne $currentChoice) {
     $nextPackages = if ($packages.Count -gt 0) { $packages -join ',' } elseif ($snapshot.PackagesWereEmpty) { '' }
     $nextValues = if ($values.Count -gt 0) { $values -join ',' } elseif ($snapshot.ValuesWereEmpty) { '' }
     if ((Get-DriverSetting $packagesKey) -cne $rawPackages -or (Get-DriverSetting $valuesKey) -cne $rawValues) {
-        throw 'La configuración de ANGLE cambió en el dispositivo durante la operación. Vuelve a intentarlo.'
+        throw 'The ANGLE configuration changed on the device during the operation. Try again.'
     }
     if (-not $snapshot) {
         New-Item -ItemType Directory -Force -Path $outDir | Out-Null
@@ -191,7 +191,7 @@ if ($newChoice -cne $currentChoice) {
             if ($nextValues -cne $rawValues -and (Get-DriverSetting $valuesKey) -ceq $nextValues) {
                 Set-DriverSetting $valuesKey $rawValues
             }
-        } catch { Write-Warning "No se pudo restaurar la configuración tras el error: $_" }
+        } catch { Write-Warning "Could not restore the configuration after the error: $_" }
         throw $writeError
     }
 }

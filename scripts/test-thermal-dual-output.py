@@ -124,9 +124,9 @@ def parse_framecrc(path):
 
 
 SYNTHETIC_CHAT_HTML = """<!doctype html>
-<html lang="es"><head><meta charset="utf-8">
+<html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Chat en directo (sintético)</title>
+<title>Live Chat (Synthetic)</title>
 <style>
 body{margin:0;background:#12141a;color:#e8edf5;font-family:system-ui,sans-serif;overflow:hidden}
 header{padding:10px 12px;background:#1c202a;border-bottom:1px solid #2c3344;display:flex;justify-content:space-between;align-items:center;font-size:13px}
@@ -137,19 +137,19 @@ header{padding:10px 12px;background:#1c202a;border-bottom:1px solid #2c3344;disp
 .msg{padding:6px 8px;margin-bottom:6px;border-radius:8px;background:#1a1e28;font-size:13px;line-height:1.35}
 .u{font-weight:700;margin-right:6px}
 </style></head><body>
-<header><span>Chat en directo · prueba local</span><span class="badge" id="cnt">0 msgs</span></header>
+<header><span>Live chat · local test</span><span class="badge" id="cnt">0 msgs</span></header>
 <div id="ticker"><div id="bar"></div></div>
 <div id="feed"></div>
 <script>
-const users=['Ana','Carlos','Lucía','Mateo','Sofía','Diego','Valeria','Tomás'];
+const users=['Anna','Carlos','Lucy','Matthew','Sophia','Diego','Valerie','Thomas'];
 const colors=['#60a5fa','#34d399','#f472b6','#fbbf24','#a78bfa','#fb7185'];
 const texts=[
-  'Saludos desde Asunción! Se ve nítido en vertical y horizontal.',
-  'Buen audio y buena luz hoy.',
-  'Probando actualización continua de chat en directo.',
-  '¿A qué hora empieza el próximo bloque?',
-  'Excelente estabilidad de cuadro en la transmisión.',
-  'Mensaje de prueba con emojis 🎬🔥✅'
+  'Greetings from Asunción! It looks clear in vertical and horizontal.',
+  'Good audio and good lighting today.',
+  'Testing continuous live chat updates.',
+  'What time does the next segment start?',
+  'Excellent frame stability in the stream.',
+  'Test message with emojis 🎬🔥✅'
 ];
 const feed=document.getElementById('feed'), cnt=document.getElementById('cnt'), bar=document.getElementById('bar');
 let n=0, phase=0;
@@ -585,13 +585,13 @@ def main():
     with (out_dir / 'Por-minuto.csv').open('w', newline='', encoding='utf-8') as pmf:
         pmw = csv.writer(pmf, delimiter=';')
         pmw.writerow([
-            'Minuto', 'Batería °C', 'Superficie °C', 'Procesador °C',
-            'Pico batería °C', 'Pico superficie °C', 'Pico procesador °C',
-            'Cuadros H', 'Cuadros V', 'FPS mín. OBS', 'FPS medios OBS',
+            'Minute', 'Battery °C', 'Surface °C', 'Processor °C',
+            'Peak battery °C', 'Peak surface °C', 'Peak processor °C',
+            'H Frames', 'V Frames', 'OBS min. FPS', 'OBS avg. FPS',
             'Media render ms', 'Pico de media render ms',
-            'Retraso render acum.', 'Omitidos codificación acum.',
+            'Accum. render delay', 'Accum. encoding dropped',
             'Descartados H acum.', 'Descartados V acum.',
-            'CPU main %', 'CPU gecko %', 'CPU orig %', 'Máximo estado térmico Android'
+            'CPU main %', 'CPU gecko %', 'CPU orig %', 'Maximum Android thermal state'
         ])
         t0_obs = active_obs[0]['ms'] if active_obs else 0
         for m in range(total_mins):

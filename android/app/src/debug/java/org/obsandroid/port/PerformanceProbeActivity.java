@@ -37,7 +37,7 @@ public final class PerformanceProbeActivity extends Activity {
     private void requestStop() {
         if (attachedRun == null) { finish(); return; }
         attachedRun.stopRequested = true;
-        status.setText("Cerrando la grabación y las salidas de prueba…");
+        status.setText("Closing recording and test outputs…");
         stop.setEnabled(false);
     }
 
@@ -160,7 +160,7 @@ public final class PerformanceProbeActivity extends Activity {
                     .put("file", fixture)
                     .put("recording", new File(getFilesDir(), "performance-" + selectedMode + ".mp4").getAbsolutePath());
                 if ("screen_camera".equals(selectedMode) && !CaptureService.screenActive)
-                    throw new IllegalStateException("Activa Pantalla en OBS antes de ejecutar este perfil.");
+                    throw new IllegalStateException("Enable screen capture in OBS before running this profile.");
                 report.put("begin", new JSONObject(command(request.toString())));
                 if (!report.getJSONObject("begin").optBoolean("ok")) throw new IllegalStateException(report.getJSONObject("begin").toString());
                 ownsProbe = true;
@@ -175,11 +175,11 @@ public final class PerformanceProbeActivity extends Activity {
                     }
                     ++count;
                     if (!sample.optBoolean("ok"))
-                        throw new IllegalStateException(sample.optString("error", "La prueba de OBS dejó de responder."));
+                        throw new IllegalStateException(sample.optString("error", "The OBS test stopped responding."));
                     if (second >= 15 && ("camera".equals(selectedMode) || "screen_camera".equals(selectedMode)) && sample.optInt("camera_width") == 0)
-                        throw new IllegalStateException("La cámara no entrega video al perfil de prueba.");
+                        throw new IllegalStateException("The camera does not deliver video to the test profile.");
                     if (second >= 15 && "screen_camera".equals(selectedMode) && sample.optInt("screen_width") == 0)
-                        throw new IllegalStateException("La pantalla no entrega video al perfil de prueba.");
+                        throw new IllegalStateException("The screen does not deliver video to the test profile.");
                     if ("adaptive".equals(selectedMode)) {
                         if (second == 3 || second == 17) {
                             JSONArray sources = sample.getJSONObject("health").optJSONArray("browser_work");
@@ -199,7 +199,7 @@ public final class PerformanceProbeActivity extends Activity {
                         if (second == 8) command("{\"action\":\"independent_stop\"}");
                     }
                     if (sample.getJSONObject("health").optInt("thermal") >= 4)
-                        throw new IllegalStateException("Prueba local detenida por estado térmico crítico de Android");
+                        throw new IllegalStateException("Local test stopped because Android reported a critical thermal state");
                     if ("resize".equals(selectedMode)) {
                         if (second == 3 || second == 12) command("{\"action\":\"resize\",\"width\":1280,\"height\":720}");
                         if (second == 6) command("{\"action\":\"visibility\",\"visible\":false}");
