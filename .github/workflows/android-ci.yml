@@ -72,6 +72,7 @@ jobs:
           ./scripts/build-frontend-dependencies.ps1
           ./scripts/build-webrtc-dependencies.ps1
           ./scripts/build-srt.ps1
+          ./scripts/build-rist.ps1
           ./scripts/build-vlc-dependencies.ps1
           ./scripts/prepare-source.ps1
           ./scripts/build-libobs.ps1 -Frontend
