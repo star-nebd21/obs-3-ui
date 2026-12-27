@@ -84,4 +84,5 @@ jobs:
           name: android-build-logs
           path: |
             out/**/logs/*.log
+            out/**/build/ffmpeg-arm64/ffbuild/config.log
             android/app/build/outputs/apk/debug/*.apk

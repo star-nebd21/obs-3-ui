@@ -57,6 +57,10 @@ if (-not $SkipFFmpeg) {
         if (Test-Path -LiteralPath $result.log) {
             Get-Content -LiteralPath $result.log -Tail 80 | Out-Host
         }
+        $ffmpegConfigLog = Join-Path $ProjectRoot 'out/build/ffmpeg-arm64/ffbuild/config.log'
+        if (Test-Path -LiteralPath $ffmpegConfigLog) {
+            Get-Content -LiteralPath $ffmpegConfigLog -Tail 120 | Out-Host
+        }
         throw "FFmpeg failed: $($result.log)"
     }
     $x264Res = Invoke-Recorded (Resolve-GitBash) @((Join-Path $PSScriptRoot 'build-x264.sh')) (Join-Path $logs 'x264-build.log')
