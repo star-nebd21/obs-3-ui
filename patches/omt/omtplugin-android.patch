@@ -36,7 +36,7 @@ diff --git a/src/OBSReceiveInstance.cs b/src/OBSReceiveInstance.cs
                          }
                      }
 +#if OMT_ANDROID
-+                    OBS.obs_properties_add_text(properties, "directAddress", "Dirección OMT (omt://IP:puerto)", 0);
++                    OBS.obs_properties_add_text(properties, "directAddress", "OMT address (omt://IP:port)", 0);
 +#endif
                      IntPtr qualityProperty = OBS.obs_properties_add_list(properties, "qualityProperty", "Suggested Quality", OBS.obs_combo_type.OBS_COMBO_TYPE_LIST, OBS.obs_combo_format.OBS_COMBO_FORMAT_INT);
                      if (qualityProperty != IntPtr.Zero)

@@ -1,11 +1,11 @@
-# Final EGM review — Round 3
+# Final EGM Review — Round 3
 
 - **Date:** November 30, 2026, America/Asuncion.
 - **Request:** the user requested one final EGM review after the Round 2 fixes were applied.
 - **TargetFile:** `docs/audits/2026-11-30/remediacion.md`.
 - **Frozen target:** `target-revisado.md`, full file, 84 lines; SHA-256 and code fingerprint in `fuentes-inicio.json`.
 - **Reviewers:** `codebase_details`, `design_critic`, `zoom_out`, dispatched directly in parallel with `fork_turns: "none"`.
-- **Standards:** `docs/audits/2026-11-30/criterios.md` for the tres; in addition `out/audit-egm-tool-2026-11-30/resources/document_standards/zoom-out-standard.md` for `zoom_out`.
+- **Standards:** `docs/audits/2026-11-30/criterios.md` for all three reviewers; additionally, `out/audit-egm-tool-2026-11-30/resources/document_standards/zoom-out-standard.md` for `zoom_out`.
 - **package EGM:** `out/audit-egm-tool-2026-11-30`, review `46933754e63c0424daa9c270d7e0734245d79560`.
 - **Mode:** read-only. No builds or tests were run during the review.
 

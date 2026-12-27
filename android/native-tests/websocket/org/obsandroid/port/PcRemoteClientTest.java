@@ -541,7 +541,7 @@ public final class PcRemoteClientTest {
             check(new JSONObject(client.filterActionJson("{\"action\":\"remove_filter\",\"source\":\"PC Camera\",\"filter\":\"StreamFX Blur\"}")).optBoolean("ok"), "remove_filter failed");
 
             // 6. Scene/source actions + settings + dispatchOp
-            check(new JSONObject(client.sceneSourceActionJson("{\"action\":\"create_scene\",\"name\":\"Escena Invitado\"}")).optBoolean("ok"), "create_scene failed");
+            check(new JSONObject(client.sceneSourceActionJson("{\"action\":\"create_scene\",\"name\":\"Guest Scene\"}")).optBoolean("ok"), "create_scene failed");
             check(new JSONObject(client.sceneSourceActionJson("{\"action\":\"add_source\",\"typeId\":\"browser_source\",\"name\":\"Alertas\"}")).optBoolean("ok"), "add_source failed");
             check(new JSONObject(client.sceneSourceActionJson("{\"action\":\"transform_delta\",\"id\":12,\"dx\":-120.5,\"dy\":45.0,\"scaleFactor\":1.0}")).optBoolean("ok"), "1-RTT transform_delta failed");
             check(Math.abs(server.lastPosX - 1279.5) < 0.01 && Math.abs(server.lastPosY - 745.0) < 0.01, "1-RTT delta pos mismatch: " + server.lastPosX + "," + server.lastPosY);

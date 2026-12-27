@@ -27,7 +27,7 @@
 --- a/frontend/utility/android-tools.cpp
 +++ b/frontend/utility/android-tools.cpp
 @@ -3009,16 +3009,21 @@
- 	vKey->setPlaceholderText(QStringLiteral("Clave de transmisión vertical"));
+ 	vKey->setPlaceholderText(QStringLiteral("Vertical stream key"));
  
  	auto *resBrRow = new QHBoxLayout();
 -	auto *vRes = new QComboBox(ctrlInner);
@@ -52,7 +52,7 @@
 -	resBrRow->addWidget(vRes, 1);
  	resBrRow->addWidget(vBitrate);
  
- 	vForm->addRow(QStringLiteral("Servidor RTMP:"), vServer);
+ 	vForm->addRow(QStringLiteral("RTMP Server:"), vServer);
 @@ -3145,6 +3150,17 @@
  			const int maxS = vStats.value("backtrack_secs", spBtSecs->value());
  			parts << QStringLiteral("Backtrack: %1s / %2s").arg(QString::number(buf, 'f', 0)).arg(maxS);
@@ -64,10 +64,10 @@
 +		for (auto *button : vRes->buttons())
 +			button->setEnabled(activeWidth == 0);
 +		if (activeWidth > 0)
-+			parts << QStringLiteral("Salida %1 × %2 activa. Para cambiarla, detén las salidas verticales.")
++			parts << QStringLiteral("Output %1 × %2 active. To change it, stop the vertical outputs.")
 +				.arg(activeWidth).arg(activeHeight);
 +		else
-+			parts << (selected ? QStringLiteral("Salida 1080 × 1920") : QStringLiteral("Salida 720 × 1280"));
++			parts << (selected ? QStringLiteral("Output 1080 × 1920") : QStringLiteral("Output 720 × 1280"));
  		vStatus->setText(parts.join(QStringLiteral("  ·  ")));
  
  		const QString modeShort = curMode == 1 ? (customScene ? QString::fromStdString(g_verticalFollowScene)

@@ -546,7 +546,7 @@ public final class PtzControlManager {
                     saveLocked();
                 }
             }
-            if (switchedName != null) showPadToast("PTZ activa: " + switchedName);
+            if (switchedName != null) showPadToast("PTZ active: " + switchedName);
             return true;
         }
 
@@ -720,7 +720,7 @@ public final class PtzControlManager {
                 byte pIdx = (byte) Math.max(0, Math.min(127, presetNum - 1));
                 sendVisca(cam, new byte[]{hdr, 0x01, 0x04, 0x3F, save ? (byte) 0x01 : (byte) 0x02, pIdx, (byte) 0xFF});
             }
-            sLastStatus = (save ? "Preset guardado #" : "Preset cargado #") + presetNum + " (" + cam.name + ")";
+            sLastStatus = (save ? "Preset saved #" : "Preset loaded #") + presetNum + " (" + cam.name + ")";
         } catch (Throwable e) {
             sLastStatus = "Error Preset #" + presetNum + ": " + e.getMessage();
         }
@@ -908,7 +908,7 @@ public final class PtzControlManager {
             // and guarantees zero HTTP redirects / SSRF to loopback or public hosts).
             String host = url.getHost();
             if (!isAllowedLanHttpHost(host)) {
-                throw new SecurityException("ONVIF HTTP solo permitido en direcciones LAN privadas: " + host);
+                throw new SecurityException("ONVIF HTTP is only allowed on private LAN addresses: " + host);
             }
             int port = url.getPort() > 0 ? url.getPort() : 80;
             String path = (url.getFile() == null || url.getFile().isEmpty()) ? "/" : url.getFile();

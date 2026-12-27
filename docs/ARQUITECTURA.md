@@ -7,36 +7,36 @@
 The modes share profiles and collections on disk. Flutter persists scenes and audio using merged saves, preserves filters from unloaded plugins, and updates only edited server/key fields in the service. Audio channels 1–6 belong to the loaded collection. The Preview callback uses a published strong reference without locking the controller mutex; reconfiguration waits for rendering outside that mutex.
 
 ```text
-LauncherActivity → FlutterStudioActivity (por defecto) → JNI / libobs
+LauncherActivity → FlutterStudioActivity (default) → JNI / libobs
                  ↘ QtObsActivity → frontend Qt / libobs
 ```
 
 The following list describes capabilities integrated in Qt mode and shared adapters; it does not certify that every panel/plugin has an equivalent control in Flutter.
 
 ```text
-QtObsActivity (Qt 6.9.3 Frontend + Paneles táctiles)
+QtObsActivity (Qt 6.9.3 Frontend + Touch Panels)
         │
         ├── libobs original + backend EGL / GLES 3.2
-        │     ├── Fuentes nativas GPU: Camera2 / MediaProjection / Browser & HTML GeckoView (AHardwareBuffer → EGLImage,
-        │     │     incluyendo alfa GPU VerticalDualBgAlpha y ChromaKeyAlpha con respaldo AndroidRgbaFrame),
-        │     │     Gráficos CPU (AndroidRgbaFrame premultiplicado),
+        │     ├── Native GPU sources: Camera2 / MediaProjection / Browser & HTML GeckoView (AHardwareBuffer → EGLImage,
+        │     │     including VerticalDualBgAlpha and ChromaKeyAlpha GPU alpha with AndroidRgbaFrame fallback),
+        │     │     CPU graphics (premultiplied AndroidRgbaFrame),
         │     │     VTuber (PNG / Live2D / VRM WebGL2 SideBySideAlphaPack), SRT, RIST, NDI, OMT
-        │     ├── Filtros GPU: Ruedas de color (LGG), Máscara de forma, Perspectiva 3D,
-        │     │     Quitar Fondo / Bokeh IA (PBO doble buffer asíncrono + MediaPipe)
-        │     ├── Codificadores: MediaCodec H.264 / HEVC / AV1 (EGL Surface zero-copy + gobernador térmico opt-in
-        │     │     `android_thermal_bitrate`), `android_cpu_h264`, `obs_x264` y AAC compartido
-        │     └── Salidas: RTMP/RTMPS, MP4, Vertical 9:16 + Backtrack, ISO Multi-fuente / Mosaico 2×2,
-        │           Instant Replay (ring buffer acotado en bytes), SRT, RIST, NDI, HDMI/Miracast
+        │     ├── GPU filters: Color Wheels (LGG), Shape Mask, 3D Perspective,
+        │     │     Background Removal / AI Bokeh (asynchronous double-buffer PBO + MediaPipe)
+        │     ├── Encoders: MediaCodec H.264 / HEVC / AV1 (EGL Surface zero-copy + opt-in thermal governor
+        │     │     `android_thermal_bitrate`), `android_cpu_h264`, `obs_x264`, and shared AAC
+        │     └── Outputs: RTMP/RTMPS, MP4, 9:16 Vertical + Backtrack, ISO multi-source / 2×2 mosaic,
+        │           Instant Replay (byte-bounded ring buffer), SRT, RIST, NDI, HDMI/Miracast
         │
-        └── Capa Java / JNI (obs-android-jni)
-              ├── CaptureService (FGS + WakeLock renovable con timeout + Audio hotplug)
-              ├── ThermalController (tier térmico hardware separado de Eco Mode + StudioIdle transversal)
+        └── Java / JNI layer (obs-android-jni)
+              ├── CaptureService (FGS + renewable WakeLock with timeout + audio hotplug)
+              ├── ThermalController (hardware thermal tier separate from Eco Mode + cross-cutting StudioIdle)
               ├── BrowserSourceManager (GeckoView + VirtualDisplay + Presentation: HardwareBuffer zero-copy / PixelCopy fallback)
-              ├── LiveGraphicsManager (Marcador, Lower Third, Cronómetro, Biblia, Clima, Títulos)
-              ├── PtzControlManager (VISCA UDP/TCP, ONVIF SOAP LAN sin redirecciones + WS-Discovery acotado, Pelco-D, Gamepad PS)
-              ├── WebRemoteServer (HTTP/WS loopback/LAN con token efímero, validación Host+Origin y cierre activo de sockets)
-              ├── SecretStore (cifrado AES-256-GCM en AndroidKeyStore para credenciales PC Remote / PTZ)
-              └── ExternalDisplayManager / PluginInstaller (ELF ARM64 + límites Zip-Slip/Zip-Bomb + purga `.revisions/`)
+              ├── LiveGraphicsManager (Scoreboard, Lower Third, Timer, Bible, Weather, Titles)
+              ├── PtzControlManager (VISCA UDP/TCP, ONVIF SOAP LAN without redirects + bounded WS-Discovery, Pelco-D, PS gamepad)
+              ├── WebRemoteServer (HTTP/WS loopback/LAN with ephemeral token, Host+Origin validation, and active socket closure)
+              ├── SecretStore (AES-256-GCM encryption in AndroidKeyStore for PC Remote / PTZ credentials)
+              └── ExternalDisplayManager / PluginInstaller (ELF ARM64 + Zip-Slip/Zip-Bomb limits + `.revisions/` cleanup)
 ```
 
 The local `WebRemoteServer` remains bound to `127.0.0.1` until LAN remote control is enabled with a QR code; Web Remote and local VTuber assets use separate tokens and validate the `Host` header. `obs_android_prepare_shutdown` / `android_session_close` drain JNI deliveries; ISO/replay also uses an operation barrier that includes resources removed from globals by workers. `NativeBridge.reopenSession` reopens callback admission; it is not the interface-switching mechanism.
@@ -84,9 +84,9 @@ Studio Mode logic also lives in the frontend: keeping libobs does not automatica
 | Platform | Examples that must not be included in the Android target |
 | --- | --- |
 | Windows | `libobs-d3d11/`, `libobs-winrt/`, `obs-windows.c`, WASAPI, DirectShow, ASIO, GDI and captures with hooks Win32. |
-| macOS | `libobs-metal/`, `obs-cocoa.m`, AVFoundation, VideoToolbox, Syphon, CoreAudio and camera virtual of macOS. |
-| Linux/BSD | `obs-nix-x11.c`, GL X11/Wayland, XCB, PulseAudio, ALSA, PipeWire, JACK, V4L2, OSS and sndio of escritorio. |
-| shared | Scenes, sources, signals, data, mixing, encoder/output/service, compatible filters, RTMP, and portable utilities. |
+| macOS | `libobs-metal/`, `obs-cocoa.m`, AVFoundation, VideoToolbox, Syphon, CoreAudio, and macOS virtual cameras. |
+| Linux/BSD | `obs-nix-x11.c`, GL X11/Wayland, XCB, PulseAudio, ALSA, PipeWire, JACK, V4L2, OSS, and desktop sndio. |
+| shared | Scenes, sources, signals, data, mixing, encoders/outputs/services, compatible filters, RTMP, and portable utilities. |
 
 Plugin category 3 means that **the current module** does not provide a usable Android implementation, not that its functionality must disappear. Essential capabilities are provided through the native Android modules described in the implemented architecture at the beginning of this document (`Camera2`, `MediaProjection`, `AudioRecord`, `MediaCodec`, `BrowserSourceManager`, `LiveGraphicsManager`, `SRT`, `RIST`, `NDI`, `PTZ`, `ISO/Replay`). Vulkan remains an optional future backend after GLES 3.2 is functional.
 

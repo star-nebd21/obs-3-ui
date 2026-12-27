@@ -118,7 +118,7 @@ bool open_plugin(AndroidVst2Filter *filter, const std::string &path) {
   if (!filter->library) {
     const char *error = dlerror();
     filter->status = std::string("Could not load plugin: ") +
-                     (error ? error : "error del enlazador Android");
+                     (error ? error : "Android linker error");
     blog(LOG_WARNING, "VST2 Android: '%s': %s", path.c_str(),
          filter->status.c_str());
     return false;
@@ -175,7 +175,7 @@ bool open_plugin(AndroidVst2Filter *filter, const std::string &path) {
   filter->active = true;
   effect->dispatcher(effect, effGetEffectName, 0, 0, filter->effectName.data(),
                      0.0f);
-  filter->status = std::string("Plugin cargado: ") + filter->effectName.data();
+  filter->status = std::string("Plugin loaded: ") + filter->effectName.data();
 
   blog(LOG_INFO, "VST2 Android: loaded '%s' from %s",
        filter->effectName.data(), path.c_str());
@@ -433,7 +433,7 @@ obs_properties_t *vst_properties(void *data) {
   if (filter->effect->numParams > kMaxShownParameters) {
     obs_properties_add_text(
         props, "vst_parameter_limit",
-        "Solo se muestran los primeros 64 parametros del plugin.",
+        "Only the first 64 plugin parameters are shown.",
         OBS_TEXT_INFO);
   }
   return props;

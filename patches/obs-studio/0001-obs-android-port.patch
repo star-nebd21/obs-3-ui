@@ -5504,11 +5504,11 @@ index fa79000..592e338 100644
 +			auto updateStatus = [this, status]() {
 +				const QString path = QT_UTF8(obs_data_get_string(view->GetSettings(), "path"));
 +				if (path.isEmpty()) {
-+					status->setText(QStringLiteral("Selecciona un video y pulsa Vista previa de transición."));
++					status->setText(QStringLiteral("Select a video and click Preview Transition."));
 +					return;
 +				}
 +				if (!QFileInfo(path).isReadable()) {
-+					status->setText(QStringLiteral("El archivo no está disponible. Vuelve a seleccionarlo."));
++					status->setText(QStringLiteral("The file is unavailable. Select it again."));
 +					return;
 +				}
 +				OBSSource media;
@@ -5518,12 +5518,12 @@ index fa79000..592e338 100644
 +						*media = child;
 +				}, &media);
 +				if (media && obs_source_media_get_state(media) == OBS_MEDIA_STATE_ERROR) {
-+					status->setText(QStringLiteral("No se pudo decodificar el video. Comprueba el códec o prueba MOV con ProRes/Animation, o MP4 con H.264."));
++					status->setText(QStringLiteral("The video could not be decoded. Check the codec or try MOV with ProRes/Animation or MP4 with H.264."));
 +				} else if (media && obs_source_get_width(media) && obs_source_get_height(media)) {
-+					status->setText(QStringLiteral("Video decodificado: %1 × %2. Revisa la transparencia y el punto de cambio en la vista previa.")
++					status->setText(QStringLiteral("Video decoded: %1 × %2. Check transparency and the transition point in the preview.")
 +						.arg(obs_source_get_width(media)).arg(obs_source_get_height(media)));
 +				} else {
-+					status->setText(QStringLiteral("Todavía no hay fotogramas decodificados. Usa Vista previa de transición; si no aparece el video, prueba otro códec."));
++					status->setText(QStringLiteral("No decoded frames are available yet. Use Preview Transition; if the video does not appear, try another codec."));
 +				}
 +			};
 +			auto *timer = new QTimer(this);
@@ -5569,7 +5569,7 @@ index fa79000..592e338 100644
 +	movePreviewDuration->setSuffix(QStringLiteral(" ms"));
 +	movePreviewDuration->setValue(900);
 +	for (auto *combo : {moveSceneA, moveSceneB}) {
-+		combo->addItem(QStringLiteral("Demostración"), QString());
++		combo->addItem(QStringLiteral("Demo"), QString());
 +		combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
 +		combo->setMinimumContentsLength(8);
 +		combo->setMinimumWidth(0);
@@ -5579,20 +5579,20 @@ index fa79000..592e338 100644
 +			return true;
 +		}, combo);
 +	}
-+	layout->addWidget(new QLabel(QStringLiteral("Desde"), panel), 0, 0);
++	layout->addWidget(new QLabel(QStringLiteral("From"), panel), 0, 0);
 +	layout->addWidget(moveSceneA, 0, 1);
-+	layout->addWidget(new QLabel(QStringLiteral("Hacia"), panel), 0, 2);
++	layout->addWidget(new QLabel(QStringLiteral("To"), panel), 0, 2);
 +	layout->addWidget(moveSceneB, 0, 3);
-+	layout->addWidget(new QLabel(QStringLiteral("Prueba"), panel), 1, 0);
++	layout->addWidget(new QLabel(QStringLiteral("Test"), panel), 1, 0);
 +	layout->addWidget(movePreviewDuration, 1, 1);
-+	auto *help = new QLabel(QStringLiteral("La prueba se muestra aquí. El Programa conserva su escena."), panel);
++	auto *help = new QLabel(QStringLiteral("The test appears here. The Program retains its scene."), panel);
 +	help->setWordWrap(true);
 +	layout->addWidget(help, 1, 2, 1, 2);
 +	moveMatches = new QLabel(panel);
 +	moveMatches->setTextFormat(Qt::PlainText);
 +	moveMatches->setWordWrap(true);
 +	moveMatches->setMaximumHeight(90);
-+	moveMatches->setToolTip(QStringLiteral("Usa Agregar existente en las dos escenas para compartir una fuente."));
++	moveMatches->setToolTip(QStringLiteral("Use Add Existing in both scenes to share a source."));
 +	layout->addWidget(moveMatches, 2, 0, 1, 4);
 +	ui->propertiesLayout->insertWidget(0, panel);
 +
@@ -5601,7 +5601,7 @@ index fa79000..592e338 100644
 +	obs_data_set_int(tileSettings, "width", 320);
 +	obs_data_set_int(tileSettings, "height", 180);
 +	obs_data_set_int(tileSettings, "color", 0xff40b8ff);
-+	OBSSourceAutoRelease tile = obs_source_create_private("color_source_v3", "Move: fuente compartida", tileSettings);
++	OBSSourceAutoRelease tile = obs_source_create_private("color_source_v3", "Move: shared source", tileSettings);
 +	if (tile) {
 +		auto *a = obs_scene_add(obs_scene_from_source(sourceA), tile);
 +		auto *b = obs_scene_add(obs_scene_from_source(sourceB), tile);
@@ -5618,7 +5618,7 @@ index fa79000..592e338 100644
 +	}
 +	connect(moveSceneA, &QComboBox::currentIndexChanged, this, [this]() { RefreshMovePreview(); });
 +	connect(moveSceneB, &QComboBox::currentIndexChanged, this, [this]() { RefreshMovePreview(); });
-+	ui->transitionButton->setText(QStringLiteral("Probar Move"));
++	ui->transitionButton->setText(QStringLiteral("Test Move"));
 +	RefreshMovePreview();
 +}
 +
@@ -5637,9 +5637,9 @@ index fa79000..592e338 100644
 +	if (described) {
 +		auto names = [&cd](const char *key) {
 +			const char *text = calldata_string(&cd, key);
-+			return text && *text ? QT_UTF8(text) : QStringLiteral("ninguna");
++			return text && *text ? QT_UTF8(text) : QStringLiteral("none");
 +		};
-+		const QString detail = QStringLiteral("Compartidas: %1\nSalen: %2\nEntran: %3")
++		const QString detail = QStringLiteral("Shared: %1\nLeaving: %2\nEntering: %3")
 +			.arg(names("shared"), names("outgoing"), names("incoming"));
 +		moveMatches->setText(detail);
 +		moveMatches->setToolTip(detail);
@@ -9323,10 +9323,10 @@ index 15efbba..5e2cae1 100644
 +
 +#ifdef __ANDROID__
 +	QPushButton *installBtn =
-+		ui->buttonBox->addButton(QStringLiteral("Instalar plugin (.zip / .so)..."), QDialogButtonBox::ActionRole);
++		ui->buttonBox->addButton(QStringLiteral("Install Plugin (.zip / .so)..."), QDialogButtonBox::ActionRole);
 +	connect(installBtn, &QPushButton::clicked, this, [this]() {
-+		QString picked = OpenFile(this, QStringLiteral("Seleccionar plugin de OBS (ARM64)"), QString(),
-+					  QStringLiteral("Plugins OBS Android (*.zip *.so);;Todos los archivos (*.*)"));
++		QString picked = OpenFile(this, QStringLiteral("Select OBS Plugin (ARM64)"), QString(),
++					  QStringLiteral("OBS Android Plugins (*.zip *.so);;All the files (*.*)"));
 +		if (picked.isEmpty())
 +			return;
 +
@@ -9339,15 +9339,15 @@ index 15efbba..5e2cae1 100644
 +			}
 +		}
 +		if (!h) {
-+			OBSMessageBox::warning(this, QStringLiteral("Instalador de plugins"),
-+					       QStringLiteral("No se encontró el puente nativo de Android."));
++			OBSMessageBox::warning(this, QStringLiteral("Plugin Installer"),
++					       QStringLiteral("The native Android bridge was not found."));
 +			return;
 +		}
 +		using InstallFn = bool (*)(const char *, char *, size_t);
 +		auto fn = reinterpret_cast<InstallFn>(dlsym(h, "obs_android_install_plugin"));
 +		if (!fn) {
-+			OBSMessageBox::warning(this, QStringLiteral("Instalador de plugins"),
-+					       QStringLiteral("Instalador nativo no disponible."));
++			OBSMessageBox::warning(this, QStringLiteral("Plugin Installer"),
++					       QStringLiteral("Native installer unavailable."));
 +			return;
 +		}
 +		char outBuf[4096] = {};
@@ -9357,8 +9357,8 @@ index 15efbba..5e2cae1 100644
 +		QStringList parts = res.split(QChar('\t'));
 +		if (parts.isEmpty() || parts[0] != QStringLiteral("OK") || parts.size() < 4) {
 +			QString err = parts.size() >= 2 ? parts[1]
-+							: QStringLiteral("No se pudo instalar el archivo seleccionado.");
-+			OBSMessageBox::warning(this, QStringLiteral("No se pudo instalar el plugin"), err);
++							: QStringLiteral("The selected file could not be installed.");
++			OBSMessageBox::warning(this, QStringLiteral("Could not install the plugin"), err);
 +			return;
 +		}
 +
@@ -9389,23 +9389,23 @@ index 15efbba..5e2cae1 100644
 +					it->enabledAtLaunch = true;
 +				}
 +				OBSMessageBox::information(
-+					this, QStringLiteral("Plugin instalado"),
-+					QStringLiteral("El plugin '%1' se instaló y cargó correctamente%2.\n\n"
-+						       "Sus nuevas fuentes/filtros ya están disponibles (o reinicia OBS si agrega paneles).")
++					this, QStringLiteral("Plugin installed"),
++					QStringLiteral("The plugin '%1' was installed and loaded successfully%2.\n\n"
++						       "Its new sources/filters are already available (o restart OBS if docks are added).")
 +						.arg(pluginName, extraWarn));
 +				accept();
 +				return;
 +			}
 +			OBSMessageBox::warning(
-+				this, QStringLiteral("Plugin instalado con aviso"),
-+				QStringLiteral("El plugin '%1' se instaló en OBS, pero obs_module_load() devolvió error. Reinicia OBS y revisa el registro.")
++				this, QStringLiteral("Plugin installed with aviso"),
++				QStringLiteral("The plugin '%1' was installed in OBS, but obs_module_load() returned an error. Restart OBS and check the log.")
 +					.arg(pluginName));
 +		} else {
 +			const char *dlErr = dlerror();
 +			QString detail = dlErr ? QString::fromUtf8(dlErr) : QString::number(rc);
 +			OBSMessageBox::warning(
-+				this, QStringLiteral("Plugin instalado (error al cargar)"),
-+				QStringLiteral("El plugin '%1' se copió correctamente%2, pero no se pudo cargar (código %3: %4).")
++				this, QStringLiteral("Plugin installed (error to load)"),
++				QStringLiteral("The plugin '%1' was copied successfully%2, but could not be loaded (code %3: %4).")
 +					.arg(pluginName, extraWarn, QString::number(rc), detail));
 +		}
 +	});
@@ -9623,15 +9623,15 @@ index 64b1456..c530d75 100644
 +	if (ui->appearanceGeneral) {
 +		if (auto *form = qobject_cast<QFormLayout *>(ui->appearanceGeneral->layout())) {
 +			androidUiModeCombo = new QComboBox(ui->appearanceGeneral);
-+			androidUiModeCombo->addItem(QStringLiteral("Escritorio (OBS clasico)"),
++			androidUiModeCombo->addItem(QStringLiteral("Desktop (Classic OBS)"),
 +						    QStringLiteral("desktop"));
-+			androidUiModeCombo->addItem(QStringLiteral("Movil (Adaptada a Android)"),
++			androidUiModeCombo->addItem(QStringLiteral("Mobile (Adaptada a Android)"),
 +						    QStringLiteral("mobile"));
-+			form->insertRow(0, QStringLiteral("Modo de interfaz"), androidUiModeCombo);
++			form->insertRow(0, QStringLiteral("Interface Mode"), androidUiModeCombo);
 +
 +			auto *hint = new QLabel(
-+				QStringLiteral("El modo Movil maximiza la vista previa, usa botones tactiles "
-+					       "grandes (En Vivo, Grabar, Estudio) y agrupa los paneles en "
++				QStringLiteral("Mobile mode maximizes the preview and uses touch buttons "
++					       "grandes (Live, Record, Estudio) and agrupa the docks on "
 +					       "pestanas ocultables."),
 +				ui->appearanceGeneral);
 +			hint->setWordWrap(true);
@@ -9966,7 +9966,7 @@ index 0000000..5593789
 +struct AndroidHardwareProfile {
 +	std::string manufacturer;
 +	std::string model;
-+	std::string device_name{"Dispositivo Android ARM64"};
++	std::string device_name{"Android ARM64 Device"};
 +	std::string android_release{"15"};
 +	int sdk_int = 35;
 +
@@ -9976,7 +9976,7 @@ index 0000000..5593789
 +	int big_cores = 2;
 +	int perf_cores = 4;
 +	int max_freq_mhz = 2400;
-+	std::string cpu_clusters{"8 núcleos"};
++	std::string cpu_clusters{"8 cores"};
 +
 +	std::string gpu_renderer{"OpenGL ES 3.2 GPU"};
 +	std::string gpu_vendor;
@@ -10037,7 +10037,7 @@ index 0000000..5593789
 +	bool net_metered = false;
 +
 +	int tier = 3;
-+	std::string tier_label{"Gama Media-Alta"};
++	std::string tier_label{"Upper-Midrange"};
 +
 +	bool SupportsHardwareEncode(bool hevc, int w, int h, int fps) const
 +	{
@@ -10439,8 +10439,8 @@ index 0000000..25fc1bb
 +
 +bool PickAndSaveVerticalBackground(QWidget *parent, QString &outPath)
 +{
-+	const QString path = OpenFile(parent, QStringLiteral("Imagen de fondo vertical"), QString(),
-+				      QStringLiteral("Imágenes (*.png *.jpg *.jpeg *.webp *.bmp)"));
++	const QString path = OpenFile(parent, QStringLiteral("Vertical background image"), QString(),
++				      QStringLiteral("Images (*.png *.jpg *.jpeg *.webp *.bmp)"));
 +	if (path.isEmpty())
 +		return false;
 +	const char *files = obs_android_files_path();
@@ -10450,8 +10450,8 @@ index 0000000..25fc1bb
 +		ext = QStringLiteral("png");
 +	const QString destination = folder + "/" + QUuid::createUuid().toString(QUuid::WithoutBraces) + "." + ext;
 +	if (folder.isEmpty() || !QDir().mkpath(folder) || !QFile::copy(path, destination)) {
-+		OBSMessageBox::warning(parent, QStringLiteral("Fondo vertical"),
-+				       QStringLiteral("No se pudo guardar la imagen seleccionada."));
++		OBSMessageBox::warning(parent, QStringLiteral("Vertical background"),
++				       QStringLiteral("The selected image could not be saved."));
 +		return false;
 +	}
 +	outPath = destination;
@@ -10543,8 +10543,8 @@ index 0000000..25fc1bb
 +	const bool ok = fnStart && fnStart(w, h, bitrate, backendScene.c_str(), g_verticalFitMode, secs);
 +	SyncBroadcastKeepalive();
 +	if (!ok && parent) {
-+		OBSMessageBox::warning(parent, QStringLiteral("Backtrack Vertical 9:16"),
-+				       QStringLiteral("No se pudo iniciar el buffer de clips verticales."));
++		OBSMessageBox::warning(parent, QStringLiteral("Vertical 9:16 Backtrack"),
++				       QStringLiteral("The vertical clip buffer could not be started."));
 +	}
 +	return ok;
 +}
@@ -10566,8 +10566,8 @@ index 0000000..25fc1bb
 +	if (fnSave(fname.toUtf8().constData()))
 +		return QFileInfo(fname).fileName();
 +	if (parent) {
-+		OBSMessageBox::information(parent, QStringLiteral("Guardar clip 9:16"),
-+					   QStringLiteral("Aún no hay suficientes fotogramas en el Backtrack. Espera 2 segundos e intenta de nuevo."));
++		OBSMessageBox::information(parent, QStringLiteral("Save 9:16 Clip"),
++					   QStringLiteral("Not enough frames are available in Backtrack yet. Wait 2 seconds and try again."));
 +	}
 +	return {};
 +}
@@ -10594,12 +10594,12 @@ index 0000000..25fc1bb
 +	if (server.empty()) {
 +		if (openSettingsIfMissing) {
 +			OBSMessageBox::information(
-+				parent, QStringLiteral("Transmisión Vertical 9:16"),
-+				QStringLiteral("Configura primero el servidor y la clave RTMP en Ajustes de Captura Vertical."));
++				parent, QStringLiteral("Vertical 9:16 Stream"),
++				QStringLiteral("Configure the RTMP server and key first in Vertical Capture Settings."));
 +			OpenMultistreamAndVerticalDialog(parent, false);
 +		} else {
-+			OBSMessageBox::warning(parent, QStringLiteral("Transmisión Vertical 9:16"),
-+					       QStringLiteral("Ingresa el servidor RTMP/RTMPS vertical."));
++			OBSMessageBox::warning(parent, QStringLiteral("Vertical 9:16 Stream"),
++					       QStringLiteral("Enter the vertical RTMP/RTMPS server."));
 +		}
 +		return false;
 +	}
@@ -10613,8 +10613,8 @@ index 0000000..25fc1bb
 +					   backendScene.c_str(), g_verticalFitMode);
 +	SyncBroadcastKeepalive();
 +	if (!ok) {
-+		OBSMessageBox::warning(parent, QStringLiteral("Transmisión Vertical 9:16"),
-+				       QStringLiteral("No se pudo iniciar la transmisión vertical."));
++		OBSMessageBox::warning(parent, QStringLiteral("Vertical 9:16 Stream"),
++				       QStringLiteral("The vertical stream could not be started."));
 +	}
 +	return ok;
 +}
@@ -10651,8 +10651,8 @@ index 0000000..25fc1bb
 +					   backendScene.c_str(), g_verticalFitMode);
 +	SyncBroadcastKeepalive();
 +	if (!ok) {
-+		OBSMessageBox::warning(parent, QStringLiteral("Grabación Vertical 9:16"),
-+				       QStringLiteral("No se pudo iniciar la grabación vertical."));
++		OBSMessageBox::warning(parent, QStringLiteral("Vertical 9:16 Recording"),
++				       QStringLiteral("Vertical recording could not be started."));
 +	}
 +	return ok;
 +}
@@ -11448,13 +11448,13 @@ index 0000000..25fc1bb
 +void OpenVerticalGraphics(QWidget *parent, const char *sourceId)
 +{
 +	QDialog dialog(parent);
-+	dialog.setWindowTitle(QStringLiteral("Gráficos de emisión"));
++	dialog.setWindowTitle(QStringLiteral("Stream graphics"));
 +	auto *layout = new QVBoxLayout(&dialog);
 +	auto *tabs = new QTabWidget(&dialog);
 +	tabs->addTab(CreateLowerThirdDockWidget(), QStringLiteral("Lower Third"));
-+	tabs->addTab(CreateScoreboardDockWidget(), QStringLiteral("Marcador"));
-+	tabs->addTab(CreateTimerDockWidget(), QStringLiteral("Cronómetro"));
-+	tabs->addTab(CreateBibleDockWidget(), QStringLiteral("Biblia"));
++	tabs->addTab(CreateScoreboardDockWidget(), QStringLiteral("Scoreboard"));
++	tabs->addTab(CreateTimerDockWidget(), QStringLiteral("Timer"));
++	tabs->addTab(CreateBibleDockWidget(), QStringLiteral("Bible"));
 +	const QString id = QString::fromUtf8(sourceId ? sourceId : "");
 +	if (id == "android_scoreboard_source") tabs->setCurrentIndex(1);
 +	if (id == "android_timer_source") tabs->setCurrentIndex(2);
@@ -11475,7 +11475,7 @@ index 0000000..25fc1bb
 +		return;
 +
 +	QDialog dialog(parent);
-+	dialog.setWindowTitle(QStringLiteral("Fuentes 9:16 · %1").arg(QString::fromStdString(name)));
++	dialog.setWindowTitle(QStringLiteral("Sources 9:16 · %1").arg(QString::fromStdString(name)));
 +	dialog.resize(QSize(860, 490).boundedTo(parent->screen()->availableGeometry().size()));
 +	auto *root = new QVBoxLayout(&dialog);
 +	auto *body = new QHBoxLayout;
@@ -11502,14 +11502,14 @@ index 0000000..25fc1bb
 +		actions->addWidget(button, row, column);
 +		return button;
 +	};
-+	auto *newSource = addButton(QStringLiteral("Nueva fuente"), 0, 0);
++	auto *newSource = addButton(QStringLiteral("New source"), 0, 0);
 +	auto *existing = addButton(QStringLiteral("Usar existente"), 0, 1);
 +	auto *properties = addButton(QStringLiteral("Propiedades"), 1, 0);
-+	auto *graphics = addButton(QStringLiteral("Gráficos"), 1, 1);
-+	auto *placement = addButton(QStringLiteral("Encuadre 9:16"), 2, 0);
++	auto *graphics = addButton(QStringLiteral("Graphics"), 1, 1);
++	auto *placement = addButton(QStringLiteral("9:16 Framing"), 2, 0);
 +	auto *effect = addButton(QStringLiteral("Perspectiva 3D"), 2, 1);
-+	auto *remove = addButton(QStringLiteral("Quitar de escena"), 3, 0);
-+	auto *close = addButton(QStringLiteral("Cerrar"), 3, 1);
++	auto *remove = addButton(QStringLiteral("Remove from scene"), 3, 0);
++	auto *close = addButton(QStringLiteral("Close"), 3, 1);
 +	QObject::connect(close, &QPushButton::clicked, &dialog, &QDialog::accept);
 +
 +	auto selected = [=]() -> obs_sceneitem_t * {
@@ -11569,8 +11569,8 @@ index 0000000..25fc1bb
 +	auto addToScene = [=, &dialog](obs_source_t *src) {
 +		auto *item = obs_scene_add(scene, src);
 +		if (!item) {
-+			OBSMessageBox::warning(&dialog, QStringLiteral("Fuentes 9:16"),
-+					       QStringLiteral("La fuente no se pudo agregar a esta escena."));
++			OBSMessageBox::warning(&dialog, QStringLiteral("Sources 9:16"),
++					       QStringLiteral("The source could not be added to this scene."));
 +			return;
 +		}
 +		if (obs_source_get_output_flags(src) & OBS_SOURCE_VIDEO) {
@@ -11584,7 +11584,7 @@ index 0000000..25fc1bb
 +
 +	QObject::connect(newSource, &QPushButton::clicked, &dialog, [=, &dialog]() {
 +		QDialog choose(&dialog);
-+		choose.setWindowTitle(QStringLiteral("Nueva fuente vertical"));
++		choose.setWindowTitle(QStringLiteral("New Vertical Source"));
 +		auto *form = new QFormLayout(&choose);
 +		auto *types = new QComboBox(&choose);
 +		auto *label = new QLineEdit(&choose);
@@ -11601,7 +11601,7 @@ index 0000000..25fc1bb
 +		for (const auto &[title, type] : sorted)
 +			types->addItem(title, type);
 +		form->addRow(QStringLiteral("Tipo"), types);
-+		form->addRow(QStringLiteral("Nombre"), label);
++		form->addRow(QStringLiteral("Name"), label);
 +		QObject::connect(types, &QComboBox::currentTextChanged, label, &QLineEdit::setPlaceholderText);
 +		label->setPlaceholderText(types->currentText());
 +		auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &choose);
@@ -11642,8 +11642,8 @@ index 0000000..25fc1bb
 +		names.sort(Qt::CaseInsensitive);
 +		if (names.isEmpty()) return;
 +		bool accepted = false;
-+		const QString chosen = QInputDialog::getItem(&dialog, QStringLiteral("Usar fuente existente"),
-+							     QStringLiteral("Fuente"), names, 0, false, &accepted);
++		const QString chosen = QInputDialog::getItem(&dialog, QStringLiteral("Use Existing Source"),
++							     QStringLiteral("Source"), names, 0, false, &accepted);
 +		if (!accepted) return;
 +		OBSSourceAutoRelease src = obs_get_source_by_name(QT_TO_UTF8(chosen));
 +		if (src) addToScene(src);
@@ -11669,12 +11669,12 @@ index 0000000..25fc1bb
 +		auto *item = selected();
 +		if (!item) return;
 +		QDialog layoutDialog(&dialog);
-+		layoutDialog.setWindowTitle(QStringLiteral("Encuadre 9:16"));
++		layoutDialog.setWindowTitle(QStringLiteral("9:16 Framing"));
 +		auto *form = new QFormLayout(&layoutDialog);
 +		auto *preset = new QComboBox(&layoutDialog);
-+		preset->addItems({QStringLiteral("Completo"), QStringLiteral("Rellenar"), QStringLiteral("Zócalo seguro"),
-+				  QStringLiteral("Ventana superior")});
-+		form->addRow(QStringLiteral("Preajuste"), preset);
++		preset->addItems({QStringLiteral("Fill"), QStringLiteral("Stretch"), QStringLiteral("Safe Zone"),
++				  QStringLiteral("Top Window")});
++		form->addRow(QStringLiteral("Preset"), preset);
 +		auto spin = [&](const QString &text, int low, int high, int value) {
 +			auto *input = new QSpinBox(&layoutDialog);
 +			input->setRange(low, high);
@@ -11689,12 +11689,12 @@ index 0000000..25fc1bb
 +		const float aw = g_verticalFitMode == 1 ? std::min(sw, sh * (9.0f / 16.0f)) : sw;
 +		const float ah = g_verticalFitMode == 1 ? std::min(sh, sw * (16.0f / 9.0f)) : sh;
 +		const bool bounded = saved.bounds_type != OBS_BOUNDS_NONE && aw > 0 && ah > 0;
-+		auto *x = spin(QStringLiteral("Centro X (%)"), -100, 200, bounded ? int(50 + (saved.pos.x - sw / 2) * 100 / aw) : 50);
-+		auto *y = spin(QStringLiteral("Centro Y (%)"), -100, 200, bounded ? int(50 + (saved.pos.y - sh / 2) * 100 / ah) : 50);
-+		auto *width = spin(QStringLiteral("Ancho (%)"), 1, 200, bounded ? int(saved.bounds.x * 100 / aw) : 100);
-+		auto *height = spin(QStringLiteral("Alto (%)"), 1, 200, bounded ? int(saved.bounds.y * 100 / ah) : 100);
-+		auto *rotation = spin(QStringLiteral("Rotación (°)"), -360, 360, int(saved.rot));
-+		auto *fill = new QCheckBox(QStringLiteral("Recortar al recuadro"), &layoutDialog);
++		auto *x = spin(QStringLiteral("Center X (%)"), -100, 200, bounded ? int(50 + (saved.pos.x - sw / 2) * 100 / aw) : 50);
++		auto *y = spin(QStringLiteral("Center Y (%)"), -100, 200, bounded ? int(50 + (saved.pos.y - sh / 2) * 100 / ah) : 50);
++		auto *width = spin(QStringLiteral("Width (%)"), 1, 200, bounded ? int(saved.bounds.x * 100 / aw) : 100);
++		auto *height = spin(QStringLiteral("Height (%)"), 1, 200, bounded ? int(saved.bounds.y * 100 / ah) : 100);
++		auto *rotation = spin(QStringLiteral("Rotation (°)"), -360, 360, int(saved.rot));
++		auto *fill = new QCheckBox(QStringLiteral("Crop to recuadro"), &layoutDialog);
 +		fill->setChecked(saved.bounds_type == OBS_BOUNDS_SCALE_OUTER);
 +		form->addRow(fill);
 +		QObject::connect(preset, &QComboBox::activated, &layoutDialog, [=](int index) {
@@ -11723,7 +11723,7 @@ index 0000000..25fc1bb
 +		OBSSourceAutoRelease filter = holder ? obs_source_get_filter_by_name(holder, "Perspectiva 3D") : nullptr;
 +		OBSDataAutoRelease values = filter ? obs_source_get_settings(filter) : obs_data_create();
 +		QDialog editor(&dialog);
-+		editor.setWindowTitle(QStringLiteral("Perspectiva 3D vertical"));
++		editor.setWindowTitle(QStringLiteral("Vertical 3D Perspective"));
 +		auto *form = new QFormLayout(&editor);
 +		auto spin = [&](const QString &text, const char *key, int lo, int hi, int fallback) {
 +			auto *input = new QSpinBox(&editor);
@@ -11732,11 +11732,11 @@ index 0000000..25fc1bb
 +			form->addRow(text, input);
 +			return input;
 +		};
-+		auto *pitch = spin(QStringLiteral("Inclinación X (°)"), "pitch", -65, 65, 0);
-+		auto *yaw = spin(QStringLiteral("Giro Y (°)"), "yaw", -65, 65, 0);
-+		auto *roll = spin(QStringLiteral("Rotación Z (°)"), "roll", -180, 180, 0);
-+		auto *zoom = spin(QStringLiteral("Escala (%)"), "zoom", 25, 175, 100);
-+		auto *enabled = new QCheckBox(QStringLiteral("Activar perspectiva"), &editor);
++		auto *pitch = spin(QStringLiteral("X Tilt (°)"), "pitch", -65, 65, 0);
++		auto *yaw = spin(QStringLiteral("Giro And (°)"), "yaw", -65, 65, 0);
++		auto *roll = spin(QStringLiteral("Z Rotation (°)"), "roll", -180, 180, 0);
++		auto *zoom = spin(QStringLiteral("Scale (%)"), "zoom", 25, 175, 100);
++		auto *enabled = new QCheckBox(QStringLiteral("Enable perspectiva"), &editor);
 +		enabled->setChecked(!filter || obs_source_enabled(filter));
 +		form->addRow(enabled);
 +		auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &editor);
@@ -11753,7 +11753,7 @@ index 0000000..25fc1bb
 +			filter = obs_source_create_private("android_perspective_filter", "Perspectiva 3D", values);
 +			if (!filter) {
 +				OBSMessageBox::warning(&dialog, QStringLiteral("Perspectiva 3D"),
-+						       QStringLiteral("No se pudo iniciar el filtro gráfico."));
++						       QStringLiteral("The graphics filter could not be started."));
 +				return;
 +			}
 +			if (!holder) {
@@ -11781,14 +11781,14 @@ index 0000000..25fc1bb
 +void OpenVerticalScenesDialog(QWidget *parent, std::shared_ptr<nlohmann::json> cfg)
 +{
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Escenas Verticales 9:16 (estilo Aitum)"));
++	dlg.setWindowTitle(QStringLiteral("9:16 Vertical Scenes (Aitum-style)"));
 +	dlg.resize(QSize(880, 500).boundedTo(parent->screen()->availableGeometry().size()));
 +
 +	auto *root = new QVBoxLayout(&dlg);
 +	auto *topRow = new QHBoxLayout();
-+	auto *mode = new QCheckBox(QStringLiteral("Seguir vínculos al cambiar el Programa"), &dlg);
++	auto *mode = new QCheckBox(QStringLiteral("Follow links when switching the Program"), &dlg);
 +	mode->setChecked(g_verticalAutoLinks);
-+	auto *btnFollowProgram = new QPushButton(QStringLiteral("Usar Programa (sin escena 9:16 fija)"), &dlg);
++	auto *btnFollowProgram = new QPushButton(QStringLiteral("Use Program (no fixed 9:16 scene)"), &dlg);
 +	topRow->addWidget(mode, 1);
 +	topRow->addWidget(btnFollowProgram);
 +	root->addLayout(topRow);
@@ -11804,7 +11804,7 @@ index 0000000..25fc1bb
 +	preview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 +	preview->SetDisplayBackgroundColor(QColor(15, 18, 24));
 +	previewColumn->addWidget(preview, 1);
-+	auto *guides = new QCheckBox(QStringLiteral("Guía de zona segura"), &dlg);
++	auto *guides = new QCheckBox(QStringLiteral("Safe-zone guide"), &dlg);
 +	previewColumn->addWidget(guides);
 +	splitRow->addLayout(previewColumn, 1);
 +
@@ -11815,45 +11815,45 @@ index 0000000..25fc1bb
 +	});
 +
 +	auto *leftCol = new QVBoxLayout();
-+	leftCol->addWidget(new QLabel(QStringLiteral("Escenas Verticales (9:16):"), &dlg));
++	leftCol->addWidget(new QLabel(QStringLiteral("Vertical Scenes (9:16):"), &dlg));
 +	auto *vSceneList = new QListWidget(&dlg);
 +	leftCol->addWidget(vSceneList, 1);
 +	auto *edNewVScene = new QLineEdit(&dlg);
-+	edNewVScene->setPlaceholderText(QStringLiteral("Nombre nueva escena vertical (ej. Cámara)"));
++	edNewVScene->setPlaceholderText(QStringLiteral("New vertical scene name (e.g., Camera)"));
 +	leftCol->addWidget(edNewVScene);
 +	auto *vCreateRow = new QHBoxLayout();
-+	auto *btnCreateV = new QPushButton(QStringLiteral("Crear vacía"), &dlg);
-+	auto *btnDupFromMain = new QPushButton(QStringLiteral("Duplicar actual"), &dlg);
-+	auto *btnActivateV = new QPushButton(QStringLiteral("Activar"), &dlg);
-+	auto *btnDelV = new QPushButton(QStringLiteral("Eliminar"), &dlg);
++	auto *btnCreateV = new QPushButton(QStringLiteral("Create Empty"), &dlg);
++	auto *btnDupFromMain = new QPushButton(QStringLiteral("Duplicate Current"), &dlg);
++	auto *btnActivateV = new QPushButton(QStringLiteral("Enable"), &dlg);
++	auto *btnDelV = new QPushButton(QStringLiteral("Delete"), &dlg);
 +	vCreateRow->addWidget(btnCreateV);
 +	vCreateRow->addWidget(btnDupFromMain);
 +	vCreateRow->addWidget(btnActivateV);
 +	vCreateRow->addWidget(btnDelV);
 +	leftCol->addLayout(vCreateRow);
-+	auto *btnEditV = new QPushButton(QStringLiteral("Editar fuentes 9:16"), &dlg);
++	auto *btnEditV = new QPushButton(QStringLiteral("Edit 9:16 Sources"), &dlg);
 +	leftCol->addWidget(btnEditV);
 +	splitRow->addLayout(leftCol, 1);
 +
 +	auto *rightCol = new QVBoxLayout();
-+	rightCol->addWidget(new QLabel(QStringLiteral("Vínculo: Escena Principal -> Vertical"), &dlg));
++	rightCol->addWidget(new QLabel(QStringLiteral("Link: Main Scene -> Vertical"), &dlg));
 +	auto *linkList = new QListWidget(&dlg);
 +	rightCol->addWidget(linkList, 1);
 +	auto *linkForm = new QFormLayout();
 +	auto *cbMainScene = new QComboBox(&dlg);
 +	auto *cbLinkedVert = new QComboBox(&dlg);
-+	linkForm->addRow(QStringLiteral("Principal:"), cbMainScene);
++	linkForm->addRow(QStringLiteral("Main:"), cbMainScene);
 +	linkForm->addRow(QStringLiteral("Vertical:"), cbLinkedVert);
 +	rightCol->addLayout(linkForm);
-+	auto *btnSaveLink = new QPushButton(QStringLiteral("Guardar vínculo"), &dlg);
-+	auto *btnLinkPreview = new QPushButton(QStringLiteral("Vincular escena seleccionada"), &dlg);
++	auto *btnSaveLink = new QPushButton(QStringLiteral("Save Link"), &dlg);
++	auto *btnLinkPreview = new QPushButton(QStringLiteral("Link Selected Scene"), &dlg);
 +	rightCol->addWidget(btnSaveLink);
 +	rightCol->addWidget(btnLinkPreview);
 +	splitRow->addLayout(rightCol, 1);
 +
 +	root->addLayout(splitRow, 1);
 +
-+	auto *closeBtn = new QPushButton(QStringLiteral("Cerrar"), &dlg);
++	auto *closeBtn = new QPushButton(QStringLiteral("Close"), &dlg);
 +	QObject::connect(closeBtn, &QPushButton::clicked, &dlg, &QDialog::accept);
 +	root->addWidget(closeBtn);
 +
@@ -11886,11 +11886,11 @@ index 0000000..25fc1bb
 +		btnSaveLink->setEnabled(cbMainScene->count() > 0);
 +		const std::string labelName = sel.empty() ? g_verticalFollowScene : sel;
 +		previewLabel->setText(labelName.empty()
-+					      ? QStringLiteral("Vista 9:16 · Programa")
++					      ? QStringLiteral("9:16 View · Program")
 +					      : QStringLiteral("%1 · %2")
 +							.arg(labelName == g_verticalFollowScene
-+								     ? QStringLiteral("En salida")
-+								     : QStringLiteral("Vista previa"),
++								     ? QStringLiteral("In Output")
++								     : QStringLiteral("Preview"),
 +							     QString::fromStdString(labelName)));
 +	};
 +
@@ -11904,7 +11904,7 @@ index 0000000..25fc1bb
 +		auto vScenes = GetAllObsSceneNames(true, false);
 +		for (const auto &nm : vScenes) {
 +			const bool act = (nm == g_verticalFollowScene);
-+			auto *item = new QListWidgetItem(QString::fromStdString(act ? ("EN SALIDA · " + nm) : nm), vSceneList);
++			auto *item = new QListWidgetItem(QString::fromStdString(act ? ("IN OUTPUT · " + nm) : nm), vSceneList);
 +			item->setData(Qt::UserRole, QString::fromStdString(nm));
 +			if (item->data(Qt::UserRole) == selected || (selected.isEmpty() && act))
 +				vSceneList->setCurrentItem(item);
@@ -11918,20 +11918,20 @@ index 0000000..25fc1bb
 +			cbMainScene->setCurrentIndex(mainIndex);
 +
 +		cbLinkedVert->clear();
-+		cbLinkedVert->addItem(QStringLiteral("(Seguir Programa)"), QStringLiteral("__FOLLOW__"));
-+		cbLinkedVert->addItem(QStringLiteral("(Sin vincular - mantener actual)"), QStringLiteral("__UNLINKED__"));
++		cbLinkedVert->addItem(QStringLiteral("(Follow Program)"), QStringLiteral("__FOLLOW__"));
++		cbLinkedVert->addItem(QStringLiteral("(Without vincular - mantener current)"), QStringLiteral("__UNLINKED__"));
 +		for (const auto &nm : vScenes)
 +			cbLinkedVert->addItem(QString::fromStdString(nm), QString::fromStdString(nm));
 +
 +		linkList->clear();
 +		for (const auto &nm : mScenes) {
-+			std::string target = "(Seguir Programa)";
++			std::string target = "(Follow Program)";
 +			auto it = g_verticalSceneLinks.find(nm);
 +			if (it != g_verticalSceneLinks.end() && !it->second.empty()) {
 +				if (it->second == "__UNLINKED__")
-+					target = "(Sin vincular)";
++					target = "(Without vincular)";
 +				else if (it->second == "__FOLLOW__")
-+					target = "(Seguir Programa)";
++					target = "(Follow Program)";
 +				else
 +					target = it->second;
 +			}
@@ -11966,13 +11966,13 @@ index 0000000..25fc1bb
 +	QObject::connect(btnCreateV, &QPushButton::clicked, &dlg, [=, &dlg]() {
 +		QString raw = edNewVScene->text().trimmed();
 +		if (raw.isEmpty())
-+			raw = QStringLiteral("Escena %1").arg(vSceneList->count() + 1);
++			raw = QStringLiteral("Scene %1").arg(vSceneList->count() + 1);
 +		std::string full = raw.startsWith(QStringLiteral("[V] ")) ? raw.toStdString()
 +									 : ("[V] " + raw.toStdString());
 +		if (obs_source_t *ex = obs_get_source_by_name(full.c_str())) {
 +			obs_source_release(ex);
-+			OBSMessageBox::warning(&dlg, QStringLiteral("Escenas Verticales"),
-+					       QStringLiteral("Ya existe una escena con ese nombre."));
++			OBSMessageBox::warning(&dlg, QStringLiteral("Vertical Scenes"),
++					       QStringLiteral("A scene with that name already exists."));
 +			return;
 +		}
 +		if (obs_scene_t *sc = obs_scene_create(full.c_str())) {
@@ -11988,7 +11988,7 @@ index 0000000..25fc1bb
 +		obs_source_t *cur = obs_frontend_get_current_scene();
 +		if (!cur)
 +			return;
-+		std::string baseName = obs_source_get_name(cur) ? obs_source_get_name(cur) : "Escena";
++		std::string baseName = obs_source_get_name(cur) ? obs_source_get_name(cur) : "Scene";
 +		QString raw = edNewVScene->text().trimmed();
 +		std::string full = raw.isEmpty() ? ("[V] " + baseName) : ("[V] " + raw.toStdString());
 +		if (obs_source_t *ex = obs_get_source_by_name(full.c_str())) {
@@ -12037,8 +12037,8 @@ index 0000000..25fc1bb
 +		std::string nm = selectedVSceneName();
 +		if (nm.empty())
 +			return;
-+		if (QMessageBox::question(&dlg, QStringLiteral("Eliminar escena vertical"),
-+					  QStringLiteral("¿Eliminar %1 y sus vínculos?").arg(QString::fromStdString(nm)),
++		if (QMessageBox::question(&dlg, QStringLiteral("Delete vertical scene"),
++					  QStringLiteral("Delete %1 and its links?").arg(QString::fromStdString(nm)),
 +					  QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
 +			return;
 +		if (obs_source_t *s = obs_get_source_by_name(nm.c_str())) {
@@ -12113,7 +12113,7 @@ index 0000000..25fc1bb
 +
 +	auto *dlg = new QDialog(parent);
 +	dlg->setAttribute(Qt::WA_DeleteOnClose);
-+	dlg->setWindowTitle(QStringLiteral("Captura Vertical 9:16 y Multistreaming"));
++	dlg->setWindowTitle(QStringLiteral("9:16 Vertical Capture and Multistreaming"));
 +	dlg->resize(QSize(920, 560).boundedTo(parent->screen()->availableGeometry().size()));
 +
 +	auto *rootLayout = new QVBoxLayout(dlg);
@@ -12128,7 +12128,7 @@ index 0000000..25fc1bb
 +	SyncVerticalRuntimeFromConfig(*cfg);
 +	SyncVerticalToCurrentMainScene();
 +
-+	// ==================== TAB 1: CAPTURA VERTICAL 9:16 (SIMPLIFICADA · ESTILO AITUM) ====================
++	// ==================== TAB 1: 9:16 VERTICAL CAPTURE (SIMPLIFIED · AITUM STYLE) ====================
 +	auto *vertTab = new QWidget(tabs);
 +	activeVerticalTab = vertTab;
 +	auto *vertSplit = new QHBoxLayout(vertTab);
@@ -12138,7 +12138,7 @@ index 0000000..25fc1bb
 +	// Left column: Live 9:16 Canvas Preview
 +	auto *previewCol = new QVBoxLayout();
 +	previewCol->setSpacing(6);
-+	auto *previewHeader = new QLabel(QStringLiteral("Vista previa 9:16"), vertTab);
++	auto *previewHeader = new QLabel(QStringLiteral("Preview 9:16"), vertTab);
 +	previewHeader->setStyleSheet(QStringLiteral("font-weight:bold; font-size:13px;"));
 +	previewCol->addWidget(previewHeader);
 +
@@ -12149,13 +12149,13 @@ index 0000000..25fc1bb
 +	previewCol->addWidget(preview, 1);
 +
 +	auto *previewHint = new QLabel(
-+		QStringLiteral("Arrastra el video para moverlo · Esquinas rojas para achicar/agrandar · Doble toque: centrar"),
++		QStringLiteral("Drag the video to move it · Drag the red corners to resize · Double-tap to center"),
 +		vertTab);
 +	previewHint->setWordWrap(true);
 +	previewHint->setStyleSheet(QStringLiteral("color: #94a3b8; font-size: 11px;"));
 +	previewCol->addWidget(previewHint);
 +
-+	auto *guides = new QCheckBox(QStringLiteral("Guía de zona segura (TikTok / Shorts / Reels)"), vertTab);
++	auto *guides = new QCheckBox(QStringLiteral("Safe-zone guide (TikTok / Shorts / Reels)"), vertTab);
 +	guides->setChecked(true);
 +	previewCol->addWidget(guides);
 +	vertSplit->addLayout(previewCol, 4);
@@ -12178,7 +12178,7 @@ index 0000000..25fc1bb
 +	ctrlLayout->setSpacing(8);
 +
 +	// 1) 3-Mode Selector
-+	auto *lblModeTitle = new QLabel(QStringLiteral("Modo de captura vertical"), ctrlInner);
++	auto *lblModeTitle = new QLabel(QStringLiteral("Vertical capture mode"), ctrlInner);
 +	lblModeTitle->setStyleSheet(QStringLiteral("font-weight:bold; font-size:13px;"));
 +	ctrlLayout->addWidget(lblModeTitle);
 +
@@ -12198,9 +12198,9 @@ index 0000000..25fc1bb
 +		modeRow->addWidget(btn, 1);
 +		return btn;
 +	};
-+	makeModeBtn(QStringLiteral("1 · Recorte 9:16"), 1);
-+	makeModeBtn(QStringLiteral("2 · Programa + Imagen"), 2);
-+	makeModeBtn(QStringLiteral("3 · Programa + Borroso"), 3);
++	makeModeBtn(QStringLiteral("1 · Crop 9:16"), 1);
++	makeModeBtn(QStringLiteral("2 · Program + Image"), 2);
++	makeModeBtn(QStringLiteral("3 · Program + Blurred"), 3);
 +	ctrlLayout->addLayout(modeRow);
 +
 +	auto *lblModeDesc = new QLabel(ctrlInner);
@@ -12219,13 +12219,13 @@ index 0000000..25fc1bb
 +	auto *cropRowWidget = new QWidget(optionsBox);
 +	auto *cropRow = new QHBoxLayout(cropRowWidget);
 +	cropRow->setContentsMargins(0, 0, 0, 0);
-+	cropRow->addWidget(new QLabel(QStringLiteral("Encuadre horizontal:"), cropRowWidget));
++	cropRow->addWidget(new QLabel(QStringLiteral("Horizontal Framing:"), cropRowWidget));
 +	auto *slCropX = new QSlider(Qt::Horizontal, cropRowWidget);
 +	slCropX->setRange(-100, 100);
 +	slCropX->setValue(g_verticalCropX);
 +	auto *lblCropX = new QLabel(cropRowWidget);
 +	lblCropX->setMinimumWidth(44);
-+	auto *btnCenterCrop = new QPushButton(QStringLiteral("Centro"), cropRowWidget);
++	auto *btnCenterCrop = new QPushButton(QStringLiteral("Center"), cropRowWidget);
 +	cropRow->addWidget(slCropX, 1);
 +	cropRow->addWidget(lblCropX);
 +	cropRow->addWidget(btnCenterCrop);
@@ -12236,8 +12236,8 @@ index 0000000..25fc1bb
 +	aitumRow->setContentsMargins(0, 0, 0, 0);
 +	auto *lblCustomScene = new QLabel(aitumRowWidget);
 +	lblCustomScene->setStyleSheet(QStringLiteral("color: #94a3b8; font-size: 12px;"));
-+	auto *btnResetProgram = new QPushButton(QStringLiteral("Usar Programa"), aitumRowWidget);
-+	auto *btnOpenScenes = new QPushButton(QStringLiteral("Escenas 9:16 (Aitum)…"), aitumRowWidget);
++	auto *btnResetProgram = new QPushButton(QStringLiteral("Use Program"), aitumRowWidget);
++	auto *btnOpenScenes = new QPushButton(QStringLiteral("Scenes 9:16 (Aitum)…"), aitumRowWidget);
 +	aitumRow->addWidget(lblCustomScene, 1);
 +	aitumRow->addWidget(btnResetProgram);
 +	aitumRow->addWidget(btnOpenScenes);
@@ -12249,9 +12249,9 @@ index 0000000..25fc1bb
 +	bgRow->setContentsMargins(0, 0, 0, 0);
 +	auto *lblBgFile = new QLabel(bgRowWidget);
 +	lblBgFile->setStyleSheet(QStringLiteral("color: #cbd5e1;"));
-+	auto *btnPickBg = new QPushButton(QStringLiteral("Elegir imagen…"), bgRowWidget);
++	auto *btnPickBg = new QPushButton(QStringLiteral("Choose Image…"), bgRowWidget);
 +	auto *btnClearBg = new QPushButton(QStringLiteral("Quitar"), bgRowWidget);
-+	bgRow->addWidget(new QLabel(QStringLiteral("Fondo:"), bgRowWidget));
++	bgRow->addWidget(new QLabel(QStringLiteral("Background:"), bgRowWidget));
 +	bgRow->addWidget(lblBgFile, 1);
 +	bgRow->addWidget(btnPickBg);
 +	bgRow->addWidget(btnClearBg);
@@ -12275,13 +12275,13 @@ index 0000000..25fc1bb
 +	auto *posYRowWidget = new QWidget(optionsBox);
 +	auto *posYRow = new QHBoxLayout(posYRowWidget);
 +	posYRow->setContentsMargins(0, 0, 0, 0);
-+	posYRow->addWidget(new QLabel(QStringLiteral("Posición vertical:"), posYRowWidget));
++	posYRow->addWidget(new QLabel(QStringLiteral("Vertical position:"), posYRowWidget));
 +	auto *slPosY = new QSlider(Qt::Horizontal, posYRowWidget);
 +	slPosY->setRange(-100, 100);
 +	slPosY->setValue(g_verticalPosY);
 +	auto *lblPosY = new QLabel(posYRowWidget);
 +	lblPosY->setMinimumWidth(44);
-+	auto *btnCenterPosY = new QPushButton(QStringLiteral("Centro"), posYRowWidget);
++	auto *btnCenterPosY = new QPushButton(QStringLiteral("Center"), posYRowWidget);
 +	posYRow->addWidget(slPosY, 1);
 +	posYRow->addWidget(lblPosY);
 +	posYRow->addWidget(btnCenterPosY);
@@ -12290,7 +12290,7 @@ index 0000000..25fc1bb
 +	auto *scaleRowWidget = new QWidget(optionsBox);
 +	auto *scaleRow = new QHBoxLayout(scaleRowWidget);
 +	scaleRow->setContentsMargins(0, 0, 0, 0);
-+	scaleRow->addWidget(new QLabel(QStringLiteral("Tamaño (Escala):"), scaleRowWidget));
++	scaleRow->addWidget(new QLabel(QStringLiteral("Size (Scale):"), scaleRowWidget));
 +	auto *slScale = new QSlider(Qt::Horizontal, scaleRowWidget);
 +	slScale->setRange(25, 180);
 +	slScale->setValue(g_verticalScale);
@@ -12306,10 +12306,10 @@ index 0000000..25fc1bb
 +	auto *presetRow = new QHBoxLayout(presetRowWidget);
 +	presetRow->setContentsMargins(0, 0, 0, 0);
 +	presetRow->setSpacing(4);
-+	presetRow->addWidget(new QLabel(QStringLiteral("Encuadre:"), presetRowWidget));
-+	auto *btnPresetTop = new QPushButton(QStringLiteral("Arriba"), presetRowWidget);
-+	auto *btnPresetMid = new QPushButton(QStringLiteral("Centro"), presetRowWidget);
-+	auto *btnPresetBot = new QPushButton(QStringLiteral("Abajo"), presetRowWidget);
++	presetRow->addWidget(new QLabel(QStringLiteral("Framing:"), presetRowWidget));
++	auto *btnPresetTop = new QPushButton(QStringLiteral("Up"), presetRowWidget);
++	auto *btnPresetMid = new QPushButton(QStringLiteral("Center"), presetRowWidget);
++	auto *btnPresetBot = new QPushButton(QStringLiteral("Down"), presetRowWidget);
 +	auto *btnPresetPip = new QPushButton(QStringLiteral("Chico"), presetRowWidget);
 +	presetRow->addWidget(btnPresetTop, 1);
 +	presetRow->addWidget(btnPresetMid, 1);
@@ -12335,7 +12335,7 @@ index 0000000..25fc1bb
 +	btRow->setSpacing(6);
 +	auto *btnBacktrack = new QPushButton(ctrlInner);
 +	btnBacktrack->setMinimumHeight(34);
-+	auto *btnSaveClip = new QPushButton(QStringLiteral("Guardar clip 9:16"), ctrlInner);
++	auto *btnSaveClip = new QPushButton(QStringLiteral("Save 9:16 Clip"), ctrlInner);
 +	btnSaveClip->setMinimumHeight(34);
 +	auto *spBtSecs = new QSpinBox(ctrlInner);
 +	spBtSecs->setRange(15, 120);
@@ -12353,7 +12353,7 @@ index 0000000..25fc1bb
 +	ctrlLayout->addWidget(vStatus);
 +
 +	// 4) Compact Output Settings (RTMP / Resolution / Bitrate)
-+	auto *lblOutTitle = new QLabel(QStringLiteral("Ajustes de salida 9:16"), ctrlInner);
++	auto *lblOutTitle = new QLabel(QStringLiteral("9:16 Output Settings"), ctrlInner);
 +	lblOutTitle->setStyleSheet(QStringLiteral("font-weight:bold; font-size:13px; margin-top:4px;"));
 +	ctrlLayout->addWidget(lblOutTitle);
 +
@@ -12363,7 +12363,7 @@ index 0000000..25fc1bb
 +	vServer->setPlaceholderText(QStringLiteral("rtmps://... (TikTok, YouTube Shorts, Instagram)"));
 +	auto *vKey = new QLineEdit(QString::fromStdString(vc.value("key", "")), ctrlInner);
 +	vKey->setEchoMode(QLineEdit::Password);
-+	vKey->setPlaceholderText(QStringLiteral("Clave de transmisión vertical"));
++	vKey->setPlaceholderText(QStringLiteral("Vertical stream key"));
 +
 +	auto *resBrRow = new QHBoxLayout();
 +	auto *vRes = new QComboBox(ctrlInner);
@@ -12378,9 +12378,9 @@ index 0000000..25fc1bb
 +	resBrRow->addWidget(vRes, 1);
 +	resBrRow->addWidget(vBitrate);
 +
-+	vForm->addRow(QStringLiteral("Servidor RTMP:"), vServer);
-+	vForm->addRow(QStringLiteral("Clave:"), vKey);
-+	vForm->addRow(QStringLiteral("Calidad:"), resBrRow);
++	vForm->addRow(QStringLiteral("RTMP Server:"), vServer);
++	vForm->addRow(QStringLiteral("Key:"), vKey);
++	vForm->addRow(QStringLiteral("Quality:"), resBrRow);
 +	ctrlLayout->addLayout(vForm);
 +	ctrlLayout->addStretch();
 +
@@ -12397,11 +12397,11 @@ index 0000000..25fc1bb
 +			btn->setChecked(true);
 +		}
 +		if (curMode == 1) {
-+			lblModeDesc->setText(QStringLiteral("Recorta el Programa horizontal para llenar toda la pantalla 9:16."));
++			lblModeDesc->setText(QStringLiteral("Crops the horizontal Program to fill the entire 9:16 screen."));
 +		} else if (curMode == 2) {
-+			lblModeDesc->setText(QStringLiteral("Captura el Programa en formato horizontal (16:9) sobre tu imagen de fondo."));
++			lblModeDesc->setText(QStringLiteral("Captures the 16:9 Program over your background image."));
 +		} else {
-+			lblModeDesc->setText(QStringLiteral("Captura el Programa en formato horizontal (16:9) sobre el mismo video desenfocado."));
++			lblModeDesc->setText(QStringLiteral("Capture the horizontal Program (16:9) over the same blurred video."));
 +		}
 +
 +		const bool customScene = ShouldUseCustomVerticalScene(g_verticalFollowScene);
@@ -12414,15 +12414,15 @@ index 0000000..25fc1bb
 +		presetRowWidget->setVisible(curMode == 2 || curMode == 3);
 +		previewHint->setText(
 +			(curMode == 2 || curMode == 3)
-+				? QStringLiteral("Arrastra el video para moverlo · Esquinas rojas para achicar/agrandar · Doble toque: centrar")
-+				: (customScene ? QStringLiteral("Escena vertical 9:16 personalizada activa")
-+					       : QStringLiteral("Arrastra izquierda/derecha para ajustar el recorte · Doble toque: centrar")));
++				? QStringLiteral("Drag the video to move it · Drag the red corners to resize · Double-tap to center")
++				: (customScene ? QStringLiteral("Custom 9:16 vertical scene active")
++					       : QStringLiteral("Drag left/right to adjust the crop · Double-tap to center")));
 +
 +		if (customScene) {
-+			lblCustomScene->setText(QStringLiteral("Escena 9:16 activa: %1").arg(QString::fromStdString(g_verticalFollowScene)));
++			lblCustomScene->setText(QStringLiteral("Scene 9:16 active: %1").arg(QString::fromStdString(g_verticalFollowScene)));
 +			btnResetProgram->setVisible(true);
 +		} else {
-+			lblCustomScene->setText(QStringLiteral("Fuente: Programa en vivo"));
++			lblCustomScene->setText(QStringLiteral("Source: Program on live"));
 +			btnResetProgram->setVisible(false);
 +		}
 +
@@ -12433,21 +12433,21 @@ index 0000000..25fc1bb
 +			slScale->setValue(g_verticalScale);
 +			slBlur->setValue(g_verticalBlur);
 +		}
-+		lblCropX->setText(g_verticalCropX == 0 ? QStringLiteral("Centro")
++		lblCropX->setText(g_verticalCropX == 0 ? QStringLiteral("Center")
 +						       : QStringLiteral("%1%2%").arg(g_verticalCropX > 0 ? "+" : "").arg(g_verticalCropX));
-+		lblPosY->setText(g_verticalPosY == 0 ? QStringLiteral("Centro")
++		lblPosY->setText(g_verticalPosY == 0 ? QStringLiteral("Center")
 +						     : QStringLiteral("%1%2%").arg(g_verticalPosY > 0 ? "+" : "").arg(g_verticalPosY));
 +		lblScale->setText(QStringLiteral("%1%").arg(g_verticalScale));
 +		lblBlur->setText(QStringLiteral("%1%").arg(g_verticalBlur));
 +
 +		*background = QString::fromStdString(g_verticalBackground);
 +		if (background->isEmpty()) {
-+			lblBgFile->setText(QStringLiteral("Sin imagen (fondo oscuro)"));
-+			btnPickBg->setText(QStringLiteral("Elegir imagen…"));
++			lblBgFile->setText(QStringLiteral("No image (dark background)"));
++			btnPickBg->setText(QStringLiteral("Choose Image…"));
 +			btnClearBg->setVisible(false);
 +		} else {
 +			lblBgFile->setText(QFileInfo(*background).fileName());
-+			btnPickBg->setText(QStringLiteral("Cambiar…"));
++			btnPickBg->setText(QStringLiteral("Change…"));
 +			btnClearBg->setVisible(true);
 +		}
 +
@@ -12456,20 +12456,20 @@ index 0000000..25fc1bb
 +		const bool stRecon = vStats.value("stream_reconnecting", false);
 +		const bool rc = vStats.value("recording", IsVerticalRecordingActive());
 +		const bool bt = vStats.value("backtrack", IsVerticalBacktrackActive());
-+		btnVertStream->setText(stRecon ? QStringLiteral("Reconectando 9:16… (Detener)")
-+					       : (st ? QStringLiteral("Detener Transmisión 9:16")
-+						     : QStringLiteral("Transmitir Vertical 9:16")));
++		btnVertStream->setText(stRecon ? QStringLiteral("Reconnecting 9:16… (Stop)")
++					       : (st ? QStringLiteral("Stop 9:16 Stream")
++						     : QStringLiteral("Stream Vertical 9:16")));
 +		btnVertStream->setStyleSheet(
 +			stRecon ? QStringLiteral("QPushButton { background: #d97706; color: white; font-weight: bold; border-radius: 6px; }")
 +				: (st ? QStringLiteral("QPushButton { background: #dc2626; color: white; font-weight: bold; border-radius: 6px; }")
 +				      : QStringLiteral("QPushButton { background: #1d4ed8; color: white; font-weight: bold; border-radius: 6px; }")));
-+		btnVertRec->setText(rc ? QStringLiteral("Detener Grabación 9:16")
-+				       : QStringLiteral("Grabar Vertical (.mp4)"));
++		btnVertRec->setText(rc ? QStringLiteral("Stop 9:16 Recording")
++				       : QStringLiteral("Record Vertical (.mp4)"));
 +		btnVertRec->setStyleSheet(
 +			rc ? QStringLiteral("QPushButton { background: #dc2626; color: white; font-weight: bold; border-radius: 6px; }")
 +			   : QStringLiteral("QPushButton { font-weight: bold; border-radius: 6px; }"));
-+		btnBacktrack->setText(bt ? QStringLiteral("Detener Backtrack")
-+					 : QStringLiteral("Activar Backtrack"));
++		btnBacktrack->setText(bt ? QStringLiteral("Stop Backtrack")
++					 : QStringLiteral("Enable Backtrack"));
 +		btnBacktrack->setStyleSheet(
 +			bt ? QStringLiteral("QPushButton { background: #7c3aed; color: white; font-weight: bold; border-radius: 6px; }")
 +			   : QStringLiteral("QPushButton { font-weight: bold; border-radius: 6px; }"));
@@ -12480,21 +12480,21 @@ index 0000000..25fc1bb
 +
 +		QStringList parts;
 +		if (stRecon) {
-+			parts << QStringLiteral("RECONECTANDO (reintento automático cada 5s)…");
++			parts << QStringLiteral("RECONNECTING (automatic retry every 5 seconds)…");
 +		} else if (st) {
 +			const int fr = vStats.value("stream_frames", 0);
 +			const int dr = vStats.value("stream_dropped", 0);
 +			const double mb = vStats.value("stream_bytes", 0.0) / (1024.0 * 1024.0);
-+			parts << QStringLiteral("EN VIVO (%1 f · perd:%2 · %3 MB)").arg(fr).arg(dr).arg(QString::number(mb, 'f', 1));
++			parts << QStringLiteral("LIVE (%1 f · perd:%2 · %3 MB)").arg(fr).arg(dr).arg(QString::number(mb, 'f', 1));
 +		} else {
-+			parts << QStringLiteral("Transmisión: detenida");
++			parts << QStringLiteral("Stream: stopped");
 +		}
 +		if (rc) {
 +			const int fr = vStats.value("rec_frames", 0);
 +			const double mb = vStats.value("rec_bytes", 0.0) / (1024.0 * 1024.0);
 +			parts << QStringLiteral("REC (%1 f · %2 MB)").arg(fr).arg(QString::number(mb, 'f', 1));
 +		} else {
-+			parts << QStringLiteral("Grabación: detenida");
++			parts << QStringLiteral("Recording: stopped");
 +		}
 +		if (bt) {
 +			const double buf = vStats.value("backtrack_buffered", 0.0);
@@ -12504,11 +12504,11 @@ index 0000000..25fc1bb
 +		vStatus->setText(parts.join(QStringLiteral("  ·  ")));
 +
 +		const QString modeShort = curMode == 1 ? (customScene ? QString::fromStdString(g_verticalFollowScene)
-+								      : QStringLiteral("Recorte"))
-+						       : (curMode == 2 ? QStringLiteral("Imagen") : QStringLiteral("Borroso"));
-+		previewHeader->setText(QStringLiteral("Vista 9:16 · %1%2")
++								      : QStringLiteral("Crop"))
++						       : (curMode == 2 ? QStringLiteral("Image") : QStringLiteral("Blurred"));
++		previewHeader->setText(QStringLiteral("9:16 View · %1%2")
 +					       .arg(modeShort)
-+					       .arg(st ? QStringLiteral("  [EN VIVO]")
++					       .arg(st ? QStringLiteral("  [LIVE]")
 +						       : (rc ? QStringLiteral("  [REC]") : QString())));
 +
 +		const bool visible = tabs->currentWidget() == vertTab;
@@ -12564,9 +12564,9 @@ index 0000000..25fc1bb
 +			slPosY->setValue(g_verticalPosY);
 +			slScale->setValue(g_verticalScale);
 +		}
-+		lblCropX->setText(g_verticalCropX == 0 ? QStringLiteral("Centro")
++		lblCropX->setText(g_verticalCropX == 0 ? QStringLiteral("Center")
 +						       : QStringLiteral("%1%2%").arg(g_verticalCropX > 0 ? "+" : "").arg(g_verticalCropX));
-+		lblPosY->setText(g_verticalPosY == 0 ? QStringLiteral("Centro")
++		lblPosY->setText(g_verticalPosY == 0 ? QStringLiteral("Center")
 +						     : QStringLiteral("%1%2%").arg(g_verticalPosY > 0 ? "+" : "").arg(g_verticalPosY));
 +		lblScale->setText(QStringLiteral("%1%").arg(g_verticalScale));
 +		previewCache->Resolve(tabs->currentWidget() == vertTab);
@@ -12577,7 +12577,7 @@ index 0000000..25fc1bb
 +	QObject::connect(slCropX, &QSlider::valueChanged, dlg, [=](int val) {
 +		g_verticalCropX = val;
 +		PushVerticalParamsToBackend();
-+		lblCropX->setText(val == 0 ? QStringLiteral("Centro")
++		lblCropX->setText(val == 0 ? QStringLiteral("Center")
 +					   : QStringLiteral("%1%2%").arg(val > 0 ? "+" : "").arg(val));
 +		previewCache->Resolve(tabs->currentWidget() == vertTab);
 +	});
@@ -12595,7 +12595,7 @@ index 0000000..25fc1bb
 +			const std::lock_guard<std::mutex> lock(monitor->mutex);
 +			monitor->posY = val;
 +		}
-+		lblPosY->setText(val == 0 ? QStringLiteral("Centro")
++		lblPosY->setText(val == 0 ? QStringLiteral("Center")
 +					  : QStringLiteral("%1%2%").arg(val > 0 ? "+" : "").arg(val));
 +		previewCache->Resolve(tabs->currentWidget() == vertTab);
 +	});
@@ -12701,11 +12701,11 @@ index 0000000..25fc1bb
 +	QObject::connect(btnSaveClip, &QPushButton::clicked, dlg, [=]() {
 +		const QString saved = SaveVerticalBacktrackClip(dlg);
 +		if (!saved.isEmpty()) {
-+			vStatus->setText(QStringLiteral("Clip 9:16 guardado: %1").arg(saved));
++			vStatus->setText(QStringLiteral("9:16 clip saved: %1").arg(saved));
 +		}
 +	});
 +
-+	tabs->addTab(vertTab, QStringLiteral("Captura Vertical 9:16"));
++	tabs->addTab(vertTab, QStringLiteral("9:16 Vertical Capture"));
 +
 +	// ==================== TAB 2: MULTISTREAMING RTMP ====================
 +	auto *multiTab = new QWidget(tabs);
@@ -12720,18 +12720,18 @@ index 0000000..25fc1bb
 +		listWidget->clear();
 +		for (const auto &t : (*cfg)["targets"]) {
 +			std::string id = t.value("id", "");
-+			std::string name = t.value("name", "Destino");
++			std::string name = t.value("name", "Destination");
 +			std::string srv = t.value("server", "");
 +			int br = t.value("bitrate", 4000);
 +			bool useVert = t.value("vertical", false);
 +			bool active = fnIsMulti && fnIsMulti(id.c_str());
 +			bool recon = fnIsMultiRecon && fnIsMultiRecon(id.c_str());
 +			QString line = QStringLiteral("[%1]  %2  [%3 kbps | %4]  -  %5")
-+					       .arg(recon ? QStringLiteral("RECONECTANDO")
-+							  : (active ? QStringLiteral("EN VIVO") : QStringLiteral("Inactivo")))
++					       .arg(recon ? QStringLiteral("RECONNECTING")
++							  : (active ? QStringLiteral("LIVE") : QStringLiteral("Inactive")))
 +					       .arg(QString::fromStdString(name))
 +					       .arg(br)
-+					       .arg(useVert ? QStringLiteral("Vertical 9:16") : QStringLiteral("Horizontal 16:9"))
++					       .arg(useVert ? QStringLiteral("Vertical 9:16") : QStringLiteral("16:9 Horizontal"))
 +					       .arg(QString::fromStdString(srv));
 +			listWidget->addItem(line);
 +		}
@@ -12740,10 +12740,10 @@ index 0000000..25fc1bb
 +	};
 +
 +	auto *multiBtns = new QHBoxLayout();
-+	auto *btnToggleOne = new QPushButton(QStringLiteral("Iniciar / Detener seleccionado"), multiTab);
-+	auto *btnStartAll = new QPushButton(QStringLiteral("Iniciar todos"), multiTab);
-+	auto *btnStopAll = new QPushButton(QStringLiteral("Detener todos"), multiTab);
-+	auto *btnRemove = new QPushButton(QStringLiteral("Eliminar"), multiTab);
++	auto *btnToggleOne = new QPushButton(QStringLiteral("Start / Stop Selected"), multiTab);
++	auto *btnStartAll = new QPushButton(QStringLiteral("Start All"), multiTab);
++	auto *btnStopAll = new QPushButton(QStringLiteral("Stop All"), multiTab);
++	auto *btnRemove = new QPushButton(QStringLiteral("Delete"), multiTab);
 +	multiBtns->addWidget(btnToggleOne);
 +	multiBtns->addWidget(btnStartAll);
 +	multiBtns->addWidget(btnStopAll);
@@ -12757,20 +12757,20 @@ index 0000000..25fc1bb
 +	edServer->setPlaceholderText(QStringLiteral("rtmp://a.rtmp.youtube.com/live2"));
 +	auto *edKey = new QLineEdit(multiTab);
 +	edKey->setEchoMode(QLineEdit::Password);
-+	edKey->setPlaceholderText(QStringLiteral("Clave de retransmisión"));
++	edKey->setPlaceholderText(QStringLiteral("Relay Key"));
 +	auto *cbFeed = new QComboBox(multiTab);
-+	cbFeed->addItem(QStringLiteral("Programa Horizontal (16:9)"), false);
-+	cbFeed->addItem(QStringLiteral("Captura Vertical (9:16)"), true);
++	cbFeed->addItem(QStringLiteral("Program Horizontal (16:9)"), false);
++	cbFeed->addItem(QStringLiteral("Vertical Capture (9:16)"), true);
 +	auto *spBitrate = new QSpinBox(multiTab);
 +	spBitrate->setRange(500, 12000);
 +	spBitrate->setSingleStep(500);
 +	spBitrate->setValue(4000);
-+	auto *btnAdd = new QPushButton(QStringLiteral("Agregar destino RTMP"), multiTab);
++	auto *btnAdd = new QPushButton(QStringLiteral("Add RTMP Destination"), multiTab);
 +
-+	addForm->addRow(QStringLiteral("Nombre:"), edName);
-+	addForm->addRow(QStringLiteral("Servidor RTMP/RTMPS:"), edServer);
-+	addForm->addRow(QStringLiteral("Clave:"), edKey);
-+	addForm->addRow(QStringLiteral("Formato:"), cbFeed);
++	addForm->addRow(QStringLiteral("Name:"), edName);
++	addForm->addRow(QStringLiteral("RTMP/RTMPS Server:"), edServer);
++	addForm->addRow(QStringLiteral("Key:"), edKey);
++	addForm->addRow(QStringLiteral("Format:"), cbFeed);
 +	addForm->addRow(QStringLiteral("Bitrate (kbps):"), spBitrate);
 +	multiLayout->addLayout(addForm);
 +	multiLayout->addWidget(btnAdd);
@@ -12794,11 +12794,11 @@ index 0000000..25fc1bb
 +		QString ky = edKey->text().trimmed();
 +		if (sv.isEmpty()) {
 +			OBSMessageBox::warning(dlg, QStringLiteral("Multistreaming"),
-+					       QStringLiteral("Ingresa la URL del servidor RTMP/RTMPS."));
++					       QStringLiteral("Enter the RTMP/RTMPS server URL."));
 +			return;
 +		}
 +		if (nm.isEmpty())
-+			nm = QStringLiteral("Destino %1").arg((*cfg)["targets"].size() + 1);
++			nm = QStringLiteral("Destination %1").arg((*cfg)["targets"].size() + 1);
 +		std::string id = "ms_" + std::to_string(QDateTime::currentMSecsSinceEpoch());
 +		(*cfg)["targets"].push_back({{"id", id},
 +					     {"name", nm.toStdString()},
@@ -12824,7 +12824,7 @@ index 0000000..25fc1bb
 +				fnStopMulti(id.c_str());
 +		} else if (!startTarget(t)) {
 +			OBSMessageBox::warning(dlg, QStringLiteral("Multistreaming"),
-+					       QStringLiteral("No se pudo iniciar la transmisión al destino seleccionado."));
++					       QStringLiteral("The stream could not be started for the selected destination."));
 +		}
 +		refreshList();
 +	});
@@ -12891,7 +12891,7 @@ index 0000000..25fc1bb
 +
 +	refreshVertPreviewAndControls();
 +
-+	auto *closeBtn = new QPushButton(QStringLiteral("Cerrar"), dlg);
++	auto *closeBtn = new QPushButton(QStringLiteral("Close"), dlg);
 +	QObject::connect(closeBtn, &QPushButton::clicked, dlg, &QDialog::accept);
 +	rootLayout->addWidget(closeBtn);
 +
@@ -13071,9 +13071,9 @@ index 0000000..25fc1bb
 +	v->addLayout(g1);
 +
 +	auto *g2 = new QGridLayout();
-+	auto *bClk = new QPushButton(QStringLiteral("Reloj"), w);
-+	auto *bClkRst = new QPushButton(QStringLiteral("Reset Reloj"), w);
-+	auto *bVis = new QPushButton(QStringLiteral("Ocultar"), w);
++	auto *bClk = new QPushButton(QStringLiteral("Clock"), w);
++	auto *bClkRst = new QPushButton(QStringLiteral("Reset Clock"), w);
++	auto *bVis = new QPushButton(QStringLiteral("Hide"), w);
 +	auto *bReset = new QPushButton(QStringLiteral("Reset 0-0"), w);
 +	g2->addWidget(bClk, 0, 0);
 +	g2->addWidget(bClkRst, 0, 1);
@@ -13082,9 +13082,9 @@ index 0000000..25fc1bb
 +	v->addLayout(g2);
 +
 +	auto *cbStyle = new QComboBox(w);
-+	cbStyle->addItem(QStringLiteral("Barra Broadcast Clasica"), 0);
-+	cbStyle->addItem(QStringLiteral("Esquina Compacta TV"), 1);
-+	cbStyle->addItem(QStringLiteral("Tarjeta Central Torneo"), 2);
++	cbStyle->addItem(QStringLiteral("Classic Broadcast Bar"), 0);
++	cbStyle->addItem(QStringLiteral("Compact TV Corner"), 1);
++	cbStyle->addItem(QStringLiteral("Central Tournament Card"), 2);
 +	cbStyle->addItem(QStringLiteral("Esports Neon"), 3);
 +	cbStyle->addItem(QStringLiteral("Minimalista Claro"), 4);
 +	StyleCompactCombo(cbStyle);
@@ -13099,7 +13099,7 @@ index 0000000..25fc1bb
 +	auto *edPer = new QLineEdit(w);
 +	edPer->setPlaceholderText(QStringLiteral("Periodo (1T, 2T, Q1...)"));
 +	StyleCompactEdit(edPer);
-+	auto *bApply = new QPushButton(QStringLiteral("Aplicar nombres"), w);
++	auto *bApply = new QPushButton(QStringLiteral("Apply Names"), w);
 +	auto *logoGrid = new QGridLayout();
 +	auto *bLogoH = new QPushButton(QStringLiteral("Logo Local..."), w);
 +	auto *bLogoA = new QPushButton(QStringLiteral("Logo Visita..."), w);
@@ -13128,12 +13128,12 @@ index 0000000..25fc1bb
 +					  .arg(QString::fromStdString(sb.value("awayName", "VISITA")))
 +					  .arg(QString::fromStdString(sb.value("period", "1T")))
 +					  .arg(QString::fromStdString(sb.value("clockText", "00:00"))));
-+		bClk->setText(sb.value("clockRunning", false) ? QStringLiteral("Pausar Reloj") : QStringLiteral("Iniciar Reloj"));
-+		bVis->setText(*visState ? QStringLiteral("Ocultar") : QStringLiteral("Mostrar"));
++		bClk->setText(sb.value("clockRunning", false) ? QStringLiteral("Pause Clock") : QStringLiteral("Start Clock"));
++		bVis->setText(*visState ? QStringLiteral("Hide") : QStringLiteral("Show"));
 +		if (fillEdits) {
-+			edHome->setText(QString::fromStdString(sb.value("homeName", "LOCAL")));
-+			edAway->setText(QString::fromStdString(sb.value("awayName", "VISITA")));
-+			edPer->setText(QString::fromStdString(sb.value("period", "1T")));
++			edHome->setText(QString::fromStdString(sb.value("homeName", "HOME")));
++			edAway->setText(QString::fromStdString(sb.value("awayName", "AWAY")));
++			edPer->setText(QString::fromStdString(sb.value("period", "1H")));
 +			cbStyle->blockSignals(true);
 +			cbStyle->setCurrentIndex(std::clamp(sb.value("style", 0), 0, 4));
 +			cbStyle->blockSignals(false);
@@ -13159,14 +13159,14 @@ index 0000000..25fc1bb
 +		syncUi(false);
 +	});
 +	QObject::connect(bLogoH, &QPushButton::clicked, w, [=]() {
-+		QString p = OpenFile(w, QStringLiteral("Seleccionar Logo Equipo Local"), QString(),
-+				     QStringLiteral("Todos los archivos (*);;Imagenes (*.png *.jpg *.webp)"));
++		QString p = OpenFile(w, QStringLiteral("Select Home Team Logo"), QString(),
++				     QStringLiteral("Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)"));
 +		if (!p.isEmpty())
 +			GfxExecute({{"action", "sb_update"}, {"homeLogo", p.toStdString()}});
 +	});
 +	QObject::connect(bLogoA, &QPushButton::clicked, w, [=]() {
-+		QString p = OpenFile(w, QStringLiteral("Seleccionar Logo Equipo Visitante"), QString(),
-+				     QStringLiteral("Todos los archivos (*);;Imagenes (*.png *.jpg *.webp)"));
++		QString p = OpenFile(w, QStringLiteral("Select Away Team Logo"), QString(),
++				     QStringLiteral("Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)"));
 +		if (!p.isEmpty())
 +			GfxExecute({{"action", "sb_update"}, {"awayLogo", p.toStdString()}});
 +	});
@@ -13190,32 +13190,32 @@ index 0000000..25fc1bb
 +	v->setSpacing(5);
 +
 +	auto *edBadge = new QLineEdit(w);
-+	edBadge->setPlaceholderText(QStringLiteral("Etiqueta (EN VIVO, INVITADO)"));
++	edBadge->setPlaceholderText(QStringLiteral("Label (LIVE, GUEST)"));
 +	StyleCompactEdit(edBadge);
 +	auto *edTitle = new QLineEdit(w);
-+	edTitle->setPlaceholderText(QStringLiteral("Titulo principal"));
++	edTitle->setPlaceholderText(QStringLiteral("Main Title"));
 +	StyleCompactEdit(edTitle);
 +	auto *edSub = new QLineEdit(w);
 +	edSub->setPlaceholderText(QStringLiteral("Subtitulo / Cargo"));
 +	StyleCompactEdit(edSub);
 +
 +	auto *cbStyle = new QComboBox(w);
-+	cbStyle->addItem(QStringLiteral("Barra Broadcast Moderna"), 0);
-+	cbStyle->addItem(QStringLiteral("Tarjeta Elegante"), 1);
++	cbStyle->addItem(QStringLiteral("Modern Broadcast Bar"), 0);
++	cbStyle->addItem(QStringLiteral("Elegant Card"), 1);
 +	cbStyle->addItem(QStringLiteral("Minimalista"), 2);
-+	cbStyle->addItem(QStringLiteral("Noticiero / Breaking"), 3);
++	cbStyle->addItem(QStringLiteral("News Ticker / Breaking News"), 3);
 +	cbStyle->addItem(QStringLiteral("Centrado / Conferencia"), 4);
-+	cbStyle->addItem(QStringLiteral("Noticiero CNN / Ultimo Momento"), 5);
-+	cbStyle->addItem(QStringLiteral("Noticiero 24h Doble Banda (Reloj)"), 6);
-+	cbStyle->addItem(QStringLiteral("Noticiero Editorial / Estudio"), 7);
-+	cbStyle->addItem(QStringLiteral("Noticiero Alerta Roja (Ticker)"), 8);
++	cbStyle->addItem(QStringLiteral("CNN News / Breaking News"), 5);
++	cbStyle->addItem(QStringLiteral("24-Hour News Ticker (Clock)"), 6);
++	cbStyle->addItem(QStringLiteral("Editorial News / Studio"), 7);
++	cbStyle->addItem(QStringLiteral("Network Alert News (Ticker)"), 8);
 +	StyleCompactCombo(cbStyle);
 +
 +	auto *btnGrid = new QGridLayout();
 +	btnGrid->setSpacing(4);
-+	auto *bApply = new QPushButton(QStringLiteral("Aplicar"), w);
-+	auto *bVis = new QPushButton(QStringLiteral("Ocultar"), w);
-+	auto *bSave = new QPushButton(QStringLiteral("Guardar preset"), w);
++	auto *bApply = new QPushButton(QStringLiteral("Apply"), w);
++	auto *bVis = new QPushButton(QStringLiteral("Hide"), w);
++	auto *bSave = new QPushButton(QStringLiteral("Save Preset"), w);
 +	auto *bLaunchP = new QPushButton(QStringLiteral("Lanzar preset"), w);
 +	bApply->setMinimumWidth(0);
 +	bVis->setMinimumWidth(0);
@@ -13226,7 +13226,7 @@ index 0000000..25fc1bb
 +	btnGrid->addWidget(bSave, 1, 0);
 +	btnGrid->addWidget(bLaunchP, 1, 1);
 +
-+	auto *lblPresets = new QLabel(QStringLiteral("Presets guardados:"), w);
++	auto *lblPresets = new QLabel(QStringLiteral("Saved presets:"), w);
 +	lblPresets->setStyleSheet(QStringLiteral("font-size:11px; color:#94a3b8;"));
 +
 +	auto *presetsList = new QListWidget(w);
@@ -13236,7 +13236,7 @@ index 0000000..25fc1bb
 +	presetsList->setTextElideMode(Qt::ElideRight);
 +	presetsList->setUniformItemSizes(true);
 +
-+	auto *bDelP = new QPushButton(QStringLiteral("Borrar preset seleccionado"), w);
++	auto *bDelP = new QPushButton(QStringLiteral("Delete selected preset"), w);
 +	bDelP->setMinimumWidth(0);
 +
 +	v->addWidget(edBadge);
@@ -13256,7 +13256,7 @@ index 0000000..25fc1bb
 +		if (!st.contains("lowerthird"))
 +			return;
 +		const auto &lt = st["lowerthird"];
-+		bVis->setText(lt.value("visible", true) ? QStringLiteral("Ocultar") : QStringLiteral("Mostrar"));
++		bVis->setText(lt.value("visible", true) ? QStringLiteral("Hide") : QStringLiteral("Show"));
 +		if (fillEdits || !(*initialized)) {
 +			*initialized = true;
 +			edBadge->setText(QString::fromStdString(lt.value("badge", "")));
@@ -13356,8 +13356,8 @@ index 0000000..25fc1bb
 +	v->addWidget(lblTime);
 +
 +	auto *g = new QGridLayout();
-+	auto *bRun = new QPushButton(QStringLiteral("Iniciar"), w);
-+	auto *bRst = new QPushButton(QStringLiteral("Reiniciar"), w);
++	auto *bRun = new QPushButton(QStringLiteral("Start"), w);
++	auto *bRst = new QPushButton(QStringLiteral("Restart"), w);
 +	auto *bPlus = new QPushButton(QStringLiteral("+1 min"), w);
 +	auto *bMinus = new QPushButton(QStringLiteral("-1 min"), w);
 +	g->addWidget(bRun, 0, 0);
@@ -13366,29 +13366,29 @@ index 0000000..25fc1bb
 +	g->addWidget(bMinus, 1, 1);
 +	v->addLayout(g);
 +
-+	auto *bVis = new QPushButton(QStringLiteral("Ocultar"), w);
++	auto *bVis = new QPushButton(QStringLiteral("Hide"), w);
 +	v->addWidget(bVis);
 +
 +	auto *cbMode = new QComboBox(w);
-+	cbMode->addItem(QStringLiteral("Cuenta regresiva"), QStringLiteral("countdown"));
-+	cbMode->addItem(QStringLiteral("Cronometro ascendente"), QStringLiteral("stopwatch"));
++	cbMode->addItem(QStringLiteral("Account regresiva"), QStringLiteral("countdown"));
++	cbMode->addItem(QStringLiteral("Ascending Stopwatch"), QStringLiteral("stopwatch"));
 +	StyleCompactCombo(cbMode);
 +	auto *cbStyle = new QComboBox(w);
-+	cbStyle->addItem(QStringLiteral("Tarjeta Broadcast Oscura"), 0);
-+	cbStyle->addItem(QStringLiteral("Pildora Compacta"), 1);
++	cbStyle->addItem(QStringLiteral("Dark Broadcast Card"), 0);
++	cbStyle->addItem(QStringLiteral("Compact Pill"), 1);
 +	cbStyle->addItem(QStringLiteral("Anillo Circular Progreso"), 2);
-+	cbStyle->addItem(QStringLiteral("Digital LED Alto Contraste"), 3);
++	cbStyle->addItem(QStringLiteral("Digital LED Height Contraste"), 3);
 +	cbStyle->addItem(QStringLiteral("Minimalista Transparente"), 4);
 +	StyleCompactCombo(cbStyle);
 +
 +	auto *edLabel = new QLineEdit(w);
-+	edLabel->setPlaceholderText(QStringLiteral("Etiqueta superior"));
++	edLabel->setPlaceholderText(QStringLiteral("Upper label"));
 +	StyleCompactEdit(edLabel);
 +	auto *spMin = new QSpinBox(w);
 +	spMin->setRange(1, 600);
 +	spMin->setValue(5);
 +	spMin->setSuffix(QStringLiteral(" min"));
-+	auto *bApply = new QPushButton(QStringLiteral("Aplicar"), w);
++	auto *bApply = new QPushButton(QStringLiteral("Apply"), w);
 +
 +	v->addWidget(cbMode);
 +	v->addWidget(cbStyle);
@@ -13405,8 +13405,8 @@ index 0000000..25fc1bb
 +		const auto &tm = st["timer"];
 +		*visState = tm.value("visible", true);
 +		lblTime->setText(QString::fromStdString(tm.value("currentText", "05:00")));
-+		bRun->setText(tm.value("running", false) ? QStringLiteral("Pausar") : QStringLiteral("Iniciar"));
-+		bVis->setText(*visState ? QStringLiteral("Ocultar") : QStringLiteral("Mostrar"));
++		bRun->setText(tm.value("running", false) ? QStringLiteral("Pause") : QStringLiteral("Start"));
++		bVis->setText(*visState ? QStringLiteral("Hide") : QStringLiteral("Show"));
 +		if (fillEdits) {
 +			cbMode->blockSignals(true);
 +			cbMode->setCurrentIndex(tm.value("mode", "countdown") == "stopwatch" ? 1 : 0);
@@ -13465,10 +13465,10 @@ index 0000000..25fc1bb
 +
 +	auto *nav = new QGridLayout();
 +	nav->setSpacing(4);
-+	auto *bPrev = new QPushButton(QStringLiteral("Anterior"), w);
-+	auto *bNext = new QPushButton(QStringLiteral("Siguiente"), w);
-+	auto *bVis = new QPushButton(QStringLiteral("Ocultar"), w);
-+	auto *bShow = new QPushButton(QStringLiteral("Mostrar cita"), w);
++	auto *bPrev = new QPushButton(QStringLiteral("Previous"), w);
++	auto *bNext = new QPushButton(QStringLiteral("Next"), w);
++	auto *bVis = new QPushButton(QStringLiteral("Hide"), w);
++	auto *bShow = new QPushButton(QStringLiteral("Show scripture"), w);
 +	bPrev->setMinimumWidth(0);
 +	bNext->setMinimumWidth(0);
 +	bVis->setMinimumWidth(0);
@@ -13507,11 +13507,11 @@ index 0000000..25fc1bb
 +	cvRow->addWidget(spV2, 0, 2);
 +
 +	auto *cbStyle = new QComboBox(w);
-+	cbStyle->addItem(QStringLiteral("Zocalo Inferior Elegante"), 0);
-+	cbStyle->addItem(QStringLiteral("Tarjeta Centrada Lectura"), 1);
-+	cbStyle->addItem(QStringLiteral("Clasico Iglesia / Dorado"), 2);
++	cbStyle->addItem(QStringLiteral("Elegant Lower Third"), 0);
++	cbStyle->addItem(QStringLiteral("Centered Reading Card"), 1);
++	cbStyle->addItem(QStringLiteral("Classic Church / Gold"), 2);
 +	cbStyle->addItem(QStringLiteral("Moderno Minimalista Lateral"), 3);
-+	cbStyle->addItem(QStringLiteral("Pantalla Completa Predica"), 4);
++	cbStyle->addItem(QStringLiteral("Full-Screen Sermon"), 4);
 +	StyleCompactCombo(cbStyle);
 +
 +	v->addWidget(cbBook);
@@ -13521,9 +13521,9 @@ index 0000000..25fc1bb
 +	auto *sRow = new QHBoxLayout();
 +	sRow->setSpacing(4);
 +	auto *edSearch = new QLineEdit(w);
-+	edSearch->setPlaceholderText(QStringLiteral("Buscar texto o cita..."));
++	edSearch->setPlaceholderText(QStringLiteral("Search text or scripture…"));
 +	StyleCompactEdit(edSearch);
-+	auto *bSearch = new QPushButton(QStringLiteral("Buscar"), w);
++	auto *bSearch = new QPushButton(QStringLiteral("Search"), w);
 +	bSearch->setMinimumWidth(0);
 +	sRow->addWidget(edSearch, 1);
 +	sRow->addWidget(bSearch);
@@ -13565,7 +13565,7 @@ index 0000000..25fc1bb
 +			*lastVerseText = fullVerse;
 +			verseView->setPlainText(QString::fromStdString(fullVerse));
 +		}
-+		bVis->setText(bb.value("visible", true) ? QStringLiteral("Ocultar") : QStringLiteral("Mostrar"));
++		bVis->setText(bb.value("visible", true) ? QStringLiteral("Hide") : QStringLiteral("Show"));
 +		if (fillControls || !(*initialized)) {
 +			*initialized = true;
 +			if (cbBook->count() > 0) {
@@ -13671,27 +13671,27 @@ index 0000000..25fc1bb
 +	});
 +
 +	auto *cbMode = new QComboBox(w);
-+	cbMode->addItem(QStringLiteral("1 · Recorte 9:16"), 1);
-+	cbMode->addItem(QStringLiteral("2 · Programa + Imagen"), 2);
-+	cbMode->addItem(QStringLiteral("3 · Programa + Borroso"), 3);
++	cbMode->addItem(QStringLiteral("1 · Crop 9:16"), 1);
++	cbMode->addItem(QStringLiteral("2 · Program + Image"), 2);
++	cbMode->addItem(QStringLiteral("3 · Program + Blurred"), 3);
 +	StyleCompactCombo(cbMode);
 +	v->addWidget(cbMode);
 +
 +	auto *auxRow = new QHBoxLayout();
 +	auxRow->setSpacing(4);
-+	auto *btnBg = new QPushButton(QStringLiteral("Fondo…"), w);
++	auto *btnBg = new QPushButton(QStringLiteral("Background…"), w);
 +	btnBg->setMinimumWidth(0);
-+	auto *chkGuides = new QCheckBox(QStringLiteral("Zona segura"), w);
++	auto *chkGuides = new QCheckBox(QStringLiteral("Safe Zone"), w);
 +	auxRow->addWidget(btnBg);
 +	auxRow->addWidget(chkGuides, 1);
 +	v->addLayout(auxRow);
 +
 +	auto *actRow = new QHBoxLayout();
 +	actRow->setSpacing(4);
-+	auto *btnLive = new QPushButton(QStringLiteral("En vivo"), w);
-+	auto *btnRec = new QPushButton(QStringLiteral("Grabar"), w);
++	auto *btnLive = new QPushButton(QStringLiteral("Live"), w);
++	auto *btnRec = new QPushButton(QStringLiteral("Record"), w);
 +	auto *btnClip = new QPushButton(QStringLiteral("Clip"), w);
-+	auto *btnCfg = new QPushButton(QStringLiteral("Ajustes"), w);
++	auto *btnCfg = new QPushButton(QStringLiteral("Settings"), w);
 +	btnLive->setMinimumWidth(0);
 +	btnRec->setMinimumWidth(0);
 +	btnClip->setMinimumWidth(0);
@@ -13715,16 +13715,16 @@ index 0000000..25fc1bb
 +		const bool stRecon = vStats.value("stream_reconnecting", false);
 +		const bool rc = vStats.value("recording", IsVerticalRecordingActive());
 +		const bool bt = vStats.value("backtrack", IsVerticalBacktrackActive());
-+		btnLive->setText(stRecon ? QStringLiteral("Reconect.") : (st ? QStringLiteral("Detener") : QStringLiteral("En vivo")));
++		btnLive->setText(stRecon ? QStringLiteral("Reconnect") : (st ? QStringLiteral("Stop") : QStringLiteral("Live")));
 +		btnLive->setStyleSheet(
 +			stRecon ? QStringLiteral("QPushButton { background: #d97706; color: white; font-weight: bold; }")
 +				: (st ? QStringLiteral("QPushButton { background: #dc2626; color: white; font-weight: bold; }")
 +				      : QStringLiteral("QPushButton { background: #1d4ed8; color: white; font-weight: bold; }")));
-+		btnRec->setText(rc ? QStringLiteral("Parar") : QStringLiteral("Grabar"));
++		btnRec->setText(rc ? QStringLiteral("Parar") : QStringLiteral("Record"));
 +		btnRec->setStyleSheet(
 +			rc ? QStringLiteral("QPushButton { background: #dc2626; color: white; font-weight: bold; }")
 +			   : QString());
-+		btnClip->setText(bt ? QStringLiteral("Guardar") : QStringLiteral("Clip"));
++		btnClip->setText(bt ? QStringLiteral("Save") : QStringLiteral("Clip"));
 +		btnClip->setStyleSheet(
 +			bt ? QStringLiteral("QPushButton { background: #0d9488; color: white; font-weight: bold; }")
 +			   : QString());
@@ -13933,7 +13933,7 @@ index 0000000..25fc1bb
 +		} else {
 +			obs_data_set_bool(settings, "unload", false);
 +		}
-+		const QString title = QStringLiteral("Mosca %1").arg(index + 1);
++		const QString title = QStringLiteral("Overlay %1").arg(index + 1);
 +		OBSSourceAutoRelease created;
 +		if (slot.isVideo) {
 +			created = obs_source_create_private("android_hw_video", QT_TO_UTF8(title), settings);
@@ -13966,13 +13966,13 @@ index 0000000..25fc1bb
 +		button->setProperty("bugAssigned", assigned);
 +		button->style()->unpolish(button);
 +		button->style()->polish(button);
-+		QString title = QStringLiteral("Sin asignar");
++		QString title = QStringLiteral("Without asignar");
 +		if (src)
 +			title = QString::fromUtf8(obs_source_get_name(src));
 +		else if (!slot.filePath.isEmpty())
 +			title = QFileInfo(slot.filePath).fileName();
-+		button->setToolTip(QStringLiteral("%1 · Un toque: mostrar/ocultar. Doble toque: ajustar.").arg(title));
-+		button->setAccessibleName(QStringLiteral("Mosca %1 · %2").arg(i + 1).arg(title));
++		button->setToolTip(QStringLiteral("%1 · Single-tap: show/hide. Double-tap: edit.").arg(title));
++		button->setAccessibleName(QStringLiteral("Overlay %1 · %2").arg(i + 1).arg(title));
 +	}
 +}
 +
@@ -14012,7 +14012,7 @@ index 0000000..25fc1bb
 +	if (slot.hasContent() && !content)
 +		return false;
 +	if (!bugScene && content) {
-+		OBSSceneAutoRelease created = obs_scene_create_private("OBS Android · Moscas");
++		OBSSceneAutoRelease created = obs_scene_create_private("OBS Android · Bug Overlays");
 +		if (!created)
 +			return false;
 +		bugScene = created.Get();
@@ -14123,10 +14123,10 @@ index 0000000..25fc1bb
 +{
 +	auto &slot = bugSlots[index];
 +	QDialog dialog(parent);
-+	dialog.setWindowTitle(QStringLiteral("Mosca global %1").arg(index + 1));
++	dialog.setWindowTitle(QStringLiteral("Global Overlay %1").arg(index + 1));
 +	auto *form = new QFormLayout(&dialog);
 +	auto *sourcePicker = new QComboBox(&dialog);
-+	sourcePicker->addItem(QStringLiteral("Sin asignar"));
++	sourcePicker->addItem(QStringLiteral("Without asignar"));
 +	obs_enum_sources([](void *data, obs_source_t *source) {
 +		auto *picker = static_cast<QComboBox *>(data);
 +		const auto flags = obs_source_get_output_flags(source);
@@ -14135,8 +14135,8 @@ index 0000000..25fc1bb
 +		return true;
 +	}, sourcePicker);
 +	sourcePicker->setCurrentIndex(std::max(0, sourcePicker->findData(slot.uuid)));
-+	form->addRow(QStringLiteral("Contenido"), sourcePicker);
-+	auto *filters = new QPushButton(QStringLiteral("Filtros del contenido"), &dialog);
++	form->addRow(QStringLiteral("Content"), sourcePicker);
++	auto *filters = new QPushButton(QStringLiteral("Content Filters"), &dialog);
 +	filters->setEnabled(sourcePicker->currentIndex() > 0 || !slot.filePath.isEmpty());
 +	QObject::connect(sourcePicker, &QComboBox::currentIndexChanged, filters,
 +			 [filters, &slot](int selected) { filters->setEnabled(selected > 0 || !slot.filePath.isEmpty()); });
@@ -14155,14 +14155,14 @@ index 0000000..25fc1bb
 +	});
 +	form->addRow(filters);
 +	auto *load = new QPushButton(
-+		slot.filePath.isEmpty() ? QStringLiteral("Cargar imagen o video…")
-+					: QStringLiteral("Archivo: %1 (Cambiar…)").arg(QFileInfo(slot.filePath).fileName()),
++		slot.filePath.isEmpty() ? QStringLiteral("Load Image or Video…")
++					: QStringLiteral("File: %1 (Change…)").arg(QFileInfo(slot.filePath).fileName()),
 +		&dialog);
 +	QString path;
 +	bool clearFile = false;
 +	QObject::connect(load, &QPushButton::clicked, &dialog, [&] {
-+		const QString picked = OpenFile(&dialog, QStringLiteral("Cargar mosca"), QString(),
-+						QStringLiteral("Imagen o video (*.png *.webp *.jpg *.jpeg *.bmp *.mp4 *.mov *.webm *.mkv)"));
++		const QString picked = OpenFile(&dialog, QStringLiteral("Load Overlay"), QString(),
++						QStringLiteral("Image or video (*.png *.webp *.jpg *.jpeg *.bmp *.mp4 *.mov *.webm *.mkv)"));
 +		if (picked.isEmpty())
 +			return;
 +		path = picked;
@@ -14173,7 +14173,7 @@ index 0000000..25fc1bb
 +	QObject::connect(sourcePicker, &QComboBox::activated, &dialog, [&] {
 +		path.clear();
 +		clearFile = true;
-+		load->setText(QStringLiteral("Cargar imagen o video…"));
++		load->setText(QStringLiteral("Load Image or Video…"));
 +	});
 +	form->addRow(load);
 +	auto spin = [&](const QString &text, int low, int value) {
@@ -14184,10 +14184,10 @@ index 0000000..25fc1bb
 +		form->addRow(text, control);
 +		return control;
 +	};
-+	auto *x = spin(QStringLiteral("Centro X"), 0, slot.x);
-+	auto *y = spin(QStringLiteral("Centro Y"), 0, slot.y);
-+	auto *w = spin(QStringLiteral("Ancho"), 1, slot.width);
-+	auto *h = spin(QStringLiteral("Alto"), 1, slot.height);
++	auto *x = spin(QStringLiteral("Center X"), 0, slot.x);
++	auto *y = spin(QStringLiteral("Center Y"), 0, slot.y);
++	auto *w = spin(QStringLiteral("Width"), 1, slot.width);
++	auto *h = spin(QStringLiteral("Height"), 1, slot.height);
 +	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
 +	QObject::connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
 +	QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
@@ -14210,7 +14210,7 @@ index 0000000..25fc1bb
 +		const QString tag = QUuid::createUuid().toString(QUuid::WithoutBraces);
 +		const QString permanent = folder + "/" + tag + "." + suffix;
 +		if (folder.isEmpty() || !QDir().mkpath(folder) || !QFile::copy(path, permanent)) {
-+			OBSMessageBox::warning(parent, QStringLiteral("Mosca"), QStringLiteral("No se pudo guardar el archivo seleccionado."));
++			OBSMessageBox::warning(parent, QStringLiteral("Overlay"), QStringLiteral("The selected file could not be saved."));
 +			return;
 +		}
 +		next.uuid.clear();
@@ -14237,8 +14237,8 @@ index 0000000..25fc1bb
 +	slot = next;
 +	if (!ApplyBugSlot(index)) {
 +		slot = previous;
-+		OBSMessageBox::warning(parent, QStringLiteral("Mosca"),
-+				       QStringLiteral("No se pudo agregar el contenido al Programa."));
++		OBSMessageBox::warning(parent, QStringLiteral("Overlay"),
++				       QStringLiteral("The content could not be added to the Program."));
 +		return;
 +	}
 +	RefreshBugButtons();
@@ -14254,7 +14254,7 @@ index 0000000..25fc1bb
 +	lay->setContentsMargins(4, 0, 8, 0);
 +	lay->setSpacing(3);
 +
-+	auto *lbl = new QLabel(QStringLiteral("Moscas"), container);
++	auto *lbl = new QLabel(QStringLiteral("Bug Overlays"), container);
 +	lbl->setStyleSheet(QStringLiteral("font-size: 11px; font-weight: bold; color: #cbd5e1; padding-right: 2px;"));
 +	lay->addWidget(lbl);
 +
@@ -14301,7 +14301,7 @@ index 0000000..25fc1bb
 +	if (QStatusBar *sb = window->statusBar()) {
 +		sb->insertPermanentWidget(0, container, 0);
 +	} else {
-+		auto *bar = new QToolBar(QStringLiteral("Moscas"), window);
++		auto *bar = new QToolBar(QStringLiteral("Bug Overlays"), window);
 +		bar->setObjectName(QStringLiteral("androidBugBarToolbar"));
 +		bar->setMovable(false);
 +		bar->setFloatable(false);
@@ -14413,7 +14413,7 @@ index 0000000..25fc1bb
 +			p.setFont(f);
 +			QString pill = QStringLiteral("Moviendo: ") + draggingText;
 +			if (!targetRect.isValid()) {
-+				pill += QStringLiteral("  (arrastra sobre un borde u otro panel)");
++				pill += QStringLiteral("  (drag over an edge or another dock)");
 +			}
 +			QFontMetrics fm(f);
 +			QRect pillRect = fm.boundingRect(pill).adjusted(-10, -5, 10, 5);
@@ -14475,25 +14475,25 @@ index 0000000..25fc1bb
 +		if (ry < 0.24) {
 +			plan.kind = AndroidDockDropPlan::SplitAbove;
 +			plan.highlightRect = QRect(bestRect.left(), bestRect.top(), bestRect.width(), bestRect.height() / 2);
-+			plan.label = QStringLiteral("Arriba de ") + otherName;
++			plan.label = QStringLiteral("Up of ") + otherName;
 +		} else if (ry > 0.76) {
 +			plan.kind = AndroidDockDropPlan::SplitBelow;
 +			plan.highlightRect = QRect(bestRect.left(), bestRect.top() + bestRect.height() / 2, bestRect.width(),
 +						   bestRect.height() - bestRect.height() / 2);
-+			plan.label = QStringLiteral("Abajo de ") + otherName;
++			plan.label = QStringLiteral("Down of ") + otherName;
 +		} else if (rx < 0.24) {
 +			plan.kind = AndroidDockDropPlan::SplitLeft;
 +			plan.highlightRect = QRect(bestRect.left(), bestRect.top(), bestRect.width() / 2, bestRect.height());
-+			plan.label = QStringLiteral("Izquierda de ") + otherName;
++			plan.label = QStringLiteral("Left of ") + otherName;
 +		} else if (rx > 0.76) {
 +			plan.kind = AndroidDockDropPlan::SplitRight;
 +			plan.highlightRect = QRect(bestRect.left() + bestRect.width() / 2, bestRect.top(),
 +						   bestRect.width() - bestRect.width() / 2, bestRect.height());
-+			plan.label = QStringLiteral("Derecha de ") + otherName;
++			plan.label = QStringLiteral("Right of ") + otherName;
 +		} else {
 +			plan.kind = AndroidDockDropPlan::Tabify;
 +			plan.highlightRect = bestRect;
-+			plan.label = QStringLiteral("Agrupar con ") + otherName;
++			plan.label = QStringLiteral("Agrupar with ") + otherName;
 +		}
 +		return plan;
 +	}
@@ -14513,25 +14513,25 @@ index 0000000..25fc1bb
 +		plan.kind = AndroidDockDropPlan::Area;
 +		plan.area = Qt::LeftDockWidgetArea;
 +		plan.highlightRect = QRect(0, topOff, w * 22 / 100, bodyH);
-+		plan.label = QStringLiteral("Mover a la izquierda");
++		plan.label = QStringLiteral("Move left");
 +	} else if (pt.x() > w * 0.76) {
 +		plan.kind = AndroidDockDropPlan::Area;
 +		plan.area = Qt::RightDockWidgetArea;
 +		const int rw = w * 22 / 100;
 +		plan.highlightRect = QRect(w - rw, topOff, rw, bodyH);
-+		plan.label = QStringLiteral("Mover a la derecha");
++		plan.label = QStringLiteral("Move right");
 +	} else if (pt.y() > topOff + bodyH * 0.66) {
 +		plan.kind = AndroidDockDropPlan::Area;
 +		plan.area = Qt::BottomDockWidgetArea;
 +		const int bh = bodyH * 28 / 100;
 +		plan.highlightRect = QRect(0, topOff + bodyH - bh, w, bh);
-+		plan.label = QStringLiteral("Mover abajo");
++		plan.label = QStringLiteral("Move down");
 +	} else if (pt.y() < topOff + bodyH * 0.22) {
 +		plan.kind = AndroidDockDropPlan::Area;
 +		plan.area = Qt::TopDockWidgetArea;
 +		const int th = bodyH * 24 / 100;
 +		plan.highlightRect = QRect(0, topOff, w, th);
-+		plan.label = QStringLiteral("Mover arriba");
++		plan.label = QStringLiteral("Move up");
 +	}
 +	return plan;
 +}
@@ -14604,7 +14604,7 @@ index 0000000..25fc1bb
 +
 +	QMenu menu(mw);
 +	const QString title = dock->windowTitle().isEmpty() ? dock->objectName() : dock->windowTitle();
-+	QAction *hdr = menu.addAction(QStringLiteral("Mover panel: ") + title);
++	QAction *hdr = menu.addAction(QStringLiteral("Move dock: ") + title);
 +	hdr->setEnabled(false);
 +	menu.addSeparator();
 +
@@ -14617,15 +14617,15 @@ index 0000000..25fc1bb
 +			ApplyAndroidDockDropPlan(mw, dock, p);
 +		});
 +	};
-+	addAreaAct(QStringLiteral("Mover a la izquierda"), Qt::LeftDockWidgetArea);
-+	addAreaAct(QStringLiteral("Mover a la derecha"), Qt::RightDockWidgetArea);
-+	addAreaAct(QStringLiteral("Mover abajo"), Qt::BottomDockWidgetArea);
-+	addAreaAct(QStringLiteral("Mover arriba"), Qt::TopDockWidgetArea);
++	addAreaAct(QStringLiteral("Move left"), Qt::LeftDockWidgetArea);
++	addAreaAct(QStringLiteral("Move right"), Qt::RightDockWidgetArea);
++	addAreaAct(QStringLiteral("Move down"), Qt::BottomDockWidgetArea);
++	addAreaAct(QStringLiteral("Move up"), Qt::TopDockWidgetArea);
 +
 +	const QList<QDockWidget *> peers = mw->tabifiedDockWidgets(dock);
 +	if (!peers.isEmpty()) {
 +		menu.addSeparator();
-+		QAction *untab = menu.addAction(QStringLiteral("Separar de pestañas"));
++		QAction *untab = menu.addAction(QStringLiteral("Unstack Tabs"));
 +		QObject::connect(untab, &QAction::triggered, mw, [mw, dock, peer = QPointer<QDockWidget>(peers.first())]() {
 +			if (!peer)
 +				return;
@@ -14641,7 +14641,7 @@ index 0000000..25fc1bb
 +		});
 +	}
 +
-+	QMenu *tabMenu = menu.addMenu(QStringLiteral("Agrupar en pestañas con..."));
++	QMenu *tabMenu = menu.addMenu(QStringLiteral("Stack Tabs With…"));
 +	int tabCount = 0;
 +	for (QDockWidget *other : mw->findChildren<QDockWidget *>()) {
 +		if (!other || other == dock || !other->isVisible() || other->isFloating())
@@ -14665,7 +14665,7 @@ index 0000000..25fc1bb
 +
 +	if (dock->features() & QDockWidget::DockWidgetClosable) {
 +		menu.addSeparator();
-+		QAction *hideAct = menu.addAction(QStringLiteral("Ocultar panel"));
++		QAction *hideAct = menu.addAction(QStringLiteral("Hide dock"));
 +		QObject::connect(hideAct, &QAction::triggered, dock, [dock]() { dock->close(); });
 +	}
 +
@@ -14908,14 +14908,14 @@ index 0000000..25fc1bb
 +		ClampMainWindowToScreen(mw);
 +	}
 +
-+	// 2) Add "Deshacer" button right below "Ajustes" in the Controls dock
++	// 2) Add "Undo" button right below "Settings" in the Controls dock
 +	QTimer::singleShot(450, mainWindow, [mainWindow]() {
 +		QDockWidget *ctrlDock = mainWindow->findChild<QDockWidget *>(QStringLiteral("controlsDock"));
 +		QAction *undoAct = mainWindow->findChild<QAction *>(QStringLiteral("actionMainUndo"));
 +		if (ctrlDock && ctrlDock->widget() && undoAct) {
 +			QWidget *ctrlW = ctrlDock->widget();
 +			if (!ctrlW->findChild<QPushButton *>(QStringLiteral("androidUndoButton"))) {
-+				auto *btnUndo = new QPushButton(QStringLiteral("Deshacer"), ctrlW);
++				auto *btnUndo = new QPushButton(QStringLiteral("Undo"), ctrlW);
 +				btnUndo->setObjectName(QStringLiteral("androidUndoButton"));
 +				btnUndo->setEnabled(undoAct->isEnabled());
 +				QObject::connect(btnUndo, &QPushButton::clicked, undoAct, &QAction::trigger);
@@ -15028,7 +15028,7 @@ index 0000000..25fc1bb
 +{
 +	auto *dlg = new QDialog(parent);
 +	dlg->setAttribute(Qt::WA_DeleteOnClose);
-+	dlg->setWindowTitle(QStringLiteral("Salida SRT (Wi-Fi / Datos moviles)"));
++	dlg->setWindowTitle(QStringLiteral("SRT Output (Wi-Fi / Mobile Data)"));
 +	dlg->resize(560, 420);
 +
 +	auto *root = new QVBoxLayout(dlg);
@@ -15042,12 +15042,12 @@ index 0000000..25fc1bb
 +	nlohmann::json cfg = LoadSrtConfig();
 +
 +	auto *cbMode = new QComboBox(inner);
-+	cbMode->addItem(QStringLiteral("Caller (Wi-Fi o Datos 4G/5G -> enviar a servidor / OBS PC)"), QStringLiteral("caller"));
-+	cbMode->addItem(QStringLiteral("Listener (Esperar conexion en este telefono -> OBS PC conecta aqui)"), QStringLiteral("listener"));
++	cbMode->addItem(QStringLiteral("Caller (Wi-Fi or 4G/5G data -> send to server / OBS PC)"), QStringLiteral("caller"));
++	cbMode->addItem(QStringLiteral("Listener (Wait for a connection on this phone -> OBS PC connects here)"), QStringLiteral("listener"));
 +	cbMode->setCurrentIndex(cfg.value("mode", "caller") == "listener" ? 1 : 0);
 +
 +	auto *edHost = new QLineEdit(QString::fromStdString(cfg.value("host", "")), inner);
-+	edHost->setPlaceholderText(QStringLiteral("IP, dominio o srt://host:puerto (ej: 192.168.1.50 o mi-servidor.com)"));
++	edHost->setPlaceholderText(QStringLiteral("IP, domain, or srt://host:port (e.g. 192.168.1.50 or my-server.com)"));
 +
 +	auto *spPort = new QSpinBox(inner);
 +	spPort->setRange(1024, 65535);
@@ -15066,39 +15066,39 @@ index 0000000..25fc1bb
 +	spBitrate->setValue(std::clamp(cfg.value("bitrate_kbps", 3500), 400, 15000));
 +
 +	auto *edStreamId = new QLineEdit(QString::fromStdString(cfg.value("streamid", "")), inner);
-+	edStreamId->setPlaceholderText(QStringLiteral("Opcional (ej: #!::r=live/stream,m=publish)"));
++	edStreamId->setPlaceholderText(QStringLiteral("Optional (e.g., #!::r=live/stream,m=publish)"));
 +
 +	auto *edPass = new QLineEdit(QString::fromStdString(cfg.value("passphrase", "")), inner);
 +	edPass->setEchoMode(QLineEdit::Password);
-+	edPass->setPlaceholderText(QStringLiteral("Opcional (10 a 79 caracteres para cifrado AES)"));
++	edPass->setPlaceholderText(QStringLiteral("Optional (10 to 79 characters for AES encryption)"));
 +
 +	auto *urlsBox = new QPlainTextEdit(inner);
 +	urlsBox->setReadOnly(true);
 +	urlsBox->setFixedHeight(78);
-+	urlsBox->setPlaceholderText(QStringLiteral("Direcciones locales SRT disponibles (Wi-Fi / Hotspot / USB / VPN / Datos)"));
++	urlsBox->setPlaceholderText(QStringLiteral("Available Local SRT Addresses (Wi-Fi / Hotspot / USB / VPN / Mobile Data)"));
 +
-+	form->addRow(QStringLiteral("Modo SRT:"), cbMode);
-+	form->addRow(QStringLiteral("Destino (Caller):"), edHost);
-+	form->addRow(QStringLiteral("Puerto SRT:"), spPort);
-+	form->addRow(QStringLiteral("Latencia (200 Wi-Fi / 400 datos):"), spLat);
-+	form->addRow(QStringLiteral("Bitrate video:"), spBitrate);
++	form->addRow(QStringLiteral("SRT Mode:"), cbMode);
++	form->addRow(QStringLiteral("Destination (Caller):"), edHost);
++	form->addRow(QStringLiteral("SRT Port:"), spPort);
++	form->addRow(QStringLiteral("Latency (200 Wi-Fi / 400 ms mobile data):"), spLat);
++	form->addRow(QStringLiteral("Video bitrate:"), spBitrate);
 +	form->addRow(QStringLiteral("Stream ID:"), edStreamId);
-+	form->addRow(QStringLiteral("Contrasena AES:"), edPass);
-+	form->addRow(QStringLiteral("URLs locales (Listener):"), urlsBox);
++	form->addRow(QStringLiteral("AES Password:"), edPass);
++	form->addRow(QStringLiteral("Local URLs (Listener):"), urlsBox);
 +
 +	scroll->setWidget(inner);
 +	root->addWidget(scroll, 1);
 +
-+	auto *lblStatus = new QLabel(QStringLiteral("Estado: Detenido"), dlg);
++	auto *lblStatus = new QLabel(QStringLiteral("Status: Stopped"), dlg);
 +	lblStatus->setWordWrap(true);
 +	lblStatus->setStyleSheet(QStringLiteral("background:rgba(15,23,42,0.55); padding:6px; border-radius:6px; font-weight:bold;"));
 +	root->addWidget(lblStatus);
 +
 +	auto *btnRow = new QHBoxLayout();
-+	auto *btnStart = new QPushButton(QStringLiteral("Iniciar Salida SRT"), dlg);
-+	auto *btnStop = new QPushButton(QStringLiteral("Detener"), dlg);
-+	auto *btnRefreshIp = new QPushButton(QStringLiteral("Actualizar IPs"), dlg);
-+	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), dlg);
++	auto *btnStart = new QPushButton(QStringLiteral("Start Output SRT"), dlg);
++	auto *btnStop = new QPushButton(QStringLiteral("Stop"), dlg);
++	auto *btnRefreshIp = new QPushButton(QStringLiteral("Refresh IP addresses"), dlg);
++	auto *btnClose = new QPushButton(QStringLiteral("Close"), dlg);
 +	btnRow->addWidget(btnStart);
 +	btnRow->addWidget(btnStop);
 +	btnRow->addWidget(btnRefreshIp);
@@ -15117,7 +15117,7 @@ index 0000000..25fc1bb
 +		if (fn(spPort->value(), spLat->value(), buf, sizeof(buf)) && buf[0]) {
 +			urlsBox->setPlainText(QString::fromUtf8(buf));
 +		} else {
-+			urlsBox->setPlainText(QStringLiteral("Sin interfaces de red activas detectadas. Activa Wi-Fi, Hotspot o datos moviles."));
++			urlsBox->setPlainText(QStringLiteral("No active network interfaces detected. Enable Wi-Fi, a hotspot, or mobile data."));
 +		}
 +	};
 +
@@ -15135,7 +15135,7 @@ index 0000000..25fc1bb
 +		try {
 +			auto j = nlohmann::json::parse(buf);
 +			bool act = j.value("active", false);
-+			std::string st = j.value("state", "Detenido");
++			std::string st = j.value("state", "Stopped");
 +			std::string det = j.value("detail", "");
 +			double kbps = j.value("kbps", 0.0);
 +			double rtt = j.value("rtt", 0.0);
@@ -15143,7 +15143,7 @@ index 0000000..25fc1bb
 +			long long ret = j.value("retrans", 0LL);
 +			unsigned long long up = j.value("uptime", 0ULL);
 +			if (act) {
-+				lblStatus->setText(QStringLiteral("Estado: %1 (%2) | %3 kbps | RTT %4 ms | Perd:%5 Retr:%6 | %7s")
++				lblStatus->setText(QStringLiteral("Status: %1 (%2) | %3 kbps | RTT %4 ms | Loss:%5 Retrans:%6 | %7s")
 +							   .arg(QString::fromStdString(st))
 +							   .arg(QString::fromStdString(det))
 +							   .arg(int(kbps))
@@ -15152,7 +15152,7 @@ index 0000000..25fc1bb
 +							   .arg(ret)
 +							   .arg(up));
 +			} else {
-+				lblStatus->setText(QStringLiteral("Estado: Detenido"));
++				lblStatus->setText(QStringLiteral("Status: Stopped"));
 +			}
 +			btnStart->setEnabled(!act);
 +			btnStop->setEnabled(act);
@@ -15175,7 +15175,7 @@ index 0000000..25fc1bb
 +			       {"bitrate_kbps", br}, {"streamid", sid}, {"passphrase", pass}});
 +
 +		if (mode == "caller" && host.empty()) {
-+			lblStatus->setText(QStringLiteral("Error: ingresa una IP o URL SRT destino para modo Caller."));
++			lblStatus->setText(QStringLiteral("Error: enter an IP address or SRT URL for Caller mode."));
 +			return;
 +		}
 +		void *h = FindAndroidJni();
@@ -15186,7 +15186,7 @@ index 0000000..25fc1bb
 +		if (fn && fn(mode.c_str(), host.c_str(), port, lat, sid.c_str(), pass.c_str(), br)) {
 +			refreshStatus();
 +		} else {
-+			lblStatus->setText(QStringLiteral("Error al iniciar Salida SRT. Verifica la red y parametros."));
++			lblStatus->setText(QStringLiteral("Error starting SRT output. Check the network and parameters."));
 +		}
 +	});
 +	QObject::connect(btnStop, &QPushButton::clicked, dlg, [=]() {
@@ -15260,14 +15260,14 @@ index 0000000..25fc1bb
 +void OpenAudioProPresetDialog(QWidget *parent)
 +{
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Audio Pro · Voz limpia en 1 toque"));
++	dlg.setWindowTitle(QStringLiteral("Audio Pro · Clean Voice in One Tap"));
 +	dlg.resize(QSize(520, 340).boundedTo(parent->screen()->availableGeometry().size()));
 +
 +	auto *root = new QVBoxLayout(&dlg);
 +	root->setSpacing(8);
 +
 +	auto *rowSrc = new QHBoxLayout();
-+	rowSrc->addWidget(new QLabel(QStringLiteral("Fuente de audio:"), &dlg));
++	rowSrc->addWidget(new QLabel(QStringLiteral("Audio Source:"), &dlg));
 +	auto *cbSource = new QComboBox(&dlg);
 +	obs_enum_sources(
 +		[](void *param, obs_source_t *src) -> bool {
@@ -15291,19 +15291,19 @@ index 0000000..25fc1bb
 +	root->addLayout(rowSrc);
 +
 +	auto *desc = new QLabel(
-+		QStringLiteral("Aplica automáticamente filtros de estudio OBS (Puerta de ruido, Compresor y Limitador -1.5 dB) para evitar ruido ambiente y saturación en vivo."),
++		QStringLiteral("Automatically applies OBS studio filters (Noise Gate, Compressor, and -1.5 dB Limiter) to reduce ambient noise and prevent live clipping."),
 +		&dlg);
 +	desc->setWordWrap(true);
 +	desc->setStyleSheet(QStringLiteral("color: #94a3b8; font-size: 12px;"));
 +	root->addWidget(desc);
 +
-+	auto *btnVoice = new QPushButton(QStringLiteral("1 · Voz Limpia / Streaming (Recomendado)"), &dlg);
++	auto *btnVoice = new QPushButton(QStringLiteral("1 · Clean Voice / Streaming (Recommended)"), &dlg);
 +	btnVoice->setMinimumHeight(42);
 +	btnVoice->setStyleSheet(QStringLiteral("QPushButton { background: #1d4ed8; color: white; font-weight: bold; border-radius: 6px; }"));
-+	auto *btnOutdoor = new QPushButton(QStringLiteral("2 · Podcast / Exteriores (Ruido fuerte)"), &dlg);
++	auto *btnOutdoor = new QPushButton(QStringLiteral("2 · Podcast / Exteriores (Noise fuerte)"), &dlg);
 +	btnOutdoor->setMinimumHeight(40);
 +	btnOutdoor->setStyleSheet(QStringLiteral("QPushButton { background: #0f766e; color: white; font-weight: bold; border-radius: 6px; }"));
-+	auto *btnRaw = new QPushButton(QStringLiteral("3 · Sin procesar / Música (Quitar filtros Pro)"), &dlg);
++	auto *btnRaw = new QPushButton(QStringLiteral("3 · Raw / Music (Remove Pro Filters)"), &dlg);
 +	btnRaw->setMinimumHeight(38);
 +	root->addWidget(btnVoice);
 +	root->addWidget(btnOutdoor);
@@ -15315,7 +15315,7 @@ index 0000000..25fc1bb
 +	root->addWidget(statusLbl);
 +	root->addStretch();
 +
-+	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
++	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
 +	QObject::connect(btnClose, &QPushButton::clicked, &dlg, &QDialog::accept);
 +	root->addWidget(btnClose);
 +
@@ -15327,21 +15327,21 @@ index 0000000..25fc1bb
 +		if (!src)
 +			return;
 +		if (preset == 0) {
-+			RemoveAudioFilterByName(src, "[Pro] Supresor de ruido");
-+			RemoveAudioFilterByName(src, "[Pro] Puerta de ruido");
-+			RemoveAudioFilterByName(src, "[Pro] Compresor");
-+			RemoveAudioFilterByName(src, "[Pro] Limitador");
++			RemoveAudioFilterByName(src, "[Pro] Noise Suppression");
++			RemoveAudioFilterByName(src, "[Pro] Noise Gate");
++			RemoveAudioFilterByName(src, "[Pro] Compressor");
++			RemoveAudioFilterByName(src, "[Pro] Limiter");
 +			SaveAllObsStateOnGuiThread();
-+			statusLbl->setText(QStringLiteral("Filtros Pro quitados de '%1'.").arg(QString::fromStdString(nm)));
++			statusLbl->setText(QStringLiteral("Pro filters removed from '%1'.").arg(QString::fromStdString(nm)));
 +			return;
 +		}
 +		if (preset == 2) {
 +			OBSDataAutoRelease ns = obs_data_create();
 +			obs_data_set_string(ns, "method", "speex");
 +			obs_data_set_int(ns, "suppress_level", -30);
-+			UpsertAudioFilter(src, "noise_suppress_filter", "[Pro] Supresor de ruido", ns);
++			UpsertAudioFilter(src, "noise_suppress_filter", "[Pro] Noise Suppression", ns);
 +		} else {
-+			RemoveAudioFilterByName(src, "[Pro] Supresor de ruido");
++			RemoveAudioFilterByName(src, "[Pro] Noise Suppression");
 +		}
 +		{
 +			OBSDataAutoRelease ng = obs_data_create();
@@ -15350,7 +15350,7 @@ index 0000000..25fc1bb
 +			obs_data_set_int(ng, "attack_time", 25);
 +			obs_data_set_int(ng, "hold_time", 200);
 +			obs_data_set_int(ng, "release_time", 150);
-+			UpsertAudioFilter(src, "noise_gate_filter", "[Pro] Puerta de ruido", ng);
++			UpsertAudioFilter(src, "noise_gate_filter", "[Pro] Noise Gate", ng);
 +		}
 +		{
 +			OBSDataAutoRelease cmp = obs_data_create();
@@ -15359,18 +15359,18 @@ index 0000000..25fc1bb
 +			obs_data_set_int(cmp, "attack_time", 6);
 +			obs_data_set_int(cmp, "release_time", 60);
 +			obs_data_set_double(cmp, "output_gain", preset == 2 ? 5.0 : 4.0);
-+			UpsertAudioFilter(src, "compressor_filter", "[Pro] Compresor", cmp);
++			UpsertAudioFilter(src, "compressor_filter", "[Pro] Compressor", cmp);
 +		}
 +		{
 +			OBSDataAutoRelease lim = obs_data_create();
 +			obs_data_set_double(lim, "threshold", -1.5);
 +			obs_data_set_int(lim, "release_time", 60);
-+			UpsertAudioFilter(src, "limiter_filter", "[Pro] Limitador", lim);
++			UpsertAudioFilter(src, "limiter_filter", "[Pro] Limiter", lim);
 +		}
 +		SaveAllObsStateOnGuiThread();
-+		statusLbl->setText(QStringLiteral("Preset '%1' aplicado y guardado en '%2'.")
++		statusLbl->setText(QStringLiteral("Preset '%1' applied and saved to '%2'.")
 +					   .arg(preset == 2 ? QStringLiteral("Podcast / Exteriores")
-+							    : QStringLiteral("Voz Limpia / Streaming"),
++							    : QStringLiteral("Clean Voice / Streaming"),
 +						QString::fromStdString(nm)));
 +	};
 +
@@ -15383,7 +15383,7 @@ index 0000000..25fc1bb
 +void OpenBackupRestoreDialog(QWidget *parent)
 +{
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Respaldar / Restaurar configuración OBS"));
++	dlg.setWindowTitle(QStringLiteral("Back Up / Restore OBS Configuration"));
 +	dlg.resize(QSize(560, 400).boundedTo(parent->screen()->availableGeometry().size()));
 +
 +	const char *filesRoot = obs_android_files_path();
@@ -15394,7 +15394,7 @@ index 0000000..25fc1bb
 +	auto *root = new QVBoxLayout(&dlg);
 +	root->setSpacing(8);
 +	auto *info = new QLabel(
-+		QStringLiteral("Guarda todas tus escenas, perfiles, ajustes de Captura Vertical 9:16, fondos y gráficos en:\n%1\n(Sobrevive desinstalaciones y podés copiarlo a otro celular).")
++		QStringLiteral("Save your scenes, profiles, 9:16 Vertical Capture settings, backgrounds, and graphics in:\n%1\n(For security, RTMP keys, PTZ passwords, and SRT phrases are omitted from the exported backup).")
 +			.arg(backupRoot),
 +		&dlg);
 +	info->setWordWrap(true);
@@ -15409,12 +15409,12 @@ index 0000000..25fc1bb
 +	root->addWidget(statusLbl);
 +
 +	auto *btnRow = new QHBoxLayout();
-+	auto *btnCreate = new QPushButton(QStringLiteral("Crear respaldo ahora"), &dlg);
++	auto *btnCreate = new QPushButton(QStringLiteral("Create backup now"), &dlg);
 +	btnCreate->setMinimumHeight(38);
 +	btnCreate->setStyleSheet(QStringLiteral("QPushButton { background: #1d4ed8; color: white; font-weight: bold; border-radius: 6px; }"));
-+	auto *btnRestore = new QPushButton(QStringLiteral("Restaurar seleccionado"), &dlg);
++	auto *btnRestore = new QPushButton(QStringLiteral("Restore selected"), &dlg);
 +	btnRestore->setMinimumHeight(38);
-+	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
++	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
 +	btnRow->addWidget(btnCreate, 1);
 +	btnRow->addWidget(btnRestore, 1);
 +	btnRow->addWidget(btnClose);
@@ -15455,8 +15455,8 @@ index 0000000..25fc1bb
 +		refreshBackups();
 +		statusLbl->setStyleSheet(ok ? QStringLiteral("color: #22c55e; font-weight: bold;")
 +					    : QStringLiteral("color: #f59e0b; font-weight: bold;"));
-+		statusLbl->setText(ok ? QStringLiteral("Respaldo creado: %1").arg(folderName)
-+				      : QStringLiteral("Respaldo creado con avisos en: %1").arg(folderName));
++		statusLbl->setText(ok ? QStringLiteral("Backup created: %1").arg(folderName)
++				      : QStringLiteral("Backup created with warnings in: %1").arg(folderName));
 +	});
 +
 +	QObject::connect(btnRestore, &QPushButton::clicked, &dlg, [&]() {
@@ -15465,8 +15465,8 @@ index 0000000..25fc1bb
 +			return;
 +		const QString src = backupRoot + "/" + it->text();
 +		if (QMessageBox::question(
-+			    &dlg, QStringLiteral("Restaurar respaldo"),
-+			    QStringLiteral("¿Restaurar '%1'? Reemplazará tus escenas y ajustes actuales.").arg(it->text()),
++			    &dlg, QStringLiteral("Restore backup"),
++			    QStringLiteral("Restore '%1'? This will replace your current scenes and settings.").arg(it->text()),
 +			    QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
 +			return;
 +		bool ok = true;
@@ -15489,8 +15489,8 @@ index 0000000..25fc1bb
 +		statusLbl->setStyleSheet(ok ? QStringLiteral("color: #22c55e; font-weight: bold;")
 +					    : QStringLiteral("color: #ef4444; font-weight: bold;"));
 +		statusLbl->setText(
-+			ok ? QStringLiteral("Respaldo restaurado. Cierra y vuelve a abrir OBS para cargar las escenas restauradas.")
-+			   : QStringLiteral("Error al restaurar algunos archivos del respaldo."));
++			ok ? QStringLiteral("Backup restored. Close and reopen OBS to load the restored scenes.")
++			   : QStringLiteral("Error restoring some backup files."));
 +	});
 +	QObject::connect(btnClose, &QPushButton::clicked, &dlg, &QDialog::accept);
 +
@@ -15602,8 +15602,8 @@ index 0000000..25fc1bb
 +						const int bat = j.value("battery", -1);
 +						const bool chg = j.value("charging", false);
 +						healthLabel->setToolTip(QStringLiteral(
-+							"Ahorro automático: vistas previas hasta %1 FPS; navegador hasta %2 FPS según su configuración. "
-+							"Los FPS y la resolución de transmisión/grabación se conservan. La temperatura mostrada es de la batería.")
++							"Automatic power savings: previews up to %1 FPS; browser up to %2 FPS based on your configuration. "
++							"Stream/recording FPS and resolution are preserved. The temperature shown is from the battery.")
 +							.arg(j.value("preview_fps_limit", 15)).arg(j.value("browser_fps_limit", 60)));
 +						QString text;
 +						if (bat >= 0)
@@ -15614,11 +15614,11 @@ index 0000000..25fc1bb
 +							text += QStringLiteral("%1°C").arg(QString::number(tempC, 'f', 1));
 +						}
 +						if (thermal >= 3) {
-+							healthLabel->setText(QStringLiteral("ALERTA TÉRMICA · %1").arg(text));
++							healthLabel->setText(QStringLiteral("THERMAL ALERT · %1").arg(text));
 +							healthLabel->setStyleSheet(
 +								QStringLiteral("padding: 1px 6px; background: #dc2626; color: white; font-weight: bold; border-radius: 4px; font-size: 11px;"));
 +						} else if (thermal == 2) {
-+							healthLabel->setText(QStringLiteral("Calor moderado · %1").arg(text));
++							healthLabel->setText(QStringLiteral("Moderate heat · %1").arg(text));
 +							healthLabel->setStyleSheet(
 +								QStringLiteral("padding: 1px 6px; background: #d97706; color: white; font-weight: bold; border-radius: 4px; font-size: 11px;"));
 +						} else {
@@ -15635,12 +15635,12 @@ index 0000000..25fc1bb
 +			}
 +		}
 +
-+		// Register independent control dock panels (accessible in Paneles / Docks menu)
++		// Register independent control dock panels (accessible in Panels / Docks menu)
 +		obs_frontend_add_dock_by_id("obs_android_dock_vertical", "Vertical 9:16", CreateVerticalDockWidget(mainWindow));
-+		obs_frontend_add_dock_by_id("obs_android_dock_scoreboard", "Control: Marcador", CreateScoreboardDockWidget());
++		obs_frontend_add_dock_by_id("obs_android_dock_scoreboard", "Control: Scoreboard", CreateScoreboardDockWidget());
 +		obs_frontend_add_dock_by_id("obs_android_dock_lowerthird", "Control: Lower Third", CreateLowerThirdDockWidget());
-+		obs_frontend_add_dock_by_id("obs_android_dock_timer", "Control: Cronometro", CreateTimerDockWidget());
-+		obs_frontend_add_dock_by_id("obs_android_dock_bible", "Control: Biblia", CreateBibleDockWidget());
++		obs_frontend_add_dock_by_id("obs_android_dock_timer", "Control: Timer", CreateTimerDockWidget());
++		obs_frontend_add_dock_by_id("obs_android_dock_bible", "Control: Bible", CreateBibleDockWidget());
 +
 +		// Install Undo button below Settings + compact touch resize handles + ensure visible Movies/OBS Studio recording folder
 +		InstallUndoButtonAndTouchDocks(mainWindow);
@@ -15660,7 +15660,7 @@ index 0000000..25fc1bb
 +
 +	if (toolsMenu) {
 +		toolsMenu->addSeparator();
-+		auto *dockLayout = toolsMenu->addAction(QStringLiteral("Recuperar paneles en pantalla"));
++		auto *dockLayout = toolsMenu->addAction(QStringLiteral("Restore On-Screen Panels"));
 +		QObject::connect(dockLayout, &QAction::triggered, mainWindow, [mainWindow] {
 +			auto *window = qobject_cast<QMainWindow *>(mainWindow);
 +			if (!window) return;
@@ -15696,7 +15696,7 @@ index 0000000..25fc1bb
 +			window->updateGeometry();
 +		});
 +
-+		QAction *actRemote = toolsMenu->addAction(QStringLiteral("Control Remoto Web (QR)..."));
++		QAction *actRemote = toolsMenu->addAction(QStringLiteral("Remote Web Control (QR)…"));
 +		QObject::connect(actRemote, &QAction::triggered, mainWindow, []() {
 +			if (void *h = FindAndroidJni()) {
 +				using OpenQrFn = void (*)();
@@ -15707,7 +15707,7 @@ index 0000000..25fc1bb
 +		});
 +
 +		QAction *actGfx = toolsMenu->addAction(
-+			QStringLiteral("Control de Graficos (Marcador / Lower Third / Cronometro / Biblia)..."));
++			QStringLiteral("Graphics Control (Scoreboard / Lower Third / Timer / Bible)…"));
 +		QObject::connect(actGfx, &QAction::triggered, mainWindow, []() {
 +			if (void *h = FindAndroidJni()) {
 +				using OpenGfxFn = void (*)();
@@ -15717,7 +15717,7 @@ index 0000000..25fc1bb
 +			}
 +		});
 +
-+		QAction *actVertical = toolsMenu->addAction(QStringLiteral("Captura Vertical (9:16)..."));
++		QAction *actVertical = toolsMenu->addAction(QStringLiteral("Vertical Capture (9:16)..."));
 +		QObject::connect(actVertical, &QAction::triggered, mainWindow, [mainWindow]() {
 +			OpenMultistreamAndVerticalDialog(mainWindow, false);
 +		});
@@ -15727,22 +15727,22 @@ index 0000000..25fc1bb
 +			OpenMultistreamAndVerticalDialog(mainWindow, true);
 +		});
 +
-+		QAction *actSrt = toolsMenu->addAction(QStringLiteral("Salida SRT (Wi-Fi / Datos moviles)..."));
++		QAction *actSrt = toolsMenu->addAction(QStringLiteral("SRT Output (Wi-Fi / Mobile Data)..."));
 +		QObject::connect(actSrt, &QAction::triggered, mainWindow, [mainWindow]() {
 +			OpenSrtOutputDialog(mainWindow);
 +		});
 +
-+		QAction *actAudioPro = toolsMenu->addAction(QStringLiteral("Audio Pro (Voz limpia en 1 toque)..."));
++		QAction *actAudioPro = toolsMenu->addAction(QStringLiteral("Audio Pro (Clean Voice in One Tap)…"));
 +		QObject::connect(actAudioPro, &QAction::triggered, mainWindow, [mainWindow]() {
 +			OpenAudioProPresetDialog(mainWindow);
 +		});
 +
-+		QAction *actBackup = toolsMenu->addAction(QStringLiteral("Respaldar / Restaurar configuración OBS..."));
++		QAction *actBackup = toolsMenu->addAction(QStringLiteral("Back Up / Restore OBS Configuration..."));
 +		QObject::connect(actBackup, &QAction::triggered, mainWindow, [mainWindow]() {
 +			OpenBackupRestoreDialog(mainWindow);
 +		});
 +
-+		QAction *actFloat = toolsMenu->addAction(QStringLiteral("Boton flotante de escenas (activar / desactivar)"));
++		QAction *actFloat = toolsMenu->addAction(QStringLiteral("Floating Scene Button (Enable / Disable)"));
 +		QObject::connect(actFloat, &QAction::triggered, mainWindow, []() {
 +			if (void *h = FindAndroidJni()) {
 +				using ToggleFloatFn = void (*)();
@@ -15956,7 +15956,7 @@ index 0000000..25fc1bb
 +	entry.nativeId = g_nextBrowserDockId++;
 +	entry.uuid = uuid;
 +	entry.dockObjId = QStringLiteral("obs_android_webdock_") + uuid;
-+	entry.title = title.trimmed().isEmpty() ? QStringLiteral("Panel Web") : title.trimmed();
++	entry.title = title.trimmed().isEmpty() ? QStringLiteral("Dock Web") : title.trimmed();
 +	entry.url = url.trimmed();
 +	entry.desktopMode = desktopMode;
 +
@@ -15996,14 +15996,14 @@ index 0000000..25fc1bb
 +	};
 +
 +	const int64_t nid = entry.nativeId;
-+	QPushButton *btnBack = makeMiniBtn(QStringLiteral("<"), QStringLiteral("Atrás"));
-+	QPushButton *btnFwd = makeMiniBtn(QStringLiteral(">"), QStringLiteral("Adelante"));
-+	QPushButton *btnReload = makeMiniBtn(QStringLiteral("Rec."), QStringLiteral("Recargar"));
-+	QPushButton *btnZoomOut = makeMiniBtn(QStringLiteral("A-"), QStringLiteral("Reducir zoom"));
-+	QPushButton *btnZoomIn = makeMiniBtn(QStringLiteral("A+"), QStringLiteral("Aumentar zoom"));
-+	QPushButton *btnDesktop = makeMiniBtn(desktopMode ? QStringLiteral("PC") : QStringLiteral("Movil"),
-+					      QStringLiteral("Alternar vista PC / Movil"));
-+	QPushButton *btnEdit = makeMiniBtn(QStringLiteral("Editar"), QStringLiteral("Administrar paneles personalizados"));
++	QPushButton *btnBack = makeMiniBtn(QStringLiteral("<"), QStringLiteral("Back"));
++	QPushButton *btnFwd = makeMiniBtn(QStringLiteral(">"), QStringLiteral("Forward"));
++	QPushButton *btnReload = makeMiniBtn(QStringLiteral("Rec."), QStringLiteral("Reload"));
++	QPushButton *btnZoomOut = makeMiniBtn(QStringLiteral("A-"), QStringLiteral("Zoom out"));
++	QPushButton *btnZoomIn = makeMiniBtn(QStringLiteral("A+"), QStringLiteral("Zoom in"));
++	QPushButton *btnDesktop = makeMiniBtn(desktopMode ? QStringLiteral("PC") : QStringLiteral("Mobile"),
++					      QStringLiteral("Switch PC / Mobile View"));
++	QPushButton *btnEdit = makeMiniBtn(QStringLiteral("Edit"), QStringLiteral("Manage Custom Panels"));
 +
 +	hbox->addWidget(btnBack);
 +	hbox->addWidget(btnFwd);
@@ -16016,7 +16016,7 @@ index 0000000..25fc1bb
 +	barScroll->setWidget(bar);
 +	vbox->addWidget(barScroll);
 +
-+	auto *webSlot = new QLabel(QStringLiteral("Panel web activo"), container);
++	auto *webSlot = new QLabel(QStringLiteral("Dock web active"), container);
 +	webSlot->setAlignment(Qt::AlignCenter);
 +	webSlot->setMinimumSize(64, 48);
 +	webSlot->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Ignored);
@@ -16032,7 +16032,7 @@ index 0000000..25fc1bb
 +		for (auto &it : g_browserDocks) {
 +			if (it.nativeId == nid) {
 +				it.desktopMode = !it.desktopMode;
-+				btnDesktop->setText(it.desktopMode ? QStringLiteral("PC") : QStringLiteral("Movil"));
++				btnDesktop->setText(it.desktopMode ? QStringLiteral("PC") : QStringLiteral("Mobile"));
 +				BrowserDockCallNavigate(nid, 3);
 +				SaveAndroidCustomBrowserDocks();
 +				break;
@@ -16073,7 +16073,7 @@ index 0000000..25fc1bb
 +{
 +	QWidget *parent = g_browserDockMainWin ? g_browserDockMainWin.data() : QApplication::activeWindow();
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Paneles de navegador personalizados"));
++	dlg.setWindowTitle(QStringLiteral("Docks of navegador personalizados"));
 +	QSize maxDlg(700, 440);
 +	if (QScreen *scr = (parent && parent->screen()) ? parent->screen() : QGuiApplication::primaryScreen()) {
 +		maxDlg = maxDlg.boundedTo(scr->availableGeometry().size() - QSize(24, 24));
@@ -16083,8 +16083,8 @@ index 0000000..25fc1bb
 +
 +	auto *root = new QVBoxLayout(&dlg);
 +	auto *info = new QLabel(
-+		QStringLiteral("Agrega paneles web interactivos (chat de Twitch, YouTube, Kick, StreamElements, "
-+			       "alertas, etc.). Quedan acoplables en OBS y guardan tu sesión automáticamente."),
++		QStringLiteral("Add interactive web docks (Twitch, YouTube, Kick, and StreamElements chat, "
++			       "alerts, etc.). They can dock in OBS and save your session automatically."),
 +		&dlg);
 +	info->setWordWrap(true);
 +	info->setStyleSheet(QStringLiteral("color: #cbd5e1; font-size: 12px;"));
@@ -16119,19 +16119,19 @@ index 0000000..25fc1bb
 +		h->setSpacing(6);
 +
 +		rw.titleEdit = new QLineEdit(title, rw.rowWidget);
-+		rw.titleEdit->setPlaceholderText(QStringLiteral("Nombre (ej. Chat Twitch)"));
++		rw.titleEdit->setPlaceholderText(QStringLiteral("Name (ej. Chat Twitch)"));
 +		rw.titleEdit->setMinimumWidth(140);
 +
 +		rw.urlEdit = new QLineEdit(url, rw.rowWidget);
 +		rw.urlEdit->setPlaceholderText(QStringLiteral("https://..."));
 +
 +		rw.desktopCheck = new QCheckBox(QStringLiteral("PC"), rw.rowWidget);
-+		rw.desktopCheck->setToolTip(QStringLiteral("Solicitar versión de escritorio"));
++		rw.desktopCheck->setToolTip(QStringLiteral("Request Desktop Version"));
 +		rw.desktopCheck->setChecked(desktop);
 +
 +		auto *delBtn = new QPushButton(QStringLiteral("X"), rw.rowWidget);
 +		delBtn->setFixedWidth(30);
-+		delBtn->setToolTip(QStringLiteral("Eliminar panel"));
++		delBtn->setToolTip(QStringLiteral("Delete dock"));
 +
 +		h->addWidget(rw.titleEdit, 2);
 +		h->addWidget(rw.urlEdit, 4);
@@ -16168,7 +16168,7 @@ index 0000000..25fc1bb
 +		});
 +		tplRow->addWidget(b);
 +	};
-+	addTplBtn(QStringLiteral("+ Nuevo vacío"), QString(), QString(), false);
++	addTplBtn(QStringLiteral("+ New Empty"), QString(), QString(), false);
 +	addTplBtn(QStringLiteral("+ Twitch Chat"), QStringLiteral("Chat Twitch"),
 +		  QStringLiteral("https://www.twitch.tv/popout/TU_CANAL/chat?darkpopout"), false);
 +	addTplBtn(QStringLiteral("+ YouTube Chat"), QStringLiteral("Chat YouTube"),
@@ -16180,9 +16180,9 @@ index 0000000..25fc1bb
 +
 +	auto *btns = new QDialogButtonBox(QDialogButtonBox::Apply | QDialogButtonBox::Close, &dlg);
 +	if (auto *applyBtn = btns->button(QDialogButtonBox::Apply))
-+		applyBtn->setText(QStringLiteral("Aplicar"));
++		applyBtn->setText(QStringLiteral("Apply"));
 +	if (auto *closeBtn = btns->button(QDialogButtonBox::Close))
-+		closeBtn->setText(QStringLiteral("Cerrar"));
++		closeBtn->setText(QStringLiteral("Close"));
 +	root->addWidget(btns);
 +
 +	auto applyChanges = [rows]() {
@@ -16234,7 +16234,7 @@ index 0000000..25fc1bb
 +							if (e.desktopBtn)
 +								e.desktopBtn->setText(
 +									desktop ? QStringLiteral("PC")
-+										: QStringLiteral("Móvil"));
++										: QStringLiteral("Mobile"));
 +							BrowserDockCallUpsert(e.nativeId, e.url, e.desktopMode);
 +						}
 +						break;
@@ -16283,7 +16283,7 @@ index 0000000..25fc1bb
 +	if (docksMenu) {
 +		QString label = QTStr("Basic.MainMenu.Docks.CustomBrowserDocks");
 +		if (label.isEmpty() || label == QStringLiteral("Basic.MainMenu.Docks.CustomBrowserDocks")) {
-+			label = QStringLiteral("Paneles de navegador personalizados...");
++			label = QStringLiteral("Docks of navegador personalizados...");
 +		}
 +		QAction *act = new QAction(label, mainWindow);
 +		if (beforeAction) {
@@ -16653,13 +16653,13 @@ index 0000000..25fc1bb
 +			       : QStringLiteral("QPushButton { background: #3C404D; color: #E1E1E1; border: 1px solid #464B59; border-radius: 4px; padding: 0 11px; font-weight: 600; font-size: 12px; }"));
 +	}
 +	if (g_mobileUi.btnRec) {
-+		g_mobileUi.btnRec->setText(recording ? QStringLiteral("Detener REC") : QStringLiteral("Grabar"));
++		g_mobileUi.btnRec->setText(recording ? QStringLiteral("Stop REC") : QStringLiteral("Record"));
 +		g_mobileUi.btnRec->setStyleSheet(
 +			recording ? QStringLiteral("QPushButton { background: #C01C37; color: #FFFFFF; border: 1px solid #E33B57; border-radius: 4px; padding: 0 12px; font-weight: bold; font-size: 12px; }")
 +				  : QStringLiteral("QPushButton { background: #3C404D; color: #E1E1E1; border: 1px solid #464B59; border-radius: 4px; padding: 0 12px; font-weight: 600; font-size: 12px; }"));
 +	}
 +	if (g_mobileUi.btnStream) {
-+		g_mobileUi.btnStream->setText(streaming ? QStringLiteral("Detener Vivo") : QStringLiteral("En Vivo"));
++		g_mobileUi.btnStream->setText(streaming ? QStringLiteral("Stop Live") : QStringLiteral("Live"));
 +		g_mobileUi.btnStream->setStyleSheet(
 +			streaming ? QStringLiteral("QPushButton { background: #C01C37; color: #FFFFFF; border: 1px solid #E33B57; border-radius: 4px; padding: 0 14px; font-weight: bold; font-size: 12px; }")
 +				  : QStringLiteral("QPushButton { background: #284CB8; color: #FFFFFF; border: 1px solid #476BD7; border-radius: 4px; padding: 0 14px; font-weight: bold; font-size: 12px; }"));
@@ -16676,7 +16676,7 @@ index 0000000..25fc1bb
 +		QString fg = QStringLiteral("#D2D2D2");
 +		QString bd = QStringLiteral("#3C404D");
 +		if (streaming) {
-+			pill = QStringLiteral("EN VIVO %1  |  %2 FPS")
++			pill = QStringLiteral("LIVE %1  |  %2 FPS")
 +				       .arg(FormatElapsedHms(now - g_mobileUi.streamStartMs))
 +				       .arg(QString::number(fps, 'f', 0));
 +			bg = QStringLiteral("#7D1224");
@@ -16690,7 +16690,7 @@ index 0000000..25fc1bb
 +			fg = QStringLiteral("#FFFFFF");
 +			bd = QStringLiteral("#C01C37");
 +		} else {
-+			pill = QStringLiteral("Listo  |  %1 FPS").arg(QString::number(fps, 'f', 0));
++			pill = QStringLiteral("Ready  |  %1 FPS").arg(QString::number(fps, 'f', 0));
 +		}
 +
 +		// Append thermal/battery badge concisely
@@ -16764,7 +16764,7 @@ index 0000000..25fc1bb
 +	}
 +
 +	if (g_mobileUi.btnDrawerToggle) {
-+		g_mobileUi.btnDrawerToggle->setText(collapse ? QStringLiteral("< Panel") : QStringLiteral("Panel >"));
++		g_mobileUi.btnDrawerToggle->setText(collapse ? QStringLiteral("< Dock") : QStringLiteral("Dock >"));
 +	}
 +	ClampMainWindowToScreen(mw);
 +	QTimer::singleShot(60, mw, [mw]() {
@@ -16819,7 +16819,7 @@ index 0000000..25fc1bb
 +	}
 +
 +	if (!g_mobileUi.topBar) {
-+		auto *tb = new QToolBar(QStringLiteral("Barra movil superior"), mw);
++		auto *tb = new QToolBar(QStringLiteral("Top Mobile Toolbar"), mw);
 +		tb->setObjectName(QStringLiteral("androidMobileTopBar"));
 +		tb->setMovable(false);
 +		tb->setFloatable(false);
@@ -16854,7 +16854,7 @@ index 0000000..25fc1bb
 +				}
 +			}
 +			popup.addSeparator();
-+			QAction *toDesk = popup.addAction(QStringLiteral("Cambiar a interfaz Escritorio (OBS clasico)"));
++			QAction *toDesk = popup.addAction(QStringLiteral("Switch to Desktop Interface (Classic OBS)"));
 +			QObject::connect(toDesk, &QAction::triggered, mw, [mw]() {
 +				config_set_string(App()->GetUserConfig(), "Appearance", "AndroidUiMode", "desktop");
 +				config_save_safe(App()->GetUserConfig(), "tmp", nullptr);
@@ -16894,7 +16894,7 @@ index 0000000..25fc1bb
 +		});
 +		g_mobileUi.sceneCombo = sceneCb;
 +
-+		auto *badge = new QLabel(QStringLiteral("Listo"), host);
++		auto *badge = new QLabel(QStringLiteral("Ready"), host);
 +		badge->setFixedHeight(28);
 +		badge->setAlignment(Qt::AlignCenter);
 +		g_mobileUi.statusBadge = badge;
@@ -16910,7 +16910,7 @@ index 0000000..25fc1bb
 +		});
 +		g_mobileUi.btnStudio = btnStudio;
 +
-+		auto *btnRec = makeTopBtn(QStringLiteral("Grabar"), 72);
++		auto *btnRec = makeTopBtn(QStringLiteral("Record"), 72);
 +		QObject::connect(btnRec, &QPushButton::clicked, mw, [mw]() {
 +			if (auto *b = mw->findChild<QPushButton *>(QStringLiteral("recordButton"))) {
 +				b->click();
@@ -16919,7 +16919,7 @@ index 0000000..25fc1bb
 +		});
 +		g_mobileUi.btnRec = btnRec;
 +
-+		auto *btnStream = makeTopBtn(QStringLiteral("En Vivo"), 78);
++		auto *btnStream = makeTopBtn(QStringLiteral("Live"), 78);
 +		QObject::connect(btnStream, &QPushButton::clicked, mw, [mw]() {
 +			if (auto *b = mw->findChild<QPushButton *>(QStringLiteral("streamButton"))) {
 +				b->click();
@@ -16928,7 +16928,7 @@ index 0000000..25fc1bb
 +		});
 +		g_mobileUi.btnStream = btnStream;
 +
-+		auto *btnSettings = makeTopBtn(QStringLiteral("Ajustes"), 66);
++		auto *btnSettings = makeTopBtn(QStringLiteral("Settings"), 66);
 +		QObject::connect(btnSettings, &QPushButton::clicked, mw, [mw]() {
 +			if (auto *act = mw->findChild<QAction *>(QStringLiteral("action_Settings"))) {
 +				act->trigger();
@@ -16953,7 +16953,7 @@ index 0000000..25fc1bb
 +	}
 +
 +	if (!g_mobileUi.bottomBar) {
-+		auto *bb = new QToolBar(QStringLiteral("Barra movil inferior"), mw);
++		auto *bb = new QToolBar(QStringLiteral("Bottom Mobile Toolbar"), mw);
 +		bb->setObjectName(QStringLiteral("androidMobileBottomBar"));
 +		bb->setMovable(false);
 +		bb->setFloatable(false);
@@ -16966,7 +16966,7 @@ index 0000000..25fc1bb
 +		h->setContentsMargins(6, 4, 6, 4);
 +		h->setSpacing(5);
 +
-+		auto *lblM = new QLabel(QStringLiteral("Moscas"), host);
++		auto *lblM = new QLabel(QStringLiteral("Bug Overlays"), host);
 +		lblM->setStyleSheet(QStringLiteral("color: #B4B4B4; font-size: 11px; font-weight: bold;"));
 +		h->addWidget(lblM);
 +
@@ -17025,14 +17025,14 @@ index 0000000..25fc1bb
 +			return b;
 +		};
 +
-+		auto *btnAddSrc = makeBotBtn(QStringLiteral("+ Fuente"));
++		auto *btnAddSrc = makeBotBtn(QStringLiteral("+ Source"));
 +		QObject::connect(btnAddSrc, &QPushButton::clicked, mw, [mw]() {
 +			if (auto *act = mw->findChild<QAction *>(QStringLiteral("actionAddSource"))) {
 +				act->trigger();
 +			}
 +		});
 +
-+		auto *btnUndo = makeBotBtn(QStringLiteral("Deshacer"));
++		auto *btnUndo = makeBotBtn(QStringLiteral("Undo"));
 +		QObject::connect(btnUndo, &QPushButton::clicked, mw, [mw]() {
 +			if (auto *act = mw->findChild<QAction *>(QStringLiteral("actionMainUndo"))) {
 +				act->trigger();
@@ -17069,7 +17069,7 @@ index 0000000..25fc1bb
 +		div2->setFixedSize(1, 22);
 +		div2->setStyleSheet(QStringLiteral("background: #323540;"));
 +
-+		auto *btnDrawer = makeBotBtn(QStringLiteral("Panel >"));
++		auto *btnDrawer = makeBotBtn(QStringLiteral("Dock >"));
 +		btnDrawer->setMinimumWidth(68);
 +		QObject::connect(btnDrawer, &QPushButton::clicked, mw,
 +				 []() { ToggleMobileDrawerCollapsed(!g_mobileUi.drawerCollapsed); });
@@ -17103,7 +17103,7 @@ index 0000000..25fc1bb
 +		return;
 +	if (QMenu *viewMenu = mw->findChild<QMenu *>(QStringLiteral("menuView"))) {
 +		viewMenu->addSeparator();
-+		QAction *act = viewMenu->addAction(QStringLiteral("Modo interfaz movil (Android)"));
++		QAction *act = viewMenu->addAction(QStringLiteral("Mobile Interface Mode (Android)"));
 +		act->setCheckable(true);
 +		const char *uiMode = config_get_string(App()->GetUserConfig(), "Appearance", "AndroidUiMode");
 +		act->setChecked(uiMode && std::strcmp(uiMode, "mobile") == 0);
@@ -17206,7 +17206,7 @@ index 0000000..25fc1bb
 +
 +		g_mobileUi.drawerCollapsed = false;
 +		if (g_mobileUi.btnDrawerToggle)
-+			g_mobileUi.btnDrawerToggle->setText(QStringLiteral("Panel >"));
++			g_mobileUi.btnDrawerToggle->setText(QStringLiteral("Dock >"));
 +
 +		RefreshMobileSceneCombo();
 +		RefreshMobileChromeState();
@@ -17490,7 +17490,7 @@ index 0000000..a8590d2
 +		if (title.isEmpty())
 +			title = le->objectName();
 +		if (title.isEmpty())
-+			title = QStringLiteral("Editar texto");
++			title = QStringLiteral("Edit text");
 +
 +		int64_t reqId = ++g_textReqSeq;
 +		g_activeReqId = reqId;
@@ -17739,7 +17739,7 @@ index 0000000..a8590d2
 +
 +vector<string> GetPreferredLocales()
 +{
-+	return {"es-ES", "en-US"};
++	return {"en-US"};
 +}
 +
 +bool IsAlwaysOnTop(QWidget *window)
@@ -17881,7 +17881,7 @@ index 0000000..55e73de
 +		p.big_cores = big;
 +		p.perf_cores = perf;
 +		char cbuf[96];
-+		std::snprintf(cbuf, sizeof(cbuf), "%d núcleos (máx %.2f GHz)", p.cpu_cores, peakMhz / 1000.0);
++		std::snprintf(cbuf, sizeof(cbuf), "%d cores (max %.2f GHz)", p.cpu_cores, peakMhz / 1000.0);
 +		p.cpu_clusters = cbuf;
 +	}
 +
@@ -17901,16 +17901,16 @@ index 0000000..55e73de
 +
 +	if (p.ram_total_mb >= 7200 && p.max_freq_mhz >= 2800) {
 +		p.tier = 4;
-+		p.tier_label = "Gama Alta (Ultra · 1080p60 GPU Zero-Copy)";
++		p.tier_label = "High-End (Ultra · 1080p60 GPU Zero-Copy)";
 +	} else if (p.ram_total_mb >= 5200 && p.max_freq_mhz >= 2200) {
 +		p.tier = 3;
-+		p.tier_label = "Gama Media-Alta (1080p30 / 720p60 GPU)";
++		p.tier_label = "Upper-Midrange (1080p30 / 720p60 GPU)";
 +	} else if (p.ram_total_mb >= 3500) {
 +		p.tier = 2;
-+		p.tier_label = "Gama Media (720p30 Equilibrado)";
++		p.tier_label = "Midrange (Balanced 720p30)";
 +	} else {
 +		p.tier = 1;
-+		p.tier_label = "Modo Ligero / Ahorro (540p/720p 30 FPS)";
++		p.tier_label = "Light / Power-Saving Mode (540p/720p 30 FPS)";
 +	}
 +}
 +} // namespace
@@ -18855,7 +18855,7 @@ index e37c4a7..f1d8cbb 100644
  	transitionButton->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
 +#ifdef __ANDROID__
 +	transitionButton->setToolTip(transitionButton->text());
-+	transitionButton->setText(QStringLiteral("A programa"));
++	transitionButton->setText(QStringLiteral("A program"));
 +	configTransitions->setMaximumWidth(28);
 +#endif
  
@@ -20137,20 +20137,20 @@ index 706123a..2ab8811 100644
 +				      .arg(QString::fromStdString(hw.hevc_codec.empty() ? "MediaCodec" : hw.hevc_codec));
 +	}
 +	if (codecsText.isEmpty())
-+		codecsText = QStringLiteral("MediaCodec estándar");
++		codecsText = QStringLiteral("Standard MediaCodec");
 +
-+	QString thermalStr = hw.thermal_status >= 3   ? QStringLiteral("<span style='color:#f87171;'>Calor alto (ajuste protector activo)</span>")
++	QString thermalStr = hw.thermal_status >= 3   ? QStringLiteral("<span style='color:#f87171;'>High heat (protective adjustment active)</span>")
 +			     : hw.thermal_status == 2 ? QStringLiteral("<span style='color:#fbbf24;'>Templado (moderado)</span>")
-+						      : QStringLiteral("<span style='color:#4ade80;'>Óptimo</span>");
++						      : QStringLiteral("<span style='color:#4ade80;'>Optimal</span>");
 +	QString batStr;
 +	if (hw.battery_pct >= 0) {
-+		batStr = QStringLiteral(" · Bat %1%%2").arg(hw.battery_pct).arg(hw.charging ? QStringLiteral(" (cargando)") : QString());
++		batStr = QStringLiteral(" · Bat %1%%2").arg(hw.battery_pct).arg(hw.charging ? QStringLiteral(" (charging)") : QString());
 +	}
 +	if (hw.battery_temp_c > 0.5) {
 +		batStr += QStringLiteral(" · %1°C").arg(QString::number(hw.battery_temp_c, 'f', 1));
 +	}
 +	if (hw.power_save) {
-+		batStr += QStringLiteral(" · Ahorro de energía activo");
++		batStr += QStringLiteral(" · Power saving active");
 +	}
 +
 +	QString netStr = QString::fromStdString(hw.network_type);
@@ -20163,13 +20163,13 @@ index 706123a..2ab8811 100644
 +	const QString freeGb = QString::number(hw.ram_avail_mb / 1024.0, 'f', 1);
 +
 +	const QString html = QStringLiteral(
-+		"<b style='color:#38bdf8;'>Hardware detectado automáticamente:</b><br>"
-+		"• <b>Celular:</b> %1 · Android %2 (API %3)<br>"
++		"<b style='color:#38bdf8;'>Hardware detected automatically:</b><br>"
++		"• <b>Phone:</b> %1 · Android %2 (API %3)<br>"
 +		"• <b>Procesador:</b> %4 · %5<br>"
-+		"• <b>GPU y RAM:</b> %6 · %7 GB RAM (%8 GB libres)<br>"
++		"• <b>GPU and RAM:</b> %6 · %7 GB RAM (%8 GB free)<br>"
 +		"• <b>Codificadores HW:</b> %9<br>"
-+		"• <b>Red y Térmica:</b> %10 · Estado térmico: %11%12<br>"
-+		"• <b>Perfil recomendado:</b> <span style='color:#93c5fd;'><b>%13</b></span>")
++		"• <b>Network and Thermal:</b> %10 · Thermal state: %11%12<br>"
++		"• <b>Recommended profile:</b> <span style='color:#93c5fd;'><b>%13</b></span>")
 +				     .arg(QString::fromStdString(hw.device_name).toHtmlEscaped(),
 +					  QString::fromStdString(hw.android_release).toHtmlEscaped(),
 +					  QString::number(hw.sdk_int),
@@ -20365,8 +20365,8 @@ index ef4affc..e80e436 100644
 +	const bool thermalCap30 = (hw.thermal_status >= 2 || hw.battery_temp_c >= 41.0 || hw.power_save);
 +	if (thermalCap30) {
 +		wiz->thermalAdjustmentNote = hw.power_save
-+						     ? "Limitado a 30 FPS por modo Ahorro de energía activo"
-+						     : "Limitado a 30 FPS para proteger temperatura actual del teléfono";
++						     ? "Limited to 30 FPS by active power-saving mode"
++						     : "Limited to 30 FPS to protect the phone’s current temperature";
 +	}
 +
 +	// Tier-based maximum resolution & FPS ceiling
@@ -20703,13 +20703,13 @@ index ef4affc..e80e436 100644
 +		v->setWordWrap(true);
 +		form->addRow(k, v);
 +	};
-+	addAndroidRow(QStringLiteral("Celular detectado:"),
++	addAndroidRow(QStringLiteral("Detected Phone:"),
 +		      QStringLiteral("%1 · Android %2")
 +			      .arg(QString::fromStdString(hw.device_name), QString::fromStdString(hw.android_release)));
 +	addAndroidRow(QStringLiteral("Procesador (SoC):"),
 +		      QStringLiteral("%1 · %2")
 +			      .arg(QString::fromStdString(hw.soc_name), QString::fromStdString(hw.cpu_clusters)));
-+	addAndroidRow(QStringLiteral("GPU y Memoria RAM:"),
++	addAndroidRow(QStringLiteral("GPU and Memory RAM:"),
 +		      QStringLiteral("%1 · %2 GB RAM (%3)")
 +			      .arg(QString::fromStdString(hw.gpu_renderer),
 +				   QString::number(hw.ram_total_mb / 1024.0, 'f', 1),
@@ -20724,17 +20724,17 @@ index ef4affc..e80e436 100644
  	form->addRow(newLabel("Basic.Settings.Video.ScaledResolution"), new QLabel(scaleRes, ui->finishPage));
  	form->addRow(newLabel("Basic.Settings.Video.FPS"), new QLabel(fpsStr, ui->finishPage));
 +#ifdef __ANDROID__
-+	form->addRow(new QLabel(QStringLiteral("Escalado y Audio:"), this),
-+		     new QLabel(QStringLiteral("%1 · AAC %2 kbps · Bitrate dinámico activo")
-+					.arg(wiz->idealScaleType == "bicubic" ? QStringLiteral("Bicúbico GPU (16 muestras)")
-+									      : QStringLiteral("Bilineal rápido GPU"),
++	form->addRow(new QLabel(QStringLiteral("Scaling and Audio:"), this),
++		     new QLabel(QStringLiteral("%1 · AAC %2 kbps · Dynamic bitrate active")
++					.arg(wiz->idealScaleType == "bicubic" ? QStringLiteral("GPU Bicubic (16 samples)")
++									      : QStringLiteral("Fast GPU Bilinear"),
 +					     QString::number(wiz->idealAudioBitrate)),
 +				this));
 +	if (!wiz->thermalAdjustmentNote.empty()) {
 +		auto *noteLbl = new QLabel(QString::fromStdString(wiz->thermalAdjustmentNote), this);
 +		noteLbl->setWordWrap(true);
 +		noteLbl->setStyleSheet(QStringLiteral("color: #fbbf24; font-weight: bold;"));
-+		form->addRow(new QLabel(QStringLiteral("Ajuste térmico:"), this), noteLbl);
++		form->addRow(new QLabel(QStringLiteral("Thermal adjustment:"), this), noteLbl);
 +	}
 +#endif
  
@@ -23134,17 +23134,6 @@ index c9c5653..d343eb8 100644
 +Stinger.SelectVideo="Select a MOV, MP4, MKV, WebM, AVI or another supported video. Use Preview Transition before going live."
 +Stinger.FileMissing="The selected video cannot be found. Select it again using the file picker."
 +Stinger.FileHelp="MOV with ProRes 4444, Animation or PNG can preserve transparency. MP4/H.264 is usually opaque: place the transition point when it covers the screen. WebM is supported without guaranteed alpha. Playback depends on the codec; check the result with Preview Transition."
-diff --git a/plugins/obs-transitions/data/locale/es-ES.ini b/plugins/obs-transitions/data/locale/es-ES.ini
-index 24bbda2..1a32de0 100644
---- a/plugins/obs-transitions/data/locale/es-ES.ini
-+++ b/plugins/obs-transitions/data/locale/es-ES.ini
-@@ -72,3 +72,6 @@ AudioMonitoring.None="Monitoreo apagado"
- AudioMonitoring.MonitorOnly="Solo monitorización (salida silenciada)"
- AudioMonitoring.Both="Monitoreo y salida"
- HardwareDecode="Usar decodificación por hardware cuando esté disponible"
-+Stinger.SelectVideo="Selecciona un video MOV, MP4, MKV, WebM, AVI u otro formato compatible. Usa Vista previa de transición antes de emitir."
-+Stinger.FileMissing="No se puede encontrar el video seleccionado. Vuelve a elegirlo desde el selector de archivos."
-+Stinger.FileHelp="MOV con ProRes 4444, Animation o PNG puede conservar transparencia. MP4/H.264 suele ser opaco: coloca el punto de transición cuando cubra toda la pantalla. WebM se admite sin garantizar alfa. La reproducción depende del códec; comprueba el resultado con Vista previa de transición."
 diff --git a/plugins/obs-transitions/transition-stinger.c b/plugins/obs-transitions/transition-stinger.c
 index 323bfab..f034d7d 100644
 --- a/plugins/obs-transitions/transition-stinger.c

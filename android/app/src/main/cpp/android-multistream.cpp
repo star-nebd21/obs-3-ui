@@ -548,7 +548,7 @@ obs_encoder_t *create_audio_encoder(const char *name)
     return enc;
 }
 
-// The horizontal Moscas bar owns the sources, their playback and their order.
+// The horizontal bug overlay bar owns the sources, their playback and their order.
 // Copy refs under the scene lock, then draw them outside it in portrait coordinates.
 constexpr uint32_t kBugChannel = 63;
 std::atomic<bool> show_vertical_bugs{false};
@@ -1094,7 +1094,7 @@ bool ensure_vertical_canvas_locked(int width, int height, const char *scene_name
     auto *settings = obs_data_create();
     obs_data_set_int(settings, "width", w);
     obs_data_set_int(settings, "height", h);
-    auto *bugs = obs_source_create_private("android_vertical_bugs", "Vertical Moscas", settings);
+    auto *bugs = obs_source_create_private("android_vertical_bugs", "Vertical Bug Overlays", settings);
     obs_data_release(settings);
     if (bugs) {
         obs_view_set_source(g_vert.view, 1, bugs);
@@ -1159,7 +1159,7 @@ void android_vertical_register()
     bugs.id = "android_vertical_bugs";
     bugs.type = OBS_SOURCE_TYPE_INPUT;
     bugs.output_flags = OBS_SOURCE_VIDEO | OBS_SOURCE_CUSTOM_DRAW | OBS_SOURCE_SRGB | OBS_SOURCE_CAP_DISABLED;
-    bugs.get_name = [](void *) { return "Vertical Moscas"; };
+    bugs.get_name = [](void *) { return "Vertical Bug Overlays"; };
     bugs.create = [](obs_data_t *settings, obs_source_t *) -> void * {
         return new BugCanvas{uint32_t(obs_data_get_int(settings, "width")), uint32_t(obs_data_get_int(settings, "height"))};
     };

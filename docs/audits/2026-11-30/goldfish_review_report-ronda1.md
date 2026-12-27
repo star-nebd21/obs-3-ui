@@ -1,145 +1,145 @@
 # Goldfish Annotated Review Report — OBS Android
 
-**date:** 30 of noviembre of 2026, America/Asuncion.\
+**Date:** November 30, 2026, America/Asuncion.\
 **Target:** `docs/audits/2026-11-30/contexto.md`, full file, lines 1–60.\
-**HEAD auditado:** `711c1456a24b8e2149ba59f6a4258bc9d97ebf22`.\
-**state:** first ronda completada; resolution pendiente of the user. no there is convergencia EGM ni correcciones aplicadas to the producto.
+**Audited HEAD:** `711c1456a24b8e2149ba59f6a4258bc9d97ebf22`.\
+**Status:** Initial round complete; awaiting the user's decision. EGM has not converged, and no product corrections have been applied.
 
-## result and scope
+## Result and scope
 
-the tres reviewers devolvieron nueve findings formales: to same interbloqueo apareció en dos revisiones independent. the consolidación deja **8 findings unique: 2 Blocker and 6 Major**. all se clasifican as **PROPOSE FIX**; no there is CONTEST, ESCALATE ni DECLINE. Se conservan the severidades recibidas; Blocker is the clasificación EGM definida en `criterios.md`, no to equivalencia automatic with P0 of production.
+The three reviewers submitted nine formal findings; the same deadlock appeared independently in two reviews. Consolidation produced **8 unique findings: 2 Blocker and 6 Major**. All were classified as **PROPOSE FIX**; none was CONTEST, ESCALATE, or DECLINE. Assigned severities are preserved. Blocker is the EGM classification defined in `criterios.md`, not an automatic equivalent of production P0.
 
-the defectos se sustentan en lecturas of the code and sus recorridos; no se observaron crashes, pérdidas of files ni deadlocks en device en this ronda. the cierres anteriores se contrastaron where the scope lo permitió. no must interpretarse as audit exhaustiva of all the functions or certificación for production.
+The defects are supported by code-path analysis; reviewers did not observe crashes, file loss, or device deadlocks in this round. Earlier closures were checked where within scope. This audit is not exhaustive of all functions and is not production certification.
 
-## method and trazabilidad
+## Method and traceability
 
-- package official: `https://github.com/google/elephant-goldfish-model`, review `46933754e63c0424daa9c270d7e0734245d79560`, descargado to `out/audit-egm-tool-2026-11-30/` without installation global.
-- Flujo: `skills/egm-review-loop/SKILL.md`, resolution using `skills/egm-resolve/SKILL.md` and guíto `docs/codex.md`. Se eligió to ronda configured for the port existing; no se ejecutó the pipeline complete of cinco etapas of to especificación new.
-- Direct dispatch of `codebase_details`, `design_critic`, `zoom_out`, all with `fork_turns: "none"`, without pass the transcript of the padre. Se suministraron persona official, target, estándares and list explícita of sources. the tres confirmaron sus lecturas and devolvieron informe final: **completed**; none se cuenta as review empty or no run.
-- Estándar common: `criterios.md`; Zoom Out also leyó the estándar official `resources/document_standards/zoom-out-standard.md`. the lecturas and límites of each uno are en `revisores.md`.
-- the aislamiento se refiere to the historial of turnos of the padre. no se realizó to test that demostrara exclusión of instructions of the anfitrión or memory configured. to the reviewers se les indicó no consultarlas and confirmaron no consultar memory/chats. the filesystem sigue shared.
-- the Elefante verificó recorridos, descartó the cierre normal as disparador of the interbloqueo and ejecutó comprobaciones separadas of sources and Dart. no modificó code of application ni documents anteriores.
+- Official package: `https://github.com/google/elephant-goldfish-model`, review `46933754e63c0424daa9c270d7e0734245d79560`, downloaded to `out/audit-egm-tool-2026-11-30/` without global installation.
+- Workflow: `skills/egm-review-loop/SKILL.md`, resolution using `skills/egm-resolve/SKILL.md`, and `docs/codex.md`. The existing port-specific review round was selected; the complete five-stage pipeline for a new specification was not run.
+- `codebase_details`, `design_critic`, and `zoom_out` were dispatched directly, each with `fork_turns: "none"` and without the parent's transcript. They received the official persona, target, standard, and explicit source list. All three confirmed reading them and returned final reports marked **completed**; none counted as an empty or unrun review.
+- Shared standard: `criterios.md`; Zoom Out also read the official `resources/document_standards/zoom-out-standard.md`. Each reviewer's reading scope and limitations are in `revisores.md`.
+- Isolation applies to the parent's turn history. No test established exclusion of host instructions or configured memory. Reviewers were instructed not to consult them and confirmed they did not consult memory/chats. The filesystem remained shared.
+- The Elephant checked code paths, rejected normal shutdown as the deadlock trigger, and separately ran source and Dart checks. It did not modify application code or earlier documents.
 
-## check of sources parcheadas
+## Patched-source check
 
-**PASS:** se creó to copies independent from the checkout upstream local fijado en `0c790bd0151fb9f574867e025ecf57e6eedc58e2`, en `out/egm-2026-11-30/repro-06fd0cc4/`. Se ejecutó `git apply --check` and `git apply` secuencial for the **14 parches**. the **111 inputs SHA-256 normalizadas to LF** of `android/source-manifest.json` coincidieron with the copies reconstruida and with the árbol local `out/src/obs-studio`.
+**PASS:** An independent copy was created from the locally pinned upstream checkout at `0c790bd0151fb9f574867e025ecf57e6eedc58e2`, in `out/egm-2026-11-30/repro-06fd0cc4/`. `git apply --check` and `git apply` were run sequentially for all **14 patches**. All **111 SHA-256 inputs normalized to LF** in `android/source-manifest.json` matched the reconstructed copy and local `out/src/obs-studio` tree.
 
-evidence íntegra: `reproducibilidad.json`. Esto verifies playback of the files declarados, no build of dependencies, APK limpio ni identidad of all the binarios local. no se ejecutó the clon remote complete of `verify-patch-manifest.py`: se comprobó the same contrato of application and hashes usando the source local fijada, conservando intacto the árbol of trabajo current.
+Complete evidence: `reproducibilidad.json`. This verifies application of the declared patches; it does not verify dependency builds, a clean APK build, or the identity of every upstream binary. The full remote clone performed by `verify-patch-manifest.py` was not run. The same patch application and hashes were checked using the locally pinned source, leaving the current worktree intact.
 
-## analysis static of Flutter
+## Flutter static analysis
 
-**PASS:** `flutter analyze --no-pub`, run en `flutter_ui`, terminó with code 0: `No issues found! (ran in 9.0s)`. evidence: `flutter-analyze.log`. Se utilizaron the dependencies local existing; no demuestra resolution limpia of packages, corrección of JNI/C++, funcionamiento visual ni ausencia of carreras.
+**PASS:** `flutter analyze --no-pub`, run in `flutter_ui`, exited with code 0: `No issues found! (ran in 9.0s)`. Evidence: `flutter-analyze.log`. Existing local dependencies were used; this does not establish a clean package resolution, JNI/C++ correctness, visual operation, or absence of races.
 
-## build, device and network
+## Build, device, and network
 
-no se compiló to APK, no se instaló ni lanzó the app, no se interactuó with to device and no se inició none transmission. the informes historical conservan su date and scope; no se reutilizan as validation of the HEAD current. HTTP/WebView, plugins, codecs and captures no recibieron cobertura exhaustiva.
+No APK was compiled, installed, or launched; there was no device interaction or transmission. Historical reports retain their own dates and scope and are not reused as validation of the current HEAD. HTTP/WebView, plugins, codecs, and capture did not receive exhaustive coverage.
 
-## findings priorizados and propuestas of the Elefante
+## Prioritized findings and Elephant proposals
 
-### EGM-01 — Blocker — change video can interbloquear the engine with Preview Estudio active
+### EGM-01 — Blocker — changing video settings can deadlock the engine while Studio Preview is active
 
-- **reviewers / IDs:** `codebase_details-1`, `design_critic-1` (duplicado consolidado).
-- **Ubicación:** `android/app/src/main/cpp/obs-flutter-engine.cpp:198–204,2006,2042–2058,2118–2122`; `flutter_ui/lib/main.dart:250–259,591–612,2847–2853`; `out/src/obs-studio/libobs/obs.c:739–750,1534–1546`.
-- **Discrepancia and motivo:** the saved mantiene `g_fe_mutex` and llama `obs_reset_video`, that waits with `pthread_join` to the thread of video. the callback of Preview intenta tomar that same mutex. engine and video can esperarse mutuamente. open settings suspende docks, but conserva the preview.
-- **Disparador / impacto:** enable Estudio, open settings and save other resolution/FPS without outputs main activas. if coincide with the callback, se bloquean render and next operaciones of the engine. no se observó en device.
-- **AI Suggestion:** **PROPOSE FIX**. the cadena of waits se encuentra en the sources current and was detectada by dos reviewers.
-- **Proposed Edit — code:** `obs-flutter-engine.cpp`: publicar state/referencia of Preview with duration asegurada for that render no tome `g_fe_mutex`; separar preparación of the change and waits/restart of video, without retener the mutex during the drenaje. Conservar serialización of solicitudes and check the result of `obs_reset_video`. Desadjuntar/recrear displays as parte of the protocolo when corresponda.
-- **Proposed Edit — target:** add to `contexto.md`, after of the afirmaciones: «Pendiente EGM-01: the restart of video of Flutter toún mantiene to mutex that can necesitar the callback of Preview; the ausencia of bloqueos no is acreditada for that recorrido».
-- **validation of cierre:** test of intercalado controlado between callback and reconfiguración; en device, alternar resolution/FPS repetidamente with Estudio active, check respuesta, render and recuperación of superficies. verify also rechazo/diferimiento correct during outputs activas.
+- **Reviewers / IDs:** `codebase_details-1`, `design_critic-1` (consolidated duplicate).
+- **Location:** `android/app/src/main/cpp/obs-flutter-engine.cpp:198–204,2006,2042–2058,2118–2122`; `flutter_ui/lib/main.dart:250–259,591–612,2847–2853`; `out/src/obs-studio/libobs/obs.c:739–750,1534–1546`.
+- **Discrepancy and rationale:** The save path holds `g_fe_mutex` and calls `obs_reset_video`, which waits for the video thread with `pthread_join`. The Preview callback tries to acquire the same mutex, so the engine and video thread can wait on each other. Opening settings suspends docks but leaves Preview active.
+- **Trigger / impact:** Enable Studio, open settings, and save a different resolution/FPS with no main outputs active. If this overlaps the callback, rendering and subsequent engine operations can block. Not observed on a device.
+- **AI suggestion:** **PROPOSE FIX**. Two reviewers identified the wait chain in current sources.
+- **Proposed code edit:** In `obs-flutter-engine.cpp`, publish Preview state/reference with a guaranteed lifetime so rendering does not acquire `g_fe_mutex`; separate change preparation and video wait/restart, avoiding holding the mutex during draining. Preserve serialized application and check `obs_reset_video`'s result. Detach/recreate displays according to the protocol where appropriate.
+- **Proposed target edit:** After the statements in `contexto.md`, add: “EGM-01 pending: Flutter video restart still holds a mutex that the Preview callback may need; absence of blocking has not been established for this path.”
+- **Closure validation:** Test controlled interleaving between callback and reconfiguration; on-device, repeatedly change resolution/FPS with Studio active and check responsiveness, rendering, and surface recovery. Also verify correct rejection/deferral while outputs are active.
 
-### EGM-02 — Blocker — the cierre no drena the recursos ISO that ya retiró to worker
+### EGM-02 — Blocker — shutdown does not drain ISO resources already moved to a worker
 
-- **reviewer / ID:** `design_critic-2`.
-- **Ubicación:** `android/app/src/main/cpp/android-iso-replay.cpp:550–563,769–790`; `out/src/obs-studio/frontend/utility/android-tools.cpp:5909–5916,7910–7926`; preservado en parches `0002:13–22` and `0012:462–477`.
-- **Discrepancia and motivo:** stop moves pistas/encoder to variables local and libera `g_iso_mutex` before of drenarlos. Shutdown encuentra globals vacíos and no waits to the worker. `g_iso_stopping` only informa estadísticas; the bool `androidFrontendClosing` before/after no asegura duration of libobs.
-- **Disparador / impacto:** stop ISO and close OBS during the finalización. the cierre can llegar to `obs_shutdown` while other thread sigue usando outputs, views or encoders; risk of accesos inválidos and files incompletos. Carrera static, without crash observado.
-- **AI Suggestion:** **PROPOSE FIX**. the cierre declarado en `docs/AUDITORIA-EGM-2026-11-26.md:138` no acredita this barrera.
-- **Proposed Edit — code:** introducir seguimiento and drenaje of trabajos ISO en curso, including recursos retirados of globals, and reject nuevos trabajos to the comenzar cierre. wait before of destruir libobs without mantener mutexes necessary by the worker. Preservar the change Qt en the serie of parches and update manifiesto if se modifies the derivado.
-- **Proposed Edit — documentation:** anotar the reapertura of the cierre P1-3 historical with referencia to this informe; no delete the result previous ni presentarlo as failure observado en that date. add to target: «Pendiente EGM-02: the cierre must wait also trabajos ISO that ya trasladaron recursos to variables local».
-- **validation of cierre:** forzar to pauses of the worker after of the swap and check that shutdown waits su output; probar stop/close with 1 and 4 pistas, verify finalización of files and ausencia of accesos after destrucción.
+- **Reviewer / ID:** `design_critic-2`.
+- **Location:** `android/app/src/main/cpp/android-iso-replay.cpp:550–563,769–790`; `out/src/obs-studio/frontend/utility/android-tools.cpp:5909–5916,7910–7926`; preserved in patches `0002:13–22` and `0012:462–477`.
+- **Discrepancy and rationale:** Stop moves tracks/encoders to local variables and releases `g_iso_mutex` before draining them. Shutdown sees empty globals and does not wait for the worker. `g_iso_stopping` only reports status; the `androidFrontendClosing` boolean checked before/after does not protect the duration of libobs work.
+- **Trigger / impact:** Stop ISO and close OBS while finalization is in progress. Shutdown may reach `obs_shutdown` while another thread still uses outputs, views, or encoders, risking invalid access and incomplete files. This is a static race analysis; no crash was observed.
+- **AI suggestion:** **PROPOSE FIX**. The closure described in `docs/AUDITORIA-EGM-2026-11-26.md:138` does not establish this barrier.
+- **Proposed code edit:** Track and drain in-flight ISO work, including resources removed from globals, and reject new work once closing begins. Wait before destroying libobs without holding mutexes required by the worker. Preserve the Qt changes in the patch series and update evidence if the derived tree changes.
+- **Proposed documentation edit:** Record that historical P1-3 closure was reopened, referencing this report; do not delete the earlier result or present it as a failure observed at that time. Add to the target: “EGM-02 pending: shutdown must also wait for ISO work that has already moved resources into local variables.”
+- **Closure validation:** Pause the worker after the swap and verify shutdown waits for it; test stopping/closing with 1 and 4 tracks, confirming file completion and no access after destruction.
 
-### EGM-03 — Major — change Qt → Flutter can interrumpir outputs and exportaciones
+### EGM-03 — Major — switching from Qt to Flutter can interrupt outputs and exports
 
-- **reviewer / ID:** `design_critic-3`.
-- **Ubicación:** `QtObsActivity.java:1239–1258,672–710`, `ObsHost.java:123–130`, `ModeSwitchActivity.java:39–53`, under `android/app/src/main/java/org/obsandroid/port/`; botones en `patches/obs-studio/0014-android-flutter-mode-button.patch:16–22,39–45`.
-- **Discrepancia and motivo:** the botón of mode is available during actividad of production; the process separado mata the PID previous after 120 ms, without receive acuse of finalización of outputs ni exportaciones. `Activity.finish()` no aporta that garantíto.
-- **Disparador / impacto:** change during streaming, recording, detención slow or exportación SAF. can cut streaming or finish prematuramente files; dañor condicionado to the formato, almacenamiento and momento. no se demuestra that todo change pierda data.
-- **AI Suggestion:** **PROPOSE FIX**.
-- **Proposed Edit — code:** impedir the change while haya outputs/finalizaciones/exportaciones activas, or coordinar su detención and wait confirmación internal before of enable the restart. no use to retraso fijo as check of cierre. Mantener intacta the selection of mode if the change no se can completar.
-- **Proposed Edit — target:** documentar that alternar modes restarts the process and requires to state of reposo confirmed; vincular EGM-03 while no exista the protocolo.
-- **validation of cierre:** intentar change en streaming and en recording/exportación slow; check that se blocks with state claro or that waits the finalización. verify files exportados and reapertura of the mode elegido.
+- **Reviewer / ID:** `design_critic-3`.
+- **Location:** `QtObsActivity.java:1239–1258,672–710`, `ObsHost.java:123–130`, `ModeSwitchActivity.java:39–53` under `android/app/src/main/java/org/obsandroid/port/`; buttons in `patches/obs-studio/0014-android-flutter-mode-button.patch:16–22,39–45`.
+- **Discrepancy and rationale:** The mode-switch button remains available during production activity; the separate process kills the previous PID after 120 ms without receiving confirmation that outputs or exports have ended. `Activity.finish()` does not provide that guarantee.
+- **Trigger / impact:** Switch during streaming, recording, a slow stop, or SAF export. This may cut the stream or prematurely finish files; damage depends on format, storage, and timing. It does not establish that every switch loses data.
+- **AI suggestion:** **PROPOSE FIX**.
+- **Proposed code edit:** Prevent switching while outputs/stops/exports are active, or coordinate shutdown and wait for internal completion confirmation before restarting. Do not use a fixed delay as proof of closure. Preserve the selected mode if the switch cannot complete.
+- **Proposed target edit:** Document that switching modes restarts the process and requires a confirmed idle state; link EGM-03 until the protocol exists.
+- **Closure validation:** Attempt switching during streaming and during recording/slow export; verify it blocks with a clear state or waits for completion. Verify exported files and reopening in the selected mode.
 
-### EGM-04 — Major — the visibilidad and other changes can perderse to the volver to Qt
+### EGM-04 — Major — visibility and other changes can be lost when returning to Qt
 
-- **reviewer / ID:** `zoom_out-1`.
-- **Ubicación:** `obs-flutter-engine.cpp:514–552,1665–1678,1683–1718,1962–1964,2163–2257`; recorrido UI en `flutter_ui/lib/main.dart:1965–1974` and `FlutterStudioActivity.java:622–644`.
-- **Discrepancia and motivo:** visibilidad marca dirty, but the saved of cierre reutiliza `sources[]` of the file existing without actualizarlo. the saved complete/merged exists and lo uses CRUD, but no this recorrido. volume/mute no marcan dirty; audio advanced no global tampoco queda serializado by the path parcial.
-- **Disparador / impacto:** collection existing → hide source → volver to Qt without to CRUD later. Se carga the visibilidad previous. to saved complete later can hide the defecto to the persistirlo incidentalmente.
-- **AI Suggestion:** **PROPOSE FIX**.
-- **Proposed Edit — code:** unificar the saved en the mecanismo merged existing, using helper internal compatible with mutex ya adquirido and wrapper public. Preservar filters of plugins no cargados and marcar/save also mutaciones of audio. Evitar llamar to the wrapper that volveríto to block `g_fe_mutex` from the cierre.
-- **Proposed Edit — target:** log that the persistencia complete of mutaciones without CRUD later is pendiente of EGM-04.
-- **validation of cierre:** hide source and change mute/volume/audio advanced, change mode and recargar without operaciones intermedias; compare JSON and state efectivo. Incluir filters Qt no available en Flutter for verify preservación.
+- **Reviewer / ID:** `zoom_out-1`.
+- **Location:** `obs-flutter-engine.cpp:514–552,1665–1678,1683–1718,1962–1964,2163–2257`; UI path in `flutter_ui/lib/main.dart:1965–1974` and `FlutterStudioActivity.java:622–644`.
+- **Discrepancy and rationale:** Visibility marks the collection dirty, but the close-time save reuses the existing file's `sources[]` without updating it. A complete/merged save exists and is used by CRUD operations, but not on this path. Volume/mute changes do not mark the collection dirty; non-global advanced audio is also not serialized by the partial path.
+- **Trigger / impact:** Existing collection → hide source → return to Qt without an intervening CRUD operation. The prior visibility is loaded. A later complete save can mask the bug by persisting the change incidentally.
+- **AI suggestion:** **PROPOSE FIX**.
+- **Proposed code edit:** Unify saving through the existing merged mechanism, using an internal helper compatible with the already-held mutex and a public wrapper. Preserve filters from unloaded plugins and mark/save audio mutations too. Avoid calling a wrapper that would reacquire and block on `g_fe_mutex` during close.
+- **Proposed target edit:** Record that complete persistence of mutations without a later CRUD operation remains pending under EGM-04.
+- **Closure validation:** Hide a source and change mute/volume/advanced audio, switch mode, and reload without intervening operations; compare JSON and effective state. Include Qt filters unavailable in Flutter to verify preservation.
 
-### EGM-05 — Major — change collection mantiene the audio of the collection previous
+### EGM-05 — Major — switching collections retains audio from the previous collection
 
-- **reviewer / ID:** `zoom_out-2`.
-- **Ubicación:** `obs-flutter-engine.cpp:608–627,2180–2189,2420–2462,2487–2502`.
-- **Discrepancia and motivo:** reset conserva channels 1–6 and the loader omite cargar the channel of the new collection if encuentra uno existing.
-- **Disparador / impacto:** to and B have distinct device/mute/filters globales; cargar to and change to B deja the audio of to. can quedar active to microphone no previsto by B; to saved later can sobrescribir the audio of B en disco. no se hizo streaming.
-- **AI Suggestion:** **PROPOSE FIX**.
-- **Proposed Edit — code:** apply property by collection to the channels globales: liberar the anteriores and restore the of the collection entrante, including channels ausentes. Reutilizar APIs/cargador existing and the contrato Qt en `OBSBasic_SceneCollections.cpp:1007–1019,1559–1580`; coordinar productores Android when cambie device.
-- **Proposed Edit — target:** advertir of the scope pendiente of the aislamiento of audio between collections, with EGM-05.
-- **validation of cierre:** to/B with devices and mute opuestos, luego to collection without microphone; check the channels efectivos, volver to open and asegurar that save B no incorpora configuration of to.
+- **Reviewer / ID:** `zoom_out-2`.
+- **Location:** `obs-flutter-engine.cpp:608–627,2180–2189,2420–2462,2487–2502`.
+- **Discrepancy and rationale:** Reset preserves channels 1–6, and the loader omits loading a channel from the new collection if a channel already exists.
+- **Trigger / impact:** Collections A and B have different devices/mute/global filters; load A, then switch to B, and A's audio remains. A microphone not intended for B may stay active; a later save may overwrite B's audio configuration on disk. Streaming was not tested.
+- **AI suggestion:** **PROPOSE FIX**.
+- **Proposed code edit:** Apply collection-scoped state to global channels: release the previous ones and restore those from the incoming collection, including absent channels. Reuse existing APIs/loader and the Qt contract in `OBSBasic_SceneCollections.cpp:1007–1019,1559–1580`; coordinate Android producers when the device changes.
+- **Proposed target edit:** Note the pending scope of audio isolation between collections under EGM-05.
+- **Closure validation:** Test A/B with opposite devices and mute states, then a collection without a microphone; check effective channels, reopen, and ensure saving B does not incorporate A's configuration.
 
-### EGM-06 — Major — Flutter regenera the service and deletes options of autenticación
+### EGM-06 — Major — Flutter regenerates the service and removes authentication options
 
-- **reviewer / ID:** `zoom_out-3`.
-- **Ubicación:** `obs-flutter-engine.cpp:434–449,499–511,1653–1658,1979`; cierre Java `FlutterStudioActivity.java:644`.
-- **Discrepancia and motivo:** the lector only saves server/key/name; the escritor reemplaza the objeto by `type=rtmp_custom`, `use_auth=false` and to subconjunto of settings. Se runs incluso to the change tema or volver to Qt without edit streaming.
-- **Disparador / impacto:** use profile Qt with autenticación u options adicionales, enter to Flutter and regresar. Se pierde configuration shared; for only server/key without autenticación no se acredita failure of connection.
-- **AI Suggestion:** **PROPOSE FIX**.
-- **Proposed Edit — code:** conservar objeto and tipo originales, update únicamente fields editados and no reescribir the service to the close without changes. Respetar contrato of data of `OBSBasic_Service.cpp:24–40,65–75`, without dependency of Flutter on Qt.
-- **Proposed Edit — target:** declarar pendiente the preservación of the service complete en EGM-06; no describir the write current as compatibilidad complete.
-- **validation of cierre:** profile of test with credentials sintéticas and fields adicionales; alternar modes and change tema, check preservación byte to byte or semántica. Probar edición explícita of server/key without perder the demás fields.
+- **Reviewer / ID:** `zoom_out-3`.
+- **Location:** `obs-flutter-engine.cpp:434–449,499–511,1653–1658,1979`; Java close path `FlutterStudioActivity.java:644`.
+- **Discrepancy and rationale:** The reader saves only server/key/name; the writer replaces the object with `type=rtmp_custom`, `use_auth=false`, and a subset of settings. This runs even when switching away or returning to Qt without editing streaming.
+- **Trigger / impact:** Use a Qt profile with authentication or additional options, enter Flutter, then return. Shared configuration is lost; for server/key alone without authentication, this does not establish a connection failure.
+- **AI suggestion:** **PROPOSE FIX**.
+- **Proposed code edit:** Preserve the object and original type, update only edited fields, and do not rewrite the service on close without changes. Follow the data contract in `OBSBasic_Service.cpp:24–40,65–75`, without making Flutter depend on Qt.
+- **Proposed target edit:** Mark complete service preservation as pending in EGM-06; do not describe the current write as full compatibility.
+- **Closure validation:** Use a test profile with synthetic credentials and additional fields; switch modes and change the subject, checking byte-for-byte or semantic preservation. Explicitly edit server/key and ensure other fields remain.
 
-### EGM-07 — Major — the requisitos of reconstrucción omiten the SDK Flutter
+### EGM-07 — Major — the reconstruction requirements omit the Flutter SDK
 
-- **reviewer / ID:** `codebase_details-2`.
-- **Ubicación:** `README.md:30–42`, `docs/DEPENDENCIAS.md:5–17,47–56`, `scripts/build-apk.ps1:112–143`, `android/app/build.gradle.kts:83`, `android/settings.gradle.kts:9`, `flutter_ui/pubspec.yaml:21–22`.
-- **Discrepancia and motivo:** APK depende of the AAR Flutter, but the requisitos enumerados omiten su SDK. without AAR previous the script falla if no encuentra Flutter. the review of the SDK no is fijada/verified; restricción Dart no equivale to pin of Flutter.
-- **Impacto / límite:** the receta documental no basta from limpio; to artefacto local can ocultarlo. the reconstrucción of sources OBS yes passed, but no se ejecutó to build limpio of the APK.
-- **AI Suggestion:** **PROPOSE FIX**.
-- **Proposed Edit — code/documentation:** fijar and verify to review compatible of Flutter, documentar su resolution/preparación e incluirla en the preflight. Marcar the AAR as generado. update README and dependencies, without inferir that Flutter is ausente of `build-apk.ps1`, where yes se construye.
-- **Proposed Edit — target:** add Flutter to the dependencies that must verificarse and delimitar the check current to sources OBS/analysis Dart.
-- **validation of cierre:** reconstrucción en directories aislados without AAR previous with SDK fijado; error temprano and comprensible if falta/incompatibilidad. no delete the AAR ni caches current of the user for realizarla.
+- **Reviewer / ID:** `codebase_details-2`.
+- **Location:** `README.md:30–42`, `docs/DEPENDENCIAS.md:5–17,47–56`, `scripts/build-apk.ps1:112–143`, `android/app/build.gradle.kts:83`, `android/settings.gradle.kts:9`, `flutter_ui/pubspec.yaml:21–22`.
+- **Discrepancy and rationale:** The APK depends on the Flutter AAR, but the listed requirements omit its SDK. Without a prior AAR, the script fails if Flutter is unavailable. The SDK version is not pinned/verified; a Dart constraint is not equivalent to pinning Flutter.
+- **Impact / limitation:** The documented recipe is insufficient for a clean build; a local artifact can hide this. OBS source reconstruction passed, but a clean APK build was not run.
+- **AI suggestion:** **PROPOSE FIX**.
+- **Proposed code/documentation edit:** Pin and verify a compatible Flutter version, document its resolution/preparation, and include it in preflight. Mark the AAR as generated. Update README and dependencies without claiming Flutter is absent from `build-apk.ps1`, which does build it.
+- **Proposed target edit:** Add Flutter to dependencies that must be verified and limit the current check to OBS sources/Dart analysis.
+- **Closure validation:** Reconstruct in isolated directories without a prior AAR using the pinned SDK; provide an early, understandable error if the SDK is missing/incompatible. Do not delete the AAR or the user's current caches to do this.
 
-### EGM-08 — Major — the arquitectura current documentada omite the frontend predeterminado
+### EGM-08 — Major — current architecture documentation omits the default frontend
 
-- **reviewer / ID:** `codebase_details-3`; observación coincidente of `zoom_out`.
-- **Ubicación:** `README.md:7,47`, `docs/ARQUITECTURA.md:3–8,30`, `docs/PLATAFORMAS-MOVILES.md:3,23`; `LauncherActivity.java:20–25`, `FlutterStudioActivity.java:85–130`, `obs-flutter-engine.cpp:1884–1953`, `ModeSwitchActivity.java:39–53`.
-- **Discrepancia and motivo:** documentation current presenta Qt as propietario main, while the arranque predeterminado is Flutter directo on libobs with selection of plugins. the alternancia mata/restarts process; no is the reapertura en caliente descrita without límites.
-- **Impacto / límite:** inducción to error on disponibilidad, propietarios and ciclo of vida. no equivale to afirmar that all the functions of README fallan.
-- **AI Suggestion:** **PROPOSE FIX**.
-- **Proposed Edit — documentation:** describir `LauncherActivity → FlutterStudioActivity o QtObsActivity`, propietario and plugins by mode, persistencia shared and restart of process to the alternar. Delimitar the garantíto of cierre/reapertura to paths verificadas and enlazar the risks abiertos of this ronda. Conservar fases and audit anteriores as historical.
-- **Proposed Edit — target:** expand the mapa of propietarios by frontend and dejar explícito that equivalencia funcional and cierre safe between modes require validation separada.
-- **validation of cierre:** contrastar the diagrams and each afirmación of disponibilidad with launcher, loaders, callbacks and controles reales; documentar by separado cualquier test later.
+- **Reviewer / ID:** `codebase_details-3`; matching observation by `zoom_out`.
+- **Location:** `README.md:7,47`, `docs/ARQUITECTURA.md:3–8,30`, `docs/PLATAFORMAS-MOVILES.md:3,23`; `LauncherActivity.java:20–25`, `FlutterStudioActivity.java:85–130`, `obs-flutter-engine.cpp:1884–1953`, `ModeSwitchActivity.java:39–53`.
+- **Discrepancy and rationale:** Current documentation presents Qt as the primary frontend, while the default startup is Flutter directly on libobs with plugin selection. Switching kills/restarts the process; the documentation describes hot reopening without limits.
+- **Impact / limitation:** This may mislead about availability, ownership, and lifecycle. It does not mean every README function is broken.
+- **AI suggestion:** **PROPOSE FIX**.
+- **Proposed documentation edit:** Describe `LauncherActivity → FlutterStudioActivity or QtObsActivity`, proprietary components and plugins by mode, shared persistence, and process restart when switching. Limit close/reopen guarantees to verified paths and link this round's open risks. Preserve earlier phases and audits as historical records.
+- **Proposed target edit:** Expand the ownership map by frontend and explicitly state that functional equivalence and safe shutdown between modes require separate validation.
+- **Closure validation:** Compare diagrams and every availability claim against launcher, loaders, callbacks, and real controls; document any later test separately.
 
-## Candidatos descartados and cierres anteriores
+## Rejected candidates and earlier closures
 
-- **Doble `.json`: descartado.** the Qt fijado saves filename with extensión (`frontend/models/SceneCollection.cpp:28–31`, `OBSBasic_SceneCollections.cpp:780–781`).
-- **Flutter never built by the script: descartado.** yes exists build condicional of AAR; the problem is the requisito/pin/documentation.
-- **Cierre normal as disparador demostrado of EGM-01: descartado.** Java desadjunta the preview before of the stop; the recorrido confirmed is save settings of video with Estudio adjunto.
-- **`obs_scene_release` implica destrucción inmediata: descartado.** the canvas conserva referencia of scene.
-- **Release of recording implica liberación before of parar: no demostrado.** the destructor of output waits finalización e thread of captures.
-- **`flutterStopEngine` without `obs_shutdown` test failure of reapertura of the producto: no elevado.** no se estableció to disparador inequívoco dentro of the same process; the change normal restarts the process.
-- **Dos interfaces implican dos compositores: no demostrado.** Se reutiliza libobs; no se propone other engine ni to gran refactor without necesidad medida.
-- the Elefante observó `reset_codec` en errors of configure/start/formato (`android-encoders.cpp:498–534`), `ConcurrentHashMap` and `volatile surfaceZeroCopy` en BrowserSourceManager, and limpieza of instancias en `android-browser.cpp:675–700`. Esto respalda the presencia of those remediaciones anteriores; no certifica exhaustivamente all sus paths ni all the cierres of v2. the cierre ISO/worker se reabre específicamente as EGM-02.
+- **Double `.json`: rejected.** Qt correctly saves filenames with the extension (`frontend/models/SceneCollection.cpp:28–31`, `OBSBasic_SceneCollections.cpp:780–781`).
+- **Flutter never built by the script: rejected.** Conditional AAR build exists; the issue is the requirement/pinning/documentation.
+- **Normal shutdown demonstrated as EGM-01 trigger: rejected.** Java detaches Preview before stopping; the confirmed path is saving video settings with Studio attached.
+- **`obs_scene_release` causes immediate destruction: rejected.** The canvas retains a scene reference.
+- **Recording release occurs before stop: not demonstrated.** The output destroyer waits for finalization and the capture thread.
+- **`flutterStopEngine` without `obs_shutdown` proves product reopen failure: not established.** An unambiguous trigger within the same process was not established; the normal switch restarts the process.
+- **Two interfaces imply two composers: not demonstrated.** They reuse libobs; no separate engine or major refactor is proposed without measured need.
+- The Elephant observed `reset_codec` on configure/start/format errors (`android-encoders.cpp:498–534`), `ConcurrentHashMap` and `volatile surfaceZeroCopy` in BrowserSourceManager, and instance cleanup in `android-browser.cpp:675–700`. This supports the presence of those earlier remediations but does not thoroughly certify every path or all v2 shutdowns. ISO/worker shutdown specifically reopens EGM-02.
 
-## Orden propuesto of remediación and decisión pendiente
+## Proposed remediation order and pending decision
 
-1. EGM-01 and EGM-02: resolver bloqueos/vida of recursos and check intercalados controlados before of afirmar cierre safe.
-2. EGM-03: proteger alternancia of interface during production/finalización.
-3. EGM-04, EGM-05 and EGM-06: preservar configuration and collections with tests on data sintéticos and recorridos of ida/vuelta.
-4. EGM-07 and EGM-08: completar contrato of build and documentation of the state final, usando results of verification reales.
+1. EGM-01 and EGM-02: resolve deadlocks/resource lifecycle and test controlled interleavings before asserting safe shutdown.
+2. EGM-03: protect interface switching during production/finalization.
+3. EGM-04, EGM-05, and EGM-06: preserve configuration and collections with synthetic-data tests and switch-away/return paths.
+4. EGM-07 and EGM-08: complete the build contract and final-state documentation using actual verification results.
 
-**Decisión pendiente:** comentar findings, aceptar the propuestas, pedir desglose or continue without changes. Nada of this informe se has aplicado to the code. the changes documentales of the target and the remediación of the application are alcances distintos: to aceptación deberá indicar if autoriza also implementar the correcciones propuestas. after of the resolution corresponde the checkpoint of new ronda; hacen falta dos rondas consecutivas limpias for declarar convergencia EGM.
+**Pending decision:** Comment on findings, accept proposals, request a breakdown, or continue without changes. No code changes from this report have been applied. Target-document changes and application remediation are distinct scopes; acceptance must specify whether implementation of the proposed corrections is also authorized. After resolution, a new-round checkpoint is appropriate; two consecutive clean rounds are required to declare EGM convergence.

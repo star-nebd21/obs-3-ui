@@ -48,19 +48,17 @@
  
  		const bool drawTransformBox = interactive && selected && !customScene && (mode == 2 || mode == 3);
  		if (guides || drawTransformBox || drawLayerCorners) {
-@@ -2834,10 +2854,14 @@
- 	auto *guides = new QCheckBox(QStringLiteral("Guía de zona segura (TikTok / Shorts / Reels)"), vertTab);
- 	guides->setChecked(true);
- 	previewCol->addWidget(guides);
-+	auto *showBugs = new QCheckBox(QStringLiteral("Mostrar las moscas de Programa en vertical"), vertTab);
+@@ -2379,8 +2399,12 @@
+ 	auto *guides = new QCheckBox(QStringLiteral("Safe-zone guide"), panel);
+ 	previewColumn->addWidget(guides);
++	auto *showBugs = new QCheckBox(QStringLiteral("Show Program overlays in vertical output"), panel);
 +	showBugs->setChecked(g_verticalShowBugs);
-+	previewCol->addWidget(showBugs);
- 	vertSplit->addLayout(previewCol, 4);
++	previewColumn->addWidget(showBugs);
+ 	splitRow->addLayout(previewColumn, 1);
  
  	auto monitor = std::make_shared<VerticalMonitor>();
  	auto previewCache = std::make_shared<VerticalPreviewCache>();
 +	monitor->EnableOutputOverlays();
- 	preview->monitor = monitor;
  	QObject::connect(preview, &OBSQTDisplay::DisplayCreated, preview, [monitor, previewCache](OBSQTDisplay *display) {
  		obs_display_add_draw_callback(display->GetDisplay(), &VerticalMonitor::Draw, monitor.get());
 @@ -3071,6 +3095,8 @@
@@ -93,11 +91,11 @@
  	QObject::connect(preview, &OBSQTDisplay::DisplayCreated, preview, [monitor, previewCache](OBSQTDisplay *display) {
  		obs_display_add_draw_callback(display->GetDisplay(), &VerticalMonitor::Draw, monitor.get());
 @@ -4484,6 +4516,16 @@
- 	auto *chkGuides = new QCheckBox(QStringLiteral("Zona segura"), w);
+ 	auto *chkGuides = new QCheckBox(QStringLiteral("Safe Zone"), w);
  	auxRow->addWidget(btnBg);
  	auxRow->addWidget(chkGuides, 1);
-+	auto *chkBugs = new QCheckBox(QStringLiteral("Moscas"), w);
-+	chkBugs->setToolTip(QStringLiteral("Mostrar las moscas de Programa en vertical"));
++	auto *chkBugs = new QCheckBox(QStringLiteral("Bug overlays"), w);
++	chkBugs->setToolTip(QStringLiteral("Show Program overlays in vertical output"));
 +	chkBugs->setChecked(g_verticalShowBugs);
 +	auxRow->addWidget(chkBugs);
 +	QObject::connect(chkBugs, &QCheckBox::toggled, w, [](bool enabled) {

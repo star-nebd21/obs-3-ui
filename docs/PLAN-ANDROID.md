@@ -1,53 +1,53 @@
-# Plan of adaptación by fases
+# Android adaptation plan by phases
 
-this document conserva the plan initial and sus criteria by fase. the state of implementation and the evidence later are en the informes `VERIFICACION-FASE*.md`; for the settings current of recursos and estabilidad, consulta [performance and ciclo of vida](VERIFICACION-RENDIMIENTO-2026-11-25.md). the descripciones of trabajo previsto of the fases initial no representan the current status of the port.
+This document preserves the initial plan and its phase-specific criteria. Implementation status and later evidence are recorded in `VERIFICACION-FASE*.md`; for current resource and stability settings, see [performance and lifecycle](VERIFICACION-RENDIMIENTO-2026-11-25.md). Descriptions of the initial phases do not represent the port's current status.
 
-## Fase 1 — entregada
+## Phase 1 — completed
 
-result: checkout official fijado e intacto, arquitectura descrita, 44 plugins clasificados, tools inventariadas and diagnóstico reproducible.
+Result: official checkout fixed and intact, architecture described, 44 plugins classified, tools inventoried, and a reproducible diagnostic.
 
-files creados: `source-lock.json`, `scripts/{common,fetch-source,bootstrap-tools,audit-phase1}.ps1`, `android/preflight/`, documentation of this folder, `README.md`, `.gitignore` and `COPYING`. no se has modified no file original of OBS.
+Created files: `source-lock.json`, `scripts/{common,fetch-source,bootstrap-tools,audit-phase1}.ps1`, `android/preflight/`, documentation in this folder, `README.md`, `.gitignore`, and `COPYING`. No original OBS file was modified.
 
-criterion of cierre: audit PASS, evidence of each bloqueo, commands registrados, tools ARM64 verificadas and none afirmación of APK/libobs funcional. the logs of failures esperados forman parte of the diagnóstico; no se silencian ni se cambian by messages of éxito.
+Completion criterion: audit PASS, evidence for each blocker, registered commands, verified ARM64 tools, and no claim that an APK/libobs build is functional. Logs from expected failures are part of the diagnostic; they are neither hidden nor changed into success messages.
 
-## Fase 2 — build libobs real ARM64
+## Phase 2 — real ARM64 libobs build
 
-the output minimum will be to library shared with the API públicas originales, scenes, mezcla and utilidades; **without reset of video ni renderizador fingido**. build no equivale to run. to check JNI of arranque/cierre podrá toñadirse as harness of diagnóstico, without interface of production; the scene visible empieza en the fase 3.
+The minimum output will be a shared library with the original public APIs, scenes, mixing, and utilities; **without a simulated video reset or renderer**. A build is not a run. A JNI start/shutdown harness may be added for diagnostics, without a production interface; a visible scene begins in phase 3.
 
-Orden concreto:
+Concrete order:
 
-1. Fijar releases/commits/hashes reales of FFmpeg 8.x, jansson, SIMDe and Uthash and preparar sus scripts of build. Elegir shell of FFmpeg and check toolchain correspondiente before of instalarlo. Conservar all the logs and options. no use binarios obs-deps of escritorio.
-2. Preparar to árbol of trabajo derivado of the checkout fijado, conservando `upstream/` limpio. apply to serie of parches en `patches/obs-studio/` with check of the commit and `git apply --check`; no copy to list recortada of sources as sustituto of the target original.
-3. add selection Android explícita to the CMake original, compilando the target `libobs` and sus dependencies originales with C17/C++17. Mantener root source en the árbol OBS: several CMake use `CMAKE_SOURCE_DIR` for `deps/`, así that to simple `add_subdirectory` from other proyecto rompe those paths if no se adaptan.
-4. Reutilizar POSIX compatible with changes localizados. Implementar paths sandbox, UUID safe, loader, hotkeys and monitoreo temporalmente no available with states honestos. no devolver éxito for functions that no exist.
-5. Enlazar with `--no-undefined`; inspeccionar arquitectura, símbolos, SONAME, NEEDED and alineación 16 KB of **each** dependency. Unir to unique `libc++_shared.so` of the NDK if is necessary. Conservar the símbolos públicos OBS.
-6. test of carga/arranque/cierre en Android or emulador ARM64 when exista harness. Mantener aparte the result of build and the of execution. create to scene only after of check if that path needs state chart inicializado; no forzar the API for aparentar to scene funcional.
+1. Pin the real FFmpeg 8.x, jansson, SIMDe, and uthash releases/commits/hashes and prepare their build scripts. Choose the FFmpeg shell and matching toolchain before installation. Preserve all logs and options. Do not use desktop OBS dependency binaries.
+2. Prepare a derived working tree from the pinned checkout, keeping `upstream/` clean. Apply the patch series in `patches/obs-studio/` with commit checks and `git apply --check`; do not substitute a reduced source list for the original target.
+3. Add an explicit Android selection to the original CMake, compiling the `libobs` target and original dependencies with C17/C++17. Keep the root source in the OBS tree: several CMake files use `CMAKE_SOURCE_DIR` for `deps/`, so a simple `add_subdirectory` from another project breaks those paths unless adapted.
+4. Reuse POSIX with localized changes. Implement sandbox paths, safe UUIDs, loader, hotkeys, and monitoring that is temporarily unavailable with honest states. Do not return success for functions that do not exist.
+5. Link with `--no-undefined`; inspect architecture, symbols, SONAME, NEEDED, and 16 KB alignment for every dependency. Consolidate to one `libc++_shared.so` from the NDK if necessary. Preserve the public OBS symbols.
+6. Test loading/startup/shutdown on Android or an ARM64 emulator when a harness exists. Keep build results separate from execution results. Create a scene only after confirming whether that route requires initialized graphics state; do not force the API merely to simulate a functional scene.
 
-### files exactos previstos for modify
+### Exact files planned for modification
 
-paths relativas to the árbol OBS derivado. **Todavíto no modificados.**
+Paths are relative to the derived OBS tree. **Still unmodified.**
 
-| file | Modificación prevista |
+| File | Planned modification |
 | --- | --- |
-| `CMakeLists.txt` | Rama Android; no invocar `cmake/windows/architecture.cmake` for Android; option explícita of core minimum that no toñada backend desktop, frontend, scripting ni test-input. the camino of escritorio conserva su behavior. |
-| `cmake/common/osconfig.cmake` | select the destino Android before of the ramas by host. Asegurar that Android se conoce before of `bootstrap`: the script of configuration passá `-DCMAKE_SYSTEM_NAME=Android` junto to the toolchain official. |
-| `cmake/android/compilerconfig.cmake` — new | Incluir políticas common C17/C++17, PIC and options Clang adecuadas without flags MSVC. |
-| `cmake/android/defaults.cmake` — new | Prefijos of installation/staging, assets and paths Android; without CPack, XDG ni packages desktop. |
-| `cmake/android/helpers.cmake` — new | Adaptar properties/export of targets and empaquetado; conservar names and metadatos compatibles with the cargador Android. |
-| `libobs/CMakeLists.txt` | add rama `OS_ANDROID`, loader Android and selection of sources; conservar the lists originales of the engine and FFmpeg. Evitar SONAME versionado incompatible with empaquetado APK. |
-| `libobs/cmake/os-android.cmake` — new | Pthreads Bionic, dl/m/log/android, utilidades POSIX compatibles and adaptadores Android; without X11/Wayland/LibUUID. |
-| `libobs/obs-android.c` — new | Información of plataforma, localización of recursos and hotkeys of plataforma declaradas no available inicialmente. log explícitamente that limitación of the core minimum. |
-| `libobs/obs-core-modules-loader-android.c` — new | Resolver modules and data dentro of the package/paths suministradas by the application; to the principio list empty of plugins, no carga simulada. |
-| `libobs/util/platform-nix.c` | Guardas Android mínimas for UUID, paths and functions of escritorio; extraer only the operaciones necessary to file Android if eso reduce the parche. no duplicar toda the layer POSIX. |
-| `libobs/util/platform-android.c` and cabecera — nuevos | paths privadas and of libraries proporcionadas by JNI, UUID v4 with entropíto safe and functions exclusivas Android. |
-| `libobs/util/threading-posix.c`, `libobs/util/pipe-posix.c` | Reutilizar and parchear únicamente if the compilaciones reales muestran incompatibilidades. no se afirma that all sus símbolos fallen. no depender of `/bin/sh` for operaciones normales. |
-| `libobs/cmake/obs-core-modules.cmake` and metadatos relacionados | Conservar the target and manifest of modules original; generate list minimum without enganchar plugins of escritorio. |
+| `CMakeLists.txt` | Android branch; do not invoke `cmake/windows/architecture.cmake` for Android; add an explicit core-only option that does not add desktop backend, frontend, scripting, or test-input. Preserve desktop behavior. |
+| `cmake/common/osconfig.cmake` | Select the Android target before host branches. Ensure Android is known before `bootstrap`; the configuration script passes `-DCMAKE_SYSTEM_NAME=Android` with the official toolchain. |
+| `cmake/android/compilerconfig.cmake` — new | Include common C17/C++17, PIC, and suitable Clang options without MSVC flags. |
+| `cmake/android/defaults.cmake` — new | Installation/staging prefixes, assets, and Android paths; no CPack, XDG, or desktop packages. |
+| `cmake/android/helpers.cmake` — new | Adapt target properties/export and packaging; preserve names and metadata compatible with the Android loader. |
+| `libobs/CMakeLists.txt` | Add the `OS_ANDROID` branch, Android loader, and source selection; preserve original engine and FFmpeg lists. Avoid APK-incompatible versioned SONAME names. |
+| `libobs/cmake/os-android.cmake` — new | Bionic pthreads, dl/m/log/android, compatible POSIX utilities, and Android adapters; no X11/Wayland/LibUUID. |
+| `libobs/obs-android.c` — new | Platform information, resource location, and platform hotkeys initially declared unavailable. Log that limitation explicitly in the core-only build. |
+| `libobs/obs-core-modules-loader-android.c` — new | Resolve modules and data inside package paths supplied by the application; initially use an empty plugin list, not simulated loading. |
+| `libobs/util/platform-nix.c` | Add minimal Android guards for UUID, paths, and desktop functions; extract only required operations into Android files if that reduces patch size. Do not duplicate the full POSIX layer. |
+| `libobs/util/platform-android.c` and header — new | Private library/JNI paths, UUID v4 with safe entropy, and Android-exclusive functions. |
+| `libobs/util/threading-posix.c`, `libobs/util/pipe-posix.c` | Reuse and patch only if real builds reveal incompatibilities. Do not claim that all symbols fail. Do not depend on `/bin/sh` for normal operations. |
+| `libobs/cmake/obs-core-modules.cmake` and related metadata | Preserve the original target and module manifest; generate a minimal list without attaching desktop plugins. |
 
-for the first build se can select `audio-monitoring/null/null-audio-monitoring.c` original: devuelve explícitamente indisponibilidad; AAudio se integrates posteriormente. Eso no deshabilita the mezclador. disable hotkeys globales is to limitación of plataforma documentada; the controles touch siguen siendo posibles.
+For the first build, the original `audio-monitoring/null/null-audio-monitoring.c` may be selected: it explicitly reports unavailable audio. AAudio will be integrated later. This does not disable the mixer. Disabling global hotkeys is a documented platform limitation; touch controls remain possible.
 
-### configuration of destino that deberá produce the script of fase 2
+### Target configuration expected from the phase 2 script
 
-this is the contrato previsto, **no to command run ni funcional on the checkout current**. requires the parches, the dependencies and the árbol `out/src/obs-studio` that se createán en that fase. `OBS_ANDROID_CORE_ONLY` is to option new propuesta, no to option that upstream ya tenga.
+This is the planned contract, **not a command run or feature that works in the current checkout**. It requires the patches, dependencies, and `out/src/obs-studio` tree created in that phase. `OBS_ANDROID_CORE_ONLY` is a proposed new option, not an upstream option.
 
 ```powershell
 $sdkRoot = $env:ANDROID_SDK_ROOT
@@ -68,68 +68,68 @@ $nativePrefix = "$PWD/out/deps/arm64-v8a"
 & .\tools\cmake-3.30.8-windows-x86_64\bin\cmake.exe --build .\out\libobs-arm64 --target libobs --verbose
 ```
 
-the script must block packages of the host and aislar `PKG_CONFIG_LIBDIR`/sysroot of FFmpeg, no only add to prefix. the versión `0.0.1-android-dev` must identificarse as derivación experimental and acompañarse of the commit original, without usarla as etiqueta official OBS. the failures nuevos of compilador/enlazador determinarán the parches next; no se hideán with símbolos of relleno.
+The script must block host packages and isolate `PKG_CONFIG_LIBDIR`/the FFmpeg sysroot, not merely add a prefix. The `0.0.1-android-dev` version must be identified as an experimental derivation with the original commit, not used as an official OBS label. New compiler/linker failures determine the next patches; they must not be hidden with stub symbols.
 
-criterion of cierre of fase 2: build reproducible of libobs original ARM64 and dependencies, símbolos complete and logs conservados. Documentar by separado if se logró carga/arranque en device. no pass to the renderizador with símbolos faltantes or without have verified the binario native.
+Completion criterion for phase 2: reproducible build of original ARM64 libobs and dependencies, complete symbols, and preserved logs. Document loading/startup on a device separately. Do not advance to the renderer with missing symbols or without verifying the native binary.
 
-## Fase 3 — EGL/GLES and scene visible
+## Phase 3 — EGL/GLES and visible scene
 
-Adaptar `libobs-opengl/CMakeLists.txt`, `gl-subsystem.{c,h}`, `gl-shaderparser.c`, `gl-stagesurf.c`, `gl-texture2d.c` and `gl-helpers.c`; add `gl-android-egl.c`. Mantener efectos and compositor originales.
+Adapt `libobs-opengl/CMakeLists.txt`, `gl-subsystem.{c,h}`, `gl-shaderparser.c`, `gl-stagesurf.c`, `gl-texture2d.c`, and `gl-helpers.c`; add `gl-android-egl.c`. Preserve the original effects and compositor.
 
-- Contexto EGL is 3.x and pbuffer/contexto persistent for supervivencia to changes of Activity. Superficies `ANativeWindow` for Preview/Program, referencias and destrucción en the thread correct.
-- GLSL is 300/310 with qualifiers of precisión and equivalencias by capacidad, without sustituir ciegamente the cadena `#version`.
-- Readback using FBO and `glReadPixels`, PBO/fences and `glMapBufferRange` when corresponda; no `glGetTexImage`.
-- validate BGRA, sRGB, mezclas, clamp-to-border and formatos HDR by capacidades; use alternativas correctas or declarar to efecto no soportado.
-- scene real with color e image, dos sources transformadas, crop/fundido and comparación Preview/Program. enable only the modules originales necessary for this test, although the catálogo complete llegue en fase 6.
+- EGL context is 3.x, with a persistent pbuffer/context for survival across Activity changes. `ANativeWindow` surfaces are used for Preview/Program, with references and destruction on the correct thread.
+- GLSL is 300/310 with precision qualifiers and capacity-based equivalents, without blindly replacing the `#version` string.
+- Readback uses FBO and `glReadPixels`, PBO/fences, and `glMapBufferRange` where appropriate; never `glGetTexImage`.
+- Validate BGRA, sRGB, blending, clamp-to-border, and HDR formats by capability; use correct alternatives or declare an unsupported effect.
+- A real scene with color and image, two transformed sources, cropping/fading, and Preview/Program comparison. Enable only the original modules needed for this test, even if the complete catalog arrives in phase 6.
 
-Cierre: image compuesta by libobs en screen real, captures/results of comparación, resize, giro and recreación of Surface without screen negra persistent. Vulkan queda aplazado until this punto.
+Completion: a libobs-composed image on a real screen, captures/comparison results, resize, rotation, and Surface recreation without a persistent black screen. Vulkan is postponed until this point.
 
-## Fase 4 — captures and audio
+## Phase 4 — capture and audio
 
-add modules OBS Android separados: Camera2 frontal/trasera with capacidades consultadas, AudioRecord for microphone/playback capture and MediaProjection for screen. configurations of resolution/FPS/enfoque/exposición/zoom only if the device the ofrece. CameraX can usarse as layer of ciclo of vida without sustituir the contrato of source OBS.
+Add separate Android OBS modules: front/rear Camera2 with queried capabilities, AudioRecord for microphone/playback capture, and MediaProjection for the screen. Configure resolution/FPS/focus/exposure/zoom only if the device exposes them. CameraX may be used as a lifecycle layer without replacing the OBS source contract.
 
-video: evaluar first frames asíncronos originales of OBS; integrate textura external OES and sincronización to the backend if reduce copias of forma medible. audio: alimentar `obs_source_output_audio` with timestamp monotónico and formato declarado; conservar volume/mute/medidores of the mezclador and probar resampling. Monitoreo AAudio/Oboe later with buffers and manejo of desconexión.
+Video: evaluate original asynchronous OBS first frames and integrate an external OES texture and backend synchronization if it measurably reduces copies. Audio: feed `obs_source_output_audio` with a monotonic timestamp and declared format; preserve mixer volume/mute/metering and test resampling. Monitor AAudio/Oboe later with buffers and disconnection handling.
 
-the [documentation MediaProjection](https://developer.android.com/media/grow/media-projection) exige consentimiento by session and reglas específicas for su token/service. the audio internal depende of permission, versión and política of the application emisora. no se captures contenido protegido eludiendo those restricciones.
+The [MediaProjection documentation](https://developer.android.com/media/grow/media-projection) requires session consent and specific rules for its token/service. Internal audio depends on permission, Android version, and the emitting application's policy. Do not capture protected content by bypassing those restrictions.
 
-Cierre: sources mezcladas dentro of the same scene, sincroníto medida, pérdida/revocación of permissions, change of camera and cierre of captures without fugas. measure microphone, audio internal and monitoreo by separado.
+Completion: sources mixed in the same scene, measured synchronization, permission loss/revocation, camera changes, and capture shutdown without leaks. Measure microphone, internal audio, and monitoring separately.
 
-## Fase 5 — MediaCodec and RTMP/RTMPS
+## Phase 5 — MediaCodec and RTMP/RTMPS
 
-create encoder OBS MediaCodec for H.264/AAC; HEVC condicionado to capacidades of device and destino. integrate superficie EGL of the encoder with the modelo of entrega of frames OBS; convert codec-config and packages to the headers/extradata that the outputs OBS esperan, with PTS/DTS and keyframe correctos. Evitar readback CPU as path final if the GPU can write directamente en the Surface of the encoder.
+Create an OBS MediaCodec encoder for H.264/AAC; HEVC is conditional on device and target capabilities. Integrate the encoder EGL surface with the OBS frame-delivery model. Convert codec configuration and packets to the headers/extradata expected by OBS outputs, with correct PTS/DTS and keyframes. Avoid CPU readback as the final route if the GPU can write directly to the encoder Surface.
 
-Reutilizar `obs-outputs` and service custom: endpoint, key, bitrate, keyframes, resolution and FPS validados. Consultar soporte hardware and modes CBR/VBR, no interpretar disponibilidad of the name of códec as aceleración garantizada. Reconexión and límites of cola of packages; keys fuera of logs.
+Reuse `obs-outputs` and the custom service for endpoint, key, bitrate, keyframe interval, resolution, and FPS validation. Check hardware support and CBR/VBR modes; do not interpret codec availability as guaranteed acceleration. Add reconnection and packet-queue limits; keep keys out of logs.
 
-service foreground with the tipos and permissions aplicables to camera/microphone/screen, started from to flujo allowed. Android impone requisitos distintos according to tipo: [documentation official](https://developer.android.com/develop/background-work/services/fgs/service-types). Declarar tipos no garantiza execution ilimitada of cualquier transmission.
+The foreground service uses the applicable types and permissions for camera/microphone/screen and starts through an allowed flow. Android imposes different requirements by type: [official documentation](https://developer.android.com/develop/background-work/services/fgs/service-types). Declaring types does not guarantee unlimited execution of every stream.
 
-Cierre: receive to transmission real en to server RTMP and RTMPS of test, inspeccionar resolution/FPS/códecs/keyframes, sincroníto and reconexión after caída of network. Hardware confirmed by capacidades/runtime, without confundir connection TCP with streaming valid.
+Completion: receive a real stream on test RTMP and RTMPS servers, inspect resolution/FPS/codecs/keyframes, synchronization, and reconnection after network loss. Hardware is confirmed through capabilities/runtime; TCP connectivity must not be confused with valid streaming.
 
-## Fase 6 — expand functions originales
+## Phase 6 — expand original features
 
-scenes persistent, sources, transformaciones/recortes, filters of audio and GPU, images/text/medios and catálogo of transiciones. Reutilizar saved/carga of data OBS where exista; mapear properties to controles Android. validate efectos uno by uno. no prometer stinger funcional without decodificación and sincronización of medios.
+Persistent scenes, sources, transforms/cropping, audio/GPU filters, images/text/media, and the transition catalog. Reuse OBS saved/load data where available and map properties to Android controls. Validate effects one at a time. Do not promise functional stingers without media decoding and synchronization.
 
-Cierre: restauración of to collection real, settings retenidos, filters without distorsión and transiciones comprobadas en Program and output codificada.
+Completion: restoration of a real collection, retained settings, filters without distortion, and transitions verified in Program and encoded output.
 
-## Fase 7 — UI touch of production
+## Phase 7 — production touch UI
 
-Kotlin/Compose with vistas of superficie and JNI tipado: scenes, sources, mezclador, Preview/Program, mode estudio, transiciones, settings and controles of transmission/recording available according to state. engine and recursos pertenecen to the service; UI se suscribe to señales/estadísticas.
+Use Kotlin/Compose with surface views and typed JNI: scenes, sources, mixer, Preview/Program, Studio mode, transitions, settings, and transmission/recording controls available according to state. The engine and resources belong to the service; the UI subscribes to signals/statistics.
 
-Gestos calculados en coordenadas of canvas and aplicados to `obs_sceneitem_set_pos`, scales, crop and orden using API OBS. Serializar commands and gestionar referencias for no use sources destruidas. Evitar trabajo bloqueante en thread UI and callbacks JNI by each frame.
+Calculate gestures in canvas coordinates and apply them to `obs_sceneitem_set_pos`, scale, crop, and order through the OBS API. Serialize commands and manage references so destroyed sources are never used. Avoid blocking work on the UI thread and per-frame JNI callbacks.
 
-Cierre: edición by gestos verified en teléfono/tableta, rotation and vuelta from second plano preservando session and control real of the engine.
+Completion: gesture editing verified on phone/tablet, with rotation and return from the background preserving the session and real engine control.
 
-## Fase 8 — recording, SRT and estabilidad
+## Phase 8 — recording, SRT, and stability
 
-MP4/other contenedores compatibles without depender of to helper of escritorio no empaquetado; evaluar the mux original of OBS before of create to adaptador adicional. SRT with libsrt and dependencies of the path selected, transmission/recording simultáneas compartiendo encoder when the contrato lo permita.
+Support MP4 and other compatible containers without depending on an unpackaged desktop helper; evaluate the original OBS mux before creating an additional adapter. Use libsrt and the selected SRT path for simultaneous streaming/recording that share an encoder when the contract permits.
 
-Persistencia of files using paths/FD and publicación with MediaStore/SAF according to destino. Métricas of memory, frames perdidos, colas, carga GPU/CPU, bateríto and state thermal; adaptación gradual of bitrate/FPS/resolution with límites of capacidades. tests largas, pérdida of network, Bluetooth/USB and fabricantes distintos.
+Persist files using paths/file descriptors and publish through MediaStore/SAF according to destination. Track memory, dropped frames, queues, GPU/CPU load, battery, and thermal state; gradually adapt bitrate/FPS/resolution within capability limits. Test long runs, network loss, Bluetooth/USB, and different manufacturers.
 
-Cierre: files reproducibles and recuperables after interrupción; recepción SRT real; simultaneidad and profiles térmicos medidos. no declarar optimización only by elegir to códec hardware.
+Completion: reproducible and recoverable files after interruption, real SRT reception, simultaneous operation, and measured thermal profiles. Do not claim optimization solely from selecting a hardware codec.
 
-## Fase 9 — APK and validation of entrega
+## Phase 9 — APK and delivery validation
 
-Gradle/AGP/SDK fijados en versiones compatibles, ARM64, manifiesto and permissions mínimos by function, assets and all the libraries shared/notices included. Revisar alineación ELF and ZIP for [pages of 16 KB](https://developer.android.com/guide/practices/page-sizes), firmar and log hashes of artefactos.
+Pin Gradle/AGP/SDK to compatible versions, ARM64, and minimum manifest and permissions per feature; include assets, shared libraries, and notices. Check ELF and ZIP alignment for [16 KB pages](https://developer.android.com/guide/practices/page-sizes), sign it, and log artifact hashes.
 
-Separar evidence: build; installation/arranque; interacción visual; camera/audio/screen; transmission real; recording; duration/temperature; recuperación. Probar en more of to fabricante and Android relevante. Entregar APK verificable more code correspondiente, parches, scripts and licenses; conservar the failures/limitaciones observados.
+Separate evidence: build, installation/startup, visual interaction, camera/audio/screen, real transmission, recording, duration/temperature, and recovery. Test more than one manufacturer and relevant Android version. Deliver a verifiable APK with corresponding source, patches, scripts, and licenses; preserve observed failures and limitations.
 
-to APK instalable of diagnóstico en to fase temprana no sustituye this validation funcional final.
+An installable diagnostic APK in an early phase does not replace this final functional validation.

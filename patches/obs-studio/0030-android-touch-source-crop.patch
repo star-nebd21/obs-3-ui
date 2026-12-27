@@ -11,10 +11,10 @@
  bool AndroidStartSelectedDestination(const QString &destination, QWidget *parent);
 @@ -5094,6 +5096,13 @@
  
- 	// 2) Add "Deshacer" button right below "Ajustes" in the Controls dock
+ 	// 2) Add "Undo" button right below "Settings" in the Controls dock
  	QTimer::singleShot(450, mainWindow, [mainWindow]() {
 +		if (auto *sources = mainWindow->findChild<QToolBar *>(QStringLiteral("sourcesToolbar"))) {
-+			auto *crop = new QPushButton(QStringLiteral("Recortar"), sources);
++			auto *crop = new QPushButton(QStringLiteral("Crop"), sources);
 +			crop->setObjectName(QStringLiteral("androidTouchCropButton"));
 +			crop->setMinimumHeight(44);
 +			sources->addWidget(crop);
@@ -27,11 +27,11 @@
      QMenu *menuAudioColor = nullptr;
      QMenu *menuSys = nullptr;
      if (toolsMenu) {
-+        auto *crop = toolsMenu->addAction(QStringLiteral("Recorte táctil de fuente..."));
++        auto *crop = toolsMenu->addAction(QStringLiteral("Touch Source Crop…"));
 +        QObject::connect(crop, &QAction::triggered, mainWindow, [mainWindow]() { OpenAndroidTouchCrop(mainWindow); });
          toolsMenu->addSeparator();
-         menuProd = toolsMenu->addMenu(QStringLiteral("Producción en Vivo"));
-         menuOut = toolsMenu->addMenu(QStringLiteral("Salidas y Red"));
+         menuProd = toolsMenu->addMenu(QStringLiteral("Live Production"));
+         menuOut = toolsMenu->addMenu(QStringLiteral("Outputs and Network"));
 --- /dev/null
 +++ b/frontend/utility/android-touch-crop.hpp
 @@ -0,0 +1,197 @@
@@ -64,8 +64,8 @@
 +	OBSSceneItem item;
 +	obs_scene_enum_items(main->GetCurrentScene(), FindAndroidCropSelection, &item);
 +	if (!item) {
-+		QMessageBox::information(parent, QStringLiteral("Recorte táctil"),
-+					QStringLiteral("Selecciona una fuente en Fuentes y pulsa Recortar."));
++		QMessageBox::information(parent, QStringLiteral("Touch Crop"),
++					QStringLiteral("Select a source on Sources and click Crop."));
 +		return;
 +	}
 +	OBSScene scene = obs_sceneitem_get_scene(item);
@@ -76,9 +76,9 @@
 +	auto *dialog = new QDialog(parent, Qt::Tool);
 +	dialog->setAttribute(Qt::WA_DeleteOnClose);
 +	dialog->setObjectName(QStringLiteral("androidTouchCrop"));
-+	dialog->setWindowTitle(QStringLiteral("Recortar · %1").arg(obs_source_get_name(obs_sceneitem_get_source(item))));
++	dialog->setWindowTitle(QStringLiteral("Crop · %1").arg(obs_source_get_name(obs_sceneitem_get_source(item))));
 +	auto *outer = new QVBoxLayout(dialog);
-+	auto *hint = new QLabel(QStringLiteral("Desliza cada borde. − y + ajustan con precisión. La vista previa cambia en vivo."), dialog);
++	auto *hint = new QLabel(QStringLiteral("Drag each edge. − and + adjust precisely. The preview changes live."), dialog);
 +	hint->setWordWrap(true);
 +	outer->addWidget(hint);
 +	auto *scroll = new QScrollArea(dialog);
@@ -99,8 +99,8 @@
 +		std::array<QPushButton *, 4> minus{}, plus{};
 +	};
 +	auto controls = std::make_shared<Controls>();
-+	const std::array<QString, 4> names = {QStringLiteral("Izquierda"), QStringLiteral("Derecha"),
-+		QStringLiteral("Arriba"), QStringLiteral("Abajo")};
++	const std::array<QString, 4> names = {QStringLiteral("Left"), QStringLiteral("Right"),
++		QStringLiteral("Up"), QStringLiteral("Down")};
 +	auto values = [](const obs_sceneitem_crop &c) { return std::array<int, 4>{c.left, c.right, c.top, c.bottom}; };
 +	auto available = [scene, item, itemId]() {
 +		return obs_scene_find_sceneitem_by_id(scene, itemId) == item.Get() &&
@@ -113,14 +113,14 @@
 +		const int height = int(obs_source_get_height(source));
 +		const bool enabled = exists && !obs_sceneitem_locked(item) && width > 0 && height > 0;
 +		body->setEnabled(enabled);
-+		hint->setText(!exists ? QStringLiteral("La fuente ya no está disponible. Cierra este panel.") :
-+			obs_sceneitem_locked(item) ? QStringLiteral("Desbloquea la fuente para recortarla.") :
-+			!enabled ? QStringLiteral("Esperando las dimensiones de la fuente de video.") :
-+			QStringLiteral("Desliza cada borde. − y + ajustan con precisión. La vista previa cambia en vivo."));
++		hint->setText(!exists ? QStringLiteral("The source is no longer available. Close this dock.") :
++			obs_sceneitem_locked(item) ? QStringLiteral("Unlock the source to crop it.") :
++			!enabled ? QStringLiteral("Waiting for the video source dimensions.") :
++			QStringLiteral("Drag each edge. − and + adjust precisely. The preview changes live."));
 +		obs_sceneitem_crop c{};
 +		obs_sceneitem_get_crop(item, &c);
 +		const auto v = values(c);
-+		remaining->setText(QStringLiteral("Área visible: %1 × %2 px").arg(std::max(0, width - c.left - c.right))
++		remaining->setText(QStringLiteral("Visible area: %1 × %2 px").arg(std::max(0, width - c.left - c.right))
 +			.arg(std::max(0, height - c.top - c.bottom)));
 +		for (size_t i = 0; i < 4; ++i) {
 +			const int max = std::max(0, (i < 2 ? width : height) - v[i ^ 1] - 1);
@@ -158,8 +158,8 @@
 +			button->setFixedSize(44, 44);
 +			button->setAutoRepeat(true);
 +		}
-+		minus->setAccessibleName(QStringLiteral("Reducir %1").arg(names[i]));
-+		plus->setAccessibleName(QStringLiteral("Aumentar %1").arg(names[i]));
++		minus->setAccessibleName(QStringLiteral("Decrease %1").arg(names[i]));
++		plus->setAccessibleName(QStringLiteral("Increase %1").arg(names[i]));
 +		slider->setAccessibleName(names[i]);
 +		slider->setMinimumHeight(44);
 +		slider->setStyleSheet(QStringLiteral("QSlider::groove:horizontal { height: 6px; background: #4b5563; }"
@@ -175,8 +175,8 @@
 +		QObject::connect(plus, &QPushButton::clicked, dialog,
 +			[=]() { apply(i, slider->value() + step->currentData().toInt(), true); });
 +	}
-+	auto *reset = new QPushButton(QStringLiteral("Quitar recorte"), body);
-+	auto *revert = new QPushButton(QStringLiteral("Volver al inicial"), body);
++	auto *reset = new QPushButton(QStringLiteral("Quitar crop"), body);
++	auto *revert = new QPushButton(QStringLiteral("Volver to inicial"), body);
 +	for (auto *button : {reset, revert}) {
 +		button->setMinimumHeight(44);
 +		layout->addWidget(button);
@@ -195,7 +195,7 @@
 +	layout->addStretch();
 +	scroll->setWidget(body);
 +	outer->addWidget(scroll, 1);
-+	auto *done = new QPushButton(QStringLiteral("Listo"), dialog);
++	auto *done = new QPushButton(QStringLiteral("Ready"), dialog);
 +	done->setMinimumHeight(44);
 +	outer->addWidget(done);
 +	QObject::connect(done, &QPushButton::clicked, dialog, &QDialog::accept);
@@ -219,7 +219,7 @@
 +			obs_sceneitem_set_crop(target, &c);
 +			OBSBasic::Get()->SaveProject();
 +		};
-+		main->undo_s.add_action(QStringLiteral("Recortar fuente"), restore, restore, encode(initial), encode(current));
++		main->undo_s.add_action(QStringLiteral("Crop source"), restore, restore, encode(initial), encode(current));
 +		main->SaveProject();
 +	});
 +	auto *timer = new QTimer(dialog);

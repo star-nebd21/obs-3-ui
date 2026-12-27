@@ -228,27 +228,27 @@ index d31cb9160..198b1d2ab 100644
 +	root->setContentsMargins(8, 8, 8, 8);
 +	root->setSpacing(6);
 +
-+	auto *padBanner = new QLabel(QStringLiteral("Mando PlayStation / Gamepad: buscando..."), rootW);
++	auto *padBanner = new QLabel(QStringLiteral("PlayStation Controller / Gamepad: searching…"), rootW);
 +	padBanner->setWordWrap(true);
 +	padBanner->setStyleSheet(QStringLiteral("background:#1e293b; color:#cbd5e1; border-radius:6px; padding:6px; font-size:11px;"));
 +	root->addWidget(padBanner);
 +
-+	auto *cbPad = new QCheckBox(QStringLiteral("Activar control por Mando PlayStation (DualShock 4 / DualSense / Gamepad)"), rootW);
++	auto *cbPad = new QCheckBox(QStringLiteral("Enable control with a PlayStation Controller (DualShock 4 / DualSense / Gamepad)"), rootW);
 +	cbPad->setChecked(true);
 +	root->addWidget(cbPad);
 +
 +	auto *padLegend = new QLabel(QStringLiteral(
-+		"Mando PS: Stick Izq = Pan/Tilt · Stick Der o L2/R2 = Zoom · L1/R1 = Cambiar cámara · "
-+		"L3 = Home · R3 = Auto-Focus · ✕○□△/Cruceta = Presets 1-8 · OPTIONS + botón = Guardar Preset"), rootW);
++		"PS controller: Left stick = Pan/Tilt · Right stick or L2/R2 = Zoom · L1/R1 = Change camera · "
++		"L3 = Home · R3 = Auto-Focus · ✕○□△/D-Pad = Presets 1-8 · OPTIONS + button = Save Preset"), rootW);
 +	padLegend->setWordWrap(true);
 +	padLegend->setStyleSheet(QStringLiteral("color:#94a3b8; font-size:10px;"));
 +	root->addWidget(padLegend);
 +
 +	auto *camRow = new QHBoxLayout();
 +	auto *camCombo = new QComboBox(rootW);
-+	auto *btnAdd = new QPushButton(QStringLiteral("+ Cámara"), rootW);
-+	auto *btnEdit = new QPushButton(QStringLiteral("Editar"), rootW);
-+	auto *btnDel = new QPushButton(QStringLiteral("Borrar"), rootW);
++	auto *btnAdd = new QPushButton(QStringLiteral("+ Camera"), rootW);
++	auto *btnEdit = new QPushButton(QStringLiteral("Edit"), rootW);
++	auto *btnDel = new QPushButton(QStringLiteral("Delete"), rootW);
 +	auto *btnScan = new QPushButton(QStringLiteral("ONVIF"), rootW);
 +	camRow->addWidget(camCombo, 1);
 +	camRow->addWidget(btnAdd);
@@ -267,7 +267,7 @@ index d31cb9160..198b1d2ab 100644
 +	auto *sideCol = new QVBoxLayout();
 +	auto *btnZoomIn = new QPushButton(QStringLiteral("Zoom +"), rootW);
 +	auto *btnZoomOut = new QPushButton(QStringLiteral("Zoom −"), rootW);
-+	auto *btnHome = new QPushButton(QStringLiteral("Home (Centro)"), rootW);
++	auto *btnHome = new QPushButton(QStringLiteral("Home (Center)"), rootW);
 +	auto *btnAf = new QPushButton(QStringLiteral("Auto-Focus"), rootW);
 +	auto *focusRow = new QHBoxLayout();
 +	auto *btnFocNear = new QPushButton(QStringLiteral("Enfoque −"), rootW);
@@ -291,7 +291,7 @@ index d31cb9160..198b1d2ab 100644
 +	spdRow->addWidget(spdSlider, 1);
 +	root->addLayout(spdRow);
 +
-+	auto *savePresetMode = new QPushButton(QStringLiteral("Modo: Ir a Preset (toca para cambiar a GUARDAR)"), rootW);
++	auto *savePresetMode = new QPushButton(QStringLiteral("Mode: Go to Preset (touch to switch to SAVE)"), rootW);
 +	savePresetMode->setCheckable(true);
 +	savePresetMode->setStyleSheet(QStringLiteral(
 +		"QPushButton { background:#334155; color:#f8fafc; border-radius:5px; padding:5px; font-weight:600; }"
@@ -312,7 +312,7 @@ index d31cb9160..198b1d2ab 100644
 +	}
 +	root->addLayout(presetGrid);
 +
-+	auto *statusLbl = new QLabel(QStringLiteral("Estado: listo"), rootW);
++	auto *statusLbl = new QLabel(QStringLiteral("Status: ready"), rootW);
 +	statusLbl->setWordWrap(true);
 +	statusLbl->setStyleSheet(QStringLiteral("color:#94a3b8; font-size:11px;"));
 +	root->addWidget(statusLbl);
@@ -326,10 +326,10 @@ index d31cb9160..198b1d2ab 100644
 +		if (st.empty()) return;
 +		const std::string padName = st.value("gamepadName", "");
 +		if (!padName.empty()) {
-+			padBanner->setText(QStringLiteral("Mando conectado: %1").arg(QString::fromStdString(padName)));
++			padBanner->setText(QStringLiteral("Controller connected: %1").arg(QString::fromStdString(padName)));
 +			padBanner->setStyleSheet(QStringLiteral("background:#14532d; color:#dcfce7; border-radius:6px; padding:6px; font-weight:bold; font-size:11px;"));
 +		} else {
-+			padBanner->setText(QStringLiteral("Mando PlayStation / Gamepad: no detectado (conecta DualShock 4 / DualSense por Bluetooth o USB)"));
++			padBanner->setText(QStringLiteral("PlayStation Controller / Gamepad: no detectado (conecta DualShock 4 / DualSense by Bluetooth o USB)"));
 +			padBanner->setStyleSheet(QStringLiteral("background:#1e293b; color:#cbd5e1; border-radius:6px; padding:6px; font-size:11px;"));
 +		}
 +		{
@@ -342,7 +342,7 @@ index d31cb9160..198b1d2ab 100644
 +			spdSlider->setValue(spdPct);
 +		}
 +		spdLbl->setText(QStringLiteral("Velocidad: %1%").arg(spdPct));
-+		statusLbl->setText(QString::fromStdString(st.value("status", "Listo")));
++		statusLbl->setText(QString::fromStdString(st.value("status", "Ready")));
 +
 +		QSignalBlocker b3(camCombo);
 +		camCombo->clear();
@@ -370,12 +370,12 @@ index d31cb9160..198b1d2ab 100644
 +			return;
 +		}
 +		QDialog dlg(rootW);
-+		dlg.setWindowTitle(isEdit ? QStringLiteral("Editar cámara PTZ") : QStringLiteral("Agregar cámara PTZ"));
++		dlg.setWindowTitle(isEdit ? QStringLiteral("Edit camera PTZ") : QStringLiteral("Add camera PTZ"));
 +		auto *f = new QFormLayout(&dlg);
-+		auto *edName = new QLineEdit(QString::fromStdString(cur.value("name", std::string("Cámara PTZ 1"))), &dlg);
++		auto *edName = new QLineEdit(QString::fromStdString(cur.value("name", std::string("Camera PTZ 1"))), &dlg);
 +		auto *cbProto = new QComboBox(&dlg);
-+		cbProto->addItem(QStringLiteral("VISCA sobre IP (UDP 52381)"), QStringLiteral("visca_udp"));
-+		cbProto->addItem(QStringLiteral("VISCA sobre IP (TCP 5678)"), QStringLiteral("visca_tcp"));
++		cbProto->addItem(QStringLiteral("VISCA over IP (UDP 52381)"), QStringLiteral("visca_udp"));
++		cbProto->addItem(QStringLiteral("VISCA over IP (TCP 5678)"), QStringLiteral("visca_tcp"));
 +		cbProto->addItem(QStringLiteral("ONVIF Profile S (HTTP 80)"), QStringLiteral("onvif"));
 +		cbProto->addItem(QStringLiteral("Pelco-D (TCP)"), QStringLiteral("pelco_d_tcp"));
 +		cbProto->addItem(QStringLiteral("Pelco-D (UDP)"), QStringLiteral("pelco_d_udp"));
@@ -398,18 +398,18 @@ index d31cb9160..198b1d2ab 100644
 +		auto *edUser = new QLineEdit(QString::fromStdString(cur.value("username", std::string("admin"))), &dlg);
 +		auto *edPass = new QLineEdit(QString::fromStdString(cur.value("password", std::string(""))), &dlg);
 +		edPass->setEchoMode(QLineEdit::Password);
-+		auto *cbInvP = new QCheckBox(QStringLiteral("Invertir Pan (Izq/Der)"), &dlg);
++		auto *cbInvP = new QCheckBox(QStringLiteral("Invert Pan (Left/Right)"), &dlg);
 +		cbInvP->setChecked(cur.value("invertPan", false));
 +		auto *cbInvT = new QCheckBox(QStringLiteral("Invertir Tilt (Arr/Aba)"), &dlg);
 +		cbInvT->setChecked(cur.value("invertTilt", false));
 +
-+		f->addRow(QStringLiteral("Nombre:"), edName);
++		f->addRow(QStringLiteral("Name:"), edName);
 +		f->addRow(QStringLiteral("Protocolo:"), cbProto);
 +		f->addRow(QStringLiteral("IP / Host:"), edHost);
-+		f->addRow(QStringLiteral("Puerto:"), spPort);
-+		f->addRow(QStringLiteral("Dirección (VISCA/Pelco):"), spAddr);
-+		f->addRow(QStringLiteral("Usuario (ONVIF):"), edUser);
-+		f->addRow(QStringLiteral("Contraseña (ONVIF):"), edPass);
++		f->addRow(QStringLiteral("Port:"), spPort);
++		f->addRow(QStringLiteral("Address (VISCA/Pelco):"), spAddr);
++		f->addRow(QStringLiteral("Username (ONVIF):"), edUser);
++		f->addRow(QStringLiteral("Password (ONVIF):"), edPass);
 +		f->addRow(cbInvP);
 +		f->addRow(cbInvT);
 +
@@ -446,7 +446,7 @@ index d31cb9160..198b1d2ab 100644
 +	});
 +	QObject::connect(btnScan, &QPushButton::clicked, rootW, [statusLbl, refreshUi]() {
 +		PtzExec({{"action", "discover_onvif"}});
-+		statusLbl->setText(QStringLiteral("Buscando cámaras ONVIF en la red Wi-Fi..."));
++		statusLbl->setText(QStringLiteral("Searching for ONVIF cameras on the Wi-Fi network…"));
 +		QTimer::singleShot(2300, [refreshUi]() { (*refreshUi)(); });
 +	});
 +	QObject::connect(camCombo, qOverload<int>(&QComboBox::activated), rootW, [refreshUi](int idx) {
@@ -472,8 +472,8 @@ index d31cb9160..198b1d2ab 100644
 +	QObject::connect(btnFocFar, &QPushButton::pressed, rootW, []() { PtzExec({{"action", "focus"}, {"mode", "far"}}); });
 +	QObject::connect(btnFocFar, &QPushButton::released, rootW, []() { PtzExec({{"action", "focus"}, {"mode", "stop"}}); });
 +	QObject::connect(savePresetMode, &QPushButton::toggled, rootW, [savePresetMode](bool on) {
-+		savePresetMode->setText(on ? QStringLiteral("GUARDANDO PRESET: toca un número (P1-P9)")
-+					   : QStringLiteral("Modo: Ir a Preset (toca para cambiar a GUARDAR)"));
++		savePresetMode->setText(on ? QStringLiteral("SAVING PRESET: touch a number (P1-P9)")
++					   : QStringLiteral("Mode: Go to Preset (touch to switch to SAVE)"));
 +	});
 +
 +	auto *poll = new QTimer(scroll);
@@ -489,10 +489,10 @@ index d31cb9160..198b1d2ab 100644
 +static void OpenPtzControlDialog(QWidget *parent)
 +{
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Control PTZ (VISCA / ONVIF / Mando PlayStation)"));
++	dlg.setWindowTitle(QStringLiteral("Control PTZ (VISCA / ONVIF / PlayStation Controller)"));
 +	auto *lay = new QVBoxLayout(&dlg);
 +	lay->addWidget(CreatePtzControlWidget(&dlg), 1);
-+	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
++	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
 +	QObject::connect(btnClose, &QPushButton::clicked, &dlg, &QDialog::accept);
 +	lay->addWidget(btnClose);
 +	dlg.resize(560, 520);
@@ -531,7 +531,7 @@ index d31cb9160..198b1d2ab 100644
 +	root->setContentsMargins(8, 8, 8, 8);
 +	root->setSpacing(6);
 +
-+	auto *hdr = new QLabel(QStringLiteral("Graba hasta 4 cámaras o fuentes por separado en archivos MP4 independientes (Movies/OBS Studio/ISO)."), rootW);
++	auto *hdr = new QLabel(QStringLiteral("Record up to 4 cameras or sources separately into independent MP4 files (Movies/OBS Studio/ISO)."), rootW);
 +	hdr->setWordWrap(true);
 +	hdr->setStyleSheet(QStringLiteral("color:#cbd5e1; font-size:11px;"));
 +	root->addWidget(hdr);
@@ -540,14 +540,14 @@ index d31cb9160..198b1d2ab 100644
 +	srcList->setMinimumHeight(130);
 +	root->addWidget(srcList);
 +
-+	auto *btnRefresh = new QPushButton(QStringLiteral("Actualizar lista de fuentes"), rootW);
++	auto *btnRefresh = new QPushButton(QStringLiteral("Refresh Source List"), rootW);
 +	root->addWidget(btnRefresh);
 +
 +	auto *optRow = new QHBoxLayout();
 +	auto *cbRes = new QComboBox(rootW);
-+	cbRes->addItem(QStringLiteral("1280×720 (Recomendado)"), QStringLiteral("1280x720"));
++	cbRes->addItem(QStringLiteral("1280×720 (Recommended)"), QStringLiteral("1280x720"));
 +	cbRes->addItem(QStringLiteral("1920×1080 (Full HD)"), QStringLiteral("1920x1080"));
-+	cbRes->addItem(QStringLiteral("854×480 (Ligero)"), QStringLiteral("854x480"));
++	cbRes->addItem(QStringLiteral("854×480 (Lightweight)"), QStringLiteral("854x480"));
 +	auto *cbBr = new QComboBox(rootW);
 +	cbBr->addItem(QStringLiteral("2500 kbps"), 2500);
 +	cbBr->addItem(QStringLiteral("4000 kbps"), 4000);
@@ -557,21 +557,21 @@ index d31cb9160..198b1d2ab 100644
 +	optRow->addWidget(cbBr, 1);
 +	root->addLayout(optRow);
 +
-+	auto *cbAudio = new QCheckBox(QStringLiteral("Incluir mezcla de audio en cada archivo ISO"), rootW);
-+	auto *cbSync = new QCheckBox(QStringLiteral("Iniciar/detener automáticamente con la Grabación principal"), rootW);
++	auto *cbAudio = new QCheckBox(QStringLiteral("Include the audio mix in each ISO file"), rootW);
++	auto *cbSync = new QCheckBox(QStringLiteral("Start/stop automatically with the main recording"), rootW);
 +	root->addWidget(cbAudio);
 +	root->addWidget(cbSync);
 +
 +	auto *btnRow = new QHBoxLayout();
-+	auto *btnStart = new QPushButton(QStringLiteral("Iniciar Grabación ISO"), rootW);
++	auto *btnStart = new QPushButton(QStringLiteral("Start Recording ISO"), rootW);
 +	btnStart->setStyleSheet(QStringLiteral("background:#dc2626; color:white; font-weight:bold; padding:8px; border-radius:6px;"));
-+	auto *btnStop = new QPushButton(QStringLiteral("Detener ISO"), rootW);
++	auto *btnStop = new QPushButton(QStringLiteral("Stop ISO"), rootW);
 +	btnStop->setStyleSheet(QStringLiteral("background:#334155; color:white; font-weight:bold; padding:8px; border-radius:6px;"));
 +	btnRow->addWidget(btnStart, 1);
 +	btnRow->addWidget(btnStop, 1);
 +	root->addLayout(btnRow);
 +
-+	auto *statusLbl = new QLabel(QStringLiteral("Estado ISO: detenido"), rootW);
++	auto *statusLbl = new QLabel(QStringLiteral("ISO Status: Stopped"), rootW);
 +	statusLbl->setWordWrap(true);
 +	statusLbl->setStyleSheet(QStringLiteral("background:#1e293b; color:#e2e8f0; border-radius:6px; padding:6px; font-size:11px;"));
 +	root->addWidget(statusLbl);
@@ -634,7 +634,7 @@ index d31cb9160..198b1d2ab 100644
 +						auto j = nlohmann::json::parse(buf);
 +						if (j.value("active", false)) {
 +							int sec = j.value("elapsedSec", 0);
-+							QString msg = QStringLiteral("GRABANDO ISO · %1:%2\n")
++							QString msg = QStringLiteral("RECORDING ISO · %1:%2\n")
 +								.arg(sec / 60, 2, 10, QChar('0')).arg(sec % 60, 2, 10, QChar('0'));
 +							for (const auto &t : j["tracks"]) {
 +								msg += QStringLiteral("• %1 (%2 frames)\n")
@@ -649,7 +649,7 @@ index d31cb9160..198b1d2ab 100644
 +				}
 +			}
 +		}
-+		statusLbl->setText(QStringLiteral("Estado ISO: detenido"));
++		statusLbl->setText(QStringLiteral("ISO Status: Stopped"));
 +		statusLbl->setStyleSheet(QStringLiteral("background:#1e293b; color:#e2e8f0; border-radius:6px; padding:6px; font-size:11px;"));
 +	};
 +
@@ -659,11 +659,11 @@ index d31cb9160..198b1d2ab 100644
 +		auto cfg = collectCfg();
 +		SaveIsoConfig(cfg);
 +		if (cfg["sources"].empty()) {
-+			statusLbl->setText(QStringLiteral("Selecciona al menos una fuente o cámara para grabar en ISO."));
++			statusLbl->setText(QStringLiteral("Select at least one source or camera to record to ISO."));
 +			return;
 +		}
 +		if (!StartIsoRecordingWithConfig(cfg)) {
-+			statusLbl->setText(QStringLiteral("No se pudo iniciar la grabación ISO. Verifica las fuentes seleccionadas."));
++			statusLbl->setText(QStringLiteral("Could not start ISO recording. Verify the selected sources."));
 +		} else {
 +			pollStats();
 +		}
@@ -687,10 +687,10 @@ index d31cb9160..198b1d2ab 100644
 +static void OpenIsoRecordingDialog(QWidget *parent)
 +{
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Grabación ISO (Multi-fuente independiente)"));
++	dlg.setWindowTitle(QStringLiteral("Recording ISO (Multi-source independiente)"));
 +	auto *lay = new QVBoxLayout(&dlg);
 +	lay->addWidget(CreateIsoRecordingWidget(&dlg), 1);
-+	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
++	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
 +	QObject::connect(btnClose, &QPushButton::clicked, &dlg, &QDialog::accept);
 +	lay->addWidget(btnClose);
 +	dlg.resize(520, 480);
@@ -698,12 +698,12 @@ index d31cb9160..198b1d2ab 100644
 +}
 +
 +// =========================================================================
-+// 3. Instant Replay (Repetición Instantánea con Cámara Lenta)
++// 3. Instant Replay (Instant Replay with Slow Motion)
 +// =========================================================================
 +static bool LaunchReplayFileOnAir(const QString &filePath, int speedPct, bool loop)
 +{
 +	if (filePath.isEmpty() || !QFile::exists(filePath)) return false;
-+	const char *kReplayName = "Repetición Instantánea";
++	const char *kReplayName = "Replay Instant";
 +	OBSSourceAutoRelease existing = obs_get_source_by_name(kReplayName);
 +	obs_data_t *settings = obs_data_create();
 +	obs_data_set_bool(settings, "is_local_file", true);
@@ -757,7 +757,7 @@ index d31cb9160..198b1d2ab 100644
 +	OBSSourceAutoRelease curSceneSrc = obs_frontend_get_current_scene();
 +	obs_scene_t *scene = curSceneSrc ? obs_scene_from_source(curSceneSrc) : nullptr;
 +	if (!scene) return;
-+	if (obs_sceneitem_t *item = obs_scene_find_source(scene, "Repetición Instantánea")) {
++	if (obs_sceneitem_t *item = obs_scene_find_source(scene, "Replay Instant")) {
 +		obs_sceneitem_set_visible(item, false);
 +	}
 +}
@@ -778,14 +778,14 @@ index d31cb9160..198b1d2ab 100644
 +	auto *cbSource = new QComboBox(rootW);
 +	auto *btnRefSrc = new QPushButton(QStringLiteral("↻"), rootW);
 +	btnRefSrc->setMaximumWidth(36);
-+	srcRow->addWidget(new QLabel(QStringLiteral("Fuente:"), rootW));
++	srcRow->addWidget(new QLabel(QStringLiteral("Source:"), rootW));
 +	srcRow->addWidget(cbSource, 1);
 +	srcRow->addWidget(btnRefSrc);
 +	root->addLayout(srcRow);
 +
 +	auto *bufOptRow = new QHBoxLayout();
 +	auto *cbBufSec = new QComboBox(rootW);
-+	for (int s : {15, 20, 30, 45, 60}) cbBufSec->addItem(QStringLiteral("Búfer %1 s").arg(s), s);
++	for (int s : {15, 20, 30, 45, 60}) cbBufSec->addItem(QStringLiteral("Buffer %1 s").arg(s), s);
 +	cbBufSec->setCurrentIndex(2);
 +	auto *cbRes = new QComboBox(rootW);
 +	cbRes->addItem(QStringLiteral("720p"), 720);
@@ -794,38 +794,38 @@ index d31cb9160..198b1d2ab 100644
 +	bufOptRow->addWidget(cbRes);
 +	root->addLayout(bufOptRow);
 +
-+	auto *btnToggleBuf = new QPushButton(QStringLiteral("Activar Búfer de Repetición"), rootW);
++	auto *btnToggleBuf = new QPushButton(QStringLiteral("Enable Replay Buffer"), rootW);
 +	btnToggleBuf->setStyleSheet(QStringLiteral("background:#2563eb; color:white; font-weight:bold; padding:8px; border-radius:6px;"));
 +	root->addWidget(btnToggleBuf);
 +
-+	auto *bufStatus = new QLabel(QStringLiteral("Búfer detenido"), rootW);
++	auto *bufStatus = new QLabel(QStringLiteral("Buffer stopped"), rootW);
 +	bufStatus->setStyleSheet(QStringLiteral("background:#1e293b; color:#cbd5e1; border-radius:6px; padding:6px; font-size:11px;"));
 +	root->addWidget(bufStatus);
 +
 +	auto *playOptRow = new QHBoxLayout();
 +	auto *cbClipSec = new QComboBox(rootW);
-+	for (int s : {5, 8, 10, 15, 20, 30}) cbClipSec->addItem(QStringLiteral("Últimos %1 s").arg(s), s);
++	for (int s : {5, 8, 10, 15, 20, 30}) cbClipSec->addItem(QStringLiteral("Last %1 s").arg(s), s);
 +	cbClipSec->setCurrentIndex(2);
 +	auto *cbSpeed = new QComboBox(rootW);
 +	cbSpeed->addItem(QStringLiteral("1.0x Normal"), 100);
 +	cbSpeed->addItem(QStringLiteral("0.75x Suave"), 75);
-+	cbSpeed->addItem(QStringLiteral("0.50x Cámara Lenta"), 50);
-+	cbSpeed->addItem(QStringLiteral("0.25x Súper Lenta"), 25);
++	cbSpeed->addItem(QStringLiteral("0.50x Camera Lenta"), 50);
++	cbSpeed->addItem(QStringLiteral("0.25x Super Slow"), 25);
 +	cbSpeed->setCurrentIndex(2); // Default 0.50x broadcast slow-mo!
 +	playOptRow->addWidget(cbClipSec, 1);
 +	playOptRow->addWidget(cbSpeed, 1);
 +	root->addLayout(playOptRow);
 +
-+	auto *cbLoop = new QCheckBox(QStringLiteral("Repetir en bucle hasta ocultar"), rootW);
++	auto *cbLoop = new QCheckBox(QStringLiteral("Repetir on bucle hasta hide"), rootW);
 +	root->addWidget(cbLoop);
 +
-+	auto *btnLaunch = new QPushButton(QStringLiteral("MARCAR Y LANZAR REPETICIÓN AL AIRE"), rootW);
++	auto *btnLaunch = new QPushButton(QStringLiteral("MARK AND PLAY INSTANT REPLAY"), rootW);
 +	btnLaunch->setStyleSheet(QStringLiteral("background:#dc2626; color:white; font-weight:bold; padding:10px; border-radius:6px;"));
 +	root->addWidget(btnLaunch);
 +
 +	auto *subBtnRow = new QHBoxLayout();
-+	auto *btnSaveOnly = new QPushButton(QStringLiteral("Solo Guardar Clip"), rootW);
-+	auto *btnHide = new QPushButton(QStringLiteral("Quitar del Aire"), rootW);
++	auto *btnSaveOnly = new QPushButton(QStringLiteral("Only Save Clip"), rootW);
++	auto *btnHide = new QPushButton(QStringLiteral("Remove from Air"), rootW);
 +	subBtnRow->addWidget(btnSaveOnly, 1);
 +	subBtnRow->addWidget(btnHide, 1);
 +	root->addLayout(subBtnRow);
@@ -834,7 +834,7 @@ index d31cb9160..198b1d2ab 100644
 +	clipsList->setMinimumHeight(100);
 +	root->addWidget(clipsList);
 +
-+	auto *btnPlaySel = new QPushButton(QStringLiteral("Reproducir Clip Seleccionado"), rootW);
++	auto *btnPlaySel = new QPushButton(QStringLiteral("Reproducir Clip Selected"), rootW);
 +	root->addWidget(btnPlaySel);
 +	root->addStretch(1);
 +	scroll->setWidget(rootW);
@@ -842,9 +842,9 @@ index d31cb9160..198b1d2ab 100644
 +	auto populateSrcs = [cbSource]() {
 +		QString prev = cbSource->currentData().toString();
 +		cbSource->clear();
-+		cbSource->addItem(QStringLiteral("Programa (Salida principal)"), QStringLiteral("__PROGRAM__"));
++		cbSource->addItem(QStringLiteral("Program (Output main)"), QStringLiteral("__PROGRAM__"));
 +		for (const auto &nm : EnumVideoSourceNames()) {
-+			if (nm == "Repetición Instantánea") continue;
++			if (nm == "Replay Instant") continue;
 +			cbSource->addItem(QString::fromStdString(nm), QString::fromStdString(nm));
 +		}
 +		int idx = cbSource->findData(prev);
@@ -885,16 +885,16 @@ index d31cb9160..198b1d2ab 100644
 +		}
 +		*isReplayActive = active;
 +		if (active) {
-+			QString srcLabel = (srcName == "__PROGRAM__") ? QStringLiteral("Programa") : QString::fromStdString(srcName);
-+			bufStatus->setText(QStringLiteral("BÚFER ACTIVO (%1) · %2 s / %3 s listos")
++			QString srcLabel = (srcName == "__PROGRAM__") ? QStringLiteral("Program") : QString::fromStdString(srcName);
++			bufStatus->setText(QStringLiteral("BUFFER ACTIVE (%1) · %2 s / %3 s ready")
 +				.arg(srcLabel).arg(bufSec, 0, 'f', 1).arg(maxSec));
 +			bufStatus->setStyleSheet(QStringLiteral("background:#14532d; color:#dcfce7; border-radius:6px; padding:6px; font-weight:bold; font-size:11px;"));
-+			btnToggleBuf->setText(QStringLiteral("Detener Búfer de Repetición"));
++			btnToggleBuf->setText(QStringLiteral("Stop Replay Buffer"));
 +			btnToggleBuf->setStyleSheet(QStringLiteral("background:#475569; color:white; font-weight:bold; padding:8px; border-radius:6px;"));
 +		} else {
-+			bufStatus->setText(QStringLiteral("Búfer detenido (actívalo antes de marcar jugadas)"));
++			bufStatus->setText(QStringLiteral("Buffer stopped (enable it before marking plays)"));
 +			bufStatus->setStyleSheet(QStringLiteral("background:#1e293b; color:#cbd5e1; border-radius:6px; padding:6px; font-size:11px;"));
-+			btnToggleBuf->setText(QStringLiteral("Activar Búfer de Repetición"));
++			btnToggleBuf->setText(QStringLiteral("Enable Replay Buffer"));
 +			btnToggleBuf->setStyleSheet(QStringLiteral("background:#2563eb; color:white; font-weight:bold; padding:8px; border-radius:6px;"));
 +		}
 +	};
@@ -910,7 +910,7 @@ index d31cb9160..198b1d2ab 100644
 +		QString outFile = dirPath + QStringLiteral("/Replay_") +
 +			QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd_HH-mm-ss")) + QStringLiteral(".mp4");
 +		if (!fn(cbClipSec->currentData().toInt(), outFile.toUtf8().constData())) {
-+			bufStatus->setText(QStringLiteral("No hay suficientes fotogramas en el búfer aún. Activa el búfer y espera 2 segundos."));
++			bufStatus->setText(QStringLiteral("There are not enough frames in the buffer yet. Enable the buffer and wait 2 seconds."));
 +			return {};
 +		}
 +		refreshClips();
@@ -931,7 +931,7 @@ index d31cb9160..198b1d2ab 100644
 +				const int br = (h == 1080) ? 6000 : 4000;
 +				if (!fn(cbSource->currentData().toString().toUtf8().constData(),
 +					cbBufSec->currentData().toInt(), w, h, br)) {
-+					bufStatus->setText(QStringLiteral("Error al iniciar el búfer de repetición."));
++					bufStatus->setText(QStringLiteral("Could not start the replay buffer."));
 +				}
 +			}
 +		}
@@ -941,16 +941,16 @@ index d31cb9160..198b1d2ab 100644
 +		QString clip = saveClipNow();
 +		if (!clip.isEmpty()) {
 +			LaunchReplayFileOnAir(clip, cbSpeed->currentData().toInt(), cbLoop->isChecked());
-+			bufStatus->setText(QStringLiteral("REPETICIÓN AL AIRE (%1%)").arg(cbSpeed->currentData().toInt()));
++			bufStatus->setText(QStringLiteral("INSTANT REPLAY ON AIR (%1%)").arg(cbSpeed->currentData().toInt()));
 +		}
 +	});
 +	QObject::connect(btnSaveOnly, &QPushButton::clicked, rootW, [saveClipNow, bufStatus]() {
 +		QString clip = saveClipNow();
-+		if (!clip.isEmpty()) bufStatus->setText(QStringLiteral("Clip guardado: ") + QFileInfo(clip).fileName());
++		if (!clip.isEmpty()) bufStatus->setText(QStringLiteral("Clip saved: ") + QFileInfo(clip).fileName());
 +	});
 +	QObject::connect(btnHide, &QPushButton::clicked, rootW, [bufStatus]() {
 +		HideReplayOnAir();
-+		bufStatus->setText(QStringLiteral("Repetición retirada del aire"));
++		bufStatus->setText(QStringLiteral("Replay removed from air"));
 +	});
 +	QObject::connect(btnPlaySel, &QPushButton::clicked, rootW, [clipsList, cbSpeed, cbLoop, bufStatus]() {
 +		auto *it = clipsList->currentItem();
@@ -976,10 +976,10 @@ index d31cb9160..198b1d2ab 100644
 +static void OpenInstantReplayDialog(QWidget *parent)
 +{
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Repetición Instantánea (Instant Replay)"));
++	dlg.setWindowTitle(QStringLiteral("Instant Replay"));
 +	auto *lay = new QVBoxLayout(&dlg);
 +	lay->addWidget(CreateInstantReplayWidget(&dlg), 1);
-+	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
++	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
 +	QObject::connect(btnClose, &QPushButton::clicked, &dlg, &QDialog::accept);
 +	lay->addWidget(btnClose);
 +	dlg.resize(520, 520);
@@ -1024,7 +1024,7 @@ index d31cb9160..198b1d2ab 100644
 +	if (!cfg.contains("guests") || !cfg["guests"].is_array() || cfg["guests"].size() < 6) {
 +		nlohmann::json arr = nlohmann::json::array();
 +		for (int i = 1; i <= 6; ++i) {
-+			arr.push_back({{"name", "Invitado " + std::to_string(i)},
++			arr.push_back({{"name", "Guest " + std::to_string(i)},
 +				       {"streamId", "inv" + std::to_string(i) + "_" + GenerateShortRoomToken(5)}});
 +		}
 +		cfg["guests"] = arr;
@@ -1078,23 +1078,23 @@ index d31cb9160..198b1d2ab 100644
 +	auto cfg = std::make_shared<nlohmann::json>(LoadWebRtcConfig());
 +
 +	auto *info = new QLabel(QStringLiteral(
-+		"Invita cámaras remotas por WebRTC (iPhone, Android o PC desde el navegador, sin instalar apps). "
-+		"Al tocar '+ Escena' el video y el audio del invitado entran directo a OBS."), rootW);
++		"Invite remote cameras over WebRTC (iPhone, Android, or PC from the browser, without installing apps). "
++		"Tapping “+ Scene” sends the guest’s video and audio directly into OBS."), rootW);
 +	info->setWordWrap(true);
 +	info->setStyleSheet(QStringLiteral("color:#cbd5e1; font-size:11px;"));
 +	root->addWidget(info);
 +
 +	auto *roomRow = new QHBoxLayout();
 +	auto *edRoom = new QLineEdit(QString::fromStdString((*cfg)["room"].get<std::string>()), rootW);
-+	auto *btnNewRoom = new QPushButton(QStringLiteral("Nueva Sala"), rootW);
-+	roomRow->addWidget(new QLabel(QStringLiteral("Sala:"), rootW));
++	auto *btnNewRoom = new QPushButton(QStringLiteral("New Room"), rootW);
++	roomRow->addWidget(new QLabel(QStringLiteral("Room:"), rootW));
 +	roomRow->addWidget(edRoom, 1);
 +	roomRow->addWidget(btnNewRoom);
 +	root->addLayout(roomRow);
 +
 +	auto *srvRow = new QHBoxLayout();
 +	auto *edBase = new QLineEdit(QString::fromStdString((*cfg)["baseUrl"].get<std::string>()), rootW);
-+	srvRow->addWidget(new QLabel(QStringLiteral("Servidor:"), rootW));
++	srvRow->addWidget(new QLabel(QStringLiteral("Server:"), rootW));
 +	srvRow->addWidget(edBase, 1);
 +	root->addLayout(srvRow);
 +
@@ -1114,13 +1114,13 @@ index d31cb9160..198b1d2ab 100644
 +	};
 +
 +	auto *dirRow = new QHBoxLayout();
-+	auto *btnDirQr = new QPushButton(QStringLiteral("QR Director"), rootW);
-+	auto *btnDirCopy = new QPushButton(QStringLiteral("Copiar Director"), rootW);
++	auto *btnDirQr = new QPushButton(QStringLiteral("Director QR"), rootW);
++	auto *btnDirCopy = new QPushButton(QStringLiteral("Copy Director"), rootW);
 +	dirRow->addWidget(btnDirQr, 1);
 +	dirRow->addWidget(btnDirCopy, 1);
 +	root->addLayout(dirRow);
 +
-+	auto *statusLbl = new QLabel(QStringLiteral("Listo"), rootW);
++	auto *statusLbl = new QLabel(QStringLiteral("Ready"), rootW);
 +	statusLbl->setWordWrap(true);
 +	statusLbl->setStyleSheet(QStringLiteral("color:#93c5fd; font-size:11px;"));
 +
@@ -1138,14 +1138,14 @@ index d31cb9160..198b1d2ab 100644
 +	QObject::connect(btnNewRoom, &QPushButton::clicked, rootW, [edRoom, saveCfg, statusLbl]() {
 +		edRoom->setText(QString::fromStdString("obs" + GenerateShortRoomToken(8)));
 +		saveCfg();
-+		statusLbl->setText(QStringLiteral("Nueva sala privada generada."));
++		statusLbl->setText(QStringLiteral("A new private room was created."));
 +	});
 +	QObject::connect(btnDirQr, &QPushButton::clicked, rootW, [cfg, saveCfg, showQr]() {
 +		saveCfg();
 +		QString url = QStringLiteral("%1/?director=%2")
 +			.arg(QString::fromStdString((*cfg)["baseUrl"].get<std::string>()))
 +			.arg(QString::fromStdString((*cfg)["room"].get<std::string>()));
-+		showQr(QStringLiteral("Sala de Director WebRTC"), QStringLiteral("Abre desde tablet o PC para controlar a los invitados"), url);
++		showQr(QStringLiteral("WebRTC Director Room"), QStringLiteral("Open from a tablet or PC to control guests"), url);
 +	});
 +	QObject::connect(btnDirCopy, &QPushButton::clicked, rootW, [cfg, saveCfg, statusLbl]() {
 +		saveCfg();
@@ -1153,7 +1153,7 @@ index d31cb9160..198b1d2ab 100644
 +			.arg(QString::fromStdString((*cfg)["baseUrl"].get<std::string>()))
 +			.arg(QString::fromStdString((*cfg)["room"].get<std::string>()));
 +		if (auto *cb = QApplication::clipboard()) cb->setText(url);
-+		statusLbl->setText(QStringLiteral("Enlace de Director copiado."));
++		statusLbl->setText(QStringLiteral("Director link copied."));
 +	});
 +
 +	for (int i = 0; i < 6; ++i) {
@@ -1163,14 +1163,14 @@ index d31cb9160..198b1d2ab 100644
 +		fl->setContentsMargins(6, 5, 6, 5);
 +		fl->setSpacing(4);
 +
-+		auto *edName = new QLineEdit(QString::fromStdString((*cfg)["guests"][i].value("name", "Invitado")), frame);
++		auto *edName = new QLineEdit(QString::fromStdString((*cfg)["guests"][i].value("name", "Guest")), frame);
 +		fl->addWidget(edName);
 +
 +		auto *brow = new QHBoxLayout();
 +		auto *bQr = new QPushButton(QStringLiteral("QR"), frame);
-+		auto *bCopy = new QPushButton(QStringLiteral("Copiar"), frame);
-+		auto *bShare = new QPushButton(QStringLiteral("Enviar"), frame);
-+		auto *bAdd = new QPushButton(QStringLiteral("+ Escena"), frame);
++		auto *bCopy = new QPushButton(QStringLiteral("Copy"), frame);
++		auto *bShare = new QPushButton(QStringLiteral("Send"), frame);
++		auto *bAdd = new QPushButton(QStringLiteral("+ Scene"), frame);
 +		bAdd->setStyleSheet(QStringLiteral("background:#2563eb; color:white; font-weight:bold; border-radius:4px; padding:4px 8px;"));
 +		brow->addWidget(bQr);
 +		brow->addWidget(bCopy);
@@ -1191,28 +1191,28 @@ index d31cb9160..198b1d2ab 100644
 +		auto getViewUrl = [cfg, saveCfg, edName, i]() -> QString {
 +			(*cfg)["guests"][i]["name"] = edName->text().trimmed().toStdString();
 +			saveCfg();
-+			return QStringLiteral("%1/?view=%2&room=%3&solo&cleanoutput&autostart&transparent")
++			return QStringLiteral("%1/?view=%2&room=%3&only&cleanoutput&autostart&transparent")
 +				.arg(QString::fromStdString((*cfg)["baseUrl"].get<std::string>()))
 +				.arg(QString::fromStdString((*cfg)["guests"][i]["streamId"].get<std::string>()))
 +				.arg(QString::fromStdString((*cfg)["room"].get<std::string>()));
 +		};
 +
 +		QObject::connect(bQr, &QPushButton::clicked, frame, [edName, getInviteUrl, showQr]() {
-+			showQr(QStringLiteral("Invitar: ") + edName->text(),
-+			       QStringLiteral("El invitado escanea este QR y entra con cámara y micrófono en vivo"),
++			showQr(QStringLiteral("Invite: ") + edName->text(),
++			       QStringLiteral("The guest scans this QR and joins with camera and microphone live"),
 +			       getInviteUrl());
 +		});
 +		QObject::connect(bCopy, &QPushButton::clicked, frame, [edName, getInviteUrl, statusLbl]() {
 +			if (auto *cb = QApplication::clipboard()) cb->setText(getInviteUrl());
-+			statusLbl->setText(QStringLiteral("Enlace copiado para ") + edName->text());
++			statusLbl->setText(QStringLiteral("Link copied for ") + edName->text());
 +		});
 +		QObject::connect(bShare, &QPushButton::clicked, frame, [edName, getInviteUrl, shareUrl]() {
-+			shareUrl(QStringLiteral("Invitación en vivo: ") + edName->text(), getInviteUrl());
++			shareUrl(QStringLiteral("Live invitation: ") + edName->text(), getInviteUrl());
 +		});
 +		QObject::connect(bAdd, &QPushButton::clicked, frame, [edName, getViewUrl, statusLbl]() {
-+			QString srcName = QStringLiteral("WebRTC: ") + (edName->text().trimmed().isEmpty() ? QStringLiteral("Invitado") : edName->text().trimmed());
++			QString srcName = QStringLiteral("WebRTC: ") + (edName->text().trimmed().isEmpty() ? QStringLiteral("Guest") : edName->text().trimmed());
 +			AddWebRtcGuestBrowserSource(srcName, getViewUrl());
-+			statusLbl->setText(QStringLiteral("Fuente '%1' agregada a la escena actual (video + audio).").arg(srcName));
++			statusLbl->setText(QStringLiteral("Source '%1' added to the current scene (video + audio).").arg(srcName));
 +		});
 +	}
 +
@@ -1225,10 +1225,10 @@ index d31cb9160..198b1d2ab 100644
 +static void OpenWebRtcGuestsDialog(QWidget *parent)
 +{
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Invitados mediante WebRTC"));
++	dlg.setWindowTitle(QStringLiteral("Guests over WebRTC"));
 +	auto *lay = new QVBoxLayout(&dlg);
 +	lay->addWidget(CreateWebRtcGuestsWidget(&dlg), 1);
-+	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
++	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
 +	QObject::connect(btnClose, &QPushButton::clicked, &dlg, &QDialog::accept);
 +	lay->addWidget(btnClose);
 +	dlg.resize(540, 560);
@@ -1251,9 +1251,9 @@ index d31cb9160..198b1d2ab 100644
 +	root->setSpacing(6);
 +
 +	auto *topRow = new QHBoxLayout();
-+	auto *btnAir = new QPushButton(QStringLiteral("LANZAR AL AIRE (Animar Entrada)"), rootW);
++	auto *btnAir = new QPushButton(QStringLiteral("LANZAR AL AIRE (Animar Input)"), rootW);
 +	btnAir->setStyleSheet(QStringLiteral("background:#16a34a; color:white; font-weight:bold; padding:9px; border-radius:6px;"));
-+	auto *btnAddSrc = new QPushButton(QStringLiteral("+ Fuente"), rootW);
++	auto *btnAddSrc = new QPushButton(QStringLiteral("+ Source"), rootW);
 +	btnAddSrc->setStyleSheet(QStringLiteral("background:#2563eb; color:white; font-weight:bold; padding:9px; border-radius:6px;"));
 +	topRow->addWidget(btnAir, 1);
 +	topRow->addWidget(btnAddSrc);
@@ -1263,29 +1263,29 @@ index d31cb9160..198b1d2ab 100644
 +	form->setSpacing(5);
 +
 +	auto *cbTpl = new QComboBox(rootW);
-+	cbTpl->addItems({QStringLiteral("Noticiero Doble Barra"),
++	cbTpl->addItems({QStringLiteral("Double-Band News Ticker"),
 +			 QStringLiteral("Deportes / Impacto Diagonal"),
-+			 QStringLiteral("Minimalista Cinematográfico"),
++			 QStringLiteral("Minimalist Cinematic"),
 +			 QStringLiteral("Glassmorphism / Podcast"),
 +			 QStringLiteral("Marquesina / Ticker Continuo"),
-+			 QStringLiteral("Intro Pantalla Completa"),
-+			 QStringLiteral("Tarjeta Redes Sociales"),
-+			 QStringLiteral("Cita / Frase Destacada")});
++			 QStringLiteral("Intro Screen Full"),
++			 QStringLiteral("Social Media Card"),
++			 QStringLiteral("Scripture / Frase Destacada")});
 +	auto *cbAnimIn = new QComboBox(rootW);
-+	cbAnimIn->addItems({QStringLiteral("Deslizar Izquierda (Broadcast)"),
++	cbAnimIn->addItems({QStringLiteral("Deslizar Left (Broadcast)"),
 +			    QStringLiteral("Revelado Cortina (Wipe)"),
-+			    QStringLiteral("Zoom / Pop Elástico"),
-+			    QStringLiteral("Subir Desde Abajo (Rise)"),
-+			    QStringLiteral("Máquina de Escribir (Typewriter)"),
-+			    QStringLiteral("Desvanecer Cinematográfico"),
-+			    QStringLiteral("Separación Central (Split)")});
++			    QStringLiteral("Zoom / Pop Dramatic"),
++			    QStringLiteral("Rise From Bottom"),
++			    QStringLiteral("Typewriter"),
++			    QStringLiteral("Cinematic Fade"),
++			    QStringLiteral("Center Split")});
 +	auto *cbAnimOut = new QComboBox(rootW);
-+	cbAnimOut->addItems({QStringLiteral("Inversa de la entrada"),
++	cbAnimOut->addItems({QStringLiteral("Reverse entrance animation"),
 +			     QStringLiteral("Desvanecer suave"),
-+			     QStringLiteral("Bajar y ocultar"),
-+			     QStringLiteral("Cortina rápida")});
++			     QStringLiteral("Lower and hide"),
++			     QStringLiteral("Quick Curtain")});
 +	auto *cbAlign = new QComboBox(rootW);
-+	cbAlign->addItems({QStringLiteral("Izquierda"), QStringLiteral("Centro"), QStringLiteral("Derecha")});
++	cbAlign->addItems({QStringLiteral("Left"), QStringLiteral("Center"), QStringLiteral("Right")});
 +
 +	auto *edBadge = new QLineEdit(rootW);
 +	auto *edTitle = new QLineEdit(rootW);
@@ -1302,26 +1302,26 @@ index d31cb9160..198b1d2ab 100644
 +	timingRow->addWidget(spOutMs);
 +	timingRow->addWidget(spAuto);
 +
-+	auto *cbShimmer = new QCheckBox(QStringLiteral("Brillo metálico animado (Shimmer)"), rootW);
++	auto *cbShimmer = new QCheckBox(QStringLiteral("Animated Metallic Shine (Shimmer)"), rootW);
 +	cbShimmer->setChecked(true);
 +
-+	form->addRow(QStringLiteral("Plantilla:"), cbTpl);
-+	form->addRow(QStringLiteral("Entrada:"), cbAnimIn);
-+	form->addRow(QStringLiteral("Salida:"), cbAnimOut);
++	form->addRow(QStringLiteral("Template:"), cbTpl);
++	form->addRow(QStringLiteral("Input:"), cbAnimIn);
++	form->addRow(QStringLiteral("Output:"), cbAnimOut);
 +	form->addRow(QStringLiteral("In / Out / Auto:"), timingRow);
-+	form->addRow(QStringLiteral("Posición:"), cbAlign);
-+	form->addRow(QStringLiteral("Etiqueta:"), edBadge);
-+	form->addRow(QStringLiteral("Título:"), edTitle);
-+	form->addRow(QStringLiteral("Subtítulo:"), edSub);
-+	form->addRow(QStringLiteral("Marquesina:"), edTicker);
-+	form->addRow(QStringLiteral("Acento (Hex):"), edAccent);
-+	form->addRow(QStringLiteral("Fondo (Hex):"), edBg);
++	form->addRow(QStringLiteral("Position:"), cbAlign);
++	form->addRow(QStringLiteral("Label:"), edBadge);
++	form->addRow(QStringLiteral("Title:"), edTitle);
++	form->addRow(QStringLiteral("Subtitle:"), edSub);
++	form->addRow(QStringLiteral("Ticker:"), edTicker);
++	form->addRow(QStringLiteral("Accent (Hex):"), edAccent);
++	form->addRow(QStringLiteral("Background (Hex):"), edBg);
 +	form->addRow(cbShimmer);
 +	root->addLayout(form);
 +
 +	auto *actRow = new QHBoxLayout();
-+	auto *btnApply = new QPushButton(QStringLiteral("Aplicar"), rootW);
-+	auto *btnSavePr = new QPushButton(QStringLiteral("Guardar Preset"), rootW);
++	auto *btnApply = new QPushButton(QStringLiteral("Apply"), rootW);
++	auto *btnSavePr = new QPushButton(QStringLiteral("Save Preset"), rootW);
 +	actRow->addWidget(btnApply, 1);
 +	actRow->addWidget(btnSavePr, 1);
 +	root->addLayout(actRow);
@@ -1332,7 +1332,7 @@ index d31cb9160..198b1d2ab 100644
 +
 +	auto *prRow = new QHBoxLayout();
 +	auto *btnLaunchPr = new QPushButton(QStringLiteral("Lanzar Preset"), rootW);
-+	auto *btnDelPr = new QPushButton(QStringLiteral("Borrar"), rootW);
++	auto *btnDelPr = new QPushButton(QStringLiteral("Delete"), rootW);
 +	prRow->addWidget(btnLaunchPr, 1);
 +	prRow->addWidget(btnDelPr);
 +	root->addLayout(prRow);
@@ -1345,8 +1345,8 @@ index d31cb9160..198b1d2ab 100644
 +		if (!full.contains("advancedTitle") || !full["advancedTitle"].is_object()) return;
 +		const auto &at = full["advancedTitle"];
 +		*isOnAir = at.value("onAir", false);
-+		btnAir->setText(*isOnAir ? QStringLiteral("SACAR DEL AIRE (Animar Salida)")
-+					 : QStringLiteral("LANZAR AL AIRE (Animar Entrada)"));
++		btnAir->setText(*isOnAir ? QStringLiteral("TAKE OFF AIR (Animate Output)")
++					 : QStringLiteral("LANZAR AL AIRE (Animar Input)"));
 +		btnAir->setStyleSheet(*isOnAir
 +			? QStringLiteral("background:#dc2626; color:white; font-weight:bold; padding:9px; border-radius:6px;")
 +			: QStringLiteral("background:#16a34a; color:white; font-weight:bold; padding:9px; border-radius:6px;"));
@@ -1399,7 +1399,7 @@ index d31cb9160..198b1d2ab 100644
 +	};
 +
 +	QObject::connect(btnAddSrc, &QPushButton::clicked, rootW, []() {
-+		const char *kName = "Títulos Avanzados (Animados)";
++		const char *kName = "Advanced Animated Titles";
 +		OBSSourceAutoRelease existing = obs_get_source_by_name(kName);
 +		obs_source_t *src = existing.Get();
 +		if (!src) {
@@ -1451,10 +1451,10 @@ index d31cb9160..198b1d2ab 100644
 +static void OpenAdvancedTitlesDialog(QWidget *parent)
 +{
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Generador Avanzado de Títulos y Animaciones"));
++	dlg.setWindowTitle(QStringLiteral("Advanced Titles and Animation Generator"));
 +	auto *lay = new QVBoxLayout(&dlg);
 +	lay->addWidget(CreateAdvancedTitlesWidget(&dlg), 1);
-+	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
++	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
 +	QObject::connect(btnClose, &QPushButton::clicked, &dlg, &QDialog::accept);
 +	lay->addWidget(btnClose);
 +	dlg.resize(560, 560);
@@ -1466,31 +1466,31 @@ index d31cb9160..198b1d2ab 100644
      if (toolsMenu) {
 @@ -7078,6 +8512,17 @@ void InstallAndroidToolsAndRemote(QWidget *mainWindow, QMenu *toolsMenu)
          QObject::connect(safeLive, &QAction::triggered, mainWindow, [mainWindow] { OpenSafeLiveModeDialog(mainWindow); });
-         auto *vmixColor = toolsMenu->addAction(QStringLiteral("Ruedas de color (LGG)..."));
+         auto *vmixColor = toolsMenu->addAction(QStringLiteral("Color Wheels (LGG)..."));
          QObject::connect(vmixColor, &QAction::triggered, mainWindow, [mainWindow] { OpenVmixColorCorrectionDialog(mainWindow); });
 +        toolsMenu->addSeparator();
-+        auto *ptzAct = toolsMenu->addAction(QStringLiteral("Control PTZ (VISCA / ONVIF / Mando PS)..."));
++        auto *ptzAct = toolsMenu->addAction(QStringLiteral("PTZ Control (VISCA / ONVIF / PS Controller)…"));
 +        QObject::connect(ptzAct, &QAction::triggered, mainWindow, [mainWindow] { OpenPtzControlDialog(mainWindow); });
-+        auto *isoAct = toolsMenu->addAction(QStringLiteral("Grabación ISO (Multi-fuente)..."));
++        auto *isoAct = toolsMenu->addAction(QStringLiteral("Recording ISO (Multi-source)..."));
 +        QObject::connect(isoAct, &QAction::triggered, mainWindow, [mainWindow] { OpenIsoRecordingDialog(mainWindow); });
-+        auto *replayAct = toolsMenu->addAction(QStringLiteral("Repetición Instantánea (Instant Replay)..."));
++        auto *replayAct = toolsMenu->addAction(QStringLiteral("Instant Replay..."));
 +        QObject::connect(replayAct, &QAction::triggered, mainWindow, [mainWindow] { OpenInstantReplayDialog(mainWindow); });
-+        auto *webrtcAct = toolsMenu->addAction(QStringLiteral("Invitados WebRTC (QR y Sala)..."));
++        auto *webrtcAct = toolsMenu->addAction(QStringLiteral("WebRTC Guests (QR and Room)…"));
 +        QObject::connect(webrtcAct, &QAction::triggered, mainWindow, [mainWindow] { OpenWebRtcGuestsDialog(mainWindow); });
-+        auto *advTitlesAct = toolsMenu->addAction(QStringLiteral("Generador Avanzado de Títulos Animados..."));
++        auto *advTitlesAct = toolsMenu->addAction(QStringLiteral("Advanced Animated Titles Generator..."));
 +        QObject::connect(advTitlesAct, &QAction::triggered, mainWindow, [mainWindow] { OpenAdvancedTitlesDialog(mainWindow); });
      }
  
  	SyncVerticalRuntimeFromConfig(LoadMultiConfig());
 @@ -7205,6 +8650,11 @@ void InstallAndroidToolsAndRemote(QWidget *mainWindow, QMenu *toolsMenu)
  		obs_frontend_add_dock_by_id("obs_android_dock_lowerthird", "Control: Lower Third", CreateLowerThirdDockWidget());
- 		obs_frontend_add_dock_by_id("obs_android_dock_timer", "Control: Cronometro", CreateTimerDockWidget());
- 		obs_frontend_add_dock_by_id("obs_android_dock_bible", "Control: Biblia", CreateBibleDockWidget());
-+		obs_frontend_add_dock_by_id("obs_android_dock_ptz", "Control: PTZ (Mando PS)", CreatePtzControlWidget(mainWindow));
-+		obs_frontend_add_dock_by_id("obs_android_dock_iso", "Control: Grabación ISO", CreateIsoRecordingWidget(mainWindow));
-+		obs_frontend_add_dock_by_id("obs_android_dock_replay", "Control: Repetición", CreateInstantReplayWidget(mainWindow));
-+		obs_frontend_add_dock_by_id("obs_android_dock_webrtc", "Control: Invitados WebRTC", CreateWebRtcGuestsWidget(mainWindow));
-+		obs_frontend_add_dock_by_id("obs_android_dock_advtitles", "Control: Títulos Animados", CreateAdvancedTitlesWidget(mainWindow));
+ 		obs_frontend_add_dock_by_id("obs_android_dock_timer", "Control: Timer", CreateTimerDockWidget());
+ 		obs_frontend_add_dock_by_id("obs_android_dock_bible", "Control: Bible", CreateBibleDockWidget());
++		obs_frontend_add_dock_by_id("obs_android_dock_ptz", "Control: PTZ (PS Controller)", CreatePtzControlWidget(mainWindow));
++		obs_frontend_add_dock_by_id("obs_android_dock_iso", "Control: ISO Recording", CreateIsoRecordingWidget(mainWindow));
++		obs_frontend_add_dock_by_id("obs_android_dock_replay", "Control: Replay", CreateInstantReplayWidget(mainWindow));
++		obs_frontend_add_dock_by_id("obs_android_dock_webrtc", "Control: WebRTC Guests", CreateWebRtcGuestsWidget(mainWindow));
++		obs_frontend_add_dock_by_id("obs_android_dock_advtitles", "Control: Animated Titles", CreateAdvancedTitlesWidget(mainWindow));
  
  		// Install Undo button below Settings + compact touch resize handles + ensure visible Movies/OBS Studio recording folder
  		InstallUndoButtonAndTouchDocks(mainWindow);

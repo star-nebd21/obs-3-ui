@@ -131,7 +131,7 @@ public final class FloatingChatOverlay {
         layout.setPadding(pad, Math.round(12 * d), pad, Math.round(8 * d));
 
         TextView urlLabel = new TextView(act);
-        urlLabel.setText("URL del chat (YouTube pop-out, Twitch, Kick, StreamElements...)");
+        urlLabel.setText("Chat URL (YouTube pop-out, Twitch, Kick, StreamElements...)");
         urlLabel.setTextSize(13f);
         layout.addView(urlLabel);
 

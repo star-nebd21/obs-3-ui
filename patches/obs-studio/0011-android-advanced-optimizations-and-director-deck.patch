@@ -56,9 +56,9 @@ index ee25df2..0a0dd62 100644
 -		refreshBackups();
 -		statusLbl->setStyleSheet(ok ? QStringLiteral("color: #22c55e; font-weight: bold;")
 -					    : QStringLiteral("color: #f59e0b; font-weight: bold;"));
--		statusLbl->setText(ok ? QStringLiteral("Respaldo creado: %1").arg(folderName)
--				      : QStringLiteral("Respaldo creado con avisos en: %1").arg(folderName));
-+		setBusy(true, QStringLiteral("Creando respaldo en segundo plano..."));
+-		statusLbl->setText(ok ? QStringLiteral("Backup created: %1").arg(folderName)
+-				      : QStringLiteral("Backup created with warnings in: %1").arg(folderName));
++		setBusy(true, QStringLiteral("Creating backup in the background…"));
 +		std::thread([copyConfigToDir, dst, folderName, dlgPtr, statusPtr, &setBusy, &refreshBackups]() {
 +			const bool ok = copyConfigToDir(dst);
 +			if (!dlgPtr) return;
@@ -69,8 +69,8 @@ index ee25df2..0a0dd62 100644
 +				if (statusPtr) {
 +					statusPtr->setStyleSheet(ok ? QStringLiteral("color: #22c55e; font-weight: bold;")
 +								    : QStringLiteral("color: #f59e0b; font-weight: bold;"));
-+					statusPtr->setText(ok ? QStringLiteral("Respaldo creado: %1").arg(folderName)
-+							      : QStringLiteral("Respaldo creado con avisos en: %1").arg(folderName));
++					statusPtr->setText(ok ? QStringLiteral("Backup created: %1").arg(folderName)
++							      : QStringLiteral("Backup created with warnings in: %1").arg(folderName));
 +				}
 +			}, Qt::QueuedConnection);
 +		}).detach();
@@ -88,7 +88,7 @@ index ee25df2..0a0dd62 100644
 -			using ZipFn = bool (*)(const char *, const char *);
 -			if (auto fn = reinterpret_cast<ZipFn>(dlsym(jni, "obs_android_zip_directory"))) {
 -				ok = fn(stageDir.toUtf8().constData(), zipPath.toUtf8().constData());
-+		setBusy(true, QStringLiteral("Comprimiendo respaldo .zip en segundo plano..."));
++		setBusy(true, QStringLiteral("Compressing .zip backup in the background…"));
 +		std::thread([copyConfigToDir, stageDir, zipPath, baseName, dlgPtr, statusPtr, &setBusy, &refreshBackups]() {
 +			QDir(stageDir).removeRecursively();
 +			copyConfigToDir(stageDir);
@@ -104,8 +104,8 @@ index ee25df2..0a0dd62 100644
 -		refreshBackups();
 -		statusLbl->setStyleSheet(ok ? QStringLiteral("color: #22c55e; font-weight: bold;")
 -					    : QStringLiteral("color: #ef4444; font-weight: bold;"));
--		statusLbl->setText(ok ? QStringLiteral("Archivo portátil creado: %1.zip").arg(baseName)
--				      : QStringLiteral("No se pudo generar el archivo .zip."));
+-		statusLbl->setText(ok ? QStringLiteral("Portable file created: %1.zip").arg(baseName)
+-				      : QStringLiteral("Could not create the .zip file."));
 +			QDir(stageDir).removeRecursively();
 +			if (!dlgPtr) return;
 +			QMetaObject::invokeMethod(dlgPtr.data(), [dlgPtr, statusPtr, ok, baseName, &setBusy, &refreshBackups]() {
@@ -115,8 +115,8 @@ index ee25df2..0a0dd62 100644
 +				if (statusPtr) {
 +					statusPtr->setStyleSheet(ok ? QStringLiteral("color: #22c55e; font-weight: bold;")
 +								    : QStringLiteral("color: #ef4444; font-weight: bold;"));
-+					statusPtr->setText(ok ? QStringLiteral("Archivo portátil creado: %1.zip").arg(baseName)
-+							      : QStringLiteral("No se pudo generar el archivo .zip."));
++					statusPtr->setText(ok ? QStringLiteral("Portable file created: %1.zip").arg(baseName)
++							      : QStringLiteral("Could not create the .zip file."));
 +				}
 +			}, Qt::QueuedConnection);
 +		}).detach();
@@ -124,7 +124,7 @@ index ee25df2..0a0dd62 100644
  
  	QObject::connect(btnRestore, &QPushButton::clicked, &dlg, [&]() {
 @@ -5656,50 +5692,71 @@ void OpenBackupRestoreDialog(QWidget *parent)
- 			    QStringLiteral("¿Restaurar '%1'? Reemplazará tus escenas y ajustes actuales.").arg(itemName),
+ 			    QStringLiteral("Restore '%1'? This will replace your current scenes and settings.").arg(itemName),
  			    QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
  			return;
 -		QString src = srcPath;
@@ -137,7 +137,7 @@ index ee25df2..0a0dd62 100644
 -				using UnzipFn = bool (*)(const char *, const char *);
 -				if (auto fn = reinterpret_cast<UnzipFn>(dlsym(jni, "obs_android_unzip_to_directory"))) {
 -					unzipped = fn(srcPath.toUtf8().constData(), tempUnzipDir.toUtf8().constData());
-+		setBusy(true, QStringLiteral("Restaurando respaldo en segundo plano..."));
++		setBusy(true, QStringLiteral("Restoring backup in the background…"));
 +		const QString cfgRootCopy = obsCfgRoot;
 +		std::thread([itemName, srcPath, cfgRootCopy, dlgPtr, statusPtr, &setBusy, &refreshBackups]() {
 +			QString src = srcPath;
@@ -163,7 +163,7 @@ index ee25df2..0a0dd62 100644
 -			if (!unzipped) {
 -				QDir(tempUnzipDir).removeRecursively();
 -				statusLbl->setStyleSheet(QStringLiteral("color: #ef4444; font-weight: bold;"));
--				statusLbl->setText(QStringLiteral("No se pudo descomprimir %1.").arg(itemName));
+-				statusLbl->setText(QStringLiteral("Could not extract %1.").arg(itemName));
 -				return;
 +			bool ok = !unzipFailed;
 +			if (!unzipFailed) {
@@ -208,8 +208,8 @@ index ee25df2..0a0dd62 100644
 -		statusLbl->setStyleSheet(ok ? QStringLiteral("color: #22c55e; font-weight: bold;")
 -					    : QStringLiteral("color: #ef4444; font-weight: bold;"));
 -		statusLbl->setText(
--			ok ? QStringLiteral("Respaldo restaurado. Cierra y vuelve a abrir OBS para cargar las escenas restauradas.")
--			   : QStringLiteral("Error al restaurar algunos archivos del respaldo."));
+-			ok ? QStringLiteral("Backup restored. Close and reopen OBS to load the restored scenes.")
+-			   : QStringLiteral("Error restoring some backup files."));
 +			if (!dlgPtr) return;
 +			QMetaObject::invokeMethod(dlgPtr.data(), [dlgPtr, statusPtr, ok, unzipFailed, itemName, &setBusy, &refreshBackups]() {
 +				if (!dlgPtr) return;
@@ -218,7 +218,7 @@ index ee25df2..0a0dd62 100644
 +				if (unzipFailed) {
 +					if (statusPtr) {
 +						statusPtr->setStyleSheet(QStringLiteral("color: #ef4444; font-weight: bold;"));
-+						statusPtr->setText(QStringLiteral("No se pudo descomprimir %1.").arg(itemName));
++						statusPtr->setText(QStringLiteral("Could not extract %1.").arg(itemName));
 +					}
 +					return;
 +				}
@@ -228,8 +228,8 @@ index ee25df2..0a0dd62 100644
 +					statusPtr->setStyleSheet(ok ? QStringLiteral("color: #22c55e; font-weight: bold;")
 +								    : QStringLiteral("color: #ef4444; font-weight: bold;"));
 +					statusPtr->setText(
-+						ok ? QStringLiteral("Respaldo restaurado. Cierra y vuelve a abrir OBS para cargar las escenas restauradas.")
-+						   : QStringLiteral("Error al restaurar algunos archivos del respaldo."));
++						ok ? QStringLiteral("Backup restored. Close and reopen OBS to load the restored scenes.")
++						   : QStringLiteral("Error restoring some backup files."));
 +				}
 +			}, Qt::QueuedConnection);
 +		}).detach();
@@ -249,9 +249,9 @@ index ee25df2..0a0dd62 100644
 @@ -7618,8 +7676,10 @@ static QWidget *CreateIsoRecordingWidget(QWidget *parent = nullptr)
  	root->addLayout(optRow);
  
- 	auto *cbAudio = new QCheckBox(QStringLiteral("Incluir mezcla de audio en cada archivo ISO"), rootW);
-+	auto *cbMosaic = new QCheckBox(QStringLiteral("Modo Mosaico 2×2 (1 solo codificador GPU — ideal para 3–4 cámaras sin calentar)"), rootW);
- 	auto *cbSync = new QCheckBox(QStringLiteral("Iniciar/detener automáticamente con la Grabación principal"), rootW);
+ 	auto *cbAudio = new QCheckBox(QStringLiteral("Include the audio mix in each ISO file"), rootW);
++	auto *cbMosaic = new QCheckBox(QStringLiteral("2×2 Mosaic Mode (1 GPU encoder — ideal for 3–4 cameras without overheating)"), rootW);
+ 	auto *cbSync = new QCheckBox(QStringLiteral("Start/stop automatically with the main recording"), rootW);
  	root->addWidget(cbAudio);
 +	root->addWidget(cbMosaic);
  	root->addWidget(cbSync);
@@ -297,7 +297,7 @@ index ee25df2..0a0dd62 100644
  		auto cfg = collectCfg();
 @@ -7725,12 +7788,27 @@ static QWidget *CreateIsoRecordingWidget(QWidget *parent = nullptr)
  		if (!StartIsoRecordingWithConfig(cfg)) {
- 			statusLbl->setText(QStringLiteral("No se pudo iniciar la grabación ISO. Verifica las fuentes seleccionadas."));
+ 			statusLbl->setText(QStringLiteral("Could not start ISO recording. Verify the selected sources."));
  		} else {
 +			SyncBroadcastKeepalive();
  			pollStats();
@@ -309,7 +309,7 @@ index ee25df2..0a0dd62 100644
 +	QObject::connect(btnStop, &QPushButton::clicked, rootW, [rootW, btnStart, btnStop, statusLbl, pollStats]() {
 +		btnStart->setEnabled(false);
 +		btnStop->setEnabled(false);
-+		statusLbl->setText(QStringLiteral("Finalizando archivos ISO en segundo plano..."));
++		statusLbl->setText(QStringLiteral("Finalizing ISO files in the background…"));
 +		QPointer<QWidget> guard(rootW);
 +		QPointer<QPushButton> pStart(btnStart), pStop(btnStop);
 +		std::thread([guard, pStart, pStop, pollStats]() {
@@ -344,7 +344,7 @@ index ee25df2..0a0dd62 100644
  		QString outFile = dirPath + QStringLiteral("/Replay_") +
  			QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd_HH-mm-ss")) + QStringLiteral(".mp4");
 -		if (!fn(cbClipSec->currentData().toInt(), outFile.toUtf8().constData())) {
--			bufStatus->setText(QStringLiteral("No hay suficientes fotogramas en el búfer aún. Activa el búfer y espera 2 segundos."));
+-			bufStatus->setText(QStringLiteral("There are not enough frames in the buffer yet. Enable the buffer and wait 2 seconds."));
 -			return {};
 -		}
 -		refreshClips();
@@ -352,7 +352,7 @@ index ee25df2..0a0dd62 100644
 +		const int clipSec = cbClipSec->currentData().toInt();
 +		btnLaunch->setEnabled(false);
 +		btnSaveOnly->setEnabled(false);
-+		bufStatus->setText(QStringLiteral("Exportando clip de repetición en segundo plano..."));
++		bufStatus->setText(QStringLiteral("Exporting replay clip in the background…"));
 +		QPointer<QWidget> guard(rootW);
 +		QPointer<QPushButton> pLaunch(btnLaunch), pSave(btnSaveOnly);
 +		QPointer<QLabel> pStatus(bufStatus);
@@ -364,15 +364,15 @@ index ee25df2..0a0dd62 100644
 +				if (pLaunch) pLaunch->setEnabled(true);
 +				if (pSave) pSave->setEnabled(true);
 +				if (!ok) {
-+					if (pStatus) pStatus->setText(QStringLiteral("No hay suficientes fotogramas en el búfer aún. Activa el búfer y espera 2 segundos."));
++					if (pStatus) pStatus->setText(QStringLiteral("There are not enough frames in the buffer yet. Enable the buffer and wait 2 seconds."));
 +					return;
 +				}
 +				refreshClips();
 +				if (launchOnAir) {
 +					LaunchReplayFileOnAir(outFile, speedPct, loop);
-+					if (pStatus) pStatus->setText(QStringLiteral("REPETICIÓN AL AIRE (%1%)").arg(speedPct));
++					if (pStatus) pStatus->setText(QStringLiteral("INSTANT REPLAY ON AIR (%1%)").arg(speedPct));
 +				} else if (pStatus) {
-+					pStatus->setText(QStringLiteral("Clip guardado: ") + QFileInfo(outFile).fileName());
++					pStatus->setText(QStringLiteral("Clip saved: ") + QFileInfo(outFile).fileName());
 +				}
 +			}, Qt::QueuedConnection);
 +		}).detach();
@@ -390,14 +390,14 @@ index ee25df2..0a0dd62 100644
 -		QString clip = saveClipNow();
 -		if (!clip.isEmpty()) {
 -			LaunchReplayFileOnAir(clip, cbSpeed->currentData().toInt(), cbLoop->isChecked());
--			bufStatus->setText(QStringLiteral("REPETICIÓN AL AIRE (%1%)").arg(cbSpeed->currentData().toInt()));
+-			bufStatus->setText(QStringLiteral("INSTANT REPLAY ON AIR (%1%)").arg(cbSpeed->currentData().toInt()));
 -		}
 +	QObject::connect(btnLaunch, &QPushButton::clicked, rootW, [saveClipAsync, cbSpeed, cbLoop]() {
 +		saveClipAsync(true, cbSpeed->currentData().toInt(), cbLoop->isChecked());
  	});
 -	QObject::connect(btnSaveOnly, &QPushButton::clicked, rootW, [saveClipNow, bufStatus]() {
 -		QString clip = saveClipNow();
--		if (!clip.isEmpty()) bufStatus->setText(QStringLiteral("Clip guardado: ") + QFileInfo(clip).fileName());
+-		if (!clip.isEmpty()) bufStatus->setText(QStringLiteral("Clip saved: ") + QFileInfo(clip).fileName());
 +	QObject::connect(btnSaveOnly, &QPushButton::clicked, rootW, [saveClipAsync]() {
 +		saveClipAsync(false, 100, false);
  	});
@@ -440,8 +440,8 @@ index ee25df2..0a0dd62 100644
  		auto getViewUrl = [cfg, saveCfg, edName, i]() -> QString {
  			(*cfg)["guests"][i]["name"] = edName->text().trimmed().toStdString();
  			saveCfg();
--			return QStringLiteral("%1/?room=%2&view=%3&solo&cleanoutput&autostart&transparent&cover&codec=h264&bitrate=1600")
-+			return QStringLiteral("%1/?room=%2&view=%3&solo&cleanoutput&autostart&cover&codec=h264&bitrate=1600")
+-			return QStringLiteral("%1/?room=%2&view=%3&only&cleanoutput&autostart&transparent&cover&codec=h264&bitrate=1600")
++			return QStringLiteral("%1/?room=%2&view=%3&only&cleanoutput&autostart&cover&codec=h264&bitrate=1600")
  				.arg(QString::fromStdString((*cfg)["baseUrl"].get<std::string>()))
  				.arg(QString::fromStdString((*cfg)["room"].get<std::string>()))
  				.arg(QString::fromStdString((*cfg)["guests"][i]["streamId"].get<std::string>()));
@@ -453,11 +453,11 @@ index ee25df2..0a0dd62 100644
 +			EnsureWebRtcGuestInScene(getSrcName(), getViewUrl(), true, true, false);
  			refreshAutoToggle();
  			refreshInd();
- 			showQr(QStringLiteral("Invitar a ") + edName->text(),
- 			       QStringLiteral("Al entrar aparecerá automáticamente en su propio cuadro en OBS."),
+ 			showQr(QStringLiteral("Invite ") + edName->text(),
+ 			       QStringLiteral("When joining, it appears automatically in its own OBS frame."),
  			       getInviteUrl());
--			statusLbl->setText(QStringLiteral("%1 listo y en pantalla (modo individual, sin duplicar la sala).").arg(edName->text()));
-+			statusLbl->setText(QStringLiteral("%1 listo y en pantalla (GPU zero-copy, sin duplicar la sala).").arg(edName->text()));
+-			statusLbl->setText(QStringLiteral("%1 is ready and on screen (individual mode without duplicating the room).").arg(edName->text()));
++			statusLbl->setText(QStringLiteral("%1 is ready and on screen (GPU zero-copy, without duplicating the room).").arg(edName->text()));
  		});
  		QObject::connect(bShow, &QPushButton::clicked, frame, [edName, getSrcName, getViewUrl, refreshInd, refreshAutoToggle, statusLbl]() {
  			const bool on = IsWebRtcGuestVisibleInCurrentScene(getSrcName());
@@ -466,7 +466,7 @@ index ee25df2..0a0dd62 100644
 +			EnsureWebRtcGuestInScene(getSrcName(), getViewUrl(), true, !on, false);
  			refreshAutoToggle();
  			refreshInd();
- 			statusLbl->setText(!on ? QStringLiteral("%1 EN PANTALLA.").arg(edName->text())
+ 			statusLbl->setText(!on ? QStringLiteral("%1 ON SCREEN.").arg(edName->text())
 @@ -8770,6 +8867,39 @@ static QWidget *CreateAdvancedTitlesWidget(QWidget *parent = nullptr)
  	auto *edTicker = new QLineEdit(rootW);
  	auto *edAccent = new QLineEdit(QStringLiteral("#2563EB"), rootW);
@@ -488,12 +488,12 @@ index ee25df2..0a0dd62 100644
 +	QObject::connect(edBg, &QLineEdit::textChanged, rootW, [btnPickBg, syncSwatch](const QString &t) { syncSwatch(btnPickBg, t); });
 +	QObject::connect(btnPickAccent, &QPushButton::clicked, rootW, [rootW, edAccent]() {
 +		QColor cur(edAccent->text().trimmed());
-+		QColor chosen = QColorDialog::getColor(cur.isValid() ? cur : QColor("#2563EB"), rootW, QStringLiteral("Color de acento"));
++		QColor chosen = QColorDialog::getColor(cur.isValid() ? cur : QColor("#2563EB"), rootW, QStringLiteral("Accent Color"));
 +		if (chosen.isValid()) edAccent->setText(chosen.name().toUpper());
 +	});
 +	QObject::connect(btnPickBg, &QPushButton::clicked, rootW, [rootW, edBg]() {
 +		QColor cur(edBg->text().trimmed());
-+		QColor chosen = QColorDialog::getColor(cur.isValid() ? cur : QColor("#0F172A"), rootW, QStringLiteral("Color de fondo"));
++		QColor chosen = QColorDialog::getColor(cur.isValid() ? cur : QColor("#0F172A"), rootW, QStringLiteral("Background Color"));
 +		if (chosen.isValid()) edBg->setText(chosen.name().toUpper());
 +	});
 +	auto *accentRow = new QHBoxLayout();
@@ -508,13 +508,13 @@ index ee25df2..0a0dd62 100644
  	auto *timingRow = new QHBoxLayout();
  	auto *spInMs = new QSpinBox(rootW); spInMs->setRange(200, 2500); spInMs->setSingleStep(50); spInMs->setSuffix(QStringLiteral(" ms"));
 @@ -8791,8 +8921,8 @@ static QWidget *CreateAdvancedTitlesWidget(QWidget *parent = nullptr)
- 	form->addRow(QStringLiteral("Título:"), edTitle);
- 	form->addRow(QStringLiteral("Subtítulo:"), edSub);
- 	form->addRow(QStringLiteral("Marquesina:"), edTicker);
--	form->addRow(QStringLiteral("Acento (Hex):"), edAccent);
--	form->addRow(QStringLiteral("Fondo (Hex):"), edBg);
-+	form->addRow(QStringLiteral("Acento:"), accentRow);
-+	form->addRow(QStringLiteral("Fondo:"), bgRow);
+ 	form->addRow(QStringLiteral("Title:"), edTitle);
+ 	form->addRow(QStringLiteral("Subtitle:"), edSub);
+ 	form->addRow(QStringLiteral("Ticker:"), edTicker);
+-	form->addRow(QStringLiteral("Accent (Hex):"), edAccent);
+-	form->addRow(QStringLiteral("Background (Hex):"), edBg);
++	form->addRow(QStringLiteral("Accent:"), accentRow);
++	form->addRow(QStringLiteral("Background:"), bgRow);
  	form->addRow(cbShimmer);
  	root->addLayout(form);
  
@@ -537,7 +537,7 @@ index ee25df2..0a0dd62 100644
 +	root->setContentsMargins(8, 8, 8, 8);
 +	root->setSpacing(8);
 +
-+	auto *hdr = new QLabel(QStringLiteral("DIRECTOR DECK · Botones táctiles en vivo (≥48dp)"), rootW);
++	auto *hdr = new QLabel(QStringLiteral("DIRECTOR DECK · Touch Buttons for Live (≥48dp)"), rootW);
 +	hdr->setStyleSheet(QStringLiteral("background:#0f172a; color:#e2e8f0; font-weight:bold; padding:8px; border-radius:6px; font-size:12px;"));
 +	root->addWidget(hdr);
 +
@@ -554,12 +554,12 @@ index ee25df2..0a0dd62 100644
 +		return b;
 +	};
 +
-+	auto *btnStream = makeBigBtn(QStringLiteral("TRANSMITIR"), QStringLiteral("#1d4ed8"));
-+	auto *btnRecord = makeBigBtn(QStringLiteral("GRABAR"), QStringLiteral("#334155"));
-+	auto *btnCut = makeBigBtn(QStringLiteral("TRANSICIÓN / CORTE"), QStringLiteral("#0f766e"));
++	auto *btnStream = makeBigBtn(QStringLiteral("STREAM"), QStringLiteral("#1d4ed8"));
++	auto *btnRecord = makeBigBtn(QStringLiteral("RECORD"), QStringLiteral("#334155"));
++	auto *btnCut = makeBigBtn(QStringLiteral("TRANSITION / CUT"), QStringLiteral("#0f766e"));
 +	auto *btnReplay = makeBigBtn(QStringLiteral("REPLAY 15s (0.5x)"), QStringLiteral("#b45309"));
-+	auto *btnTitle = makeBigBtn(QStringLiteral("TÍTULO AL AIRE"), QStringLiteral("#6d28d9"));
-+	auto *btnMic = makeBigBtn(QStringLiteral("MIC ACTIVO"), QStringLiteral("#15803d"));
++	auto *btnTitle = makeBigBtn(QStringLiteral("TITLE ON AIR"), QStringLiteral("#6d28d9"));
++	auto *btnMic = makeBigBtn(QStringLiteral("MIC ACTIVE"), QStringLiteral("#15803d"));
 +
 +	actGrid->addWidget(btnStream, 0, 0);
 +	actGrid->addWidget(btnRecord, 0, 1);
@@ -569,7 +569,7 @@ index ee25df2..0a0dd62 100644
 +	actGrid->addWidget(btnMic, 2, 1);
 +	root->addLayout(actGrid);
 +
-+	auto *sceneHdr = new QLabel(QStringLiteral("ESCENAS EN VIVO (toca para cambiar):"), rootW);
++	auto *sceneHdr = new QLabel(QStringLiteral("LIVE SCENES (tap to switch):"), rootW);
 +	sceneHdr->setStyleSheet(QStringLiteral("color:#94a3b8; font-weight:bold; font-size:11px; margin-top:4px;"));
 +	root->addWidget(sceneHdr);
 +
@@ -579,7 +579,7 @@ index ee25df2..0a0dd62 100644
 +	sceneGrid->setSpacing(8);
 +	root->addWidget(sceneHost);
 +
-+	auto *statusLbl = new QLabel(QStringLiteral("Listo para producción en vivo."), rootW);
++	auto *statusLbl = new QLabel(QStringLiteral("Ready for live production."), rootW);
 +	statusLbl->setWordWrap(true);
 +	statusLbl->setStyleSheet(QStringLiteral("color:#cbd5e1; font-size:11px;"));
 +	root->addWidget(statusLbl);
@@ -629,10 +629,10 @@ index ee25df2..0a0dd62 100644
 +				if (!s) return;
 +				if (obs_frontend_preview_program_mode_active()) {
 +					obs_frontend_set_current_preview_scene(s);
-+					statusLbl->setText(QStringLiteral("Vista previa: %1 (pulsa TRANSICIÓN para mandar al aire)").arg(qn));
++					statusLbl->setText(QStringLiteral("Preview: %1 (click TRANSITION to send on air)").arg(qn));
 +				} else {
 +					obs_frontend_set_current_scene(s);
-+					statusLbl->setText(QStringLiteral("En vivo: %1").arg(qn));
++					statusLbl->setText(QStringLiteral("Live: %1").arg(qn));
 +				}
 +			});
 +			sceneGrid->addWidget(b, idx / 2, idx % 2);
@@ -647,17 +647,17 @@ index ee25df2..0a0dd62 100644
 +		const bool rec = obs_frontend_recording_active();
 +		const bool studio = obs_frontend_preview_program_mode_active();
 +
-+		btnStream->setText(live ? QStringLiteral("EN VIVO · DETENER") : QStringLiteral("TRANSMITIR"));
++		btnStream->setText(live ? QStringLiteral("LIVE · STOP") : QStringLiteral("STREAM"));
 +		btnStream->setStyleSheet(live
 +			? QStringLiteral("QPushButton { background:#dc2626; color:white; font-weight:bold; font-size:12px; border-radius:8px; }")
 +			: QStringLiteral("QPushButton { background:#1d4ed8; color:white; font-weight:bold; font-size:12px; border-radius:8px; }"));
 +
-+		btnRecord->setText(rec ? QStringLiteral("GRABANDO · DETENER") : QStringLiteral("GRABAR"));
++		btnRecord->setText(rec ? QStringLiteral("RECORDING · STOP") : QStringLiteral("RECORD"));
 +		btnRecord->setStyleSheet(rec
 +			? QStringLiteral("QPushButton { background:#dc2626; color:white; font-weight:bold; font-size:12px; border-radius:8px; }")
 +			: QStringLiteral("QPushButton { background:#334155; color:white; font-weight:bold; font-size:12px; border-radius:8px; }"));
 +
-+		btnCut->setText(studio ? QStringLiteral("TRANSICIÓN AL AIRE") : QStringLiteral("ACTIVAR MODO ESTUDIO"));
++		btnCut->setText(studio ? QStringLiteral("TRANSITION ON AIR") : QStringLiteral("ACTIVATE STUDIO MODE"));
 +
 +		QString progName, prevName;
 +		if (OBSSourceAutoRelease cur = obs_frontend_get_current_scene()) {
@@ -686,7 +686,7 @@ index ee25df2..0a0dd62 100644
 +		if (obs_source_t *mic = findPrimaryMic()) {
 +			const bool muted = obs_source_muted(mic);
 +			obs_source_release(mic);
-+			btnMic->setText(muted ? QStringLiteral("MIC SILENCIADO") : QStringLiteral("MIC ACTIVO"));
++			btnMic->setText(muted ? QStringLiteral("MIC MUTED") : QStringLiteral("MIC ACTIVE"));
 +			btnMic->setStyleSheet(muted
 +				? QStringLiteral("QPushButton { background:#b91c1c; color:white; font-weight:bold; font-size:12px; border-radius:8px; }")
 +				: QStringLiteral("QPushButton { background:#15803d; color:white; font-weight:bold; font-size:12px; border-radius:8px; }"));
@@ -694,12 +694,12 @@ index ee25df2..0a0dd62 100644
 +
 +		auto gfx = GfxGetState();
 +		const bool titleOn = gfx.contains("advancedTitle") && gfx["advancedTitle"].value("onAir", false);
-+		btnTitle->setText(titleOn ? QStringLiteral("TÍTULO: EN AIRE ✓") : QStringLiteral("TÍTULO AL AIRE"));
++		btnTitle->setText(titleOn ? QStringLiteral("TITLE: ON AIR ✓") : QStringLiteral("TITLE ON AIR"));
 +		btnTitle->setStyleSheet(titleOn
 +			? QStringLiteral("QPushButton { background:#dc2626; color:white; font-weight:bold; font-size:12px; border-radius:8px; }")
 +			: QStringLiteral("QPushButton { background:#6d28d9; color:white; font-weight:bold; font-size:12px; border-radius:8px; }"));
 +
-+		QString badge = live ? QStringLiteral("● EN VIVO") : (rec ? QStringLiteral("● GRABANDO") : QStringLiteral("DIRECTOR DECK"));
++		QString badge = live ? QStringLiteral("● LIVE") : (rec ? QStringLiteral("● RECORDING") : QStringLiteral("DIRECTOR DECK"));
 +		if (void *jni = FindAndroidJni()) {
 +			using HealthFn = bool (*)(char *, size_t);
 +			if (auto fn = reinterpret_cast<HealthFn>(dlsym(jni, "obs_android_get_device_health"))) {
@@ -733,10 +733,10 @@ index ee25df2..0a0dd62 100644
 +	QObject::connect(btnCut, &QPushButton::clicked, rootW, [refreshDeck, statusLbl]() {
 +		if (obs_frontend_preview_program_mode_active()) {
 +			obs_frontend_preview_program_trigger_transition();
-+			statusLbl->setText(QStringLiteral("Transición ejecutada al Programa."));
++			statusLbl->setText(QStringLiteral("Transition sent to the Program."));
 +		} else {
 +			obs_frontend_set_preview_program_mode(true);
-+			statusLbl->setText(QStringLiteral("Modo Estudio activado: selecciona vista previa y pulsa TRANSICIÓN."));
++			statusLbl->setText(QStringLiteral("Studio Mode enabled: select a preview and click TRANSITION."));
 +		}
 +		refreshDeck();
 +	});
@@ -751,7 +751,7 @@ index ee25df2..0a0dd62 100644
 +		QString outFile = dirPath + QStringLiteral("/Replay_") +
 +			QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd_HH-mm-ss")) + QStringLiteral(".mp4");
 +		btnReplay->setEnabled(false);
-+		statusLbl->setText(QStringLiteral("Guardando repetición de 15s..."));
++		statusLbl->setText(QStringLiteral("Saving 15-second replay…"));
 +		QPointer<QWidget> guard(rootW);
 +		QPointer<QPushButton> pBtn(btnReplay);
 +		QPointer<QLabel> pSt(statusLbl);
@@ -763,9 +763,9 @@ index ee25df2..0a0dd62 100644
 +				if (pBtn) pBtn->setEnabled(true);
 +				if (ok) {
 +					LaunchReplayFileOnAir(outFile, 50, false);
-+					if (pSt) pSt->setText(QStringLiteral("REPETICIÓN 15s (0.5x) AL AIRE"));
++					if (pSt) pSt->setText(QStringLiteral("15s INSTANT REPLAY (0.5x) ON AIR"));
 +				} else if (pSt) {
-+					pSt->setText(QStringLiteral("Activa primero el Búfer de Repetición en Producción en Vivo."));
++					pSt->setText(QStringLiteral("Enable the Replay Buffer first under Live Production."));
 +				}
 +			}, Qt::QueuedConnection);
 +		}).detach();
@@ -774,7 +774,7 @@ index ee25df2..0a0dd62 100644
 +		auto gfx = GfxGetState();
 +		const bool curOn = gfx.contains("advancedTitle") && gfx["advancedTitle"].value("onAir", false);
 +		GfxExecute({{"action", "at_update"}, {"onAir", !curOn}});
-+		statusLbl->setText(!curOn ? QStringLiteral("Título animado EN AIRE.") : QStringLiteral("Título animado retirado."));
++		statusLbl->setText(!curOn ? QStringLiteral("Title animated EN AIRE.") : QStringLiteral("Title animated retirado."));
 +		refreshDeck();
 +	});
 +	QObject::connect(btnMic, &QPushButton::clicked, rootW, [findPrimaryMic, refreshDeck, statusLbl]() {
@@ -782,9 +782,9 @@ index ee25df2..0a0dd62 100644
 +			const bool nextMute = !obs_source_muted(mic);
 +			obs_source_set_muted(mic, nextMute);
 +			obs_source_release(mic);
-+			statusLbl->setText(nextMute ? QStringLiteral("Micrófono silenciado.") : QStringLiteral("Micrófono activado."));
++			statusLbl->setText(nextMute ? QStringLiteral("Microphone muted.") : QStringLiteral("Microphone enabled"));
 +		} else {
-+			statusLbl->setText(QStringLiteral("No hay fuente de Micrófono (Android) en la colección actual."));
++			statusLbl->setText(QStringLiteral("There is no Android Microphone source in the current collection."));
 +		}
 +		refreshDeck();
 +	});
@@ -802,10 +802,10 @@ index ee25df2..0a0dd62 100644
 +static void OpenDirectorDeckDialog(QWidget *parent)
 +{
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Director Deck — Control Táctil en Vivo"));
++	dlg.setWindowTitle(QStringLiteral("Director Deck — Touch Controls for Live"));
 +	auto *lay = new QVBoxLayout(&dlg);
 +	lay->addWidget(CreateDirectorDeckWidget(&dlg), 1);
-+	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
++	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
 +	btnClose->setMinimumHeight(44);
 +	QObject::connect(btnClose, &QPushButton::clicked, &dlg, &QDialog::accept);
 +	lay->addWidget(btnClose);
@@ -817,19 +817,19 @@ index ee25df2..0a0dd62 100644
  {
      QMenu *menuProd = nullptr;
 @@ -9023,6 +9444,8 @@ void InstallAndroidToolsAndRemote(QWidget *mainWindow, QMenu *toolsMenu)
-         auto *vmixColor = menuAudioColor->addAction(QStringLiteral("Ruedas de color (LGG)..."));
+         auto *vmixColor = menuAudioColor->addAction(QStringLiteral("Color Wheels (LGG)..."));
          QObject::connect(vmixColor, &QAction::triggered, mainWindow, [mainWindow] { OpenVmixColorCorrectionDialog(mainWindow); });
  
-+        auto *directorAct = menuProd->addAction(QStringLiteral("Director Deck (Control táctil en vivo ≥48dp)..."));
++        auto *directorAct = menuProd->addAction(QStringLiteral("Director Deck (Touch Controls for Live ≥48dp)…"));
 +        QObject::connect(directorAct, &QAction::triggered, mainWindow, [mainWindow] { OpenDirectorDeckDialog(mainWindow); });
-         auto *webrtcAct = menuProd->addAction(QStringLiteral("Llamadas e Invitados en Vivo (WebRTC)..."));
+         auto *webrtcAct = menuProd->addAction(QStringLiteral("Calls and Guests in Live Production (WebRTC)..."));
          QObject::connect(webrtcAct, &QAction::triggered, mainWindow, [mainWindow] { OpenWebRtcGuestsDialog(mainWindow); });
-         auto *advTitlesAct = menuProd->addAction(QStringLiteral("Generador Avanzado de Títulos Animados..."));
+         auto *advTitlesAct = menuProd->addAction(QStringLiteral("Advanced Animated Titles Generator..."));
 @@ -9155,6 +9578,7 @@ void InstallAndroidToolsAndRemote(QWidget *mainWindow, QMenu *toolsMenu)
  		}
  
- 		// Register independent control dock panels (accessible in Paneles / Docks menu)
+ 		// Register independent control dock panels (accessible in Panels / Docks menu)
 +		obs_frontend_add_dock_by_id("obs_android_dock_director", "Control: Director Deck", CreateDirectorDeckWidget(mainWindow));
  		obs_frontend_add_dock_by_id("obs_android_dock_vertical", "Vertical 9:16", CreateVerticalDockWidget(mainWindow));
- 		obs_frontend_add_dock_by_id("obs_android_dock_scoreboard", "Control: Marcador", CreateScoreboardDockWidget());
+ 		obs_frontend_add_dock_by_id("obs_android_dock_scoreboard", "Control: Scoreboard", CreateScoreboardDockWidget());
  		obs_frontend_add_dock_by_id("obs_android_dock_lowerthird", "Control: Lower Third", CreateLowerThirdDockWidget());

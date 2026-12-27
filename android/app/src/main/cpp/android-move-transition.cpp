@@ -576,7 +576,7 @@ void move_render_callback(void *data, gs_texture_t *a, gs_texture_t *b, float t,
 
 const char *move_get_name(void *)
 {
-	return "Mover (Move Transition)";
+	return "Move (Move Transition)";
 }
 
 void move_get_defaults(obs_data_t *s)

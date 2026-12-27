@@ -199,9 +199,9 @@ index 2334a37..918c0d8 100644
 -			obs_data_set_string(ns, "method", "speex");
 -			obs_data_set_int(ns, "suppress_level", -30);
 +			obs_data_set_string(ns, "method", "rnnoise");
- 			UpsertAudioFilter(src, "noise_suppress_filter", "[Pro] Supresor de ruido", ns);
+ 			UpsertAudioFilter(src, "noise_suppress_filter", "[Pro] Noise Suppression", ns);
  		} else {
- 			RemoveAudioFilterByName(src, "[Pro] Supresor de ruido");
+ 			RemoveAudioFilterByName(src, "[Pro] Noise Suppression");
 diff --git a/frontend/widgets/OBSQTDisplay.cpp b/frontend/widgets/OBSQTDisplay.cpp
 index 3c1d95c..9dc2d49 100644
 --- a/frontend/widgets/OBSQTDisplay.cpp

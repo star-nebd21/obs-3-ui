@@ -284,9 +284,9 @@ public final class FloatingSceneOverlay {
             try { ctx.startActivity(new Intent(ctx, PictureInPictureActivity.class).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); }
             catch (RuntimeException unavailable) { Toast.makeText(ctx, "Could not open the floating view", Toast.LENGTH_SHORT).show(); }
         });
-        pip.setContentDescription("Vista flotante del Programa"); header.addView(pip);
+        pip.setContentDescription("Floating Program view"); header.addView(pip);
         TextView minimize = makeActionChip(ctx, "—", Color.parseColor("#34363D"), () -> setExpanded(ctx, false));
-        minimize.setContentDescription("Minimizar controles OBS");
+        minimize.setContentDescription("Minimize OBS controls");
         header.addView(minimize);
         TextView close = makeActionChip(ctx, "×", Color.parseColor("#34363D"), () -> {
             setEnabled(ctx, false);

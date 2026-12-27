@@ -16,8 +16,8 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 -	logoGrid->addWidget(bLogoH, 0, 0);
 -	logoGrid->addWidget(bLogoA, 0, 1);
 -	logoGrid->addWidget(bLogoClr, 1, 0, 1, 2);
-+	auto *logoPreviewH = new QLabel(QStringLiteral("Sin logo"), w);
-+	auto *logoPreviewA = new QLabel(QStringLiteral("Sin logo"), w);
++	auto *logoPreviewH = new QLabel(QStringLiteral("Without logo"), w);
++	auto *logoPreviewA = new QLabel(QStringLiteral("Without logo"), w);
 +	for (QLabel *preview : {logoPreviewH, logoPreviewA}) {
 +		preview->setAlignment(Qt::AlignCenter);
 +		preview->setFixedSize(64, 64);
@@ -43,7 +43,7 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 +		preview->setToolTip(path.isEmpty() ? QString() : QFileInfo(path).fileName());
 +		if (image.isNull()) {
 +			preview->setPixmap(QPixmap());
-+			preview->setText(QStringLiteral("Sin logo"));
++			preview->setText(QStringLiteral("Without logo"));
 +			return;
 +		}
 +		preview->setText(QString());
@@ -54,30 +54,30 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  		if (!st.contains("scoreboard"))
 @@ -3268,6 +3292,8 @@
  					  .arg(QString::fromStdString(sb.value("clockText", "00:00"))));
- 		bClk->setText(sb.value("clockRunning", false) ? QStringLiteral("Pausar Reloj") : QStringLiteral("Iniciar Reloj"));
- 		bVis->setText(*visState ? QStringLiteral("Ocultar") : QStringLiteral("Mostrar"));
+ 		bClk->setText(sb.value("clockRunning", false) ? QStringLiteral("Pause Clock") : QStringLiteral("Start Clock"));
+ 		bVis->setText(*visState ? QStringLiteral("Hide") : QStringLiteral("Show"));
 +		syncLogoPreview(logoPreviewH, sb.value("homeLogo", ""));
 +		syncLogoPreview(logoPreviewA, sb.value("awayLogo", ""));
  		if (fillEdits) {
- 			edHome->setText(QString::fromStdString(sb.value("homeName", "LOCAL")));
- 			edAway->setText(QString::fromStdString(sb.value("awayName", "VISITA")));
+ 			edHome->setText(QString::fromStdString(sb.value("homeName", "HOME")));
+ 			edAway->setText(QString::fromStdString(sb.value("awayName", "AWAY")));
 @@ -3298,18 +3324,23 @@
  	});
  	QObject::connect(bLogoH, &QPushButton::clicked, w, [=]() {
- 		QString p = OpenFile(w, QStringLiteral("Seleccionar Logo Equipo Local"), QString(),
--				     QStringLiteral("Todos los archivos (*);;Imagenes (*.png *.jpg *.webp)"));
+ 		QString p = OpenFile(w, QStringLiteral("Select Home Team Logo"), QString(),
+-				     QStringLiteral("Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)"));
 -		if (!p.isEmpty())
-+				     QStringLiteral("Imágenes (*.png *.jpg *.jpeg *.webp *.bmp *.gif)"));
++				     QStringLiteral("Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)"));
 +		if (!p.isEmpty()) {
  			GfxExecute({{"action", "sb_update"}, {"homeLogo", p.toStdString()}});
 +			syncUi(false);
 +		}
  	});
  	QObject::connect(bLogoA, &QPushButton::clicked, w, [=]() {
- 		QString p = OpenFile(w, QStringLiteral("Seleccionar Logo Equipo Visitante"), QString(),
--				     QStringLiteral("Todos los archivos (*);;Imagenes (*.png *.jpg *.webp)"));
+ 		QString p = OpenFile(w, QStringLiteral("Select Away Team Logo"), QString(),
+-				     QStringLiteral("Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)"));
 -		if (!p.isEmpty())
-+				     QStringLiteral("Imágenes (*.png *.jpg *.jpeg *.webp *.bmp *.gif)"));
++				     QStringLiteral("Images (*.png *.jpg *.jpeg *.webp *.bmp *.gif)"));
 +		if (!p.isEmpty()) {
  			GfxExecute({{"action", "sb_update"}, {"awayLogo", p.toStdString()}});
 +			syncUi(false);

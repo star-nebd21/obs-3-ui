@@ -15,7 +15,7 @@ export QT_IOS_ROOT="$HOME/Qt/6.9.3/ios"
 bash ./ios/build-probe.sh
 ```
 
-Open `out/ios-probe/TCStudioIOSProbe.xcodeproj` in Xcode, select an iOS destination, and run `tcstudio-ios-probe`. On a device, grant camera permission. The window displays input and output counters. `Encoder hardware: no / no informado` means that the system did not confirm acceleration or that the query was unavailable; it does not prove that the CPU was used.
+Open `out/ios-probe/TCStudioIOSProbe.xcodeproj` in Xcode, select an iOS destination, and run `tcstudio-ios-probe`. On a device, grant camera permission. The window displays input and output counters. `Encoder hardware: no / not reported` means that the system did not confirm acceleration or that the query was unavailable; it does not prove that the CPU was used.
 
 ## Scope of this probe
 

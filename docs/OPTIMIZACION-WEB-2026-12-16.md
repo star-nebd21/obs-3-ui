@@ -1,68 +1,68 @@
-# captures web and usage en Samsung
+# Web capture and usage on Samsung
 
-16 of diciembre of 2026 · Galaxy S25 SM-S931B · Android 17 · Flutter · APK of depuración ARM64.
+December 16, 2026 · Galaxy S25 SM-S931B · Android 17 · Flutter · ARM64 debug APK.
 
-the versión of test `0.7.0+6e8c288fdc8e` se instaló en `org.obsandroid.port.egmtest`. the application habitual conserva the versión `0.7.0+64795218c226`. the dos APK generadas are en `out/artifacts`, with names `OBS-Android-Web-Eficiente-Pruebas-20261216.apk` and `OBS-Android-Web-Eficiente-20261216.apk`.
+Test version `0.7.0+6e8c288fdc8e` was installed in `org.obsandroid.port.egmtest`. The regular app remains on version `0.7.0+64795218c226`. Both APKs were generated in `out/artifacts`, named `OBS-Android-Web-Eficiente-Pruebas-20261216.apk` and `OBS-Android-Web-Eficiente-20261216.apk`.
 
-## changes
+## Changes
 
-- Firefox evita start by adelantado to process of contenido empty. the sessions of the paneles ocultos se mantienen available.
-- En Android 14 or later, the captures by HardwareBuffer pide 30 Hz for sources web with FPS that dividen 30 exactamente. Se exclude the avatares and the solicitudes of 24 or 60 FPS. if the first image no llega, se retries with the refresco of the system and after with PixelCopy, without recargar the URL.
-- the captures uses notices of image available and reutiliza objetos of PixelCopy. the app updates the número of sources visibles when changes su state. to the hide to source with pauses enabled, libera the screen virtual and the importaciones EGL of the lector retirado.
-- the engine conserva the sincronización GPU and evita consultas repetidas of extensiones and to bloqueo of renderizado innecesario. Flutter suspende consultas and captures of interface when deja of estar visible.
-- the output conserva resolution, FPS, bitrate and audio configurados. En level thermal 2, fuera of Eco and without camera USB, the preview local se limita to 12 FPS to the interactuar and 8 FPS en mode monitor. En those condiciones, to unique source web by hardware configured to 30 FPS with screen virtual of 30 Hz can conservar the 30 FPS while no se active the alerta predictiva. Se conservan the límites of reposo, of calor intenso and of the demás sources. the interval efectivo of each source se logs en `browser_work`.
+- Firefox no longer starts the contained process in advance when it is empty. Sessions for hidden docks remain available.
+- On Android 14 and later, HardwareBuffer capture requests 30 Hz for web sources whose FPS divides evenly into 30. Avatars and applications running at 24 or 60 FPS are excluded. If the first image does not arrive, capture retries at the system refresh rate and then with PixelCopy, without reloading the URL.
+- Capture uses image-available notifications and reuses PixelCopy objects. The app updates the count of visible sources when their state changes. When a source with pause enabled is hidden, it releases the virtual display and EGL imports for the reader that was removed.
+- The engine preserves GPU synchronization and avoids repeated extension checks and unnecessary render blocking. Flutter suspends interface operations and capture when it is no longer visible.
+- Configured output resolution, FPS, bitrate, and audio are preserved. At thermal level 2, on battery and without a USB camera, the local preview is limited to 12 FPS during interaction and 8 FPS in monitor mode. Under those conditions, a single web source configured for 30 FPS with a 30 Hz virtual display can maintain 30 FPS until the predictive alert is triggered. Idle, severe-heat, and other-source limits remain in effect. The effective interval for each source is logged in `browser_work`.
 
-## method
+## Method
 
-each ronda of 95 seconds uses the estudio open, to page local with animación, transparency and tono, recording MP4 and dos destinos RTMP local by USB. the test stops the first destino before that the second. FFmpeg decodifica the tres files. the analysis of movimiento sigue the posición vertical of the marcador verde en the first 90 seconds of the second destino, to 1280 × 720 and 30 FPS. Exige that aparezca en each cuadro and that avance en to the less the 99 % of the intervalos esperados.
+Each 95-second run used the studio with a local page containing animation, transparency, and audio, MP4 recording, and two RTMP destinations over USB. The test stopped the first destination before starting the second. FFmpeg decoded all three files. Motion analysis tracked the green marker's vertical position during the first 90 seconds of the second destination at 1280 × 720 and 30 FPS. The marker had to appear in every frame and advance in at least 99 % of the expected intervals.
 
-Se suma the PSS of the processes of the package each diez seconds of the 10 to the 90. Se calcula the usage of CPU to partir of the incrementos of time of those mismos processes en ocho intervalos. the 100 % equivale to to núcleo. the GPU corresponde to todo the teléfono, with lecturas between the seconds 11 and 90. the temperaturas are of bateríto en the muestras 1 and 90 of the app. the level thermal lo aporta Android. the carga by USB and other applications can afectar the values.
+Package process PSS was sampled every five seconds from second 10 through second 90. CPU usage was calculated from increases in those same processes' CPU time across eight intervals. 100 % is equivalent to one core. GPU usage covers the whole phone, with readings from seconds 11 through 90. Battery temperature was sampled at app seconds 1 and 90. Android supplied the thermal level. USB uploads and other applications may affect the measurements.
 
-## measurements
+## Measurements
 
-| Indicador | profiles | Optimización initial |
+| Metric | Baseline profiles | Initial optimization |
 | --- | ---: | ---: |
-| Versión 0.7.0 | `2195b172b626` | `15688231c3a9` |
+| Version 0.7.0 | *`2195b172b626` | *`15688231c3a9` |
 | processes | 7 | 6 |
 | PSS conjunto | 876,8 MiB | 840,7 MiB |
 | CPU conjunta | 97,87 % | 97,67 % |
-| GPU of the teléfono | 37,76 % | 35,44 % |
+| GPU of the Telephone | 37,76 % | 35,44 % |
 | Renderizado medio | 0,892 ms | 0,873 ms |
 | Bateríto | 40,6 → 40,6 °C | 40,6 → 40,6 °C |
 | level thermal maximum | 1 | 1 |
-| changes of posición | 2699 of 2699 | 2699 of 2699 |
+| changes of Position | 2699 of 2699 | 2699 of 2699 |
 | Cuadros perdidos by RTMP | 0 | 0 |
 
-the first comparación indica 36,1 MiB less of PSS conjunto and 2,32 puntos less of GPU global. the CPU apenas varió. the PSS of the process main by yes only subió of 422,5 to 432,4 MiB. the diferencia of the conjunto se concentra en processes web. the termómetro of Android before of open the scene marcaba 40,6 and 39,9 °C, respectivamente. these rondas cortas no demuestran saving thermal sostenido.
+The first comparison shows 36,1 MiB less combined PSS and 2,32 percentage points less global GPU usage. CPU usage changed little. The main process's PSS alone increased from 422,5 to 432,4 MiB; the difference in the total was concentrated in web processes. Before opening the scene, the Android temperature readings were 40,6 and 39,9 °C, respectively. These short runs do not demonstrate sustained thermal savings.
 
-to replay with the build initial detectó to arranque without image web. the build intermedia `e0ce3ca5c335` incorporó the recuperación descrita arriba. En dos rondas with level thermal 2 se recibieron audio and video to 30 FPS without pérdidas RTMP, but the límite of 24 FPS produjo 2159 and 2125 changes of posición en 2699 intervalos. En the first only se midió the conjunto of processes of the second 70 to the 90. En the second faltó the marcador en 34 fotogramas of the arranque. the setting of preview of the build final responde to these results.
+Repeating the test with the initial build exposed a startup without a web image. The intermediate build `e0ce3ca5c335` added the recovery described above. In two runs at thermal level 2, audio and video were received at 30 FPS without RTMP losses, but the 24 FPS limit produced 2159 and 2125 position changes across 2699 intervals. In the first run, combined process usage was measured only from seconds 70 to 90. In the second, the marker was missing from 34 startup frames. The final build's preview setting addresses these results.
 
-## setting final with level thermal 2
+## Final setting at thermal level 2
 
-| Indicador | before of the setting | APK instalada |
+| Metric | Before the change | Installed APK |
 | --- | ---: | ---: |
-| Versión 0.7.0 | `e0ce3ca5c335` | `6e8c288fdc8e` |
+| Version 0.7.0 | *`e0ce3ca5c335` | *`6e8c288fdc8e` |
 | Ronda of the file ZIP | repeticion | fluida |
 | PSS conjunto | 845,8 MiB | 801,8 MiB |
 | CPU conjunta | 100,88 % | 91,45 % |
-| GPU of the teléfono | 39,26 % | 31,75 % |
+| GPU of the Telephone | 39,26 % | 31,75 % |
 | Renderizado medio | 0,855 ms | 0,842 ms |
-| Bateríto, muestras 1 and 90 of the app | 41,1 → 41,1 °C | 41,1 → 42,2 °C |
-| Bateríto, first and latest lectura external | 41,7 → 41,7 °C | 42,0 → 42,3 °C |
+| App battery temperature, samples 1 and 90 | 41,1 → 41,1 °C | 41,1 → 42,2 °C |
+| External battery temperature, first and last readings | 41,7 → 41,7 °C | 42,0 → 42,3 °C |
 | Movimiento of the second 5 to the 90 | 2039 of 2549 | 2543 of 2549 |
 | Cuadros perdidos by RTMP | 0 | 0 |
 
-to the start the scene and the transmission juntas, en the APK instalada faltó the marcador en 51 of the 2700 cuadros initial analizados. the control estricto of movimiento failed. from the second 5 estuvo presente en the 2550 cuadros, with seis intervalos without change and to pauses maximum of 67 ms. for directos conviene open the scene and verify that the page ya esté visible before of stream.
+When the scene and stream were started together, the installed APK initially missed the marker in 51 of the 2700 analyzed frames. The strict motion check failed. From second 5 onward, the marker appeared in all 2550 frames, with six intervals without movement and a maximum pause of 67 ms. For live use, open the scene and verify that the page is visible before streaming.
 
-the bateríto alcanzó 42,5 °C according to the muestreo external. the lecturas of the app can have retraso by the cache. no se must interpretar the reducción of CPU, GPU or PSS of to sola ronda as to garantíto of smaller temperature. the setting se probó with the teléfono more caliente that en the comparación initial, with actividad of other applications and without disable the protección thermal of the system.
+Battery temperature reached 42,5 °C according to external sampling. App readings may lag because of caching. A reduction in CPU, GPU, or PSS in a single run must not be interpreted as a guarantee of lower temperature. The setting was tested with the phone already warmer than during the initial comparison, with other apps active, and without disabling the system's thermal protection.
 
-## Comprobaciones adicionales of the APK instalada
+## Additional checks of the installed APK
 
-En the test of 45 seconds of the 16 of diciembre, the captures se detuvo while the source estuvo hides. to the mostrarla, the first intento no entregó image. the recuperación automatic recreó the screen with the frequency of the system to 60 Hz and volvió to entregar images by hardware. the test confirmó the escalado, the pixels transparentes and semitransparentes, the audio, and the ausencia of errors of exportación or esperas agotadas. with the refresco of respaldo and level thermal 2 vuelve to apply the límite web of 24 FPS.
+In the 45-second test on December 16, capture stopped while the source was hidden. When shown again, the first attempt produced no image. Automatic recovery recreated the display at the system's 60 Hz refresh rate and resumed hardware image delivery. The test verified scaling, transparent and semitransparent pixels, audio, and the absence of export errors or exhausted waits. With the default refresh rate and thermal level 2, the 24 FPS web limit was applied again.
 
-the 17 of diciembre se repitió the test of 95 seconds with the same APK from arranque en fríor. En the first 90 seconds of the second destino RTMP, the 2700 cuadros mostraron the marcador and the 2699 intervalos mostraron movimiento. the recording and the dos destinos superaron the decodificación complete. the dos destinos informaron cero pérdidas.
+On December 17, the 95-second test was repeated with the same APK, starting from a cool state. During the first 90 seconds of the second RTMP destination, all 2700 frames showed the marker and 2699 intervals showed movement. The recording and both destinations decoded completely. Both destinations reported zero losses.
 
-| Indicador | profiles, 16 dic. | Instalada, 17 dic. |
+| Metric | Baseline profiles, Dec. 16 | Installed, Dec. 17 |
 | --- | ---: | ---: |
 | folder of the ZIP | profiles | fria |
 | processes | 7 | 6 |
@@ -70,19 +70,19 @@ the 17 of diciembre se repitió the test of 95 seconds with the same APK from ar
 | GPU global | 37,76 % | 32,91 % |
 | PSS conjunto | 876,8 MiB | 820,4 MiB |
 | Renderizado medio | 0,892 ms | 0,834 ms |
-| Bateríto of the app, muestras 1 and 90 | 40,6 → 40,6 °C | 35,9 → 37,2 °C |
+| App battery temperature, samples 1 and 90 | 40,6 → 40,6 °C | 35,9 → 37,2 °C |
 | level thermal maximum | 1 | 0 |
 | Movimiento | 2699 of 2699 | 2699 of 2699 |
 
-the new ronda empezó with the bateríto 4,7 °C more fríto and to brightness of 206 frente to 202 en the scales of the device. the record external of the ronda new passed of 35,9 to 37,4 °C and llegó to 37,9 °C. these diferencias impiden atribuir the change of temperature to the code. the comparación is descriptiva and no sustituye to test of 30 minutes by versión with start thermal equivalente.
+The new run began with the battery 4,7 °C cooler and brightness at 206 rather than 202 on the device scale. The external log for the new run went from 35,9 to 37,4 °C and peaked at 37,9 °C. These differences prevent attributing the temperature change to the code. The comparison is descriptive and does not replace a 30-minute, per-version test with equivalent starting thermal conditions.
 
-the first test with the estudio ya open quedó interrumpida the 16 of diciembre and se excluyó. Se repitió the 17 during 35 seconds (`abierta2`). the second destino RTMP recibió 34,03 seconds to 30,03 FPS, without pérdidas notificadas ni errors of decodificación. the ventana of 35 seconds quedó incomplete. En the 34 seconds enteros available aparecieron 1020 of 1020 marcadores, with 1011 changes en 1019 intervalos. the MP4 local duró 35,83 seconds.
+The first test with the studio already open was interrupted on December 16 and excluded. It was repeated on December 17 for 35 seconds (`abierta2`). The second RTMP destination received 34,03 seconds at 30,03 FPS, with no reported losses or decoding errors. The 35-second window remained incomplete. In the 34 complete seconds available, all 1020 of 1020 markers appeared, with 1011 changes across 1019 intervals. The local MP4 lasted 35,83 seconds.
 
-En the ZIP, the folders `optimizada` and `final` corresponden to compilaciones intermedias, `recuperacion` contains the test of hide and show, and `fluida`, `fria` and `abierta2` are rondas of the versión instalada. the SHA-256 of the APK of tests is `f1170e4a09fb74b26885f0c3850630e323370a4a63d53bf519659eb1b079ea9b`.
+In the ZIP, the `optimizada` and `final` folders contain intermediate builds, `recuperacion` contains the hide/show test, and `fluida`, `fria`, and `abierta2` are runs of the installed version. The test APK's SHA-256 is `f1170e4a09fb74b26885f0c3850630e323370a4a63d53bf519659eb1b079ea9b`.
 
-## playback
+## Reproduction
 
-with the estudio of tests open and the [requisitos of measurement](PERFILES-MOVILES-2026-12-16.md) instalados, sustituye SERIAL by the device and path by the directory that imprime the first test.
+With the test studio open and the [measurement requirements](PERFILES-MOVILES-2026-12-16.md) installed, replace SERIAL with the device identifier and RUTA with the directory printed by the first test.
 
 ```powershell
 python scripts/test-performance-device.py --serial SERIAL --package org.obsandroid.port.egmtest --mode smoke --seconds 95 --keep-studio --host-decode --telemetry
@@ -90,4 +90,4 @@ python scripts/check-browser-motion.py RUTA
 python scripts/test-performance-device.py --serial SERIAL --package org.obsandroid.port.egmtest --mode adaptive --seconds 45 --keep-studio --host-decode --telemetry
 ```
 
-the script of device logs the process main. the file of measurements includes aparte the CSV of the conjunto of processes and of the movimiento. the results corresponden to this scene sintética. to camera, to juego or to server public can change the usage.
+The device script logs the main process. The measurement file includes CSVs for combined process usage and motion. Results are for this synthetic scene; a camera, game, or public server may change resource usage.

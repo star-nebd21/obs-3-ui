@@ -73,16 +73,12 @@
       "sha256Lf": "0c74ee2b9f543b2d3f3b5c4c0a50ad7bfadc6c14d0bc58d189862ffda7704e30"
     },
     {
-      "path": "frontend/data/locale/es-ES.ini",
-      "sha256Lf": "610f94b2890f954de1f995c316c4b18a7bcced12f6bcd0e06006cdbc88f3ff37"
-    },
-    {
       "path": "frontend/dialogs/NameDialog.cpp",
-      "sha256Lf": "e024830a5b4d71d618b3d4d9a534d9a68c0dd8bef734170db38c366cac4b547f"
+      "sha256Lf": "9e5a5af7a9bdc4108081e6b640be609a4bb6d7793134b75b0ca7b23f09d39913"
     },
     {
       "path": "frontend/dialogs/OBSBasicProperties.cpp",
-      "sha256Lf": "226a72761091d04e5a18d230684cf786632f10920da63c7fa6b079a1d6202362"
+      "sha256Lf": "1ac04b6ed8ac2df95e0b7346189d0ba8793a5a026d79dc6c22f4b0d1efda97c7"
     },
     {
       "path": "frontend/dialogs/OBSBasicProperties.hpp",
@@ -130,7 +126,7 @@
     },
     {
       "path": "frontend/plugin-manager/PluginManagerWindow.cpp",
-      "sha256Lf": "2c8b55dcc7c03ccff5c86cb53dece9637a3533c819ed4a5eb1a0c682646500fb"
+      "sha256Lf": "00167db6ca64d8dc6f895955a1425d7a5cc9342a5490272a7db966e41a4ddf45"
     },
     {
       "path": "frontend/plugin-manager/PluginModuleLoader_Android.cpp",
@@ -146,11 +142,11 @@
     },
     {
       "path": "frontend/settings/OBSBasicSettings_Appearance.cpp",
-      "sha256Lf": "c2e44d164aa5b37c1287934099f0c1c3930f70cb15735ba556eca0bbe7a02704"
+      "sha256Lf": "8f85371de186c486fcfb03db20b57033a208cf3d694c2f31d9d7b828a4831e23"
     },
     {
       "path": "frontend/settings/OBSBasicSettings_Stream.cpp",
-      "sha256Lf": "b3ef0ad2d8f892fbd62c3030261d5d3dc292b5b7cf0a64f7467efb3eeb19c913"
+      "sha256Lf": "b26ef7a64a85e59dd31813f2199ddbbd268ff369295828f083d662ba768e94c5"
     },
     {
       "path": "frontend/utility/AdvancedOutput.cpp",
@@ -174,11 +170,11 @@
     },
     {
       "path": "frontend/utility/android-hardware-info.hpp",
-      "sha256Lf": "9559a539ce27cf47104aa49c6a8d509c6408619d0a6ceac61738e80b74f28362"
+      "sha256Lf": "0facdee4ee8bdf694fd1730f94c52bc4853c7405862bf53d99ecbd5815646dc6"
     },
     {
       "path": "frontend/utility/android-pc-remote.cpp",
-      "sha256Lf": "d2d8598dabb51704548e196ad2e907d8bd5412896d62450f74b0d795c1238996"
+      "sha256Lf": "c43a1be83cea1b33aa03ed246467519fa4f2093c40c29b20cb6f5561da6aaec7"
     },
     {
       "path": "frontend/utility/android-pc-remote.hpp",
@@ -186,11 +182,11 @@
     },
     {
       "path": "frontend/utility/android-tools.cpp",
-      "sha256Lf": "f3a9628a8af75c0478c19545dd828a75582b2510d65b3b1df056d933716946a3"
+      "sha256Lf": "b1b2e9ae731a81130315b1142ba4e68b9ef90b3de9d983b681d78f9fa8e27a86"
     },
     {
       "path": "frontend/utility/android-touch-crop.hpp",
-      "sha256Lf": "b90d332ef9c37e741c4b8666dd540eaaeda78cc3cc2353031a1c4612851d7c1d"
+      "sha256Lf": "4c4b42a1cac0c4f9172fab0ea118da73d40c541380298cf6e99900672beedaec"
     },
     {
       "path": "frontend/utility/audio-encoders.cpp",
@@ -202,7 +198,7 @@
     },
     {
       "path": "frontend/utility/platform-android.cpp",
-      "sha256Lf": "168727d94eeef08e6427dcf68894234f205d41001d7fb9e26c4288706179cf4d"
+      "sha256Lf": "1a1dcf9e748baa9c948b3b2fb904b2c2c7ff396d8e519813be9f8ec68c5934eb"
     },
     {
       "path": "frontend/utility/platform.hpp",
@@ -210,7 +206,7 @@
     },
     {
       "path": "frontend/utility/system-info-android.cpp",
-      "sha256Lf": "7fc10a2d15267371c2cce17c097e8c6ad80b7a2972b240486e017cbde2f18e8e"
+      "sha256Lf": "49c914c4070badf43561a192dcbe554f13806a81087a524c232503b365edbe18"
     },
     {
       "path": "frontend/widgets/AudioMixer.cpp",
@@ -234,7 +230,7 @@
     },
     {
       "path": "frontend/widgets/OBSBasicStatusBar.cpp",
-      "sha256Lf": "9a67d0c18049a359733492d68d09a454fb38adf7511555a6e59050ef9cf4c236"
+      "sha256Lf": "3e5cbe8113d5684a4f38269e9cc4e94acf580951bec4e8a246eba832a7b6f53c"
     },
     {
       "path": "frontend/widgets/OBSBasic_Docks.cpp",
@@ -258,7 +254,7 @@
     },
     {
       "path": "frontend/widgets/OBSBasic_SceneCollections.cpp",
-      "sha256Lf": "94998ba94b3732c8772ca70eb6a011e9df1d478f6634d87bfecb14916533b3b9"
+      "sha256Lf": "8fd148757bc52002a4039d5e2021f028998b4e09582f9e4a22b8f2c9077307fa"
     },
     {
       "path": "frontend/widgets/OBSBasic_SceneItems.cpp",
@@ -278,7 +274,7 @@
     },
     {
       "path": "frontend/widgets/OBSBasic_StudioMode.cpp",
-      "sha256Lf": "758aea3dea74e80bc44d95922a5e6af8cf77c4d593889b407c9879cdaf71a097"
+      "sha256Lf": "7e4a5ece086944d17c7d67d99d884bd9e93947f8627cf28a3ffae36ced317fd6"
     },
     {
       "path": "frontend/widgets/OBSBasic_Transitions.cpp",
@@ -286,7 +282,7 @@
     },
     {
       "path": "frontend/widgets/OBSProjector.cpp",
-      "sha256Lf": "b3b3f862da2c47cded66d293b8bea8c5a4f51c1ba24f4c25e53e1e8ce3f84545"
+      "sha256Lf": "82c61701cf3a2f53acf2a06cc22f0e9e424321c8d3cd94e366eabfe4b2259f78"
     },
     {
       "path": "frontend/widgets/OBSProjector.hpp",
@@ -310,7 +306,7 @@
     },
     {
       "path": "frontend/wizards/AutoConfigStartPage.cpp",
-      "sha256Lf": "bc64b4023bc9c2c4b043f1e2daef297eb9a7b9998a0a4f1f4592de6cda6cbe0d"
+      "sha256Lf": "40cffcbc0968f1dd798e18522cfeb3a7f822945b39c2464cc5011a8df0079f90"
     },
     {
       "path": "frontend/wizards/AutoConfigStartPage.hpp",
@@ -322,7 +318,7 @@
     },
     {
       "path": "frontend/wizards/AutoConfigTestPage.cpp",
-      "sha256Lf": "53478c391e875d4bbc6e585dfc93a52837e638b7616db1fbf226c815c2e3adee"
+      "sha256Lf": "e280eda2ea2c3bfa3a63f23b8a24f61ecc17cdcb50a0cdcc4a3ef84c185c9b42"
     },
     {
       "path": "frontend/wizards/AutoConfigTestPage.hpp",
@@ -394,7 +390,7 @@
     },
     {
       "path": "libobs/audio-monitoring/android/aaudio-monitoring.c",
-      "sha256Lf": "7ed753bf2dc944776e7c6b77df77f6e0ab5341f0c1e194a10af4a8a1c432fc02"
+      "sha256Lf": "97d3c39bc50492e7615e29999cd47a57e46608369849e624e38cace1fa53a8a2"
     },
     {
       "path": "libobs/cmake/os-android.cmake",
@@ -562,7 +558,7 @@
     },
     {
       "path": "plugins/obs-ffmpeg/obs-ffmpeg-source.c",
-      "sha256Lf": "d9de5b24a595b24a92638beadf27989c43e36db26a847e2f5f58f516af8b4231"
+      "sha256Lf": "44d89cb2f93f432e498e1d53d77ec4e0b13bc808a08c55f08e637d8fadb1f58e"
     },
     {
       "path": "plugins/obs-filters/CMakeLists.txt",
@@ -619,10 +615,6 @@
     {
       "path": "plugins/obs-transitions/data/locale/en-US.ini",
       "sha256Lf": "b148c0a68b69052b2a777e38755fcf966b85386c078bfc526fc8781d8628d408"
-    },
-    {
-      "path": "plugins/obs-transitions/data/locale/es-ES.ini",
-      "sha256Lf": "f4b869e96fdabfee9aa6efa4282b9a56c8d50b4d60b82e971e837f7bc8a91758"
     },
     {
       "path": "plugins/obs-transitions/transition-stinger.c",

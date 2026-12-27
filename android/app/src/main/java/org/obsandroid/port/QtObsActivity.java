@@ -553,7 +553,7 @@ public final class QtObsActivity extends QtActivity {
         AlertDialog dialog = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
             .setTitle((displayTitle != null && !displayTitle.isEmpty()) ? displayTitle : "Edit text")
             .setView(container)
-            .setPositiveButton("Aceptar", (d, w) -> {
+            .setPositiveButton("OK", (d, w) -> {
                 if (!completed[0]) {
                     completed[0] = true;
                     NativeBridge.onNativeTextInputResult(requestId, true, edit.getText().toString());
@@ -743,7 +743,7 @@ public final class QtObsActivity extends QtActivity {
                         new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                             .setTitle("Live2D Cubism Core")
                             .setMessage(msg)
-                            .setPositiveButton("Aceptar", null)
+                            .setPositiveButton("OK", null)
                             .show();
                     }
                 });

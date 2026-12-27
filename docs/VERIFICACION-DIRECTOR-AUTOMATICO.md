@@ -3,8 +3,8 @@
 Date: 2026-11-24. Experimental test on Samsung SM-S931B, ARM64.
 
 The original Advanced Scene Switcher 1.37.2 plugin, revision
-`6b8e666d5826d3c0784d2bd16c1d309b296f1b7b`, with su engine of macros,
-extensión base and ventana Qt. no is to reemplazo of the engine of the plugin.
+`6b8e666d5826d3c0784d2bd16c1d309b296f1b7b`, including its macro engine,
+base extension, and Qt window. This is not a replacement for the plugin engine.
 
 ## Usage
 
@@ -44,8 +44,8 @@ are updated based on `PackageInfo.lastUpdateTime`, without writing to the user's
 
 Reproducible files:
 
-- `android/scene-switcher/`: CMake, plataforma Android and demostración.
-- `patches/scene-switcher/0001-android-core-base.patch`: adaptación of the plugin.
+- `android/scene-switcher/`: Android platform support, CMake files, and demonstration.
+- `patches/scene-switcher/0001-android-core-base.patch`: plugin adaptation.
 - `patches/obs-studio/0026-android-scene-switcher-loader.patch`: descubrimiento.
 - `docs/SCENE-SWITCHER-SOURCE.txt`: review, dependencies and sources.
 
@@ -78,7 +78,7 @@ To repeat using ADB with OBS closed, create
 `files/obs-studio/plugin_config/advanced-scene-switcher/android-demo.request`
 using `run-as org.obsandroid.port` and open the activity. The request is consumed
 once; the result is written in the same directory as
-`android-demo-result.json`. the menú allows repetir without ADB.
+`android-demo-result.json`. The menu lets you repeat the test without ADB.
 
 ## Scope and limitations
 

@@ -1518,7 +1518,7 @@ public final class BibleDatabase {
             // 3. CSV comma or semicolon (4 cols: book,ch,v,text or book;ch;v;text)
             char sep = (preferCsv || line.indexOf(',') > 0) ? ',' : (line.indexOf(';') > 0 ? ';' : 0);
             if (sep == ',' && line.indexOf(';') > 0) {
-                // Spanish Excel CSV uses ';' when no comma in first 30 chars
+                // CSV exports with Spanish regional settings use ';' when no comma appears early.
                 int firstComma = line.indexOf(',');
                 int firstSemi = line.indexOf(';');
                 if (firstSemi > 0 && (firstComma < 0 || firstSemi < firstComma)) sep = ';';

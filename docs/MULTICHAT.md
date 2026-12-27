@@ -49,8 +49,8 @@ require a signed-in session or manual verification.
 
 ## Verification
 
-`scripts/build-apk.ps1 -RegressionApp -WithNdi` generates the package aislado.
-copy su APK to `out/multichat/multichat-test.apk` and run:
+`scripts/build-apk.ps1 -RegressionApp -WithNdi` generates the isolated package.
+Copy its APK to `out/multichat/multichat-test.apk` and run:
 
 ```powershell
 & .\scripts\test-multichat-device.ps1 -Serial '<serial>'

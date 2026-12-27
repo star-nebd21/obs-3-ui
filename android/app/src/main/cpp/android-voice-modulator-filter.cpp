@@ -250,7 +250,7 @@ obs_properties_t *voice_properties(void *) {
                                   12.0, 0.1);
   obs_properties_add_float_slider(props, "mix", "Mezcla", 0.0, 1.0, 0.01);
   obs_properties_add_float_slider(
-      props, "carrier_hz", "Frecuencia del robot (Hz)", 20.0, 400.0, 1.0);
+      props, "carrier_hz", "Robot frequency (Hz)", 20.0, 400.0, 1.0);
   return props;
 }
 

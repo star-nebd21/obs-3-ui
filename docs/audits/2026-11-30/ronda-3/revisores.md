@@ -1,36 +1,36 @@
-# Dictámenes Goldfish — ronda final (3)
+# Goldfish Findings — Final Round (3)
 
-the tres reviewers se lanzaron en contextos nuevos with `fork_turns: "none"`. Revisaron en mode lectura. Confirmaron lectura of sus personas, of the snapshot complete of 84 lines and of all the estándares asignados. no compilaron ni ejecutaron tests. the review of the code cubrió functions and recorridos relevantes; no pretende lectura line by line of each source extensa.
+the Three reviewers launched  in new contexts with *`fork_turns: "none"`. They revised in mode reading. They confirmed reading of his people, of the snapshot complete of 84 lines and of all the standard assigned. They did not compile neither they executed tests. the review of the code Covered functions and notable routes; it does not pretend reading line by line of each source extensive.
 
 ## codebase_details — completed
 
 **result:** without findings accionables.
 
-Confirmó that the loader and the saver Flutter tratan `sources` and `groups` according to the contrato Qt and contrastó the fixture/evidence. Confirmó mutex of error RTMP, path of the callback, conteos efectivos of ambos logs of barrera, and revisó paths pertinentes of Preview/reconfiguración, ISO/replay, change of mode, service and fingerprint.
+It confirmed that the loader and the saver Flutter treat *`sources` and *`groups` according to the hire Qt and contrasted the fixture/*evidence. It confirmed mutex of error RTMP, path of the callback, conteos effective of both logs of barrier, and revised paths pertinent of Preview/reconfiguration, ISO/*replay, change of mode, service and fingerprint.
 
-**Límites:** no revisó all the lines of the files C++ extensos; examinó símbolos and rangos relevantes. without server RTMP real, ThreadSanitizer ni alternancia complete of screens Qt↔Flutter.
+**Limits:** it did not revise all the lines of the files C++ extensive; it examined symbols and notable ranks. without server RTMP Real, ThreadSanitizer neither alternation complete of screens Qt↔*Flutter.
 
 ## design_critic — completed
 
-### design_critic-3-1 — Major — the reserva of change of interface deja start to exportación concurrente
+### design_*critic-3-1 — Major — the reservation of change of interface leaves start to concurrent export
 
 - **scope congelado:** `target-revisado.md:11,54`.
-- **Observación:** `ObsHost.reserveUiSwitch()` verifies `sRecordingExports == 0` and reserva the change under `UI_SWITCH_LOCK`. however, `recordingExportStarted()` incrementa the contador aun with the reserva enables. `switchUiProcess()` vuelve to mirar the contador under the lock, but lo libera before of create/launch `ModeSwitchActivity`; that actividad mata luego the PID previous.
-- **Cadena causal:** to finalización native can invocar `QtObsActivity.onRecordingFinished()` after of the latest lectura of the contador. that callback starts to copies SAF or MediaStore en to worker of the process previous. if the process of change mata that PID before of that the worker termine, the copies public queda incomplete. the original se deletes only after to copies complete; by eso no se afirma pérdida of the file source.
-- **Recomendación:** coordinar admisión of exportaciones and handoff with to unique protocolo that impida that to callback empiece after of the cierre of the puerta, or cancele the change and drene cualquier exportación new before of matar the process. add test concurrente en the ventana between the latest check and the handoff.
-- **evidence inspeccionada:** `ObsHost.java:39–57,146–163`; `QtObsActivity.java:672–799,1242–1284`; `ModeSwitchActivity.java:40–47`; path JNI `obs-session.cpp:326–364,459–460`; regresión `EgmRegressionActivity.java:47–51`.
-- **Límites:** defecto inferido of the interleaving static, no played en to device during this review. the fixture current only cubre the exportación ya contabilizada before of reservar; no runs to copies SAF/MediaStore real.
+- **Observation:** *`ObsHost.reserveUiSwitch()` verifies *`sRecordingExports == 0` and reserves the change under *`UI_SWITCH_LOCK`. however, *`recordingExportStarted()` increases the counter even with the reserves enables. *`switchUiProcess()` Goes back to look the counter under the lock, but releases it before of create/*launch *`ModeSwitchActivity`; that activity kills afterwards the PID previous.
+- **Causal chain:** to ending native can invoke *`QtObsActivity.onRecordingFinished()` after of the latest reading of the counter. that callback starts to Copy SAF or MediaStore in to worker of the process previous. if the process of change Kills that PID before of that the worker end up, the copy public remains incomplete. the Original  deletes only after to copy complete; by this does not affirm  loss of the file source.
+- **Recommendation:** coordinate admission of exports and handoff with to unique protocol that prevent that to callback begin after of the closing of the door, or cancel the change and drain any export new before of kill the process. add Concurrent test in the window between the latest check and the handoff.
+- **Evidence inspected:** `ObsHost.java:39–57,146–163`; `QtObsActivity.java:672–799,1242–1284`; `ModeSwitchActivity.java:40–47`; JNI path `obs-session.cpp:326–364,459–460`; regression `EgmRegressionActivity.java:47–51`.
+- **Limits:** defect inferred of the interleaving static, no played in to device during this review. the fixture current only Covers the export already contabilizada before of reserve; no runs to copy SAF/*MediaStore real.
 
-no encontró that reaparecieran the findings previous of grupos or RTMP en the paths that inspeccionó.
+It did not find that reappeared the findings previous of groups or RTMP in the paths that inspected.
 
 ## zoom_out — completed
 
 **result:** without findings accionables.
 
-Confirmó that the persistencia `sources`/`groups` concuerda with Qt/libobs and that the paths examinadas of the accesores RTMP use mutex. Revisó `OBSBasic::Save/LoadData`, the manejo of grupos of `obs-scene.c`, the paths of stop en libobs/RTMP, the harness of grupos and evidence.
+It confirmed that the persistence *`sources`/*`groups` agrees with Qt/*libobs and that the paths examined of the accesores RTMP use mutex. It revised *`OBSBasic::Save/LoadData`, the handle of groups of *`obs-scene.c`, the paths of stop in libobs/*RTMP, the harness of groups and evidence.
 
-**Límites:** revisó en contexto the sources largas of engine, output and RTMP; no ejecutó tests ni builds. without GUI complete, session RTMP real ni validation en several devices.
+**Limits:** it revised in context the sources long of engine, output and RTMP; it did not execute tests neither builds. without GUI Complete, session RTMP real neither validation in several devices.
 
 ## Aislamiento and completitud
 
-the dictámenes no contain the marcador of control that permaneció únicamente en the contexto padre. the tres reviewers completaron; none figura as `not run`. the fingerprint final logs cero changes en the 155 files source and the target vivo sigue coincidiendo with the snapshot congelado (`fuentes-inicio.json`, `fuentes-fin.json`).
+The judgments do not contain the Control marker that remained only in the parent context. All three reviewers completed; none reports *`not run`. The Final fingerprint records zero changes across the 155 source files, and the live target continues to match the frozen snapshot (*`fuentes-inicio.json`, *`fuentes-fin.json`).

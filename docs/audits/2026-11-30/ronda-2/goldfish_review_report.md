@@ -1,45 +1,45 @@
-# Goldfish Annotated Review Report — ronda 2
+# Goldfish Annotated Review Report — Round 2
 
-**Status: resolved.** the tres correcciones aprobadas se aplicaron and validaron; the review original continues no limpia and falta other ronda EGM for evaluar convergencia.
+**Status: resolved.** The three approved corrections have been applied and validated; the original review remains non-clean and another EGM round is required to evaluate convergence.
 
-**date:** 30 of noviembre of 2026, America/Asuncion.\
-**Target:** `docs/audits/2026-11-30/remediacion.md`, full file, lines 1–68; copies exacta en `target-revisado.md`.\
-**base Git:** `711c1456a24b8e2149ba59f6a4258bc9d97ebf22` more the correcciones local aceptadas.\
-**state of the review:** completada and **no limpia** (1 Blocker, 1 Major, 1 Nit); sigue **without convergencia EGM**. the code no se modificó during the execution of the review. En the actualización later of the 30 of noviembre, the user aprobó the tres correcciones; ya are implementadas and the regresión of device passed. makes falta other review EGM for evaluar if the checkpoint converge.
+**Date:** November 30, 2026, America/Asuncion.\
+**Target:** `docs/audits/2026-11-30/remediacion.md`, full file, lines 1–68; exact copy in `target-revisado.md`.\
+**Git base:** `711c1456a24b8e2149ba59f6a4258bc9d97ebf22` plus the locally accepted corrections.\
+**Review status:** Completed and **non-clean** (1 Blocker, 1 Major, 1 Nit); EGM convergence has **not** been reached. The code was not modified during the review. In a later update on November 30, the user approved the three corrections; they have since been implemented and device regression passed. Another EGM review is still required to evaluate whether the checkpoint converges.
 
-## result of the audit EGM
+## EGM audit result
 
-Tres reviewers nuevos completaron: **3 findings unique: 1 Blocker, 1 Major and 1 Nit**. no hubo reviewers fallidos, reintentos ni findings duplicados. Se conservan the severidades devueltas; the tres se clasifican **PROPOSE FIX**. no there is CONTEST, ESCALATE or DECLINE.
+Three new reviewers completed their work: **3 unique findings: 1 Blocker, 1 Major, and 1 Nit**. There were no failed reviewers, retries, or duplicate findings. The assigned severities are preserved; all three were classified **PROPOSE FIX**. None was CONTEST, ESCALATE, or DECLINE.
 
-EGM-04 se **reabre for collections with grupos**: the helper unificado funciona, but carga and saves to contrato of collection incomplete. the carrera RTMP is to defecto adicional encontrado now; the callback ya was without sincronización en the HEAD previous, by lo that no se atribuye to the remediación. the findings of deadlock of Preview and drenaje ISO of ronda 1 no se reabren with the evidence inspeccionada.
+EGM-04 reopens **for collections with groups**: the unified helper works, but loads and saves based on an incomplete collection. The RTMP race is an additional defect found in this review; the callback was already unsynchronized in the previous HEAD, so it is not attributed to the remediation. The Round 1 Preview deadlock and ISO-draining findings do not reopen based on the evidence inspected.
 
-the ronda 1 teníto problems pendientes to the finish su review and this ronda has Blocker/Major pendientes: **cero rondas consecutivas limpias**. the PASS of the fixtures no sustituyen the result of the review ni cubren all the casos of producto.
+Round 1 had unresolved issues and this round still has Blocker/Major findings: **zero consecutive clean rounds**. Passing fixtures do not substitute for the review result or cover every product combination.
 
-## method
+## Method
 
-Se reutilizó the package official EGM `46933754e63c0424daa9c270d7e0734245d79560` and the configuration of `configuracion.md`. Direct dispatch of `codebase_details`, `design_critic`, `zoom_out` with `fork_turns: "none"`. the tres confirmaron lectura complete of persona, target, estándares and GoldfishContext; sus informes, límites and findings are en `revisores.md`. no se passed the historial of the padre ni se consultó memory for completar the contexto of the document. the exclusión of instructions of the anfitrión no se da by demostrada.
+The official EGM package `46933754e63c0424daa9c270d7e0734245d79560` and configuration in `configuracion.md` were reused. `codebase_details`, `design_critic`, and `zoom_out` were dispatched directly with `fork_turns: "none"`. All three confirmed they read the complete persona, target, standard, and GoldfishContext; their reports, limitations, and findings are in `revisores.md`. The parent's turn history was not passed, and memory was not consulted to complete the document context. Exclusion of host instructions was not demonstrated.
 
-the Elefante contrastó sources, ejecutó the comprobaciones next and conservó fingerprints of **155 files** en `fuentes-inicio.json`; no cambiaron during the review. the informes historical siguen available. the ensayo of grupos se creó fuera of the code of the application and no modifies collections of the user.
+The Elephant compared sources, ran the checks below, and recorded fingerprints for **155 files** in `fuentes-inicio.json`; those files did not change during the review. Historical reports remain available. The agent created for the group test only inspected application code and did not modify the user's collections.
 
-## playback of sources
+## Source replay
 
-**PASS repetido:** apply secuencialmente the 15 parches with `git apply --check`/`git apply` en other copies local of the OBS fijado. Coincidieron **111/111 hashes LF**, tanto en that copies as en the árbol derivado current. evidence: `reproducibilidad.json`. no se reconstruyeron all the dependencies ni se repitió to build complete of the APK, because the sources permanecieron iguales.
+**Repeated PASS:** The 15 patches were applied sequentially with `git apply --check`/`git apply` in another local copy of the pinned OBS source. All **111/111 LF hashes** matched, both in that copy and in the current derived tree. Evidence: `reproducibilidad.json`. Dependencies were not fully reconstructed and the complete APK build was not repeated because the sources remained identical.
 
-## Regresión repetida en Samsung
+## Repeated regression on Samsung
 
-**PASS repetido:** `test-egm-device.ps1` by ADB USB, en application aislada `org.obsandroid.port.egmtest`, Samsung SM-S931B API 37 (serial omitted). Run ID **`b043f1a61e8a4452b65bd8f46c2e1022`**, evidence `device-regression.json` and `regresion-repetida.log`.
+**Repeated PASS:** `test-egm-device.ps1` via USB ADB in the isolated `org.obsandroid.port.egmtest` application on Samsung SM-S931B, API 37 (serial omitted). Run ID **`b043f1a61e8a4452b65bd8f46c2e1022`**; evidence: `device-regression.json` and `regresion-repetida.log`.
 
-Se compararon the libraries **JNI, libobs and Qt** between APK of diagnóstico and APK entregado: are idénticas (`binarios-comparados.json`). the test vuelve to check Preview/reset, persistencia of the fixture simple, audio between collections, fields of service, barreras ISO, output local and reserva Java of exportación. no logs camera/microphone ni starts output of network. no includes grupos Qt ni failures RTMP; by ello no contradice the findings of this ronda.
+The diagnostic and delivered APKs were compared for **JNI, libobs, and Qt** libraries; they are identical (`binarios-comparados.json`). The test rechecks Preview/reset, simple-fixture persistence, audio between collections, service fields, ISO barriers, local output, and Java export reservation. It does not log camera/microphone input or start network output. It does not include Qt groups or RTMP failures, so it does not contradict this round's findings.
 
-**PASS repetido of barrera:** `test-session-gate-device.ps1`, **2.490 aceptados + 57.510 rechazados = 60.000 intentos**. the evidence efectiva of `Invoke-Recorded` is en `session-gate-result.log`; `session-gate.log` conserva only the output capturada of the wrapper.
+**Repeated barrier PASS:** `test-session-gate-device.ps1`, **2,490 accepted + 57,510 rejected = 60,000 attempts**. The effective `Invoke-Recorded` evidence is in `session-gate-result.log`; `session-gate.log` retains only the wrapper's captured output.
 
-## analysis Dart and verification of changes
+## Dart analysis and change verification
 
-**PASS:** `flutter analyze --no-pub`, run from the raíz of the port, terminó without problems en 34,3 s (`flutter-analyze.log`). Esto is analysis static, no test visual or of network. `git diff --check` passed with the configuration normal of the repositorio.
+**PASS:** `flutter analyze --no-pub`, run from the port root, completed without issues in 34.3 s (`flutter-analyze.log`). This is static analysis, not a visual or network test. `git diff --check` passed with the repository's normal configuration.
 
-## Ensayo adicional of the contrato of grupos
+## Additional test of the group contract
 
-Se compiló to small ejecutable ARM64 against **the libobs current** and se ejecutó en the Samsung, with data sintéticos and tres processes independent: create collection, cargar as Flutter, cargar as control Qt. source reproducible: `group-contract.c`; log íntegro: `group-contract.log`.
+A small ARM64 executable was compiled against **the current libobs** and run on the Samsung with synthetic data in three independent processes: create collection, load through Flutter, and load through Qt controls. Reproducible source: `group-contract.c`; full log: `group-contract.log`.
 
 ```text
 GROUP_FIXTURE_CREATED group_reference=present groups_array=1
@@ -47,56 +47,56 @@ GROUP_CONTRACT_REPRO group_found=0 resaved_program_items=0 groups_array=1
 GROUP_CONTRACT_CONTROL group_found=1 resaved_program_items=2 groups_array=1
 ```
 
-the carga `sources` deja the scene without grupo and su serialización without items; the carga `sources + groups` conserva the referencia (includes the item of grupo and su backup en the serializado). no se observó to pérdida of collection of the user ni se ejecutó the interface complete: the ensayo confirms the contrato causal of libobs usado by the loaders current. no inicializa charts, captures ni network.
+Loading **`sources` leaves the scene without the group and serializes no group items; loading **`sources + groups`** preserves the reference (including the group item and its backup in the serialized form). No user collection was observed to be lost, and the complete interface was not run: this test confirms the causal libobs contract used by the current loaders. It does not initialize scenes, capture, or network.
 
-to first ensayo that hacíto dos ciclos en the same process emitió notices of destrucción to the close the harness; se descartó as test and se conserva en `group-contract-attempt1.log`. the result utilizado is the ensayo of tres processes, that toísla carga/saved and no pretende validate shutdown.
+The first test, which performed two cycles in the same process, emitted destruction warnings when the harness closed; it was discarded and retained in `group-contract-attempt1.log`. The result used is the three-process test, which isolates loading/saving and does not claim to validate shutdown.
 
-## findings priorizados and sugerencias
+## Prioritized findings and suggestions
 
-### EGM-R2-01 — zoom_out-2-1 — Blocker — Se can save to collection without sus grupos Qt
+### EGM-R2-01 — zoom_out-2-1 — Blocker — a collection can be saved without its Qt groups
 
-- **Ámbito:** target revisado `remediacion.md:12,38` (EGM-04); `obs-flutter-engine.cpp:603–635,731–749,1792–1808,2075–2076`; `out/src/obs-studio/frontend/widgets/OBSBasic_SceneCollections.cpp:835–854,871–884,1269–1274`; `out/src/obs-studio/libobs/obs-scene.c:1133–1148`.
-- **Discrepancia:** Qt saves grupos aparte and concatena ambos arrays to the cargar. Flutter only carga `sources`. Libobs descarta referencias to grupos inexistentes and omite `group_item_backup`; the helper merged vuelve to save that scene incomplete on `sources`.
-- **Disparador:** collection Qt with to grupo → open en Flutter → change volume/mute → close or change mode. to operación CRUD that saves the helper also alcanza the same path.
-- **Impacto:** desaparición of composición agrupada and possible pérdida persistida of the referencia to the grupo. that the objeto siga en `root.groups` no restaura by yes only su inclusión en Programa. the ensayo minimum confirmó the pérdida of referencia to the cargar/serializar without `groups`; no se hizo to test touch Qt/Flutter.
-- **AI Suggestion:** **PROPOSE FIX**.
-- **Justificación:** sources and control run concuerdan. the limitación of the loader precede to the remediación, but the new saved to the close amplíto the recorrido en the that can consolidarse the scene incomplete. Reabre the scope of preservación of EGM-04.
-- **Proposed Edit — code:** en `load_scene_collection_from_disk`, combine `sources` and `groups` before of the dedup and `obs_load_sources`, respetando UUID e identidad. En `save_scene_collection_merged_locked`, save the grupos current en `groups`, excluded of `sources`, siguiendo the contrato Qt; update/delete inputs antiguas and evitar UUID duplicados. Mantener preservación of filters and the helper unique.
-- **Proposed Edit — tests/documentation:** add fixture Qt with grupo, hijos, transformaciones, visibilidad and filter; probar carga Flutter → edición of audio → cierre → recarga using contrato Qt, in addition of eliminación/renombrado of the grupo. update EGM-04 without afirmar cobertura that the fixture simple no has.
+- **Location:** Revised target `remediacion.md:12,38` (EGM-04); `obs-flutter-engine.cpp:603–635,731–749,1792–1808,2075–2076`; `out/src/obs-studio/frontend/widgets/OBSBasic_SceneCollections.cpp:835–854,871–884,1269–1274`; `out/src/obs-studio/libobs/obs-scene.c:1133–1148`.
+- **Discrepancy:** Qt saves groups separately and concatenates both arrays when loading. Flutter loads only `sources`. Libobs discards references to missing groups and omits `group_item_backup`; the merged helper then saves the incomplete scene from `sources`.
+- **Trigger:** Qt collection containing a group → open in Flutter → change volume/mute → close or switch mode. A CRUD operation that invokes the helper reaches the same path.
+- **Impact:** Group composition may disappear, and the persisted group reference may be lost. The fact that the object remained in `root.groups` does not restore its inclusion in the program scene. The minimal test confirmed that the reference is lost when loading/serializing without `groups`; it did not exercise the Qt/Flutter touch interface.
+- **AI suggestion:** **PROPOSE FIX**.
+- **Justification:** Source analysis and the control run agree. The loader limitation predates the remediation, but the new close-time save expands the paths that can consolidate an incomplete scene. This reopens the preservation scope of EGM-04.
+- **Proposed code edit:** In `load_scene_collection_from_disk`, combine `sources` and `groups` before deduplication and `obs_load_sources`, respecting UUID and identity. In `save_scene_collection_merged_locked`, save current groups in `groups`, excluding them from `sources`, in line with the Qt contract; update/delete stale entries and avoid duplicate UUIDs. Preserve filters and the single helper.
+- **Proposed tests/documentation:** Add a Qt group fixture with children, transforms, visibility, and filters; test Flutter load → audio edit → close → reload using the Qt contract, in addition to group rename/deletion. Update EGM-04 without claiming coverage that the simple fixture does not provide.
 
-### EGM-R2-02 — design_critic-2-1 — Major — Carrera to the publicar errors RTMP
+### EGM-R2-02 — design_critic-2-1 — Major — race when publishing RTMP errors
 
-- **Ámbito:** `obs-flutter-engine.cpp:1213–1220,1300,1434,1505,2103–2106`; `rtmp-stream.c:1499–1550,721–737`; `libobs/obs-output.c:2564–2575`; `libobs/callback/signal.c:290–305`.
-- **Discrepancia:** stop se emite from connect/send and runs directamente `fe_stream_stop_cb`, that reasigna `g_stream_error` without sincronización. the polling reads/copíto `c_str()` with `g_fe_mutex`, that the callback no shares.
-- **Disparador:** failure/desconexión RTMP with message while Flutter consulta state. have leído `g_stream_stopping=false` no impide that the write comience before of copy the text; the store later of the atomic no protege that consulta.
-- **Impacto:** carrera of data C++ and possible lectura invalid or text inconsistente. Identificación static; no se reprodujo with network ni sanitizador and no se afirma crash observado.
-- **AI Suggestion:** **PROPOSE FIX**.
-- **Justificación:** the cadena of llamadas connects the callback of thread of network with the lector of the frontend. the callback ya era equal en HEAD, confirmed by `git show`; is to finding adicional, no to regresión atribuida to the changes of this session.
-- **Proposed Edit — code:** encapsular **all** the lecturas, asignaciones and clear of `g_stream_error` with to mutex dedicado or entregar to evento safe to the controlador. copy the text under that mecanismo and soltarlo before of other llamadas libobs. no block `g_fe_mutex` from the callback, because stop/release can wait that thread while ya lo retienen.
-- **Proposed Edit — tests/documentation:** ejercitar publicación of error from other thread during polling and stop/reintento; incluir the path of error with to receptor local when corresponda. Mantener separada that evidence of autenticación or transmission public.
+- **Location:** `obs-flutter-engine.cpp:1213–1220,1300,1434,1505,2103–2106`; `rtmp-stream.c:1499–1550,721–737`; `libobs/obs-output.c:2564–2575`; `libobs/callback/signal.c:290–305`.
+- **Discrepancy:** Stop can issue from connect/send and directly invokes `fe_stream_stop_cb`, which reassigns `g_stream_error` without synchronization. Polling reads/copies `c_str()` under `g_fe_mutex`, which the callback does not share.
+- **Trigger:** RTMP failure/disconnection with a message while Flutter checks state. Reading `g_stream_stopping=false` does not prevent a write from starting before the text is copied; a later atomic store does not protect that access.
+- **Impact:** C++ data race and possible invalid or inconsistent text read. This is a static finding; it was not reproduced with network traffic or a sanitizer, and no observed crash is claimed.
+- **AI suggestion:** **PROPOSE FIX**.
+- **Justification:** The call chain connects the network-thread callback to the frontend reader. `git show` confirmed the callback was already the same in HEAD; this is an additional finding, not a regression attributed to this session's changes.
+- **Proposed code edit:** Protect **all** reads, assignments, and clears of `g_stream_error` with a dedicated mutex, or deliver a safe event to the controller. Copy the text under that mechanism and release it before other libobs calls. Do not acquire `g_fe_mutex` in the callback, because stop/release may wait for that thread while holding it.
+- **Proposed tests/documentation:** Exercise error publication from another thread during polling and stop/retry; include the error path with a local receiver where appropriate. Keep this evidence distinct from authentication or public transmission evidence.
 
-### EGM-R2-03 — codebase_details-2-1 — Nit — Log original of barrera incomplete
+### EGM-R2-03 — codebase_details-2-1 — Nit — original barrier log is incomplete
 
-- **Ámbito:** target revisado `remediacion.md:48`; `docs/audits/2026-11-30/session-gate.log:1`; `scripts/test-session-gate-device.ps1` e `Invoke-Recorded`.
-- **Discrepancia:** the cita of evidence original contains only the push and no allows check PASS/60.000 intentos. the result real se logs en other file. no is failure funcional of the barrera.
-- **AI Suggestion:** **PROPOSE FIX**.
-- **Justificación:** the cita original is incomplete; the replay of ronda 2 yes conserva the result en `session-gate-result.log`, with 60.000 intentos comprobables.
-- **Proposed Edit:** distinguir execution original of replay and enlazar the log efectivo; no sustituir retrospectivamente the números of to execution by the of other. the evidence new ya se guardó en the directory of this ronda.
+- **Location:** Revised target `remediacion.md:48`; `docs/audits/2026-11-30/session-gate.log:1`; `scripts/test-session-gate-device.ps1` and `Invoke-Recorded`.
+- **Discrepancy:** The original evidence file contains only the ADB push and does not allow verification of PASS/60,000 attempts. The actual result is logged in another file. This is not a functional barrier failure.
+- **AI suggestion:** **PROPOSE FIX**.
+- **Justification:** The original data is incomplete; the Round 2 replay does preserve the result in `session-gate-result.log`, with 60,000 verifiable attempts.
+- **Proposed edit:** Distinguish the original run from the replay and link the effective log; do not retroactively substitute one run's numbers for the other's. New evidence is already saved in this round's directory.
 
-## Confirmaciones and límites
+## Confirmations and limitations
 
-the reviewers respaldaron the eliminación of the lock of the controlador en render, the reset fuera of that lock, the scope complete of stop ISO, the usage of saved unique without bloqueo recursivo, channels globales by collection, conservación of the service, SDK/fingerprint and documentation of ambos modes. that cobertura no invalida the reapertura específica of grupos.
+Reviewers supported removing the controller lock during rendering, resetting without that lock, full ISO-stop scope, use of a single save helper without recursive locking, per-collection global channels, service preservation, SDK/fingerprint controls, and documentation of both modes. That coverage does not invalidate the specific group finding.
 
-no se consideran bugs nuevos by yes solos the límites expresos of SAF, ISO with several encoders, restauración ante failure of driver, GUI complete, network public, duration or several fabricantes. Tampoco se reabre UAF of stop only by to timeout: release waits stopping_event/thread en libobs. no se exige other engine ni to rediseñor general for resolver the findings.
+They do not consider the stated limits—SAF, ISO with multiple encoders, restoration after driver failure, full GUI, public network, long duration, or multiple manufacturers—to be bugs by themselves. They also do not reopen the stop UAF based only on a timeout: libobs release waits for the stopping event/thread. No other engine or general redesign is needed to resolve these findings.
 
-## Remediación later to the review
+## Remediation after the review
 
-after the review, the user indicó that se aplicaran the tres correcciones. the ronda sigue registrada as **no limpia** and no se declara convergencia without to review later.
+After the review, the user indicated that the three corrections had been applied. The round remains recorded as **non-clean** and does not declare convergence without a later review.
 
-- **EGM-R2-01 (Blocker): corregido.** the loader concatena `sources` and `groups` before of cargar and deduplica UUID/names, the saved reemplaza ambas lists by separado and excludes grupos of `sources`. also se filtran grupos of the lists of scenes conmutables and se retienen filters of plugin no cargados. the regresión creates grupos, changes name and transformaciones, verifies visibilidad/bloqueo of hijos, evita duplicados, deletes grupos without resurrección and valida the saved to the stop the engine. evidence: `device-regression-fixed.json`, run ID `6d016f67dfbf44c3a96b24e09ea4c794`.
-- **EGM-R2-02 (Major): corregido.** all the lecturas, escrituras and borrados of `g_stream_error` use to mutex dedicado; the callback no adquiere `g_fe_mutex`. the test llama to the callback of parada of production with errors of longitudes distintas from to thread escritor, while consulta the state from JNI: 6.000 publicaciones and 500 lecturas, PASS. evidence en the same JSON. no se usó server RTMP real ni ThreadSanitizer.
-- **EGM-R2-03 (Nit): corregido documentalmente.** Se enlazan by separado the logs efectivos of the execution original and of the replay, conservando sus conteos (3.564/56.436 and 2.490/57.510); no se intercambian data between corridas.
+- **EGM-R2-01 (Blocker): corrected.** The loader concatenates `sources` and `groups` before loading and deduplicates UUIDs/names; saving writes both lists separately and excludes groups from `sources`. It also filters groups from switchable-scene lists and retains filters from unloaded plugins. Regression creates groups, changes names and transforms, verifies child visibility/locking, prevents duplicates, deletes groups without resurrection, and validates saving when the engine stops. Evidence: `device-regression-fixed.json`, run ID `6d016f67dfbf44c3a96b24e09ea4c794`.
+- **EGM-R2-02 (Major): corrected.** All reads, writes, and clears of `g_stream_error` use a dedicated mutex; the callback does not acquire `g_fe_mutex`. The test calls the production stop callback with errors of different lengths from a writer thread while JNI reads state: 6,000 publications and 500 reads, PASS. Evidence is in the same JSON. No real RTMP server or ThreadSanitizer was used.
+- **EGM-R2-03 (Nit): corrected in documentation.** The effective logs for the original run and replay are linked separately, preserving their counts (3,564/56,436 and 2,490/57,510); run data is not exchanged.
 
-Se reconstruyó the APK debug habitual with OMT and Advanced Scene Switcher; su identificador is `org.obsandroid.port`. SHA-256 and command constan en `../artefacto.json`; build en `final-gradle-build.log`. the application of regresión uses `org.obsandroid.port.egmtest`, no starts output of network, and no se instaló the APK habitual on the application of usage diario.
+The regular debug APK with OMT and Advanced Scene Switcher was rebuilt; its identifier is `org.obsandroid.port`. SHA-256 and command are recorded in `../artefacto.json`; build evidence is in `final-gradle-build.log`. The regression application uses `org.obsandroid.port.egmtest`, starts no network output, and did not install the regular APK over the daily-use application.
 
-**review EGM next:** pendiente. the PASS of the fixture and the APK updated resuelven the propuestas of this ronda en the árbol local, but no convierten retrospectivamente the review en limpia ni demuestran convergencia.
+**Next EGM review:** Pending. The passing fixture and updated APK resolve this round's proposals in the local tree, but do not retrospectively make the review clean or establish convergence.

@@ -427,23 +427,23 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  
  	auto *controls = new QVBoxLayout;
  	body->addLayout(controls, 3);
-+    auto *hint = new QLabel(QStringLiteral("Arrastra para mover la capa. Usa una esquina para cambiar su tamaño."), &dialog);
++    auto *hint = new QLabel(QStringLiteral("Drag to move the layer. Drag a corner to resize it."), &dialog);
 +    hint->setWordWrap(true);
 +    controls->addWidget(hint);
  	auto *list = new QListWidget(&dialog);
  	controls->addWidget(list, 1);
 +	auto *sizeRow = new QHBoxLayout;
-+	auto *sizeLabel = new QLabel(QStringLiteral("Tamaño"), &dialog);
++	auto *sizeLabel = new QLabel(QStringLiteral("Size"), &dialog);
 +	auto *smaller = new QToolButton(&dialog);
 +	smaller->setText(QStringLiteral("−"));
-+	smaller->setAccessibleName(QStringLiteral("Reducir tamaño"));
++	smaller->setAccessibleName(QStringLiteral("Decrease size"));
 +	auto *size = new QSlider(Qt::Horizontal, &dialog);
-+	size->setAccessibleName(QStringLiteral("Tamaño de la fuente"));
++	size->setAccessibleName(QStringLiteral("Source Size"));
 +	size->setRange(1, 400);
 +	size->setPageStep(10);
 +	auto *larger = new QToolButton(&dialog);
 +	larger->setText(QStringLiteral("+"));
-+	larger->setAccessibleName(QStringLiteral("Aumentar tamaño"));
++	larger->setAccessibleName(QStringLiteral("Increase size"));
 +	auto *sizeValue = new QLabel(&dialog);
 +	sizeValue->setMinimumWidth(sizeValue->fontMetrics().horizontalAdvance(QStringLiteral("400%")));
 +	sizeRow->addWidget(sizeLabel);
@@ -463,34 +463,34 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  		actions->addWidget(button, row, column);
  		return button;
  	};
--	auto *newSource = addButton(QStringLiteral("Nueva fuente"), 0, 0);
+-	auto *newSource = addButton(QStringLiteral("New source"), 0, 0);
 -	auto *existing = addButton(QStringLiteral("Usar existente"), 0, 1);
 -	auto *properties = addButton(QStringLiteral("Propiedades"), 1, 0);
--	auto *graphics = addButton(QStringLiteral("Gráficos"), 1, 1);
--	auto *placement = addButton(QStringLiteral("Encuadre 9:16"), 2, 0);
+-	auto *graphics = addButton(QStringLiteral("Graphics"), 1, 1);
+-	auto *placement = addButton(QStringLiteral("9:16 Framing"), 2, 0);
 -	auto *effect = addButton(QStringLiteral("Perspectiva 3D"), 2, 1);
--	auto *remove = addButton(QStringLiteral("Quitar de escena"), 3, 0);
--	auto *close = addButton(QStringLiteral("Cerrar"), 3, 1);
-+	auto *cropLayer = addButton(QStringLiteral("Recortar"), 0, 0);
-+	auto *centerLayer = addButton(QStringLiteral("Centrar"), 0, 1);
-+	auto *placement = addButton(QStringLiteral("Encuadre…"), 0, 2);
-+	auto *visibility = addButton(QStringLiteral("Ocultar"), 1, 0);
-+	auto *raise = addButton(QStringLiteral("Subir capa"), 1, 1);
-+	auto *lower = addButton(QStringLiteral("Bajar capa"), 1, 2);
-+	auto *lock = addButton(QStringLiteral("Bloquear"), 2, 0);
-+	auto *existing = addButton(QStringLiteral("Usar existente"), 2, 1);
-+	auto *newSource = addButton(QStringLiteral("Nueva fuente"), 2, 2);
-+	auto *more = new QPushButton(QStringLiteral("Más acciones"), &dialog);
+-	auto *remove = addButton(QStringLiteral("Remove from scene"), 3, 0);
+-	auto *close = addButton(QStringLiteral("Close"), 3, 1);
++	auto *cropLayer = addButton(QStringLiteral("Crop"), 0, 0);
++	auto *centerLayer = addButton(QStringLiteral("Center"), 0, 1);
++	auto *placement = addButton(QStringLiteral("Framing…"), 0, 2);
++	auto *visibility = addButton(QStringLiteral("Hide"), 1, 0);
++	auto *raise = addButton(QStringLiteral("Move Layer Up"), 1, 1);
++	auto *lower = addButton(QStringLiteral("Move Layer Down"), 1, 2);
++	auto *lock = addButton(QStringLiteral("Lock"), 2, 0);
++	auto *existing = addButton(QStringLiteral("Use existing"), 2, 1);
++	auto *newSource = addButton(QStringLiteral("New source"), 2, 2);
++	auto *more = new QPushButton(QStringLiteral("More actions"), &dialog);
 +	actions->addWidget(more, 3, 0, 1, 3);
 +	auto *moreMenu = new QMenu(more);
 +	more->setMenu(moreMenu);
-+	auto *properties = moreMenu->addAction(QStringLiteral("Propiedades"));
-+	auto *screenPermission = moreMenu->addAction(QStringLiteral("Autorizar captura de pantalla"));
-+	auto *graphics = moreMenu->addAction(QStringLiteral("Gráficos globales"));
-+	auto *effect = moreMenu->addAction(QStringLiteral("Perspectiva 3D"));
++	auto *properties = moreMenu->addAction(QStringLiteral("Properties"));
++	auto *screenPermission = moreMenu->addAction(QStringLiteral("Enable Screen Capture"));
++	auto *graphics = moreMenu->addAction(QStringLiteral("Global Graphics"));
++	auto *effect = moreMenu->addAction(QStringLiteral("3D Perspective"));
 +	moreMenu->addSeparator();
-+	auto *remove = moreMenu->addAction(QStringLiteral("Quitar de escena"));
-+    auto *close = new QPushButton(QStringLiteral("Cerrar"), &dialog);
++	auto *remove = moreMenu->addAction(QStringLiteral("Remove from scene"));
++    auto *close = new QPushButton(QStringLiteral("Close"), &dialog);
 +    root->addWidget(close);
  	QObject::connect(close, &QPushButton::clicked, &dialog, &QDialog::accept);
  
@@ -589,7 +589,7 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 +        const bool ownSettings = src && (!independent ||
 +            obs_data_get_bool(sourceMetadata, "android_vertical_owned"));
 +        properties->setEnabled(ownSettings && obs_source_configurable(src));
-+        properties->setToolTip(ownSettings ? QString() : QStringLiteral("La fuente compartida conserva sus propiedades. Añade una fuente nueva para usar ajustes propios."));
++        properties->setToolTip(ownSettings ? QString() : QStringLiteral("The shared source preserves its properties. Add a new source to use its own settings."));
 +		screenPermission->setVisible(src && !ownSettings &&
 +			qstrcmp(obs_source_get_unversioned_id(src), "android_screen") == 0);
 +        const bool locked = item && obs_sceneitem_locked(item);
@@ -598,7 +598,7 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 +        raise->setEnabled(item && !locked && list->currentRow() > 0);
 +        lower->setEnabled(item && !locked && list->currentRow() < list->count() - 1);
 +        visibility->setEnabled(item && !locked);
-+        visibility->setText(item && !obs_sceneitem_visible(item) ? QStringLiteral("Mostrar") : QStringLiteral("Ocultar"));
++        visibility->setText(item && !obs_sceneitem_visible(item) ? QStringLiteral("Show") : QStringLiteral("Hide"));
 +        lock->setEnabled(item != nullptr);
 +        cropLayer->setEnabled(video && !locked);
 +        lock->setText(locked ? QStringLiteral("Desbloquear") : QStringLiteral("Bloquear"));
@@ -701,8 +701,8 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 +		const float aw = std::min(sw, sh * (9.0f / 16.0f));
 +		const float ah = std::min(sh, sw * (16.0f / 9.0f));
  		const bool bounded = saved.bounds_type != OBS_BOUNDS_NONE && aw > 0 && ah > 0;
- 		auto *x = spin(QStringLiteral("Centro X (%)"), -100, 200, bounded ? int(50 + (saved.pos.x - sw / 2) * 100 / aw) : 50);
- 		auto *y = spin(QStringLiteral("Centro Y (%)"), -100, 200, bounded ? int(50 + (saved.pos.y - sh / 2) * 100 / ah) : 50);
+ 		auto *x = spin(QStringLiteral("Center X (%)"), -100, 200, bounded ? int(50 + (saved.pos.x - sw / 2) * 100 / aw) : 50);
+ 		auto *y = spin(QStringLiteral("Center Y (%)"), -100, 200, bounded ? int(50 + (saved.pos.y - sh / 2) * 100 / ah) : 50);
 @@ -1787,10 +2223,12 @@
  		form->addRow(buttons);
  		if (layoutDialog.exec() == QDialog::Accepted) {
@@ -726,7 +726,7 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 -void OpenVerticalScenesDialog(QWidget *parent, std::shared_ptr<nlohmann::json> cfg)
 -{
 -	QDialog dlg(parent);
--	dlg.setWindowTitle(QStringLiteral("Escenas Verticales 9:16 (estilo Aitum)"));
+-	dlg.setWindowTitle(QStringLiteral("9:16 Vertical Scenes (Aitum-style)"));
 -	dlg.resize(QSize(880, 500).boundedTo(parent->screen()->availableGeometry().size()));
 -
 -	auto *root = new QVBoxLayout(&dlg);
@@ -739,12 +739,12 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 +
 +	auto *root = new QVBoxLayout(panel);
  	auto *topRow = new QHBoxLayout();
--	auto *mode = new QCheckBox(QStringLiteral("Seguir vínculos al cambiar el Programa"), &dlg);
-+	auto *mode = new QCheckBox(QStringLiteral("Seguir vínculos al cambiar el Programa"), panel);
+-	auto *mode = new QCheckBox(QStringLiteral("Follow links when switching the Program"), &dlg);
++	auto *mode = new QCheckBox(QStringLiteral("Follow links when switching the Program"), panel);
  	mode->setChecked(g_verticalAutoLinks);
--	auto *btnFollowProgram = new QPushButton(QStringLiteral("Usar Programa (sin escena 9:16 fija)"), &dlg);
-+	auto *btnFollowProgram = new QPushButton(QStringLiteral("Usar Programa (sin escena 9:16 fija)"), panel);
-+	auto *btnLinks = new QPushButton(QStringLiteral("Vínculos"), panel);
+-	auto *btnFollowProgram = new QPushButton(QStringLiteral("Use Program (no fixed 9:16 scene)"), &dlg);
++	auto *btnFollowProgram = new QPushButton(QStringLiteral("Use Program (no fixed 9:16 scene)"), panel);
++	auto *btnLinks = new QPushButton(QStringLiteral("Links"), panel);
 +	btnLinks->setCheckable(true);
  	topRow->addWidget(mode, 1);
  	topRow->addWidget(btnFollowProgram);
@@ -764,8 +764,8 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  	preview->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
  	preview->SetDisplayBackgroundColor(QColor(15, 18, 24));
  	previewColumn->addWidget(preview, 1);
--	auto *guides = new QCheckBox(QStringLiteral("Guía de zona segura"), &dlg);
-+	auto *guides = new QCheckBox(QStringLiteral("Guía de zona segura"), panel);
+-	auto *guides = new QCheckBox(QStringLiteral("Safe-zone guide"), &dlg);
++	auto *guides = new QCheckBox(QStringLiteral("Safe-zone guide"), panel);
  	previewColumn->addWidget(guides);
  	splitRow->addLayout(previewColumn, 1);
  
@@ -773,48 +773,48 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  	});
  
  	auto *leftCol = new QVBoxLayout();
--	leftCol->addWidget(new QLabel(QStringLiteral("Escenas Verticales (9:16):"), &dlg));
+-	leftCol->addWidget(new QLabel(QStringLiteral("Vertical Scenes (9:16):"), &dlg));
 -	auto *vSceneList = new QListWidget(&dlg);
-+	leftCol->addWidget(new QLabel(QStringLiteral("Escenas Verticales (9:16):"), panel));
++	leftCol->addWidget(new QLabel(QStringLiteral("Vertical Scenes (9:16):"), panel));
 +	auto *vSceneList = new QListWidget(panel);
  	leftCol->addWidget(vSceneList, 1);
 -	auto *edNewVScene = new QLineEdit(&dlg);
 +	auto *edNewVScene = new QLineEdit(panel);
- 	edNewVScene->setPlaceholderText(QStringLiteral("Nombre nueva escena vertical (ej. Cámara)"));
+ 	edNewVScene->setPlaceholderText(QStringLiteral("New vertical scene name (e.g., Camera)"));
  	leftCol->addWidget(edNewVScene);
  	auto *vCreateRow = new QHBoxLayout();
--	auto *btnCreateV = new QPushButton(QStringLiteral("Crear vacía"), &dlg);
--	auto *btnDupFromMain = new QPushButton(QStringLiteral("Duplicar actual"), &dlg);
--	auto *btnActivateV = new QPushButton(QStringLiteral("Activar"), &dlg);
--	auto *btnDelV = new QPushButton(QStringLiteral("Eliminar"), &dlg);
-+	auto *btnCreateV = new QPushButton(QStringLiteral("Crear vacía"), panel);
-+	auto *btnDupFromMain = new QPushButton(QStringLiteral("Copiar Programa horizontal"), panel);
-+	auto *btnActivateV = new QPushButton(QStringLiteral("Activar"), panel);
-+	auto *btnDelV = new QPushButton(QStringLiteral("Eliminar"), panel);
+-	auto *btnCreateV = new QPushButton(QStringLiteral("Create Empty"), &dlg);
+-	auto *btnDupFromMain = new QPushButton(QStringLiteral("Duplicate Current"), &dlg);
+-	auto *btnActivateV = new QPushButton(QStringLiteral("Enable"), &dlg);
+-	auto *btnDelV = new QPushButton(QStringLiteral("Delete"), &dlg);
++	auto *btnCreateV = new QPushButton(QStringLiteral("Create Empty"), panel);
++	auto *btnDupFromMain = new QPushButton(QStringLiteral("Copy Horizontal Program"), panel);
++	auto *btnActivateV = new QPushButton(QStringLiteral("Enable"), panel);
++	auto *btnDelV = new QPushButton(QStringLiteral("Delete"), panel);
  	vCreateRow->addWidget(btnCreateV);
  	vCreateRow->addWidget(btnDupFromMain);
  	vCreateRow->addWidget(btnActivateV);
  	vCreateRow->addWidget(btnDelV);
  	leftCol->addLayout(vCreateRow);
--	auto *btnEditV = new QPushButton(QStringLiteral("Editar fuentes 9:16"), &dlg);
+-	auto *btnEditV = new QPushButton(QStringLiteral("Edit 9:16 Sources"), &dlg);
 +    auto *organizeScenes = new QHBoxLayout();
-+    auto *btnRenameV = new QPushButton(QStringLiteral("Renombrar"), panel);
++    auto *btnRenameV = new QPushButton(QStringLiteral("Rename"), panel);
 +    auto *btnCopyV = new QPushButton(QStringLiteral("Duplicar"), panel);
-+    auto *btnUpV = new QPushButton(QStringLiteral("Subir"), panel);
-+    auto *btnDownV = new QPushButton(QStringLiteral("Bajar"), panel);
++    auto *btnUpV = new QPushButton(QStringLiteral("Move Up"), panel);
++    auto *btnDownV = new QPushButton(QStringLiteral("Move Down"), panel);
 +    for (auto *button : {btnRenameV, btnCopyV, btnUpV, btnDownV}) organizeScenes->addWidget(button);
 +    leftCol->addLayout(organizeScenes);
-+	auto *btnEditV = new QPushButton(QStringLiteral("Editar fuentes 9:16"), panel);
++	auto *btnEditV = new QPushButton(QStringLiteral("Edit 9:16 Sources"), panel);
  	leftCol->addWidget(btnEditV);
  	splitRow->addLayout(leftCol, 1);
  
 -	auto *rightCol = new QVBoxLayout();
--	rightCol->addWidget(new QLabel(QStringLiteral("Vínculo: Escena Principal -> Vertical"), &dlg));
+-	rightCol->addWidget(new QLabel(QStringLiteral("Link: Main Scene -> Vertical"), &dlg));
 -	auto *linkList = new QListWidget(&dlg);
 +	auto *linksPanel = new QWidget(panel);
 +	auto *rightCol = new QVBoxLayout(linksPanel);
 +	rightCol->setContentsMargins(0, 0, 0, 0);
-+	rightCol->addWidget(new QLabel(QStringLiteral("Vínculo: Escena Principal -> Vertical"), panel));
++	rightCol->addWidget(new QLabel(QStringLiteral("Link: Main Scene -> Vertical"), panel));
 +	auto *linkList = new QListWidget(panel);
  	rightCol->addWidget(linkList, 1);
  	auto *linkForm = new QFormLayout();
@@ -822,13 +822,13 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 -	auto *cbLinkedVert = new QComboBox(&dlg);
 +	auto *cbMainScene = new QComboBox(panel);
 +	auto *cbLinkedVert = new QComboBox(panel);
- 	linkForm->addRow(QStringLiteral("Principal:"), cbMainScene);
+ 	linkForm->addRow(QStringLiteral("Main:"), cbMainScene);
  	linkForm->addRow(QStringLiteral("Vertical:"), cbLinkedVert);
  	rightCol->addLayout(linkForm);
--	auto *btnSaveLink = new QPushButton(QStringLiteral("Guardar vínculo"), &dlg);
--	auto *btnLinkPreview = new QPushButton(QStringLiteral("Vincular escena seleccionada"), &dlg);
-+	auto *btnSaveLink = new QPushButton(QStringLiteral("Guardar vínculo"), panel);
-+	auto *btnLinkPreview = new QPushButton(QStringLiteral("Vincular escena seleccionada"), panel);
+-	auto *btnSaveLink = new QPushButton(QStringLiteral("Save Link"), &dlg);
+-	auto *btnLinkPreview = new QPushButton(QStringLiteral("Link Selected Scene"), &dlg);
++	auto *btnSaveLink = new QPushButton(QStringLiteral("Save Link"), panel);
++	auto *btnLinkPreview = new QPushButton(QStringLiteral("Link Selected Scene"), panel);
  	rightCol->addWidget(btnSaveLink);
  	rightCol->addWidget(btnLinkPreview);
 -	splitRow->addLayout(rightCol, 1);
@@ -838,7 +838,7 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  
  	root->addLayout(splitRow, 1);
 -
--	auto *closeBtn = new QPushButton(QStringLiteral("Cerrar"), &dlg);
+-	auto *closeBtn = new QPushButton(QStringLiteral("Close"), &dlg);
 -	QObject::connect(closeBtn, &QPushButton::clicked, &dlg, &QDialog::accept);
 -	root->addWidget(closeBtn);
  
@@ -878,7 +878,7 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 +        });
  		for (const auto &nm : vScenes) {
  			const bool act = (nm == g_verticalFollowScene);
- 			auto *item = new QListWidgetItem(QString::fromStdString(act ? ("EN SALIDA · " + nm) : nm), vSceneList);
+ 			auto *item = new QListWidgetItem(QString::fromStdString(act ? ("IN OUTPUT · " + nm) : nm), vSceneList);
 @@ -2019,10 +2478,10 @@
  		refreshPreview();
  	};
@@ -919,15 +919,15 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 +	QObject::connect(btnCreateV, &QPushButton::clicked, panel, [=]() {
  		QString raw = edNewVScene->text().trimmed();
  		if (raw.isEmpty())
- 			raw = QStringLiteral("Escena %1").arg(vSceneList->count() + 1);
+ 			raw = QStringLiteral("Scene %1").arg(vSceneList->count() + 1);
  		std::string full = raw.startsWith(QStringLiteral("[V] ")) ? raw.toStdString()
  									 : ("[V] " + raw.toStdString());
 -		if (obs_source_t *ex = obs_get_source_by_name(full.c_str())) {
 +		if (obs_source_t *ex = FindVerticalLayoutSource(full)) {
  			obs_source_release(ex);
--			OBSMessageBox::warning(&dlg, QStringLiteral("Escenas Verticales"),
-+			OBSMessageBox::warning(panel, QStringLiteral("Escenas Verticales"),
- 					       QStringLiteral("Ya existe una escena con ese nombre."));
+-			OBSMessageBox::warning(&dlg, QStringLiteral("Vertical Scenes"),
++			OBSMessageBox::warning(panel, QStringLiteral("Vertical Scenes"),
+ 					       QStringLiteral("A scene with that name already exists."));
  			return;
  		}
 -		if (obs_scene_t *sc = obs_scene_create(full.c_str())) {
@@ -944,7 +944,7 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 -		obs_source_t *cur = obs_frontend_get_current_scene();
 -		if (!cur)
 -			return;
--		std::string baseName = obs_source_get_name(cur) ? obs_source_get_name(cur) : "Escena";
+-		std::string baseName = obs_source_get_name(cur) ? obs_source_get_name(cur) : "Scene";
 -		QString raw = edNewVScene->text().trimmed();
 -		std::string full = raw.isEmpty() ? ("[V] " + baseName) : ("[V] " + raw.toStdString());
 -		if (obs_source_t *ex = obs_get_source_by_name(full.c_str())) {
@@ -995,7 +995,7 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 +    QObject::connect(btnCopyV, &QPushButton::clicked, panel, [=]() {
 +        const auto name = selectedVSceneName();
 +        OBSSourceAutoRelease original = FindVerticalLayoutSource(name);
-+        if (original) copyLayout(original, (name.rfind("[V] ", 0) == 0 ? name.substr(4) : name) + " copia");
++        if (original) copyLayout(original, (name.rfind("[V] ", 0) == 0 ? name.substr(4) : name) + " copy");
 +    });
 +    QObject::connect(btnRenameV, &QPushButton::clicked, panel, [=]() {
 +        const auto oldName = selectedVSceneName();
@@ -1003,13 +1003,13 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 +        if (!IsIndependentVerticalLayout(scene)) return;
 +        bool accepted = false;
 +        const QString previous = QString::fromStdString(oldName.rfind("[V] ", 0) == 0 ? oldName.substr(4) : oldName);
-+        const QString title = QInputDialog::getText(panel, QStringLiteral("Renombrar escena vertical"),
-+            QStringLiteral("Nombre"), QLineEdit::Normal, previous, &accepted).trimmed();
++        const QString title = QInputDialog::getText(panel, QStringLiteral("Rename vertical scene"),
++            QStringLiteral("Name"), QLineEdit::Normal, previous, &accepted).trimmed();
 +        const std::string name = "[V] " + title.toStdString();
 +        if (!accepted || title.isEmpty() || name == oldName) return;
 +        OBSSourceAutoRelease existing = FindVerticalLayoutSource(name);
 +        if (existing) {
-+            QMessageBox::warning(panel, QStringLiteral("Estudio vertical"), QStringLiteral("Ya hay una escena con ese nombre."));
++            QMessageBox::warning(panel, QStringLiteral("Vertical Studio"), QStringLiteral("A scene with that name already exists."));
 +            return;
 +        }
 +        auto &vertical = (*cfg)["vertical"];
@@ -1064,9 +1064,9 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  		std::string nm = selectedVSceneName();
  		if (nm.empty())
  			return;
--		if (QMessageBox::question(&dlg, QStringLiteral("Eliminar escena vertical"),
-+		if (QMessageBox::question(panel, QStringLiteral("Eliminar escena vertical"),
- 					  QStringLiteral("¿Eliminar %1 y sus vínculos?").arg(QString::fromStdString(nm)),
+-		if (QMessageBox::question(&dlg, QStringLiteral("Delete vertical scene"),
++		if (QMessageBox::question(panel, QStringLiteral("Delete vertical scene"),
+ 					  QStringLiteral("Delete %1 and its links?").arg(QString::fromStdString(nm)),
  					  QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
  			return;
 -		if (obs_source_t *s = obs_get_source_by_name(nm.c_str())) {
@@ -1149,17 +1149,17 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  
  	auto *dlg = new QDialog(parent);
  	dlg->setAttribute(Qt::WA_DeleteOnClose);
--	dlg->setWindowTitle(showMultistream ? QStringLiteral("Emisión y destinos multistream")
--					    : QStringLiteral("Captura Vertical 9:16"));
-+	dlg->setWindowTitle(showMultistream ? QStringLiteral("Emisión y destinos multistream") : QStringLiteral("Vertical 9:16"));
+-	dlg->setWindowTitle(showMultistream ? QStringLiteral("Stream and Multistream Destinations")
+-					    : QStringLiteral("9:16 Vertical Capture"));
++	dlg->setWindowTitle(showMultistream ? QStringLiteral("Stream and destinations multistream") : QStringLiteral("Vertical 9:16"));
  	QScreen *scr = (parent && parent->screen()) ? parent->screen() : QGuiApplication::primaryScreen();
  	QSize avail = scr ? scr->availableGeometry().size() : QSize(920, 560);
  	dlg->resize(QSize(920, 560).boundedTo(avail));
 @@ -2325,10 +2851,8 @@
  	auto *lblCustomScene = new QLabel(aitumRowWidget);
  	lblCustomScene->setStyleSheet(QStringLiteral("color: #94a3b8; font-size: 12px;"));
- 	auto *btnResetProgram = new QPushButton(QStringLiteral("Usar Programa"), aitumRowWidget);
--	auto *btnOpenScenes = new QPushButton(QStringLiteral("Escenas 9:16 (Aitum)…"), aitumRowWidget);
+ 	auto *btnResetProgram = new QPushButton(QStringLiteral("Use Program"), aitumRowWidget);
+-	auto *btnOpenScenes = new QPushButton(QStringLiteral("Scenes 9:16 (Aitum)…"), aitumRowWidget);
  	aitumRow->addWidget(lblCustomScene, 1);
  	aitumRow->addWidget(btnResetProgram);
 -	aitumRow->addWidget(btnOpenScenes);
@@ -1194,12 +1194,12 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  	});
  
 -	if (!showMultistream)
--		tabs->addTab(vertTab, QStringLiteral("Captura Vertical 9:16"));
+-		tabs->addTab(vertTab, QStringLiteral("9:16 Vertical Capture"));
 +	if (!showMultistream) {
 +		auto *scenesTab = CreateVerticalScenesPanel(tabs, cfg);
 +		activeScenesTab = scenesTab;
-+		tabs->addTab(scenesTab, QStringLiteral("Escenas y fuentes"));
-+		tabs->addTab(vertTab, QStringLiteral("Salida"));
++		tabs->addTab(scenesTab, QStringLiteral("Scenes and sources"));
++		tabs->addTab(vertTab, QStringLiteral("Output"));
 +		tabs->setCurrentWidget(openScenes ? scenesTab : vertTab);
 +	} else {
 +		vertTab->hide();
@@ -1215,14 +1215,14 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  			}
  		});
  
--		QAction *actVertical = menuProd->addAction(QStringLiteral("Captura Vertical (9:16)..."));
+-		QAction *actVertical = menuProd->addAction(QStringLiteral("Vertical Capture (9:16)..."));
 +		QAction *actVertical = menuProd->addAction(QStringLiteral("Vertical 9:16..."));
  		QObject::connect(actVertical, &QAction::triggered, mainWindow, [mainWindow]() {
 -			OpenMultistreamAndVerticalDialog(mainWindow, false);
 +			OpenMultistreamAndVerticalDialog(mainWindow, false, false, true);
  		});
  
- 		QAction *actSrt = menuOut->addAction(QStringLiteral("Salida SRT (Wi-Fi / Datos móviles)..."));
+ 		QAction *actSrt = menuOut->addAction(QStringLiteral("SRT Output (Wi-Fi / Mobile Data)…"));
 diff --git a/frontend/utility/android-touch-crop.hpp b/frontend/utility/android-touch-crop.hpp
 --- a/frontend/utility/android-touch-crop.hpp
 +++ b/frontend/utility/android-touch-crop.hpp
@@ -1244,5 +1244,5 @@ diff --git a/frontend/utility/android-touch-crop.hpp b/frontend/utility/android-
 +	OBSSceneItem item = target;
 +	if (!item) obs_scene_enum_items(main->GetCurrentScene(), FindAndroidCropSelection, &item);
  	if (!item) {
- 		QMessageBox::information(parent, QStringLiteral("Recorte táctil"),
- 					QStringLiteral("Selecciona una fuente en Fuentes y pulsa Recortar."));
+ 		QMessageBox::information(parent, QStringLiteral("Touch Crop"),
+ 					QStringLiteral("Select a source on Sources and click Crop."));

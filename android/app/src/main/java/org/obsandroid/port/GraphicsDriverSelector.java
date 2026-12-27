@@ -232,7 +232,7 @@ final class GraphicsDriverSelector {
 
     /**
      * Validates and writes the requested driver choice to Android's Settings.Global.
-     * Returns null on success, or a Spanish error message if the change could not be applied.
+     * Returns null on success, or an English error message if the change could not be applied.
      */
     static String applyChoice(Context ctx, String requestedChoice) {
         if (ctx == null) return "Android context is unavailable.";

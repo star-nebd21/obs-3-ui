@@ -197,7 +197,7 @@ std::string build_multistream_state_json()
         if (active) ++extraActive;
         outTargets.push_back({
             {"id", id},
-            {"name", t.value("name", "Destino")},
+            {"name", t.value("name", "Destination")},
             {"server", t.value("server", "")},
             {"key", t.value("key", "")},
             {"bitrate", t.value("bitrate", 4000)},
@@ -404,7 +404,7 @@ Java_org_obsandroid_port_NativeBridge_flutterMultistreamAction(JNIEnv *env, jcla
 
     if (act == "save_target") {
         std::string id = req.value("id", "");
-        std::string name = req.value("name", "Destino");
+        std::string name = req.value("name", "Destination");
         std::string server = req.value("server", "");
         std::string key = req.value("key", "");
         int bitrate = std::clamp(req.value("bitrate", 4000), 500, 20000);

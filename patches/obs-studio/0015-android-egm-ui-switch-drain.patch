@@ -53,7 +53,7 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 @@ -5688,7 +5716,8 @@
  				.arg(QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd_HH-mm-ss")));
  		const QString dst = backupRoot + "/" + folderName;
- 		setBusy(true, QStringLiteral("Creando respaldo en segundo plano..."));
+ 		setBusy(true, QStringLiteral("Creating backup in the background…"));
 -		std::thread([copyConfigToDir, dst, folderName, dlgPtr, statusPtr, setBusy, refreshBackups]() {
 +		auto worker = std::make_shared<AndroidFrontendWorker>();
 +		std::thread([worker, copyConfigToDir, dst, folderName, dlgPtr, statusPtr, setBusy, refreshBackups]() {
@@ -63,7 +63,7 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
 @@ -5716,7 +5745,8 @@
  		const QString stageDir = obsCfgRoot + "/.zip_stage_" + baseName;
  		const QString zipPath = backupRoot + "/" + baseName + ".zip";
- 		setBusy(true, QStringLiteral("Comprimiendo respaldo .zip en segundo plano..."));
+ 		setBusy(true, QStringLiteral("Compressing .zip backup in the background…"));
 -		std::thread([copyConfigToDir, stageDir, zipPath, baseName, dlgPtr, statusPtr, setBusy, refreshBackups]() {
 +		auto worker = std::make_shared<AndroidFrontendWorker>();
 +		std::thread([worker, copyConfigToDir, stageDir, zipPath, baseName, dlgPtr, statusPtr, setBusy, refreshBackups]() {
@@ -72,7 +72,7 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  			bool ok = false;
 @@ -5763,7 +5793,8 @@
  			return;
- 		setBusy(true, QStringLiteral("Restaurando respaldo en segundo plano..."));
+ 		setBusy(true, QStringLiteral("Restoring backup in the background…"));
  		const QString cfgRootCopy = obsCfgRoot;
 -		std::thread([itemName, srcPath, cfgRootCopy, dlgPtr, statusPtr, setBusy, refreshBackups]() {
 +		auto worker = std::make_shared<AndroidFrontendWorker>();
@@ -81,7 +81,7 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  			QString tempUnzipDir;
  			bool unzipFailed = false;
 @@ -7913,7 +7944,8 @@
- 		statusLbl->setText(QStringLiteral("Finalizando archivos ISO en segundo plano..."));
+ 		statusLbl->setText(QStringLiteral("Finalizing ISO files in the background…"));
  		QPointer<QWidget> guard(rootW);
  		QPointer<QPushButton> pStart(btnStart), pStop(btnStop);
 -		std::thread([guard, pStart, pStop, pollStats]() {

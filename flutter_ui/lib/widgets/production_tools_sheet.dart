@@ -354,7 +354,7 @@ class _ProductionToolsSheetState extends State<_ProductionToolsSheet>
           ),
         ),
         _card(
-          'Runtimes opcionales externos (NDI y Live2D)',
+          'Optional external runtimes (NDI and Live2D)',
           Column(
             children: [
               Row(

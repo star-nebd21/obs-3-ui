@@ -105,7 +105,7 @@ function Show-RendererStatus {
     Write-Host "$packageName en ${Serial}: $policy solicitado."
     if ($forceAngle) { Write-Warning 'Android tiene ANGLE forzado para todas las apps. Ese ajuste tiene prioridad.' }
     if ($deviceEgl -ceq 'angle' -and $Choice -ceq 'native') {
-        Write-Warning 'Este Android usa ANGLE como controlador de sistema. Comprueba el controlador activo abajo.'
+        Write-Warning 'This Android device uses ANGLE as its system graphics driver. Check the active driver below.'
     }
     $deadline = [DateTime]::UtcNow.AddSeconds(10)
     do {
@@ -200,6 +200,6 @@ if ($Renderer -eq 'Restore') { Remove-Item -LiteralPath $snapshotPath }
 if ($Restart) {
     $null = Invoke-RendererAdb @('shell', 'am', 'force-stop', $packageName)
     $launch = Invoke-RendererAdb @('shell', 'am', 'start', '-W', '-n', "$packageName/.LauncherActivity")
-    if ($launch -notmatch '(?m)^Status: ok\s*$') { throw "Android no pudo abrir OBS: $launch" }
+    if ($launch -notmatch '(?m)^Status: ok\s*$') { throw "Android could not launch OBS: $launch" }
 }
 Show-RendererStatus $newChoice

@@ -442,7 +442,7 @@ obs_properties_t *rist_src_get_properties(void *)
 {
     obs_properties_t *p = obs_properties_create();
     obs_properties_add_text(p, "info",
-        "Recibe video y audio RIST (Reliable Internet Stream Transport, VSF TR-06).\n"
+        "Receive RIST video and audio (Reliable Internet Stream Transport, VSF TR-06).\n"
         "- Listener: rist://@0.0.0.0:1968?buffer=500\n"
         "- Caller: rist://IP:1968?buffer=500",
         OBS_TEXT_INFO);

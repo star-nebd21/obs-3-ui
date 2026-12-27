@@ -6,18 +6,18 @@ index 5bd9c702a..d31cb9160 100644
  	root->addWidget(statusLbl);
  
  	auto *btnRow = new QHBoxLayout();
--	auto *btnCreate = new QPushButton(QStringLiteral("Crear respaldo ahora"), &dlg);
-+	auto *btnCreate = new QPushButton(QStringLiteral("Crear respaldo"), &dlg);
+-	auto *btnCreate = new QPushButton(QStringLiteral("Create backup now"), &dlg);
++	auto *btnCreate = new QPushButton(QStringLiteral("Create backup"), &dlg);
  	btnCreate->setMinimumHeight(38);
 -	btnCreate->setStyleSheet(QStringLiteral("QPushButton { background: #1d4ed8; color: white; font-weight: bold; border-radius: 6px; }"));
--	auto *btnRestore = new QPushButton(QStringLiteral("Restaurar seleccionado"), &dlg);
+-	auto *btnRestore = new QPushButton(QStringLiteral("Restore selected"), &dlg);
 +	btnCreate->setStyleSheet(QStringLiteral("QPushButton { background: #1d4ed8; color: white; font-weight: bold; border-radius: 6px; padding: 0 10px; }"));
-+	auto *btnExportZip = new QPushButton(QStringLiteral("Exportar .zip"), &dlg);
++	auto *btnExportZip = new QPushButton(QStringLiteral("Export .zip"), &dlg);
 +	btnExportZip->setMinimumHeight(38);
 +	btnExportZip->setStyleSheet(QStringLiteral("QPushButton { background: #0f766e; color: white; font-weight: bold; border-radius: 6px; padding: 0 10px; }"));
-+	auto *btnRestore = new QPushButton(QStringLiteral("Restaurar"), &dlg);
++	auto *btnRestore = new QPushButton(QStringLiteral("Restore"), &dlg);
  	btnRestore->setMinimumHeight(38);
- 	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
+ 	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
  	btnRow->addWidget(btnCreate, 1);
 +	btnRow->addWidget(btnExportZip, 1);
  	btnRow->addWidget(btnRestore, 1);
@@ -69,7 +69,7 @@ index 5bd9c702a..d31cb9160 100644
  		statusLbl->setStyleSheet(ok ? QStringLiteral("color: #22c55e; font-weight: bold;")
  					    : QStringLiteral("color: #f59e0b; font-weight: bold;"));
 @@ -5542,16 +5554,63 @@ void OpenBackupRestoreDialog(QWidget *parent)
- 				      : QStringLiteral("Respaldo creado con avisos en: %1").arg(folderName));
+ 				      : QStringLiteral("Backup created with warnings in: %1").arg(folderName));
  	});
  
 +	QObject::connect(btnExportZip, &QPushButton::clicked, &dlg, [&]() {
@@ -94,8 +94,8 @@ index 5bd9c702a..d31cb9160 100644
 +		refreshBackups();
 +		statusLbl->setStyleSheet(ok ? QStringLiteral("color: #22c55e; font-weight: bold;")
 +					    : QStringLiteral("color: #ef4444; font-weight: bold;"));
-+		statusLbl->setText(ok ? QStringLiteral("Archivo portátil creado: %1.zip").arg(baseName)
-+				      : QStringLiteral("No se pudo generar el archivo .zip."));
++		statusLbl->setText(ok ? QStringLiteral("Portable file created: %1.zip").arg(baseName)
++				      : QStringLiteral("Could not create the .zip file."));
 +	});
 +
  	QObject::connect(btnRestore, &QPushButton::clicked, &dlg, [&]() {
@@ -106,9 +106,9 @@ index 5bd9c702a..d31cb9160 100644
 +		const QString itemName = it->text();
 +		const QString srcPath = backupRoot + "/" + itemName;
  		if (QMessageBox::question(
- 			    &dlg, QStringLiteral("Restaurar respaldo"),
--			    QStringLiteral("¿Restaurar '%1'? Reemplazará tus escenas y ajustes actuales.").arg(it->text()),
-+			    QStringLiteral("¿Restaurar '%1'? Reemplazará tus escenas y ajustes actuales.").arg(itemName),
+ 			    &dlg, QStringLiteral("Restore backup"),
+-			    QStringLiteral("Restore '%1'? This will replace your current scenes and settings.").arg(it->text()),
++			    QStringLiteral("Restore '%1'? This will replace your current scenes and settings.").arg(itemName),
  			    QMessageBox::Yes | QMessageBox::No, QMessageBox::No) != QMessageBox::Yes)
  			return;
 +		QString src = srcPath;
@@ -126,7 +126,7 @@ index 5bd9c702a..d31cb9160 100644
 +			if (!unzipped) {
 +				QDir(tempUnzipDir).removeRecursively();
 +				statusLbl->setStyleSheet(QStringLiteral("color: #ef4444; font-weight: bold;"));
-+				statusLbl->setText(QStringLiteral("No se pudo descomprimir %1.").arg(itemName));
++				statusLbl->setText(QStringLiteral("Could not extract %1.").arg(itemName));
 +				return;
 +			}
 +			src = tempUnzipDir;
@@ -280,7 +280,7 @@ index 5bd9c702a..d31cb9160 100644
 +static void OpenVmixColorCorrectionDialog(QWidget *parent)
 +{
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Ruedas de color (Lift / Gamma / Gain)"));
++	dlg.setWindowTitle(QStringLiteral("Color Wheels (Lift / Gamma / Gain)"));
 +	if (parent && parent->screen()) {
 +		dlg.resize(QSize(860, 620).boundedTo(parent->screen()->availableGeometry().size()));
 +	} else {
@@ -293,24 +293,24 @@ index 5bd9c702a..d31cb9160 100644
 +
 +	// Top bar: source selector + Active + Split compare + View toggle (Wheels / RGB Bars)
 +	auto *topRow = new QHBoxLayout();
-+	auto *srcLabel = new QLabel(QStringLiteral("Fuente:"), &dlg);
++	auto *srcLabel = new QLabel(QStringLiteral("Source:"), &dlg);
 +	auto *srcCombo = new QComboBox(&dlg);
 +	srcCombo->setMinimumWidth(180);
-+	auto *chkEnabled = new QCheckBox(QStringLiteral("Activo"), &dlg);
++	auto *chkEnabled = new QCheckBox(QStringLiteral("Active"), &dlg);
 +	chkEnabled->setChecked(true);
 +	auto *chkSplit = new QCheckBox(QStringLiteral("Comparar 50%"), &dlg);
-+	auto *btnMode = new QPushButton(QStringLiteral("Vista: Ruedas"), &dlg);
++	auto *btnMode = new QPushButton(QStringLiteral("View: Ruedas"), &dlg);
 +	btnMode->setCheckable(true);
 +	btnMode->setStyleSheet(QStringLiteral("QPushButton { background: #1e293b; color: white; border: 1px solid #475569; border-radius: 5px; padding: 4px 10px; font-weight: bold; }"));
 +	auto *presetCombo = new QComboBox(&dlg);
 +	presetCombo->addItems({
 +		QStringLiteral("Presets..."),
-+		QStringLiteral("Neutral (Restablecer)"),
-+		QStringLiteral("Cálido / Iglesia"),
++		QStringLiteral("Neutral (Reset)"),
++		QStringLiteral("Warm / Church"),
 +		QStringLiteral("Cine / Contraste"),
-+		QStringLiteral("Broadcast Vivo"),
-+		QStringLiteral("Corregir luz fría"),
-+		QStringLiteral("Blanco y Negro"),
++		QStringLiteral("Broadcast Live"),
++		QStringLiteral("Correct Cool Light"),
++		QStringLiteral("Blanco and Negro"),
 +	});
 +	topRow->addWidget(srcLabel);
 +	topRow->addWidget(srcCombo, 1);
@@ -368,8 +368,8 @@ index 5bd9c702a..d31cb9160 100644
 +		&listCtx);
 +
 +	if (srcCombo->count() == 0) {
-+		QMessageBox::information(parent, QStringLiteral("Ruedas de color (LGG)"),
-+					 QStringLiteral("Agrega primero una fuente de video (cámara, multimedia, navegador o captura) para corregir su color."));
++		QMessageBox::information(parent, QStringLiteral("Color Wheels (LGG)"),
++					 QStringLiteral("Add a video source first (camera, media, browser, or capture) to adjust its color."));
 +		return;
 +	}
 +	if (listCtx.preferredIdx >= 0)
@@ -463,7 +463,7 @@ index 5bd9c702a..d31cb9160 100644
 +		v->addWidget(wheel, 1);
 +
 +		auto *yRow = new QHBoxLayout();
-+		auto *yLbl = new QLabel(QStringLiteral("Y:"), box);
++		auto *yLbl = new QLabel(QStringLiteral("And:"), box);
 +		auto *ySlider = new QSlider(Qt::Horizontal, box);
 +		ySlider->setRange(yMin, yMax);
 +		ySlider->setValue(yDef);
@@ -542,7 +542,7 @@ index 5bd9c702a..d31cb9160 100644
 +	controlsLayout->addWidget(barsPage);
 +
 +	// Global sliders: Hue, Saturation, Temperature, Tint
-+	auto *globalBox = new QGroupBox(QStringLiteral("Matiz, Saturación y Balance de Blancos"), controlsHost);
++	auto *globalBox = new QGroupBox(QStringLiteral("Matiz, Clipping and Balance of Blancos"), controlsHost);
 +	auto *globalGrid = new QGridLayout(globalBox);
 +	globalGrid->setContentsMargins(8, 6, 8, 6);
 +	globalGrid->setHorizontalSpacing(10);
@@ -567,15 +567,15 @@ index 5bd9c702a..d31cb9160 100644
 +	QSlider *slHue = nullptr, *slSat = nullptr, *slTemp = nullptr, *slTint = nullptr;
 +	QLabel *lbHue = nullptr, *lbSat = nullptr, *lbTemp = nullptr, *lbTint = nullptr;
 +	makeGlobalSlider(0, 0, QStringLiteral("Matiz (Hue)"), -180, 180, 0, &slHue, &lbHue);
-+	makeGlobalSlider(0, 3, QStringLiteral("Saturación"), -100, 100, 0, &slSat, &lbSat);
-+	makeGlobalSlider(1, 0, QStringLiteral("Temperatura"), -100, 100, 0, &slTemp, &lbTemp);
++	makeGlobalSlider(0, 3, QStringLiteral("Clipping"), -100, 100, 0, &slSat, &lbSat);
++	makeGlobalSlider(1, 0, QStringLiteral("Temperature"), -100, 100, 0, &slTemp, &lbTemp);
 +	makeGlobalSlider(1, 3, QStringLiteral("Tinte"), -100, 100, 0, &slTint, &lbTint);
 +	controlsLayout->addWidget(globalBox);
 +
 +	// Bottom bar: Reset All + Close
 +	auto *bottomRow = new QHBoxLayout();
-+	auto *btnResetAll = new QPushButton(QStringLiteral("Restablecer todo"), &dlg);
-+	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
++	auto *btnResetAll = new QPushButton(QStringLiteral("Reset all"), &dlg);
++	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
 +	btnClose->setStyleSheet(QStringLiteral("QPushButton { background: #1d4ed8; color: white; font-weight: bold; border-radius: 6px; padding: 6px 18px; }"));
 +	bottomRow->addWidget(btnResetAll);
 +	bottomRow->addStretch(1);
@@ -691,7 +691,7 @@ index 5bd9c702a..d31cb9160 100644
 +			&found);
 +		if (!found) {
 +			OBSSourceAutoRelease created =
-+				obs_source_create("android_vmix_color_filter", "Corrección de color (Ruedas LGG)", nullptr, nullptr);
++				obs_source_create("android_vmix_color_filter", "Color Correction (LGG Wheels)", nullptr, nullptr);
 +			if (created) {
 +				obs_source_filter_add(*currentSource, created);
 +				found = created.Get();
@@ -830,13 +830,13 @@ index 5bd9c702a..d31cb9160 100644
 +	QObject::connect(btnMode, &QPushButton::toggled, &dlg, [&](bool showBars) {
 +		wheelsPage->setVisible(!showBars);
 +		barsPage->setVisible(showBars);
-+		btnMode->setText(showBars ? QStringLiteral("Vista: Barras RGB") : QStringLiteral("Vista: Ruedas"));
++		btnMode->setText(showBars ? QStringLiteral("View: Barras RGB") : QStringLiteral("View: Ruedas"));
 +	});
 +	QObject::connect(presetCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), &dlg, [&](int idx) {
 +		if (idx <= 0) return;
 +		*state = ColorParams{};
 +		state->split = chkSplit->isChecked();
-+		if (idx == 2) { // Cálido / Iglesia
++		if (idx == 2) { // Warm / Church
 +			state->liftY = -0.02; state->gammaY = 0.06; state->gainY = 1.04;
 +			state->temp = 0.22; state->sat = 0.12;
 +		} else if (idx == 3) { // Cine / Contraste
@@ -845,7 +845,7 @@ index 5bd9c702a..d31cb9160 100644
 +		} else if (idx == 4) { // Broadcast Vivo
 +			state->liftY = -0.03; state->gammaY = 0.05; state->gainY = 1.06;
 +			state->sat = 0.22;
-+		} else if (idx == 5) { // Corregir luz fría
++		} else if (idx == 5) { // Correct Cool Light
 +			state->temp = 0.35; state->tint = 0.08; state->gammaY = 0.04;
 +		} else if (idx == 6) { // Blanco y Negro
 +			state->sat = -1.0; state->liftY = -0.04; state->gainY = 1.06;
@@ -925,7 +925,7 @@ index 5bd9c702a..d31cb9160 100644
 +	root->addWidget(healthLbl);
 +
 +	auto *pausePreviewChk = new QCheckBox(
-+		QStringLiteral("Pausar vista previa principal para ahorrar batería y temperatura (la emisión y grabación siguen activas)"),
++		QStringLiteral("Pause preview main for ahorrar battery and temperature (the stream and recording siguen activas)"),
 +		&dlg);
 +	pausePreviewChk->setChecked(previewWasEnabled);
 +	root->addWidget(pausePreviewChk, 0, Qt::AlignCenter);
@@ -942,7 +942,7 @@ index 5bd9c702a..d31cb9160 100644
 +	applyPreviewPause(pausePreviewChk->isChecked());
 +	QObject::connect(pausePreviewChk, &QCheckBox::toggled, &dlg, applyPreviewPause);
 +
-+	auto *unlockBtn = new QPushButton(QStringLiteral("Mantener pulsado 1.2 s para desbloquear"), &dlg);
++	auto *unlockBtn = new QPushButton(QStringLiteral("Mantener pulsado 1.2 s for desbloquear"), &dlg);
 +	unlockBtn->setMinimumSize(300, 56);
 +	unlockBtn->setStyleSheet(QStringLiteral(
 +		"QPushButton { background: rgba(30, 41, 59, 230); color: white; font-size: 15px; font-weight: bold; "
@@ -956,13 +956,13 @@ index 5bd9c702a..d31cb9160 100644
 +	holdTimer->setInterval(1200);
 +	QObject::connect(holdTimer, &QTimer::timeout, &dlg, [&]() { dlg.accept(); });
 +	QObject::connect(unlockBtn, &QPushButton::pressed, &dlg, [&]() {
-+		unlockBtn->setText(QStringLiteral("Manteniendo... suelta para cancelar"));
++		unlockBtn->setText(QStringLiteral("Manteniendo... suelta for cancel"));
 +		holdTimer->start();
 +	});
 +	QObject::connect(unlockBtn, &QPushButton::released, &dlg, [&]() {
 +		if (holdTimer->isActive()) {
 +			holdTimer->stop();
-+			unlockBtn->setText(QStringLiteral("Mantener pulsado 1.2 s para desbloquear"));
++			unlockBtn->setText(QStringLiteral("Mantener pulsado 1.2 s for desbloquear"));
 +		}
 +	});
 +
@@ -970,21 +970,21 @@ index 5bd9c702a..d31cb9160 100644
 +		const bool live = obs_frontend_streaming_active();
 +		const bool rec = obs_frontend_recording_active();
 +		if (live && rec) {
-+			badge->setText(QStringLiteral("● EN VIVO  ·  ● GRABANDO  ·  PANTALLA BLOQUEADA"));
++			badge->setText(QStringLiteral("● LIVE  ·  ● RECORDING  ·  SCREEN LOCKED"));
 +			badge->setStyleSheet(QStringLiteral("font-size: 14px; font-weight: bold; color: #f87171;"));
 +		} else if (live) {
-+			badge->setText(QStringLiteral("● EN VIVO  ·  PANTALLA BLOQUEADA"));
++			badge->setText(QStringLiteral("● LIVE  ·  SCREEN LOCKED"));
 +			badge->setStyleSheet(QStringLiteral("font-size: 14px; font-weight: bold; color: #f87171;"));
 +		} else if (rec) {
-+			badge->setText(QStringLiteral("● GRABANDO  ·  PANTALLA BLOQUEADA"));
++			badge->setText(QStringLiteral("● RECORDING  ·  SCREEN LOCKED"));
 +			badge->setStyleSheet(QStringLiteral("font-size: 14px; font-weight: bold; color: #fbbf24;"));
 +		} else {
-+			badge->setText(QStringLiteral("MODO DIRECTO SEGURO  ·  TOQUES BLOQUEADOS"));
++			badge->setText(QStringLiteral("SAFE DIRECT MODE  ·  TOUCHES BLOCKED"));
 +			badge->setStyleSheet(QStringLiteral("font-size: 14px; font-weight: bold; color: #60a5fa;"));
 +		}
 +		clockLbl->setText(QTime::currentTime().toString(QStringLiteral("HH:mm:ss")));
 +		if (obs_source_t *cur = obs_frontend_get_current_scene()) {
-+			sceneLbl->setText(QStringLiteral("Escena activa: %1").arg(QString::fromUtf8(obs_source_get_name(cur))));
++			sceneLbl->setText(QStringLiteral("Scene active: %1").arg(QString::fromUtf8(obs_source_get_name(cur))));
 +			obs_source_release(cur);
 +		}
 +		if (void *h = FindAndroidJni()) {
@@ -994,7 +994,7 @@ index 5bd9c702a..d31cb9160 100644
 +				if (fn(buf, sizeof(buf)) && buf[0]) {
 +					auto j = nlohmann::json::parse(buf, nullptr, false);
 +					if (!j.is_discarded()) {
-+						healthLbl->setText(QStringLiteral("Batería: %1%%2  ·  Temperatura: %3 °C")
++						healthLbl->setText(QStringLiteral("Battery: %1%%2  ·  Temperature: %3 °C")
 +									   .arg(j.value("battery", -1))
 +									   .arg(j.value("charging", false) ? "+" : "")
 +									   .arg(j.value("temp_c", 0.0), 0, 'f', 1));
@@ -1019,12 +1019,12 @@ index 5bd9c702a..d31cb9160 100644
 +static void OpenExternalDisplayDialog(QWidget *parent)
 +{
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Salida HDMI / Pantalla Wi-Fi (Miracast / Smart View)"));
++	dlg.setWindowTitle(QStringLiteral("Output HDMI / Screen Wi-Fi (Miracast / Smart View)"));
 +	dlg.resize(560, 360);
 +
 +	auto *root = new QVBoxLayout(&dlg);
 +	auto *desc = new QLabel(
-+		QStringLiteral("Envía el Programa limpio (sin controles) a un monitor/proyector por cable USB-C/HDMI o por pantalla inalámbrica Wi-Fi (Miracast, Smart View, Cast). Conecta primero tu TV/proyector Wi-Fi y aparecerá automáticamente abajo."),
++		QStringLiteral("Send the clean Program (without controls) to a monitor/projector over USB-C/HDMI or wireless screen sharing (Miracast, Smart View, Cast). Connect your Wi-Fi TV/projector first; it appears below automatically."),
 +		&dlg);
 +	desc->setWordWrap(true);
 +	root->addWidget(desc);
@@ -1032,21 +1032,21 @@ index 5bd9c702a..d31cb9160 100644
 +	auto *list = new QListWidget(&dlg);
 +	root->addWidget(list, 1);
 +
-+	auto *status = new QLabel(QStringLiteral("Buscando pantallas HDMI / Wi-Fi conectadas..."), &dlg);
++	auto *status = new QLabel(QStringLiteral("Searching for connected HDMI / Wi-Fi displays…"), &dlg);
 +	status->setWordWrap(true);
 +	root->addWidget(status);
 +
-+	auto *wifiBtn = new QPushButton(QStringLiteral("Conectar pantalla Wi-Fi (Miracast / Smart View)"), &dlg);
++	auto *wifiBtn = new QPushButton(QStringLiteral("Connect Wi-Fi Display (Miracast / Smart View)"), &dlg);
 +	wifiBtn->setMinimumHeight(36);
 +	wifiBtn->setStyleSheet(QStringLiteral("QPushButton { background: #0f766e; color: white; font-weight: bold; border-radius: 6px; padding: 6px 12px; }"));
 +	root->addWidget(wifiBtn);
 +
 +	auto *btns = new QHBoxLayout();
-+	auto *btnRefresh = new QPushButton(QStringLiteral("Actualizar"), &dlg);
-+	auto *btnStart = new QPushButton(QStringLiteral("Iniciar salida"), &dlg);
++	auto *btnRefresh = new QPushButton(QStringLiteral("Refresh"), &dlg);
++	auto *btnStart = new QPushButton(QStringLiteral("Start output"), &dlg);
 +	btnStart->setStyleSheet(QStringLiteral("QPushButton { background: #1d4ed8; color: white; font-weight: bold; border-radius: 6px; padding: 6px 12px; }"));
-+	auto *btnStop = new QPushButton(QStringLiteral("Detener"), &dlg);
-+	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
++	auto *btnStop = new QPushButton(QStringLiteral("Stop"), &dlg);
++	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
 +	btns->addWidget(btnRefresh);
 +	btns->addWidget(btnStart);
 +	btns->addWidget(btnStop);
@@ -1058,7 +1058,7 @@ index 5bd9c702a..d31cb9160 100644
 +		list->clear();
 +		void *jni = FindAndroidJni();
 +		if (!jni) {
-+			status->setText(QStringLiteral("Puente JNI no disponible."));
++			status->setText(QStringLiteral("JNI bridge unavailable."));
 +			btnStart->setEnabled(false);
 +			return;
 +		}
@@ -1066,25 +1066,25 @@ index 5bd9c702a..d31cb9160 100644
 +		auto fn = reinterpret_cast<ListFn>(dlsym(jni, "obs_android_list_external_displays"));
 +		char buf[4096] = {};
 +		if (!fn || !fn(buf, sizeof(buf))) {
-+			status->setText(QStringLiteral("No se pudieron consultar las pantallas externas."));
++			status->setText(QStringLiteral("Could not query external screens."));
 +			btnStart->setEnabled(false);
 +			return;
 +		}
 +		auto arr = nlohmann::json::parse(buf, nullptr, false);
 +		if (arr.is_discarded() || !arr.is_array() || arr.empty()) {
-+			status->setText(QStringLiteral("No hay pantallas HDMI ni Wi-Fi (Miracast/Smart View) conectadas todavía."));
++			status->setText(QStringLiteral("No HDMI or Wi-Fi (Miracast/Smart View) screens are connected yet."));
 +			btnStart->setEnabled(false);
 +			return;
 +		}
 +		int selRow = 0;
 +		for (const auto &d : arr) {
 +			const int id = d.value("id", -1);
-+			const QString name = QString::fromStdString(d.value("name", std::string("Pantalla externa")));
++			const QString name = QString::fromStdString(d.value("name", std::string("External screen")));
 +			const int w = d.value("width", 0);
 +			const int h = d.value("height", 0);
 +			const bool active = d.value("active", false);
 +			auto *item = new QListWidgetItem(
-+				QStringLiteral("%1 (%2×%3)%4").arg(name).arg(w).arg(h).arg(active ? " [ACTIVA]" : ""),
++				QStringLiteral("%1 (%2×%3)%4").arg(name).arg(w).arg(h).arg(active ? " [ACTIVE]" : ""),
 +				list);
 +			item->setData(Qt::UserRole, id);
 +			if (id == prevId)
@@ -1092,7 +1092,7 @@ index 5bd9c702a..d31cb9160 100644
 +		}
 +		list->setCurrentRow(selRow);
 +		btnStart->setEnabled(true);
-+		status->setText(QStringLiteral("Se detectó %1 pantalla(s) externa(s) HDMI / Wi-Fi.").arg(list->count()));
++		status->setText(QStringLiteral("Detected %1 external HDMI/Wi-Fi screen(s).").arg(list->count()));
 +	};
 +
 +	QObject::connect(wifiBtn, &QPushButton::clicked, &dlg, [&]() {
@@ -1115,8 +1115,8 @@ index 5bd9c702a..d31cb9160 100644
 +			}
 +		}
 +		refreshDisplays();
-+		status->setText(ok ? QStringLiteral("Salida limpia de Programa activa en la pantalla externa.")
-+				   : QStringLiteral("No se pudo iniciar la salida en esa pantalla externa."));
++		status->setText(ok ? QStringLiteral("Clean Program output active on the external screen.")
++				   : QStringLiteral("Could not start output on that external screen."));
 +	});
 +	QObject::connect(btnStop, &QPushButton::clicked, &dlg, [&]() {
 +		if (void *jni = FindAndroidJni()) {
@@ -1125,7 +1125,7 @@ index 5bd9c702a..d31cb9160 100644
 +			}
 +		}
 +		refreshDisplays();
-+		status->setText(QStringLiteral("Salida externa detenida."));
++		status->setText(QStringLiteral("External output stopped."));
 +	});
 +	QObject::connect(btnClose, &QPushButton::clicked, &dlg, &QDialog::accept);
 +
@@ -1143,13 +1143,13 @@ index 5bd9c702a..d31cb9160 100644
      if (toolsMenu) {
 @@ -6020,6 +7072,12 @@ void InstallAndroidToolsAndRemote(QWidget *mainWindow, QMenu *toolsMenu)
          });
-         auto *diagnostics = toolsMenu->addAction(QStringLiteral("Diagnóstico de rendimiento..."));
+         auto *diagnostics = toolsMenu->addAction(QStringLiteral("Performance Diagnostics..."));
          QObject::connect(diagnostics, &QAction::triggered, mainWindow, [mainWindow] { OpenPerformanceDiagnostics(mainWindow); });
-+        auto *hdmiOut = toolsMenu->addAction(QStringLiteral("Salida HDMI / Pantalla Wi-Fi (Miracast)..."));
++        auto *hdmiOut = toolsMenu->addAction(QStringLiteral("Output HDMI / Screen Wi-Fi (Miracast)..."));
 +        QObject::connect(hdmiOut, &QAction::triggered, mainWindow, [mainWindow] { OpenExternalDisplayDialog(mainWindow); });
-+        auto *safeLive = toolsMenu->addAction(QStringLiteral("Modo Directo Seguro (Bloquear toques)"));
++        auto *safeLive = toolsMenu->addAction(QStringLiteral("Safe Direct Mode (Block Touches)"));
 +        QObject::connect(safeLive, &QAction::triggered, mainWindow, [mainWindow] { OpenSafeLiveModeDialog(mainWindow); });
-+        auto *vmixColor = toolsMenu->addAction(QStringLiteral("Ruedas de color (LGG)..."));
++        auto *vmixColor = toolsMenu->addAction(QStringLiteral("Color Wheels (LGG)..."));
 +        QObject::connect(vmixColor, &QAction::triggered, mainWindow, [mainWindow] { OpenVmixColorCorrectionDialog(mainWindow); });
      }
  
@@ -1158,8 +1158,8 @@ index 5bd9c702a..d31cb9160 100644
  		// Live Android thermal + battery monitor in status bar + keepalive watchdog
  		if (auto *win = qobject_cast<QMainWindow *>(mainWindow)) {
  			if (auto *sb = win->statusBar()) {
-+				auto *lockBtn = new QPushButton(QStringLiteral("Bloquear"), win);
-+				lockBtn->setToolTip(QStringLiteral("Modo Directo Seguro (bloquea toques y atenúa pantalla)"));
++				auto *lockBtn = new QPushButton(QStringLiteral("Lock"), win);
++				lockBtn->setToolTip(QStringLiteral("Safe Direct Mode (blocks touches and dims the screen)"));
 +				lockBtn->setFixedHeight(22);
 +				lockBtn->setStyleSheet(QStringLiteral(
 +					"QPushButton { background: #1e293b; color: #e2e8f0; border: 1px solid #475569; "

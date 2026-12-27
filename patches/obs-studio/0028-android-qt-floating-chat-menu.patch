@@ -7,7 +7,7 @@ index 1445475..6dcbd6b 100644
  			}
  		});
 +
-+		QAction *actFloatChat = menuSys->addAction(QStringLiteral("Chat Flotante (Modo Gaming)..."));
++		QAction *actFloatChat = menuSys->addAction(QStringLiteral("Floating Chat (Gaming Mode)..."));
 +		QObject::connect(actFloatChat, &QAction::triggered, mainWindow, []() {
 +			if (void *h = FindAndroidJni()) {
 +				using OpenChatFn = void (*)();

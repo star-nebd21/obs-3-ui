@@ -145,11 +145,11 @@
 @@ -2331,7 +2356,7 @@
  	auto *root = new QVBoxLayout(panel);
  	auto *topRow = new QHBoxLayout();
- 	auto *mode = new QCheckBox(QStringLiteral("Seguir vínculos al cambiar el Programa"), panel);
+ 	auto *mode = new QCheckBox(QStringLiteral("Follow links when switching the Program"), panel);
 -	mode->setChecked(g_verticalAutoLinks);
 +	mode->setChecked(g_verticalFitMode == 4);
- 	auto *btnFollowProgram = new QPushButton(QStringLiteral("Usar Programa (sin escena 9:16 fija)"), panel);
- 	auto *btnLinks = new QPushButton(QStringLiteral("Vínculos"), panel);
+ 	auto *btnFollowProgram = new QPushButton(QStringLiteral("Use Program (no fixed 9:16 scene)"), panel);
+ 	auto *btnLinks = new QPushButton(QStringLiteral("Links"), panel);
  	btnLinks->setCheckable(true);
 @@ -2514,8 +2539,8 @@
  	QObject::connect(guides, &QCheckBox::toggled, panel, [=]() { refreshPreview(); });
@@ -208,22 +208,22 @@
 +		modeRow->addWidget(btn, (id - 1) / 2, (id - 1) % 2);
  		return btn;
  	};
- 	makeModeBtn(QStringLiteral("1 · Recorte 9:16"), 1);
- 	makeModeBtn(QStringLiteral("2 · Programa + Imagen"), 2);
- 	makeModeBtn(QStringLiteral("3 · Programa + Borroso"), 3);
-+	makeModeBtn(QStringLiteral("4 · Escenas vinculadas"), 4);
+ 	makeModeBtn(QStringLiteral("1 · Crop 9:16"), 1);
+ 	makeModeBtn(QStringLiteral("2 · Program + Image"), 2);
+ 	makeModeBtn(QStringLiteral("3 · Program + Blurred"), 3);
++	makeModeBtn(QStringLiteral("4 · Linked Scenes"), 4);
  	ctrlLayout->addLayout(modeRow);
  
  	auto *lblModeDesc = new QLabel(ctrlInner);
 @@ -3048,14 +3080,16 @@
- 			lblModeDesc->setText(QStringLiteral("Recorta el Programa horizontal para llenar toda la pantalla 9:16."));
+ 			lblModeDesc->setText(QStringLiteral("Crops the horizontal Program to fill the entire 9:16 screen."));
  		} else if (curMode == 2) {
- 			lblModeDesc->setText(QStringLiteral("Captura el Programa en formato horizontal (16:9) sobre tu imagen de fondo."));
+ 			lblModeDesc->setText(QStringLiteral("Captures the 16:9 Program over your background image."));
 +		} else if (curMode == 3) {
-+			lblModeDesc->setText(QStringLiteral("Captura el Programa en formato horizontal (16:9) sobre el mismo video desenfocado."));
++			lblModeDesc->setText(QStringLiteral("Capture the horizontal Program (16:9) over the same blurred video."));
  		} else {
--			lblModeDesc->setText(QStringLiteral("Captura el Programa en formato horizontal (16:9) sobre el mismo video desenfocado."));
-+			lblModeDesc->setText(QStringLiteral("Usa la escena vertical independiente vinculada en Herramientas a la escena normal activa."));
+-			lblModeDesc->setText(QStringLiteral("Capture the horizontal Program (16:9) over the same blurred video."));
++			lblModeDesc->setText(QStringLiteral("Uses the independent vertical scene linked to the active main scene under Tools."));
  		}
  
  		const bool customScene = ShouldUseCustomVerticalScene(g_verticalFollowScene);
@@ -238,45 +238,45 @@
 @@ -3064,12 +3098,22 @@
  		previewHint->setText(
  			(curMode == 2 || curMode == 3)
- 				? QStringLiteral("Arrastra el video para moverlo · Esquinas rojas para achicar/agrandar · Doble toque: centrar")
--				: (customScene ? QStringLiteral("Escena vertical 9:16 personalizada activa")
--					       : QStringLiteral("Arrastra izquierda/derecha para ajustar el recorte · Doble toque: centrar")));
+ 				? QStringLiteral("Drag the video to move it · Drag the red corners to resize · Double-tap to center")
+-				: (customScene ? QStringLiteral("Custom 9:16 vertical scene active")
+-					       : QStringLiteral("Drag left/right to adjust the crop · Double-tap to center")));
 +				: (curMode == 4
-+					   ? QStringLiteral("La salida usa la escena independiente vinculada a la escena normal activa.")
-+					   : (customScene ? QStringLiteral("Escena vertical 9:16 personalizada activa")
-+								  : QStringLiteral("Arrastra izquierda/derecha para ajustar el recorte · Doble toque: centrar"))));
++					   ? QStringLiteral("The output uses the independent scene linked to the active main scene.")
++					   : (customScene ? QStringLiteral("Custom 9:16 vertical scene active")
++								  : QStringLiteral("Drag left/right to adjust the crop · Double-tap to center"))));
  
  		if (customScene) {
--			lblCustomScene->setText(QStringLiteral("Escena 9:16 activa: %1").arg(QString::fromStdString(g_verticalFollowScene)));
+-			lblCustomScene->setText(QStringLiteral("Scene 9:16 active: %1").arg(QString::fromStdString(g_verticalFollowScene)));
 +			lblCustomScene->setText(curMode == 4
-+						 ? QStringLiteral("Escena independiente vinculada: %1").arg(QString::fromStdString(g_verticalFollowScene))
-+						 : QStringLiteral("Escena 9:16 activa: %1").arg(QString::fromStdString(g_verticalFollowScene)));
++						 ? QStringLiteral("Linked independent scene: %1").arg(QString::fromStdString(g_verticalFollowScene))
++						 : QStringLiteral("Scene 9:16 active: %1").arg(QString::fromStdString(g_verticalFollowScene)));
  			btnResetProgram->setVisible(true);
-+			btnResetProgram->setText(curMode == 4 ? QStringLiteral("Seguir Programa y sus vínculos")
-+											 : QStringLiteral("Usar Programa"));
++			btnResetProgram->setText(curMode == 4 ? QStringLiteral("Follow Program and its links")
++											 : QStringLiteral("Use Program"));
 +		} else if (curMode == 4) {
-+			lblCustomScene->setText(QStringLiteral("No hay escena independiente vinculada a la escena normal activa."));
++			lblCustomScene->setText(QStringLiteral("No independent scene is linked to the active main scene."));
 +			btnResetProgram->setVisible(true);
-+			btnResetProgram->setText(QStringLiteral("Seguir Programa y sus vínculos"));
++			btnResetProgram->setText(QStringLiteral("Follow Program and its links"));
  		} else {
- 			lblCustomScene->setText(QStringLiteral("Fuente: Programa en vivo"));
+ 			lblCustomScene->setText(QStringLiteral("Source: Program on live"));
  			btnResetProgram->setVisible(false);
 @@ -3163,9 +3207,12 @@
- 			parts << (selected ? QStringLiteral("Salida 1080 × 1920") : QStringLiteral("Salida 720 × 1280"));
+ 			parts << (selected ? QStringLiteral("Output 1080 × 1920") : QStringLiteral("Output 720 × 1280"));
  		vStatus->setText(parts.join(QStringLiteral("  ·  ")));
  
 -		const QString modeShort = curMode == 1 ? (customScene ? QString::fromStdString(g_verticalFollowScene)
--								      : QStringLiteral("Recorte"))
--						       : (curMode == 2 ? QStringLiteral("Imagen") : QStringLiteral("Borroso"));
+-								      : QStringLiteral("Crop"))
+-						       : (curMode == 2 ? QStringLiteral("Image") : QStringLiteral("Blurred"));
 +		const QString modeShort = curMode == 1
-+					   ? (customScene ? QString::fromStdString(g_verticalFollowScene) : QStringLiteral("Recorte"))
-+					   : (curMode == 2 ? QStringLiteral("Imagen")
-+							   : (curMode == 3 ? QStringLiteral("Borroso")
++					   ? (customScene ? QString::fromStdString(g_verticalFollowScene) : QStringLiteral("Crop"))
++					   : (curMode == 2 ? QStringLiteral("Image")
++							   : (curMode == 3 ? QStringLiteral("Blurred")
 +									   : (customScene ? QString::fromStdString(g_verticalFollowScene)
-+											  : QStringLiteral("Vínculos"))));
- 		previewHeader->setText(QStringLiteral("Vista 9:16 · %1%2")
++											  : QStringLiteral("Links"))));
+ 		previewHeader->setText(QStringLiteral("9:16 View · %1%2")
  					       .arg(modeShort)
- 					       .arg(st ? QStringLiteral("  [EN VIVO]")
+ 					       .arg(st ? QStringLiteral("  [LIVE]")
 @@ -3203,6 +3250,10 @@
  		(*cfg)["vertical"]["key"] = vKey->text().trimmed().toStdString();
  		(*cfg)["vertical"]["res"] = vRes->checkedId();
@@ -297,10 +297,10 @@
  	QObject::connect(syncTimer, &QTimer::timeout, dlg, [=, lastStream = false, lastRec = false, lastBt = false]() mutable {
  		const bool st = IsVerticalStreamingActive();
 @@ -4416,8 +4468,14 @@
- 	cbMode->addItem(QStringLiteral("1 · Recorte 9:16"), 1);
- 	cbMode->addItem(QStringLiteral("2 · Programa + Imagen"), 2);
- 	cbMode->addItem(QStringLiteral("3 · Programa + Borroso"), 3);
-+	cbMode->addItem(QStringLiteral("4 · Escenas vinculadas"), 4);
+ 	cbMode->addItem(QStringLiteral("1 · Crop 9:16"), 1);
+ 	cbMode->addItem(QStringLiteral("2 · Program + Image"), 2);
+ 	cbMode->addItem(QStringLiteral("3 · Program + Blurred"), 3);
++	cbMode->addItem(QStringLiteral("4 · Linked Scenes"), 4);
  	StyleCompactCombo(cbMode);
  	v->addWidget(cbMode);
 +	auto *linkedScene = new QLabel(w);
@@ -318,7 +318,7 @@
 +		linkedScene->setVisible(g_verticalFitMode == 4);
 +		if (g_verticalFitMode == 4)
 +			linkedScene->setText(ShouldUseCustomVerticalScene(g_verticalFollowScene)
-+				? QString::fromStdString(g_verticalFollowScene) : QStringLiteral("Programa"));
++				? QString::fromStdString(g_verticalFollowScene) : QStringLiteral("Program"));
  
  		const auto vStats = GetVerticalStatsJson();
  		const bool st = vStats.value("streaming", IsVerticalStreamingActive());

@@ -322,11 +322,11 @@ public final class WebRemoteServer {
             });
 
             Button regenBtn = new Button(activity);
-            regenBtn.setText("Nuevo QR / Actualizar IP");
+            regenBtn.setText("New QR Code / Refresh IP");
             regenBtn.setOnClickListener(v -> {
                 regenerateToken();
                 refreshUi.run();
-                Toast.makeText(activity, "Clave y QR actualizados", Toast.LENGTH_SHORT).show();
+                Toast.makeText(activity, "Key and QR code updated", Toast.LENGTH_SHORT).show();
             });
 
             LinearLayout.LayoutParams halfLp = new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
@@ -554,7 +554,7 @@ public final class WebRemoteServer {
             if ("/api/graphics".equals(path) && "POST".equals(method)) {
                 if (!isLoopback && body != null && body.contains("\"bb_import\"")) {
                     sendResponse(out, 403, "application/json; charset=utf-8",
-                        "{\"ok\":false,\"message\":\"bb_import solo permitido localmente\"}".getBytes(StandardCharsets.UTF_8));
+                        "{\"ok\":false,\"message\":\"bb_import is only allowed locally\"}".getBytes(StandardCharsets.UTF_8));
                     return;
                 }
                 String res = LiveGraphicsManager.executeActionJson(sAppCtx, body);

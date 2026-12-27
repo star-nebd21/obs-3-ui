@@ -12,12 +12,12 @@ int main(int argc, char **argv)
 {
 	QApplication app(argc, argv);
 	QMainWindow window;
-	window.setWindowTitle(QStringLiteral("TC Studio — prueba nativa iOS"));
+	window.setWindowTitle(QStringLiteral("TC Studio — Native iOS Probe"));
 
 	auto *central = new QWidget(&window);
 	auto *layout = new QVBoxLayout(central);
 	auto *title = new QLabel(QStringLiteral("Camera Capture + VideoToolbox"), central);
-	auto *status = new QLabel(QStringLiteral("Preparando prueba…"), central);
+	auto *status = new QLabel(QStringLiteral("Preparing probe…"), central);
 	title->setAlignment(Qt::AlignCenter);
 	status->setAlignment(Qt::AlignCenter);
 	status->setWordWrap(true);

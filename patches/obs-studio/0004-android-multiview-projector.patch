@@ -300,7 +300,7 @@ index a3ed395..5cd7194 100644
 +	inputRow->setContentsMargins(0, 0, 0, 0);
 +	inputRow->setSpacing(8);
 +	inputRow->addWidget(userText, 1);
-+	QPushButton *kbBtn = new QPushButton(QStringLiteral("Teclado"), this);
++	QPushButton *kbBtn = new QPushButton(QStringLiteral("Keyboard"), this);
 +	kbBtn->setMinimumHeight(42);
 +	connect(kbBtn, &QPushButton::clicked, this, [this]() {
 +		QEvent ev(QEvent::RequestSoftwareInputPanel);
@@ -469,12 +469,12 @@ index a8590d2..69df9c9 100644
 -		if (title.isEmpty())
 -			title = le->objectName();
 -		if (title.isEmpty())
--			title = QStringLiteral("Editar texto");
+-			title = QStringLiteral("Edit text");
 +		QSpinBox *sb = qobject_cast<QSpinBox *>(le->parentWidget());
 +		QDoubleSpinBox *dsb = qobject_cast<QDoubleSpinBox *>(le->parentWidget());
 +		QString title = ResolveInputTitle(sb ? static_cast<QWidget *>(sb)
 +						     : (dsb ? static_cast<QWidget *>(dsb) : static_cast<QWidget *>(le)),
-+						  QStringLiteral("Editar texto"));
++						  QStringLiteral("Edit text"));
 +		QString initText = sb ? QString::number(sb->value())
 +				      : (dsb ? QString::number(dsb->value()) : le->text());
 +		bool isPassword = (!sb && !dsb && le->echoMode() != QLineEdit::Normal);
@@ -512,7 +512,7 @@ index a8590d2..69df9c9 100644
 +		if (auto *im = QGuiApplication::inputMethod())
 +			im->hide();
 +
-+		QString title = QStringLiteral("__ML__") + ResolveInputTitle(pte, QStringLiteral("Editar texto"));
++		QString title = QStringLiteral("__ML__") + ResolveInputTitle(pte, QStringLiteral("Edit text"));
 +		int64_t reqId = ++g_textReqSeq;
 +		g_activeReqId = reqId;
 +		g_activeLineEdit = nullptr;
@@ -541,7 +541,7 @@ index a8590d2..69df9c9 100644
 +		if (auto *im = QGuiApplication::inputMethod())
 +			im->hide();
 +
-+		QString title = QStringLiteral("__ML__") + ResolveInputTitle(te, QStringLiteral("Editar texto"));
++		QString title = QStringLiteral("__ML__") + ResolveInputTitle(te, QStringLiteral("Edit text"));
 +		int64_t reqId = ++g_textReqSeq;
 +		g_activeReqId = reqId;
 +		g_activeLineEdit = nullptr;
@@ -716,7 +716,7 @@ index 7f9afd2..f8d5af5 100644
 +	androidCloseButton->show();
 +
 +	if (type == ProjectorType::Multiview) {
-+		androidTransitionButton = new QPushButton(QStringLiteral("Transición"), this);
++		androidTransitionButton = new QPushButton(QStringLiteral("Transition"), this);
 +		androidTransitionButton->setObjectName("androidProjectorTransitionButton");
 +		androidTransitionButton->setFixedHeight(42);
 +		androidTransitionButton->setMinimumWidth(116);

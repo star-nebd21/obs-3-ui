@@ -268,7 +268,7 @@ public final class NdiDiscoveryManager {
 
     static String checkArm64Elf(byte[] data) {
         if (data == null || data.length < 64) return "File is too small to be libndi.so.";
-        if (data[0] == 'M' && data[1] == 'Z') return "Es un binario de Windows (.dll), no libndi.so para Android ARM64.";
+        if (data[0] == 'M' && data[1] == 'Z') return "This is a Windows binary (.dll), not libndi.so for Android ARM64.";
         if (data[0] != 0x7F || data[1] != 'E' || data[2] != 'L' || data[3] != 'F') return "The file is not a valid ELF (.so) binary.";
         if ((data[4] & 0xFF) != 2 || (data[5] & 0xFF) != 1) return "A 64-bit ELF (arm64-v8a) is required.";
         ByteBuffer bb = ByteBuffer.wrap(data).order(ByteOrder.LITTLE_ENDIAN);

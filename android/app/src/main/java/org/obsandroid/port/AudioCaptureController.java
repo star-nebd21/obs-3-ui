@@ -132,7 +132,7 @@ final class AudioCaptureController {
 
     private static String describeInputType(int type, boolean isWebcam) {
         if (isWebcam) return "USB webcam microphone";
-        if (type == AudioDeviceInfo.TYPE_USB_DEVICE || type == AudioDeviceInfo.TYPE_USB_ACCESSORY) return "Interfaz Audio USB";
+        if (type == AudioDeviceInfo.TYPE_USB_DEVICE || type == AudioDeviceInfo.TYPE_USB_ACCESSORY) return "USB Audio Interface";
         if (type == AudioDeviceInfo.TYPE_USB_HEADSET) return "Audio USB";
         if (type == AudioDeviceInfo.TYPE_LINE_ANALOG || type == AudioDeviceInfo.TYPE_LINE_DIGITAL || type == AudioDeviceInfo.TYPE_AUX_LINE) return "Line input";
         if (type == AudioDeviceInfo.TYPE_HDMI || type == AudioDeviceInfo.TYPE_HDMI_ARC) return "Audio HDMI";

@@ -26,10 +26,10 @@
 @@ -8,8 +8,8 @@
  	std::string manufacturer;
  	std::string model;
- 	std::string device_name{"Dispositivo Android ARM64"};
+ 	std::string device_name{"Android ARM64 Device"};
 -	std::string android_release{"15"};
 -	int sdk_int = 35;
-+	std::string android_release{"Sin verificar"};
++	std::string android_release{"Unverified"};
 +	int sdk_int = 0;
  
  	std::string soc_name{"ARM64 SoC"};
@@ -238,7 +238,7 @@
 +void OpenPerformanceDiagnostics(QWidget *parent)
 +{
 +    QDialog dialog(parent);
-+    dialog.setWindowTitle(QStringLiteral("Diagnóstico de rendimiento"));
++    dialog.setWindowTitle(QStringLiteral("Performance Diagnostics"));
 +    auto *layout = new QVBoxLayout(&dialog);
 +    auto *text = new QPlainTextEdit(&dialog);
 +    text->setReadOnly(true);
@@ -249,7 +249,7 @@
 +            const auto health = j.value("health", nlohmann::json::object());
 +            const auto enc = j.value("encoders", nlohmann::json::object());
 +            const double fps = j.value("fps", 0.0), render = j.value("render_ms", 0.0);
-+            QString report = QStringLiteral("Motor: %1 FPS\nTiempo de render: %2 ms\n\nVideo por hardware (Surface): %3 codificadores\nVideo por CPU: %4 codificadores\nFotogramas retrasados de codificación: %5\nPérdidas de la transmisión principal: %6\n\nEstado térmico Android: %7\nTemperatura de batería: %8 °C\nVistas previas: hasta %9 FPS\nNavegador y VTuber: hasta %10 FPS\nMemoria Java: %11 MB · Nativa: %12 MB\n")
++            QString report = QStringLiteral("Engine: %1 FPS\nRender time: %2 ms\n\nHardware video (Surface): %3 encoders\nCPU video: %4 encoders\nDelayed encoding frames: %5\nMain stream losses: %6\n\nAndroid thermal state: %7\nBattery temperature: %8 °C\nPreviews: up to %9 FPS\nBrowser and VTuber: up to %10 FPS\nJava memory: %11 MB · Native: %12 MB\n")
 +                .arg(fps, 0, 'f', 2).arg(render, 0, 'f', 2)
 +                .arg(enc.value("active_surface_codecs", 0)).arg(enc.value("active_cpu_video_codecs", 0))
 +                .arg(j.value("encoding_skipped_frames", 0)).arg(j.value("network_dropped_frames", 0))
@@ -259,13 +259,13 @@
 +            obs_video_info videoInfo{};
 +            const double targetFps = obs_get_video_info(&videoInfo) && videoInfo.fps_den
 +                ? double(videoInfo.fps_num) / videoInfo.fps_den : fps;
-+            if (targetFps > 0.0 && render > 750.0 / targetFps) report += QStringLiteral("\nLa escena consume mucho tiempo de render. Reduce filtros o la resolución de sus fuentes.\n");
-+            report += QStringLiteral("\nLos contadores son acumulados de esta sesión. La temperatura de batería y el porcentaje GPU no atribuyen todo el consumo a OBS.");
++            if (targetFps > 0.0 && render > 750.0 / targetFps) report += QStringLiteral("\nThe scene consumes too much render time. Reduce filters or the resolution of its sources.\n");
++            report += QStringLiteral("\nThe counters are cumulative for this session. Battery temperature and GPU percentage do not attribute all power consumption to OBS.");
 +            text->setPlainText(report);
-+        } catch (...) { text->setPlainText(QStringLiteral("Esperando al motor OBS...")); }
++        } catch (...) { text->setPlainText(QStringLiteral("Waiting for the OBS engine…")); }
 +    };
 +    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Close, &dialog);
-+    auto *copy = buttons->addButton(QStringLiteral("Copiar diagnóstico"), QDialogButtonBox::ActionRole);
++    auto *copy = buttons->addButton(QStringLiteral("Copy Diagnostics"), QDialogButtonBox::ActionRole);
 +    QObject::connect(copy, &QPushButton::clicked, &dialog, [text] { QApplication::clipboard()->setText(text->toPlainText()); });
 +    QObject::connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
 +    layout->addWidget(buttons);
@@ -279,26 +279,26 @@
  void InstallAndroidToolsAndRemote(QWidget *mainWindow, QMenu *toolsMenu)
  {
 +    if (toolsMenu) {
-+        auto *ndi = toolsMenu->addAction(QStringLiteral("Salida NDI en red..."));
++        auto *ndi = toolsMenu->addAction(QStringLiteral("Output NDI on network..."));
 +        QObject::connect(ndi, &QAction::triggered, mainWindow, [mainWindow] {
 +            QDialog dialog(mainWindow);
-+            dialog.setWindowTitle(QStringLiteral("Salida NDI"));
++            dialog.setWindowTitle(QStringLiteral("Output NDI"));
 +            auto *layout = new QVBoxLayout(&dialog);
-+            auto *description = new QLabel(QStringLiteral("Envía el Programa con audio a otros receptores NDI de la red local. Requiere libndi.so para Android ARM64, instalada desde las propiedades de una fuente NDI."), &dialog);
++            auto *description = new QLabel(QStringLiteral("Send the Program with audio to other NDI receivers on the local network. Requires libndi.so for Android ARM64, installed from the properties of an NDI source."), &dialog);
 +            description->setWordWrap(true);
 +            auto *form = new QFormLayout();
 +            auto *name = new QLineEdit(QStringLiteral("OBS Android"), &dialog);
-+            name->setPlaceholderText(QStringLiteral("Nombre que verán los receptores NDI"));
-+            form->addRow(QStringLiteral("Nombre de la fuente:"), name);
++            name->setPlaceholderText(QStringLiteral("Name that NDI receivers will see"));
++            form->addRow(QStringLiteral("Name of the source:"), name);
 +            layout->addWidget(description);
 +            layout->addLayout(form);
-+            auto *status = new QLabel(QStringLiteral("Estado: detenido"), &dialog);
++            auto *status = new QLabel(QStringLiteral("Status: stopped"), &dialog);
 +            status->setWordWrap(true);
 +            layout->addWidget(status);
 +            auto *buttons = new QHBoxLayout();
-+            auto *start = new QPushButton(QStringLiteral("Iniciar salida"), &dialog);
-+            auto *stop = new QPushButton(QStringLiteral("Detener"), &dialog);
-+            auto *close = new QPushButton(QStringLiteral("Cerrar"), &dialog);
++            auto *start = new QPushButton(QStringLiteral("Start output"), &dialog);
++            auto *stop = new QPushButton(QStringLiteral("Stop"), &dialog);
++            auto *close = new QPushButton(QStringLiteral("Close"), &dialog);
 +            buttons->addWidget(start); buttons->addWidget(stop); buttons->addWidget(close);
 +            layout->addLayout(buttons);
 +            auto call = [](const char *symbol, const char *text) -> bool {
@@ -311,19 +311,19 @@
 +            };
 +            QObject::connect(start, &QPushButton::clicked, &dialog, [&] {
 +                if (call("obs_android_ndi_output_start", name->text().toUtf8().constData()))
-+                    status->setText(QStringLiteral("Enviando Programa y audio por NDI en la red local."));
++                    status->setText(QStringLiteral("Sending the Program with audio over NDI on the local network."));
 +                else
-+                    status->setText(QStringLiteral("No se inició. Importa una libndi.so sender para ARM64 y revisa que el runtime tenga NDIlib_send_*."));
++                    status->setText(QStringLiteral("It did not start. Import an ARM64 libndi.so sender and verify that the runtime contains NDIlib_send_*."));
 +            });
 +            QObject::connect(stop, &QPushButton::clicked, &dialog, [&] {
 +                if (void *jni = FindAndroidJni()) if (auto fn = reinterpret_cast<void (*)()>(dlsym(jni, "obs_android_ndi_output_stop"))) fn();
-+                status->setText(QStringLiteral("Estado: detenido"));
++                status->setText(QStringLiteral("Status: stopped"));
 +            });
 +            QObject::connect(close, &QPushButton::clicked, &dialog, &QDialog::accept);
 +            dialog.resize(520, 230);
 +            dialog.exec();
 +        });
-+        auto *diagnostics = toolsMenu->addAction(QStringLiteral("Diagnóstico de rendimiento..."));
++        auto *diagnostics = toolsMenu->addAction(QStringLiteral("Performance Diagnostics..."));
 +        QObject::connect(diagnostics, &QAction::triggered, mainWindow, [mainWindow] { OpenPerformanceDiagnostics(mainWindow); });
 +    }
 +
@@ -340,20 +340,20 @@
  						return;
  					try {
 @@ -5524,6 +5653,22 @@
- 							"Ahorro automático: vistas previas hasta %1 FPS; navegador hasta %2 FPS según su configuración. "
- 							"Los FPS y la resolución de transmisión/grabación se conservan. La temperatura mostrada es de la batería.")
+ 							"Automatic power savings: previews up to %1 FPS; browser up to %2 FPS based on your configuration. "
+ 							"Stream/recording FPS and resolution are preserved. The temperature shown is from the battery.")
  							.arg(j.value("preview_fps_limit", 15)).arg(j.value("browser_fps_limit", 60)));
 +                        QString diagnostic = healthLabel->toolTip();
-+                        diagnostic += QStringLiteral("\nRender: %1 ms; memoria Java: %2 MB; memoria nativa: %3 MB.")
++                        diagnostic += QStringLiteral("\nRender: %1 ms; Java memory: %2 MB; native memory: %3 MB.")
 +                            .arg(double(obs_get_average_frame_time_ns()) / 1e6, 0, 'f', 2)
 +                            .arg(j.value("java_heap_mb", 0)).arg(j.value("native_heap_mb", 0));
-+                        if (j.contains("thermal_headroom")) diagnostic += QStringLiteral("\nMargen térmico normalizado: %1 (1 = umbral severo).")
++                        if (j.contains("thermal_headroom")) diagnostic += QStringLiteral("\nNormalized thermal margin: %1 (1 = severe threshold).")
 +                            .arg(j.value("thermal_headroom", 0.0), 0, 'f', 2);
 +                        if (auto encoderStats = reinterpret_cast<HealthFn>(dlsym(h, "obs_android_encoder_stats"))) {
 +                            char encoderBuffer[1024] = {};
 +                            if (encoderStats(encoderBuffer, sizeof(encoderBuffer))) {
 +                                auto e = nlohmann::json::parse(encoderBuffer, nullptr, false);
-+                                if (!e.is_discarded()) diagnostic += QStringLiteral("\nCodificadores por Surface: %1; por CPU: %2. Tiempo medio de callback: %3 ms.")
++                                if (!e.is_discarded()) diagnostic += QStringLiteral("\nEncoders by Surface: %1; by CPU: %2. Average callback time: %3 ms.")
 +                                    .arg(e.value("active_surface_codecs", 0)).arg(e.value("active_cpu_video_codecs", 0))
 +                                    .arg(e.value("encode_avg_ms", 0.0), 0, 'f', 2);
 +                            }
@@ -370,19 +370,19 @@
  
 -	if (p.ram_total_mb >= 7200 && p.max_freq_mhz >= 2800) {
 -		p.tier = 4;
--		p.tier_label = "Gama Alta (Ultra · 1080p60 GPU Zero-Copy)";
+-		p.tier_label = "High-End (Ultra · 1080p60 GPU Zero-Copy)";
 -	} else if (p.ram_total_mb >= 5200 && p.max_freq_mhz >= 2200) {
 -		p.tier = 3;
--		p.tier_label = "Gama Media-Alta (1080p30 / 720p60 GPU)";
+-		p.tier_label = "Upper-Midrange (1080p30 / 720p60 GPU)";
 -	} else if (p.ram_total_mb >= 3500) {
 -		p.tier = 2;
--		p.tier_label = "Gama Media (720p30 Equilibrado)";
+-		p.tier_label = "Midrange (Balanced 720p30)";
 -	} else {
 -		p.tier = 1;
--		p.tier_label = "Modo Ligero / Ahorro (540p/720p 30 FPS)";
+-		p.tier_label = "Light / Power-Saving Mode (540p/720p 30 FPS)";
 -	}
 +    p.tier = 1;
-+    p.tier_label = "Capacidades de video pendientes de verificar";
++    p.tier_label = "Video capabilities pending verification";
 +
  }
  } // namespace
@@ -440,7 +440,7 @@
 +    const double gpu = ReadAndroidGpuUsagePercent();
 +    if (gpu >= 0.0) text += QString("  |  GPU: ") + QString::number(gpu, 'f', 0) + QString("%");
 +    else text += QString("  |  Render: ") + QString::number(double(obs_get_average_frame_time_ns()) / 1e6, 'f', 1) + QString(" ms");
-+    statusWidget->ui->cpuUsage->setToolTip(QStringLiteral("CPU del proceso OBS; GPU del dispositivo cuando el controlador permite leerla. Render indica tiempo por fotograma, no utilización GPU."));
++    statusWidget->ui->cpuUsage->setToolTip(QStringLiteral("OBS process CPU; device GPU when the driver allows it to be read. Render indicates time per frame, not GPU utilization."));
  #endif
  
  	statusWidget->ui->cpuUsage->setText(text);
@@ -575,7 +575,7 @@
  
 +    if (!validated) {
 +        QMetaObject::invokeMethod(this, &AutoConfigTestPage::Failure,
-+            QStringLiteral("Ninguna configuración sostuvo la escena actual. Reduce fuentes o calidad y repite la prueba."));
++            QStringLiteral("No configuration sustained the current scene. Reduce the number of sources or lower the quality, then run the test again."));
 +        return false;
 +    }
  	QMetaObject::invokeMethod(this, &AutoConfigTestPage::Progress, 100);

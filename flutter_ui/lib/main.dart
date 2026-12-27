@@ -47,7 +47,7 @@ class ObsTransitionPreset {
 }
 
 const List<ObsTransitionPreset> kObsTransitions = [
-  ObsTransitionPreset('fade_transition', 'Fundido', Icons.gradient_rounded),
+  ObsTransitionPreset('fade_transition', 'Fade', Icons.gradient_rounded),
   ObsTransitionPreset('cut_transition', 'Cut', Icons.content_cut_rounded),
   ObsTransitionPreset(
     'android_move_transition',
@@ -59,10 +59,10 @@ const List<ObsTransitionPreset> kObsTransitions = [
     'Stinger (Video)',
     Icons.movie_filter_rounded,
   ),
-  ObsTransitionPreset('swipe_transition', 'Deslizamiento', Icons.swipe_rounded),
+  ObsTransitionPreset('swipe_transition', 'Swipe', Icons.swipe_rounded),
   ObsTransitionPreset(
     'slide_transition',
-    'Diapositiva',
+    'Slide',
     Icons.slideshow_rounded,
   ),
   ObsTransitionPreset(
@@ -1345,7 +1345,7 @@ class _StudioHomeScreenState extends State<StudioHomeScreen>
                                               _buildSelectedTransformBar(),
                                             ],
                                             const SizedBox(height: 6),
-                                            _buildMoscasBar(),
+                                            _buildBugOverlaysBar(),
                                             const SizedBox(height: 6),
                                             _buildTransportBar(),
                                           ],
@@ -1409,7 +1409,7 @@ class _StudioHomeScreenState extends State<StudioHomeScreen>
                                       padding: const EdgeInsets.symmetric(
                                         horizontal: 10,
                                       ),
-                                      child: _buildMoscasBar(),
+                                      child: _buildBugOverlaysBar(),
                                     ),
                                     const SizedBox(height: 6),
                                     if (!_oneHand || size.height < 640) Padding(
@@ -2074,7 +2074,7 @@ class _StudioHomeScreenState extends State<StudioHomeScreen>
     );
   }
 
-  Widget _buildMoscasBar() {
+  Widget _buildBugOverlaysBar() {
     final slots = _state.bugs.length == 4
         ? _state.bugs
         : List<ObsBugSlot>.generate(

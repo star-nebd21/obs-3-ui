@@ -1,8 +1,8 @@
-# resolution later — EGM-R3-01
+# Subsequent Resolution — EGM-R3-01
 
-**Status:** fix applied and device regression passed. It was run after the R3 determination and with user approval. This does not change the historical round result or constitute a new Goldfish round.
+**Status:** Fix applied and device regression passed. The test was run after the R3 determination and with user approval. This does not change the historical round result or constitute a new Goldfish round.
 
-## Corrección
+## Correction
 
 - `AndroidSessionGate` now provides nonblocking shutdown for ISO operations. Preflight freezes and drains output producers; if an ISO operation is already in progress, it reopens the gates and rejects the switch. If no operation is active, it checks outputs with admission closed and keeps the gate closed during handoff.
 - Multistream, vertical recording, and backtrack start/stop methods participate in the session gate. Vertical stop retains its scope until after dispatching the file callback to Java, even after releasing the multistream mutex.

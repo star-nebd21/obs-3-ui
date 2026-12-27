@@ -35,8 +35,8 @@ index 920e565..ee25df2 100644
  	lastState = int(anyActive);
 @@ -2145,7 +2166,9 @@ void OpenMultistreamAndVerticalDialog(QWidget *parent, bool openMultistream, boo
  	dlg->setAttribute(Qt::WA_DeleteOnClose);
- 	dlg->setWindowTitle(showMultistream ? QStringLiteral("Emisión y destinos multistream")
- 					    : QStringLiteral("Captura Vertical 9:16"));
+ 	dlg->setWindowTitle(showMultistream ? QStringLiteral("Stream and Multistream Destinations")
+ 					    : QStringLiteral("9:16 Vertical Capture"));
 -	dlg->resize(QSize(920, 560).boundedTo(parent->screen()->availableGeometry().size()));
 +	QScreen *scr = (parent && parent->screen()) ? parent->screen() : QGuiApplication::primaryScreen();
 +	QSize avail = scr ? scr->availableGeometry().size() : QSize(920, 560);
@@ -47,7 +47,7 @@ index 920e565..ee25df2 100644
 @@ -5468,7 +5491,8 @@ void OpenBackupRestoreDialog(QWidget *parent)
  {
  	QDialog dlg(parent);
- 	dlg.setWindowTitle(QStringLiteral("Respaldar / Restaurar configuración OBS"));
+ 	dlg.setWindowTitle(QStringLiteral("Back Up / Restore OBS Configuration"));
 -	dlg.resize(QSize(560, 400).boundedTo(parent->screen()->availableGeometry().size()));
 +	QScreen *scr = (parent && parent->screen()) ? parent->screen() : QGuiApplication::primaryScreen();
 +	dlg.resize(QSize(560, 400).boundedTo(scr ? scr->availableGeometry().size() : QSize(560, 400)));
@@ -58,8 +58,8 @@ index 920e565..ee25df2 100644
  	auto *root = new QVBoxLayout(&dlg);
  	root->setSpacing(8);
  	auto *info = new QLabel(
--		QStringLiteral("Guarda todas tus escenas, perfiles, ajustes de Captura Vertical 9:16, fondos y gráficos en:\n%1\n(Sobrevive desinstalaciones y podés copiarlo a otro celular).")
-+		QStringLiteral("Guarda tus escenas, perfiles, ajustes de Captura Vertical 9:16, fondos y gráficos en:\n%1\n(Por seguridad, las claves RTMP, contraseñas PTZ y frases SRT se omiten del respaldo exportado).")
+-		QStringLiteral("Save your scenes, profiles, 9:16 Vertical Capture settings, backgrounds, and graphics in:\n%1\n(For security, RTMP keys, PTZ passwords, and SRT phrases are omitted from the exported backup).")
++		QStringLiteral("Save your scenes, profiles, 9:16 Vertical Capture settings, backgrounds, and graphics in:\n%1\n(For security, RTMP keys, PTZ passwords, and SRT phrases are omitted from the exported backup).")
  			.arg(backupRoot),
  		&dlg);
  	info->setWordWrap(true);
@@ -124,7 +124,7 @@ index 920e565..ee25df2 100644
 -	QObject::connect(btnScan, &QPushButton::clicked, rootW, [statusLbl, refreshUi]() {
 +	QObject::connect(btnScan, &QPushButton::clicked, rootW, [rootW, statusLbl, refreshUi]() {
  		PtzExec({{"action", "discover_onvif"}});
- 		statusLbl->setText(QStringLiteral("Buscando cámaras ONVIF en la red Wi-Fi..."));
+ 		statusLbl->setText(QStringLiteral("Searching for ONVIF cameras on the Wi-Fi network…"));
 -		QTimer::singleShot(2300, [refreshUi]() { (*refreshUi)(); });
 +		QTimer::singleShot(2300, rootW, [refreshUi]() { (*refreshUi)(); });
  	});
@@ -186,13 +186,13 @@ index 920e565..ee25df2 100644
  
 -		auto getSrcName = [edName, i]() -> QString {
 +		auto lastSrcName = std::make_shared<QString>(
-+			QStringLiteral("Llamada: ") +
-+			(edName->text().trimmed().isEmpty() ? QStringLiteral("Invitado %1").arg(i + 1) : edName->text().trimmed()));
++			QStringLiteral("Call: ") +
++			(edName->text().trimmed().isEmpty() ? QStringLiteral("Guest %1").arg(i + 1) : edName->text().trimmed()));
 +		auto getSrcName = [edName, lastSrcName, i]() -> QString {
  			QString nm = edName->text().trimmed();
- 			if (nm.isEmpty()) nm = QStringLiteral("Invitado %1").arg(i + 1);
--			return QStringLiteral("Llamada: ") + nm;
-+			QString nextName = QStringLiteral("Llamada: ") + nm;
+ 			if (nm.isEmpty()) nm = QStringLiteral("Guest %1").arg(i + 1);
+-			return QStringLiteral("Call: ") + nm;
++			QString nextName = QStringLiteral("Call: ") + nm;
 +			if (nextName != *lastSrcName) {
 +				OBSSourceAutoRelease prev = obs_get_source_by_name(lastSrcName->toUtf8().constData());
 +				OBSSourceAutoRelease clash = obs_get_source_by_name(nextName.toUtf8().constData());
@@ -237,17 +237,17 @@ index 920e565..ee25df2 100644
 +    QMenu *menuAudioColor = nullptr;
 +    QMenu *menuSys = nullptr;
      if (toolsMenu) {
--        auto *ndi = toolsMenu->addAction(QStringLiteral("Salida NDI en red..."));
+-        auto *ndi = toolsMenu->addAction(QStringLiteral("Output NDI on network..."));
 +        toolsMenu->addSeparator();
-+        menuProd = toolsMenu->addMenu(QStringLiteral("Producción en Vivo"));
-+        menuOut = toolsMenu->addMenu(QStringLiteral("Salidas y Red"));
-+        menuAudioColor = toolsMenu->addMenu(QStringLiteral("Audio y Color"));
-+        menuSys = toolsMenu->addMenu(QStringLiteral("Sistema y Seguridad"));
++        menuProd = toolsMenu->addMenu(QStringLiteral("Live Production"));
++        menuOut = toolsMenu->addMenu(QStringLiteral("Outputs and Network"));
++        menuAudioColor = toolsMenu->addMenu(QStringLiteral("Audio and Color"));
++        menuSys = toolsMenu->addMenu(QStringLiteral("System and Security"));
 +
-+        auto *ndi = menuOut->addAction(QStringLiteral("Salida NDI en red..."));
++        auto *ndi = menuOut->addAction(QStringLiteral("Output NDI on network..."));
          QObject::connect(ndi, &QAction::triggered, mainWindow, [mainWindow] {
              QDialog dialog(mainWindow);
-             dialog.setWindowTitle(QStringLiteral("Salida NDI"));
+             dialog.setWindowTitle(QStringLiteral("Output NDI"));
 @@ -8889,38 +8998,41 @@ void InstallAndroidToolsAndRemote(QWidget *mainWindow, QMenu *toolsMenu)
                  return false;
              };
@@ -255,73 +255,73 @@ index 920e565..ee25df2 100644
 -                if (call("obs_android_ndi_output_start", name->text().toUtf8().constData()))
 +                if (call("obs_android_ndi_output_start", name->text().toUtf8().constData())) {
 +                    SyncBroadcastKeepalive();
-                     status->setText(QStringLiteral("Enviando Programa y audio por NDI en la red local."));
+                     status->setText(QStringLiteral("Sending the Program with audio over NDI on the local network."));
 -                else
 +                } else {
-                     status->setText(QStringLiteral("No se inició. Importa una libndi.so sender para ARM64 y revisa que el runtime tenga NDIlib_send_*."));
+                     status->setText(QStringLiteral("It did not start. Import an ARM64 libndi.so sender and verify that the runtime contains NDIlib_send_*."));
 +                }
              });
              QObject::connect(stop, &QPushButton::clicked, &dialog, [&] {
                  if (void *jni = FindAndroidJni()) if (auto fn = reinterpret_cast<void (*)()>(dlsym(jni, "obs_android_ndi_output_stop"))) fn();
 +                SyncBroadcastKeepalive();
-                 status->setText(QStringLiteral("Estado: detenido"));
+                 status->setText(QStringLiteral("Status: stopped"));
              });
              QObject::connect(close, &QPushButton::clicked, &dialog, &QDialog::accept);
              dialog.resize(520, 230);
              dialog.exec();
          });
--        auto *diagnostics = toolsMenu->addAction(QStringLiteral("Diagnóstico de rendimiento..."));
-+        auto *diagnostics = menuSys->addAction(QStringLiteral("Diagnóstico de rendimiento..."));
+-        auto *diagnostics = toolsMenu->addAction(QStringLiteral("Performance Diagnostics..."));
++        auto *diagnostics = menuSys->addAction(QStringLiteral("Performance Diagnostics..."));
          QObject::connect(diagnostics, &QAction::triggered, mainWindow, [mainWindow] { OpenPerformanceDiagnostics(mainWindow); });
--        auto *hdmiOut = toolsMenu->addAction(QStringLiteral("Salida HDMI / Pantalla Wi-Fi (Miracast)..."));
-+        auto *hdmiOut = menuOut->addAction(QStringLiteral("Salida HDMI / Pantalla Wi-Fi (Miracast)..."));
+-        auto *hdmiOut = toolsMenu->addAction(QStringLiteral("Output HDMI / Screen Wi-Fi (Miracast)..."));
++        auto *hdmiOut = menuOut->addAction(QStringLiteral("Output HDMI / Screen Wi-Fi (Miracast)..."));
          QObject::connect(hdmiOut, &QAction::triggered, mainWindow, [mainWindow] { OpenExternalDisplayDialog(mainWindow); });
--        auto *safeLive = toolsMenu->addAction(QStringLiteral("Modo Directo Seguro (Bloquear toques)"));
-+        auto *safeLive = menuSys->addAction(QStringLiteral("Modo Directo Seguro (Bloquear toques)"));
+-        auto *safeLive = toolsMenu->addAction(QStringLiteral("Safe Direct Mode (Block Touches)"));
++        auto *safeLive = menuSys->addAction(QStringLiteral("Safe Direct Mode (Block Touches)"));
          QObject::connect(safeLive, &QAction::triggered, mainWindow, [mainWindow] { OpenSafeLiveModeDialog(mainWindow); });
--        auto *vmixColor = toolsMenu->addAction(QStringLiteral("Ruedas de color (LGG)..."));
-+        auto *vmixColor = menuAudioColor->addAction(QStringLiteral("Ruedas de color (LGG)..."));
+-        auto *vmixColor = toolsMenu->addAction(QStringLiteral("Color Wheels (LGG)..."));
++        auto *vmixColor = menuAudioColor->addAction(QStringLiteral("Color Wheels (LGG)..."));
          QObject::connect(vmixColor, &QAction::triggered, mainWindow, [mainWindow] { OpenVmixColorCorrectionDialog(mainWindow); });
 -        toolsMenu->addSeparator();
--        auto *ptzAct = toolsMenu->addAction(QStringLiteral("Control PTZ (VISCA / ONVIF / Mando PS)..."));
+-        auto *ptzAct = toolsMenu->addAction(QStringLiteral("PTZ Control (VISCA / ONVIF / PS Controller)…"));
 +
-+        auto *webrtcAct = menuProd->addAction(QStringLiteral("Llamadas e Invitados en Vivo (WebRTC)..."));
++        auto *webrtcAct = menuProd->addAction(QStringLiteral("Calls and Guests in Live Production (WebRTC)..."));
 +        QObject::connect(webrtcAct, &QAction::triggered, mainWindow, [mainWindow] { OpenWebRtcGuestsDialog(mainWindow); });
-+        auto *advTitlesAct = menuProd->addAction(QStringLiteral("Generador Avanzado de Títulos Animados..."));
++        auto *advTitlesAct = menuProd->addAction(QStringLiteral("Advanced Animated Titles Generator..."));
 +        QObject::connect(advTitlesAct, &QAction::triggered, mainWindow, [mainWindow] { OpenAdvancedTitlesDialog(mainWindow); });
-+        auto *ptzAct = menuProd->addAction(QStringLiteral("Control PTZ (VISCA / ONVIF / Mando PS)..."));
++        auto *ptzAct = menuProd->addAction(QStringLiteral("PTZ Control (VISCA / ONVIF / PS Controller)…"));
          QObject::connect(ptzAct, &QAction::triggered, mainWindow, [mainWindow] { OpenPtzControlDialog(mainWindow); });
--        auto *isoAct = toolsMenu->addAction(QStringLiteral("Grabación ISO (Multi-fuente)..."));
-+        auto *isoAct = menuProd->addAction(QStringLiteral("Grabación ISO (Multi-fuente)..."));
+-        auto *isoAct = toolsMenu->addAction(QStringLiteral("Recording ISO (Multi-source)..."));
++        auto *isoAct = menuProd->addAction(QStringLiteral("Recording ISO (Multi-source)..."));
          QObject::connect(isoAct, &QAction::triggered, mainWindow, [mainWindow] { OpenIsoRecordingDialog(mainWindow); });
--        auto *replayAct = toolsMenu->addAction(QStringLiteral("Repetición Instantánea (Instant Replay)..."));
-+        auto *replayAct = menuProd->addAction(QStringLiteral("Repetición Instantánea (Instant Replay)..."));
+-        auto *replayAct = toolsMenu->addAction(QStringLiteral("Instant Replay..."));
++        auto *replayAct = menuProd->addAction(QStringLiteral("Replay Instant (Instant Replay)..."));
          QObject::connect(replayAct, &QAction::triggered, mainWindow, [mainWindow] { OpenInstantReplayDialog(mainWindow); });
--        auto *webrtcAct = toolsMenu->addAction(QStringLiteral("Llamadas e Invitados en Vivo..."));
+-        auto *webrtcAct = toolsMenu->addAction(QStringLiteral("Calls and Guests in Live Production..."));
 -        QObject::connect(webrtcAct, &QAction::triggered, mainWindow, [mainWindow] { OpenWebRtcGuestsDialog(mainWindow); });
--        auto *advTitlesAct = toolsMenu->addAction(QStringLiteral("Generador Avanzado de Títulos Animados..."));
+-        auto *advTitlesAct = toolsMenu->addAction(QStringLiteral("Advanced Animated Titles Generator..."));
 -        QObject::connect(advTitlesAct, &QAction::triggered, mainWindow, [mainWindow] { OpenAdvancedTitlesDialog(mainWindow); });
      }
  
  	SyncVerticalRuntimeFromConfig(LoadMultiConfig());
 @@ -9046,7 +9158,7 @@ void InstallAndroidToolsAndRemote(QWidget *mainWindow, QMenu *toolsMenu)
  		obs_frontend_add_dock_by_id("obs_android_dock_vertical", "Vertical 9:16", CreateVerticalDockWidget(mainWindow));
- 		obs_frontend_add_dock_by_id("obs_android_dock_scoreboard", "Control: Marcador", CreateScoreboardDockWidget());
+ 		obs_frontend_add_dock_by_id("obs_android_dock_scoreboard", "Control: Scoreboard", CreateScoreboardDockWidget());
  		obs_frontend_add_dock_by_id("obs_android_dock_lowerthird", "Control: Lower Third", CreateLowerThirdDockWidget());
--		obs_frontend_add_dock_by_id("obs_android_dock_timer", "Control: Cronometro", CreateTimerDockWidget());
-+		obs_frontend_add_dock_by_id("obs_android_dock_timer", "Control: Cronómetro", CreateTimerDockWidget());
- 		obs_frontend_add_dock_by_id("obs_android_dock_bible", "Control: Biblia", CreateBibleDockWidget());
- 		obs_frontend_add_dock_by_id("obs_android_dock_ptz", "Control: PTZ (Mando PS)", CreatePtzControlWidget(mainWindow));
- 		obs_frontend_add_dock_by_id("obs_android_dock_iso", "Control: Grabación ISO", CreateIsoRecordingWidget(mainWindow));
+-		obs_frontend_add_dock_by_id("obs_android_dock_timer", "Control: Timer", CreateTimerDockWidget());
++		obs_frontend_add_dock_by_id("obs_android_dock_timer", "Control: Timer", CreateTimerDockWidget());
+ 		obs_frontend_add_dock_by_id("obs_android_dock_bible", "Control: Bible", CreateBibleDockWidget());
+ 		obs_frontend_add_dock_by_id("obs_android_dock_ptz", "Control: PTZ (PS Controller)", CreatePtzControlWidget(mainWindow));
+ 		obs_frontend_add_dock_by_id("obs_android_dock_iso", "Control: ISO Recording", CreateIsoRecordingWidget(mainWindow));
 @@ -9070,9 +9182,8 @@ void InstallAndroidToolsAndRemote(QWidget *mainWindow, QMenu *toolsMenu)
  		});
  	}
  
 -	if (toolsMenu) {
 -		toolsMenu->addSeparator();
--		auto *dockLayout = toolsMenu->addAction(QStringLiteral("Recuperar paneles en pantalla"));
+-		auto *dockLayout = toolsMenu->addAction(QStringLiteral("Restore On-Screen Panels"));
 +	if (toolsMenu && menuProd && menuOut && menuAudioColor && menuSys) {
-+		auto *dockLayout = menuSys->addAction(QStringLiteral("Recuperar paneles en pantalla"));
++		auto *dockLayout = menuSys->addAction(QStringLiteral("Restore On-Screen Panels"));
  		QObject::connect(dockLayout, &QAction::triggered, mainWindow, [mainWindow] {
  			auto *window = qobject_cast<QMainWindow *>(mainWindow);
  			if (!window) return;
@@ -329,8 +329,8 @@ index 920e565..ee25df2 100644
  			window->updateGeometry();
  		});
  
--		QAction *actRemote = toolsMenu->addAction(QStringLiteral("Control Remoto Web (QR)..."));
-+		QAction *actRemote = menuOut->addAction(QStringLiteral("Control Remoto Web (QR)..."));
+-		QAction *actRemote = toolsMenu->addAction(QStringLiteral("Remote Web Control (QR)…"));
++		QAction *actRemote = menuOut->addAction(QStringLiteral("Remote Web Control (QR)…"));
  		QObject::connect(actRemote, &QAction::triggered, mainWindow, []() {
  			if (void *h = FindAndroidJni()) {
  				using OpenQrFn = void (*)();
@@ -339,9 +339,9 @@ index 920e565..ee25df2 100644
  		});
  
 -		QAction *actGfx = toolsMenu->addAction(
--			QStringLiteral("Control de Graficos (Marcador / Lower Third / Cronometro / Biblia)..."));
+-			QStringLiteral("Graphics Control (Scoreboard / Lower Third / Timer / Bible)…"));
 +		QAction *actGfx = menuProd->addAction(
-+			QStringLiteral("Control de Gráficos (Marcador / Lower Third / Cronómetro / Biblia)..."));
++			QStringLiteral("Graphics Control (Scoreboard / Lower Third / Timer / Bible)…"));
  		QObject::connect(actGfx, &QAction::triggered, mainWindow, []() {
  			if (void *h = FindAndroidJni()) {
  				using OpenGfxFn = void (*)();
@@ -349,32 +349,32 @@ index 920e565..ee25df2 100644
  			}
  		});
  
--		QAction *actVertical = toolsMenu->addAction(QStringLiteral("Captura Vertical (9:16)..."));
-+		QAction *actVertical = menuProd->addAction(QStringLiteral("Captura Vertical (9:16)..."));
+-		QAction *actVertical = toolsMenu->addAction(QStringLiteral("Vertical Capture (9:16)..."));
++		QAction *actVertical = menuProd->addAction(QStringLiteral("Vertical Capture (9:16)..."));
  		QObject::connect(actVertical, &QAction::triggered, mainWindow, [mainWindow]() {
  			OpenMultistreamAndVerticalDialog(mainWindow, false);
  		});
  
--		QAction *actSrt = toolsMenu->addAction(QStringLiteral("Salida SRT (Wi-Fi / Datos moviles)..."));
-+		QAction *actSrt = menuOut->addAction(QStringLiteral("Salida SRT (Wi-Fi / Datos móviles)..."));
+-		QAction *actSrt = toolsMenu->addAction(QStringLiteral("SRT Output (Wi-Fi / Mobile Data)..."));
++		QAction *actSrt = menuOut->addAction(QStringLiteral("SRT Output (Wi-Fi / Mobile Data)…"));
  		QObject::connect(actSrt, &QAction::triggered, mainWindow, [mainWindow]() {
  			OpenSrtOutputDialog(mainWindow);
  		});
  
--		QAction *actAudioPro = toolsMenu->addAction(QStringLiteral("Audio Pro (Voz limpia en 1 toque)..."));
-+		QAction *actAudioPro = menuAudioColor->addAction(QStringLiteral("Audio Pro (Voz limpia en 1 toque)..."));
+-		QAction *actAudioPro = toolsMenu->addAction(QStringLiteral("Audio Pro (Clean Voice in One Tap)…"));
++		QAction *actAudioPro = menuAudioColor->addAction(QStringLiteral("Audio Pro (Clean Voice in One Tap)…"));
  		QObject::connect(actAudioPro, &QAction::triggered, mainWindow, [mainWindow]() {
  			OpenAudioProPresetDialog(mainWindow);
  		});
  
--		QAction *actBackup = toolsMenu->addAction(QStringLiteral("Respaldar / Restaurar configuración OBS..."));
-+		QAction *actBackup = menuSys->addAction(QStringLiteral("Respaldar / Restaurar configuración OBS..."));
+-		QAction *actBackup = toolsMenu->addAction(QStringLiteral("Back Up / Restore OBS Configuration..."));
++		QAction *actBackup = menuSys->addAction(QStringLiteral("Back Up / Restore OBS Configuration..."));
  		QObject::connect(actBackup, &QAction::triggered, mainWindow, [mainWindow]() {
  			OpenBackupRestoreDialog(mainWindow);
  		});
  
--		QAction *actFloat = toolsMenu->addAction(QStringLiteral("Boton flotante de escenas (activar / desactivar)"));
-+		QAction *actFloat = menuSys->addAction(QStringLiteral("Botón flotante de escenas (activar / desactivar)"));
+-		QAction *actFloat = toolsMenu->addAction(QStringLiteral("Floating Scene Button (Enable / Disable)"));
++		QAction *actFloat = menuSys->addAction(QStringLiteral("Floating Scene Button (enable / disable)"));
  		QObject::connect(actFloat, &QAction::triggered, mainWindow, []() {
  			if (void *h = FindAndroidJni()) {
  				using ToggleFloatFn = void (*)();
@@ -432,8 +432,8 @@ index 920e565..ee25df2 100644
  		for (auto &it : g_browserDocks) {
  			if (it.nativeId == nid) {
  				it.desktopMode = !it.desktopMode;
--				btnDesktop->setText(it.desktopMode ? QStringLiteral("PC") : QStringLiteral("Movil"));
-+				btnDesktop->setText(it.desktopMode ? QStringLiteral("PC") : QStringLiteral("Móvil"));
+-				btnDesktop->setText(it.desktopMode ? QStringLiteral("PC") : QStringLiteral("Mobile"));
++				btnDesktop->setText(it.desktopMode ? QStringLiteral("PC") : QStringLiteral("Mobile"));
  				BrowserDockCallNavigate(nid, 3);
  				SaveAndroidCustomBrowserDocks();
  				break;

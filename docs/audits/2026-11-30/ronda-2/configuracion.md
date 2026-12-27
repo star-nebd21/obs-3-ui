@@ -1,9 +1,9 @@
-# EGM Round 2 — verification of fixes
+# EGM Round 2 — Fix Verification
 
 - Date: November 30, 2026, America/Asuncion.
 - Authorization: the user requested another review after the eight Round 1 fixes were applied.
 - TargetFile: `docs/audits/2026-11-30/remediacion.md`, full file.
-- SemanticTarget: `full file`; the número of lines se logs en `fuentes-inicio.json`.
+- SemanticTarget: *`full file`; the number of lines is recorded in *`fuentes-inicio.json`.
 - New reviewers: `codebase_details`, `design_critic`, `zoom_out`, dispatched directly with `fork_turns: "none"`.
 - package EGM: `out/audit-egm-tool-2026-11-30`, review `46933754e63c0424daa9c270d7e0734245d79560`.
 - Standards: `docs/audits/2026-11-30/criterios.md` for all; `resources/document_standards/zoom-out-standard.md` of the package for Zoom Out.

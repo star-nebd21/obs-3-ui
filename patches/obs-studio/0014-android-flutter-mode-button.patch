@@ -6,8 +6,8 @@ index 7e8ad80e4..1f4d61faa 100644
  		});
  	}
  
-+	auto *btnFlutter = new QPushButton(QStringLiteral("Modo Móvil"), container);
-+	btnFlutter->setToolTip(QStringLiteral("Cambiar a la interfaz móvil táctil (Flutter)"));
++	auto *btnFlutter = new QPushButton(QStringLiteral("Mode Mobile"), container);
++	btnFlutter->setToolTip(QStringLiteral("Switch to the touch-friendly mobile interface (Flutter)"));
 +	btnFlutter->setStyleSheet(QStringLiteral(
 +		"QPushButton { min-height: 22px; max-height: 24px; padding: 0px 8px; margin-left: 4px;"
 +		" font-size: 11px; font-weight: bold; border-radius: 4px;"
@@ -29,9 +29,9 @@ index 7e8ad80e4..1f4d61faa 100644
  			});
  		}
  
-+		auto *btnFlutterMob = new QPushButton(QStringLiteral("Modo Móvil"), host);
++		auto *btnFlutterMob = new QPushButton(QStringLiteral("Mode Mobile"), host);
 +		btnFlutterMob->setFixedHeight(26);
-+		btnFlutterMob->setToolTip(QStringLiteral("Cambiar a la interfaz móvil táctil (Flutter)"));
++		btnFlutterMob->setToolTip(QStringLiteral("Switch to the touch-friendly mobile interface (Flutter)"));
 +		btnFlutterMob->setStyleSheet(QStringLiteral(
 +			"QPushButton { background: #0F172A; color: #38BDF8; border: 1px solid #38BDF8; "
 +			"border-radius: 4px; padding: 0 9px; font-size: 11px; font-weight: bold; }"

@@ -3,11 +3,11 @@
 @@ -5098,8 +5098,14 @@
  	QTimer::singleShot(450, mainWindow, [mainWindow]() {
  		if (auto *sources = mainWindow->findChild<QToolBar *>(QStringLiteral("sourcesToolbar"))) {
- 			auto *crop = new QPushButton(QStringLiteral("Recortar"), sources);
+ 			auto *crop = new QPushButton(QStringLiteral("Crop"), sources);
 -			crop->setObjectName(QStringLiteral("androidTouchCropButton"));
 -			crop->setMinimumHeight(44);
-+            auto *capture = new QPushButton(QStringLiteral("Pantalla"), sources);
-+            capture->setToolTip(QStringLiteral("Solicitar permiso de captura de pantalla"));
++            auto *capture = new QPushButton(QStringLiteral("Screen"), sources);
++            capture->setToolTip(QStringLiteral("Request Screen Capture Permission"));
 +            sources->addWidget(capture);
 +            QObject::connect(capture, &QPushButton::clicked, mainWindow, [] {
 +                QJniObject::callStaticMethod<void>("org/obsandroid/port/QtObsActivity", "requestScreenCapture", "()V");
@@ -21,27 +21,27 @@
      QMenu *menuAudioColor = nullptr;
      QMenu *menuSys = nullptr;
      if (toolsMenu) {
-+        auto *buildInfo = toolsMenu->addAction(QStringLiteral("Versión de OBS Android..."));
++        auto *buildInfo = toolsMenu->addAction(QStringLiteral("OBS for Android Version…"));
 +        QObject::connect(buildInfo, &QAction::triggered, mainWindow, [mainWindow] {
 +            const auto version = QJniObject::callStaticObjectMethod("org/obsandroid/port/QtObsActivity", "getBuildIdentity", "()Ljava/lang/String;");
-+            QMessageBox::information(mainWindow, QStringLiteral("Versión instalada"), version.toString());
++            QMessageBox::information(mainWindow, QStringLiteral("Installed Version"), version.toString());
 +        });
-+        auto *screenCapture = toolsMenu->addAction(QStringLiteral("Activar / reanudar captura de pantalla..."));
++        auto *screenCapture = toolsMenu->addAction(QStringLiteral("Enable / resume screen capture..."));
 +        QObject::connect(screenCapture, &QAction::triggered, mainWindow, [] {
 +            QJniObject::callStaticMethod<void>("org/obsandroid/port/QtObsActivity", "requestScreenCapture", "()V");
 +        });
-         auto *crop = toolsMenu->addAction(QStringLiteral("Recorte táctil de fuente..."));
+         auto *crop = toolsMenu->addAction(QStringLiteral("Touch Source Crop…"));
          QObject::connect(crop, &QAction::triggered, mainWindow, [mainWindow]() { OpenAndroidTouchCrop(mainWindow); });
          toolsMenu->addSeparator();
 --- a/frontend/utility/android-touch-crop.hpp
 +++ b/frontend/utility/android-touch-crop.hpp
 @@ -78,7 +78,7 @@
  		body->setEnabled(enabled);
- 		hint->setText(!exists ? QStringLiteral("La fuente ya no está disponible. Cierra este panel.") :
- 			obs_sceneitem_locked(item) ? QStringLiteral("Desbloquea la fuente para recortarla.") :
--			!enabled ? QStringLiteral("Esperando las dimensiones de la fuente de video.") :
-+			!enabled ? QStringLiteral("Activa la fuente para recibir video. Para Pantalla, pulsa Pantalla en la barra de Fuentes.") :
- 			QStringLiteral("Desliza cada borde. − y + ajustan con precisión. La vista previa cambia en vivo."));
+ 		hint->setText(!exists ? QStringLiteral("The source is no longer available. Close this dock.") :
+ 			obs_sceneitem_locked(item) ? QStringLiteral("Unlock the source to crop it.") :
+-			!enabled ? QStringLiteral("Waiting for the video source dimensions.") :
++			!enabled ? QStringLiteral("Activate the source to receive video. For Screen Capture, click Screen in the Sources toolbar.") :
+ 			QStringLiteral("Drag each edge. − and + adjust precisely. The preview changes live."));
  		obs_sceneitem_crop c{};
  		obs_sceneitem_get_crop(item, &c);
 --- a/frontend/widgets/OBSBasic_SceneCollections.cpp

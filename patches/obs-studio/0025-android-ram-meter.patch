@@ -17,7 +17,7 @@
 +				ramMeter->setValue(0);
 +				ramMeter->setTextVisible(false);
 +				ramMeter->setFixedSize(76, 10);
-+				ramMeter->setToolTip(QStringLiteral("Uso de RAM del sistema; OBS muestra su memoria PSS en el texto."));
++				ramMeter->setToolTip(QStringLiteral("System RAM usage; OBS shows its PSS memory in the text."));
 +				ramMeter->setStyleSheet(QStringLiteral(
 +					"QProgressBar { background: #334155; border: 0; border-radius: 4px; }"
 +					"QProgressBar::chunk { background: #38bdf8; border-radius: 4px; }"));
@@ -46,13 +46,13 @@
 +						ramMeter->setStyleSheet(lowMemory
 +							? QStringLiteral("QProgressBar { background: #334155; border: 0; border-radius: 4px; } QProgressBar::chunk { background: #ef4444; border-radius: 4px; }")
 +							: QStringLiteral("QProgressBar { background: #334155; border: 0; border-radius: 4px; } QProgressBar::chunk { background: #38bdf8; border-radius: 4px; }"));
-+						ramMeter->setToolTip(QStringLiteral("RAM del sistema: %1% usada, %2/%3 MB disponibles. OBS: %4 MB PSS. Heap Java: %5/%6 MB.%7")
++						ramMeter->setToolTip(QStringLiteral("System RAM: %1% used, %2/%3 MB available. OBS: %4 MB PSS. Java heap: %5/%6 MB.%7")
 +							.arg(systemRamPercent).arg(ramAvailableMb).arg(ramTotalMb).arg(ramUsedMb)
 +							.arg(javaHeapMb).arg(javaHeapMaxMb)
-+							.arg(lowMemory ? QStringLiteral(" Android reporta poca memoria.") : QString()));
++							.arg(lowMemory ? QStringLiteral(" Android reports low memory.") : QString()));
  						healthLabel->setToolTip(QStringLiteral(
- 							"Ahorro automático: vistas previas hasta %1 FPS; navegador hasta %2 FPS según su configuración. "
- 							"Los FPS y la resolución de transmisión/grabación se conservan. La temperatura mostrada es de la batería.")
+ 							"Automatic power savings: previews up to %1 FPS; browser up to %2 FPS based on your configuration. "
+ 							"Stream/recording FPS and resolution are preserved. The temperature shown is from the battery.")
 @@ -9964,6 +9992,10 @@
  							if (!text.isEmpty())
  								text += QStringLiteral(" · ");
@@ -63,4 +63,4 @@
 +							text += QStringLiteral("RAM %1% · OBS %2 MB").arg(systemRamPercent).arg(ramUsedMb);
  						}
  						if (thermal >= 3) {
- 							healthLabel->setText(QStringLiteral("ALERTA TÉRMICA · %1").arg(text));
+ 							healthLabel->setText(QStringLiteral("THERMAL ALERT · %1").arg(text));

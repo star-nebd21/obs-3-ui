@@ -14,7 +14,7 @@
 - [Mobile plugins and automation](PLUGINS-MOVILES-2026-12-17.md) — Director, local captions, MIDI, shaders, audio monitoring, OMT, SRTLA, and black-screen mode.
 - [Web capture and usage on Samsung](OPTIMIZACION-WEB-2026-12-16.md) — Combined process measurements and verification of motion received over RTMP.
 - [Mobile profiles and performance tests](PERFILES-MOVILES-2026-12-16.md) — Preview, per-source diagnostics, one-handed controls, and isolated tests.
-- [Waveform and HTML Source](PLUGINS-WAVEFORM-HTML-SOURCE.md) — Visualizador of espectro and source HTML on Firefox GeckoView.
+- [Waveform and HTML Source](PLUGINS-WAVEFORM-HTML-SOURCE.md) — Spectrum visualizer and HTML source in Firefox GeckoView.
 - [Multichat](MULTICHAT.md) — Combine up to six YouTube, Twitch, and Kick channels.
 - [Session-based capture](CAPTURA-POR-SESION.md) — Capture permissions and lifecycle.
 - [Scene templates](PLANTILLAS-DE-ESCENAS.md) — Catalog of ready-made templates.
@@ -26,7 +26,7 @@
 - [iOS feasibility probe (`ios/`)](../ios/README.md) — Native AVFoundation and VideoToolbox test (requires macOS/Xcode; does not integrate `libobs`).
 
 ## 4. Historical Documentation and Milestone Verifications
--- [Original Android plan](PLAN-ANDROID.md) and [upstream plugin classification](plugins.csv).
+- [Original Android plan](PLAN-ANDROID.md) and [upstream plugin classification](plugins.csv).
 - [Mobile consolidation plan](PLAN-CONSOLIDACION-MOVIL-2026-12-04.md) and [consolidation verification](VERIFICACION-CONSOLIDACION-MOVIL-2026-12-04.md).
 - Historical phase reports: `VERIFICACION-FASE1.md` through `VERIFICACION-FASE12.md`, plus `VERIFICACION-FASES2-3.md`.
-- Focused technical reports: [performance](VERIFICACION-RENDIMIENTO-2026-11-25.md), [graphics and ADPF](VERIFICACION-GRAFICOS-ADPF-2026-12-01.md), [game improvements/PGO](VERIFICACION-MEJORAS-JUEGOS-2026-12-03.md), [touch cropping](VERIFICACION-RECORTE-TACTIL-2026-12-04.md), [thermal savings](VERIFICACION-AHORRO-TERMICO.md), [Move & Stinger](VERIFICACION-MOVE-STINGER.md), [automatic Director](VERIFICACION-DIRECTOR-AUTOMATICO.md), and [VDO.Ninja browser](VERIFICACION-NAVEGADOR-VDO-NINJA.md).
+- Focused technical reports: [Performance](VERIFICACION-RENDIMIENTO-2026-11-25.md), [Graphics and ADPF](VERIFICACION-GRAFICOS-ADPF-2026-12-01.md), [Game improvements/PGO](VERIFICACION-MEJORAS-JUEGOS-2026-12-03.md), [Touch cropping](VERIFICACION-RECORTE-TACTIL-2026-12-04.md), [Thermal savings](VERIFICACION-AHORRO-TERMICO.md), [Move & Stinger](VERIFICACION-MOVE-STINGER.md), [Automatic Director](VERIFICACION-DIRECTOR-AUTOMATICO.md), and [VDO.Ninja browser](VERIFICACION-NAVEGADOR-VDO-NINJA.md).

@@ -190,7 +190,7 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  
 @@ -12263,6 +12323,7 @@
  
- 		auto *badge = new QLabel(QStringLiteral("Listo"), host);
+ 		auto *badge = new QLabel(QStringLiteral("Ready"), host);
  		badge->setFixedHeight(28);
 +		badge->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
  		badge->setAlignment(Qt::AlignCenter);
@@ -200,8 +200,8 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  		});
  		g_mobileUi.btnStudio = btnStudio;
  
--		auto *btnRec = makeTopBtn(QStringLiteral("Grabar"), 72);
-+		auto *btnRec = makeTopBtn(QStringLiteral("Grabar"), 106);
+-		auto *btnRec = makeTopBtn(QStringLiteral("Record"), 72);
++		auto *btnRec = makeTopBtn(QStringLiteral("Record"), 106);
 +		btnRec->setFixedWidth(106);
  		QObject::connect(btnRec, &QPushButton::clicked, mw, [mw]() {
  			if (auto *b = mw->findChild<QPushButton *>(QStringLiteral("recordButton"))) {
@@ -210,8 +210,8 @@ diff --git a/frontend/utility/android-tools.cpp b/frontend/utility/android-tools
  		});
  		g_mobileUi.btnRec = btnRec;
  
--		auto *btnStream = makeTopBtn(QStringLiteral("En Vivo"), 78);
-+		auto *btnStream = makeTopBtn(QStringLiteral("En Vivo"), 120);
+-		auto *btnStream = makeTopBtn(QStringLiteral("Live"), 78);
++		auto *btnStream = makeTopBtn(QStringLiteral("Live"), 120);
 +		btnStream->setFixedWidth(120);
  		QObject::connect(btnStream, &QPushButton::clicked, mw, [mw]() {
  			if (auto *b = mw->findChild<QPushButton *>(QStringLiteral("streamButton"))) {

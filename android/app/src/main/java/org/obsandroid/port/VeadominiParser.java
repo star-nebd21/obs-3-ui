@@ -241,7 +241,7 @@ public final class VeadominiParser {
         int stateIdx = 1;
         for (int i = 0; i < extracted.size(); i += stride) {
             AvatarState st = new AvatarState();
-            st.name = "Estado " + stateIdx++;
+            st.name = "State " + stateIdx++;
             st.closed = extracted.get(i);
             st.open = (i + 1 < extracted.size()) ? extracted.get(i + 1) : st.closed;
             st.blinkClosed = (stride >= 4 && i + 2 < extracted.size()) ? extracted.get(i + 2) : null;

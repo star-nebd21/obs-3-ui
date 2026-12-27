@@ -1,150 +1,152 @@
-# audit technical EGM v2 — Post-Remediación and Optimizaciones Avanzadas
+# EGM v2 Technical Audit — Post-Remediation and Advanced Optimizations
 
-- **date:** 26–27 of noviembre of 2026
-- **Commit auditado:** `0664118` (`main`, 11 parches OBS + 111 inputs verificadas en `android/source-manifest.json`)
-- **scope:** audit integral of 5 perspectivas (*Codebase Details*, *Hostile Design*, *Zoom-Out Architecture*, *Comprehension & UX/Docs*, *Inventive Catalyst / TRIZ*) after the remediación complete of EGM #1 (`0178efa`) and the optimizaciones avanzadas (`0664118`).
+- **Date:** November 26–27, 2026
+- **Audited commit:** `0664118` (`main`, 11 OBS patches + 111 inputs verified in `android/source-manifest.json`)
+- **Scope:** Comprehensive audit across five perspectives (*Codebase Details*, *Hostile Design*, *Zoom-Out Architecture*, *Comprehension & UX/Docs*, *Inventive Catalyst / TRIZ*) after the complete remediation of EGM #1 (`0178efa`) and advanced optimizations (`0664118`).
 
 ---
 
-## 1. summary Ejecutivo and Métricas of the Repositorio (`HEAD 0664118`)
+## 1. Executive Summary and Repository Metrics (`HEAD 0664118`)
 
-| layer | files | lines totales | Mayores modules |
+| Layer | Files | Total lines | Largest modules |
 | --- | ---: | ---: | --- |
 | frontend Qt Android (`out/src/obs-studio/frontend/utility/android-tools.cpp`) | 1 | **11.251** | Monolito UI + paneles + Director Deck + WebRTC + ISO/Replay |
 | layer native C++ (`android/app/src/main/cpp/`) | 39 | **15.991** | `obs-session.cpp` (1.666), `android-sources.cpp` (1.644), `android-multistream.cpp` (1.483), `android-graphics.cpp` (1.283), `android-srt.cpp` (1.191), `android-iso-replay.cpp` (988), `android-encoders.cpp` (948), `android-browser.cpp` (825) |
 | layer Android Java (`android/app/src/main/java/org/obsandroid/port/`) | 28 | **13.833** | `LiveGraphicsManager.java` (3.129), `QtObsActivity.java` (1.459), `PtzControlManager.java` (1.027), `BrowserSourceManager.java` (818), `VtuberSourceManager.java` (815), `WebRemoteServer.java` (661) |
 | documentation (`docs/*.md`) | 21 | — | includes fases historical 1–12, arquitectura, licenses, performance |
 
-### state respecto to EGM #1
+### Status relative to EGM #1
 
-| Categoríto | EGM #1 (pre-`0178efa`) | EGM #2 (`0664118`) | Balance |
+| Category | EGM #1 (pre-`0178efa`) | EGM #2 (`0664118`) | Change |
 | --- | :---: | :---: | --- |
-| **P0 Críticos** | 12 | **2** (regresiones acotadas of the changes nuevos) | −83 % |
-| **P1 Altos (Estabilidad / security / Docs)** | 18 | **6** | −67 % |
-| **P2 Medios (Arquitectura / UX / Accesibilidad)** | 14 | **8** | Deuda estructural and pulido touch |
-| **Avances TRIZ of próxima generación** | — | **6** | Hoja of path v3 (GPU total and reloj unique) |
+| ***P0 Critical** | 12 | **2** (bounded regressions of the changes new) | −83 % |
+| **P1 High (stability / security / documentation)** | 18 | **6** | −67 % |
+| **P2 Medium (architecture / UX / accessibility)** | 14 | **8** | Structural debt and touch refinements |
+| **Next-generation TRIZ advances** | — | **6** | v3 roadmap (full GPU path and unified clock) |
 
 > [!NOTE]
-> **Verificados as cerrados of EGM #1:** UAF/carreras JNI en `obs-session.cpp` and `android-session-gate.h`, ciclo of vida `CaptureService` + `WakeLock`, validation Zip-Slip/Zip-Bomb/ELF en `PluginInstaller`, aislamiento `WebRemoteServer` loopback + token efímero by session, endurecimiento WebView (`MIXED_CONTENT_NEVER_ALLOW`, `setAllowFileAccess(false)`, `onPermissionRequest`), `AndroidRgbaFrame` en `android-graphics.cpp`, PBO doble asíncrono en `android-bg-removal-filter.cpp`, mutex by instancia en `android-ndi.cpp`, `tex_cache` acotado en `android-encoders.cpp`, redacción of secretos en respaldos, and sincronización to/V en `android-iso-replay.cpp`.
+> **Verified EGM #1 closures:** JNI UAF/races in `obs-session.cpp` and `android-session-gate.h`; `CaptureService`/`WakeLock` lifecycle; Zip-Slip/Zip-Bomb/ELF validation in `PluginInstaller`; `WebRemoteServer` loopback isolation and per-session ephemeral token; WebView hardening (`MIXED_CONTENT_NEVER_ALLOW`, `setAllowFileAccess(false)`, `onPermissionRequest`); `AndroidRgbaFrame` in `android-graphics.cpp`; asynchronous double-buffer PBO in `android-bg-removal-filter.cpp`; per-instance mutex in `android-ndi.cpp`; bounded `tex_cache` in `android-encoders.cpp`; secret redaction in backups; and A/V synchronization in `android-iso-replay.cpp`.
 
 ---
 
-## 2. findings Críticos (P0 — Resolver before of production)
+## 2. Critical Findings (P0 — Resolve Before Production)
 
-### P0-1. captures by referencia of lambdas of the stack en threads desacoplados (`OpenBackupRestoreDialog`)
-- **Ubicación:** `out/src/obs-studio/frontend/utility/android-tools.cpp:5631-5645, 5658-5681, 5697-5759`
-- **Causa raíz:** the 3 `std::thread(...).detach()` (create respaldo, export `.zip`, restore) capturan `&setBusy` and `&refreshBackups` **by referencia** from the frame of the stack of `OpenBackupRestoreDialog`, and in addition `refreshBackups` captures `[&]` (referencias implícitas to `list`, `backupRoot`, `btnRestore`). although se deshabilita `btnClose`, the botón físico/gesto **Atrás** of Android (or the cierre of the ventana main) dispara `QDialog::reject()`, saliendo of `dlg.exec()` and destruyendo the variables local while the thread of trabajo or the evento `Qt::QueuedConnection` sigue pendiente → **Use-After-Free / Undefined Behavior**.
-- **Remediación:**
-  1. Reemplazar the captures `&setBusy` / `&refreshBackups` by lambdas with captures **exclusivamente by value** usando `QPointer<QListWidget>`, `QPointer<QPushButton>`, `QPointer<QLabel>` and `QString backupRoot`.
-  2. Instalar to `eventFilter` or subclase minimum of `QDialog` that ignore `QEvent::Close` and `Key_Escape` while `isBusy == true` (or wait the finalización before of aceptar the cierre).
+### P0-1. Stack references captured by lambdas in detached threads (`OpenBackupRestoreDialog`)
+- **Location:** `out/src/obs-studio/frontend/utility/android-tools.cpp:5631-5645, 5658-5681, 5697-5759`
+- **Root cause:** Three `std::thread(...).detach()` operations (create backup, export `.zip`, restore) capture `&setBusy` and `&refreshBackups` by reference from the `OpenBackupRestoreDialog` stack frame. `refreshBackups` also captures `[&]`, implicitly referencing `list`, `backupRoot`, and `btnRestore`. Although `btnClose` is disabled, Android's physical Back button/gesture (or closing the main window) triggers `QDialog::reject()`, exits `dlg.exec()`, and destroys local variables while the worker or a pending `Qt::QueuedConnection` event may still use them, causing **use-after-free/undefined behavior**.
+- **Remediation:**
+  1. Replace `&setBusy` / `&refreshBackups` captures with lambdas that capture only by value, using `QPointer<QListWidget>`, `QPointer<QPushButton>`, `QPointer<QLabel>`, and `QString backupRoot`.
+  2. Install an `eventFilter` or minimally subclass `QDialog` to ignore `QEvent::Close` and `Key_Escape` while `isBusy == true`, or wait for completion before allowing the dialog to close.
 
-### P0-2. Fuga of handle `AMediaCodec` and contador of presupuesto en failures of `start_codec()`
-- **Ubicación:** `android/app/src/main/cpp/android-encoders.cpp:465-522`
-- **Causa raíz:** En the path fallback by buffer (`start_codec()`), the lines `465-469` incrementan `active_codec_counts[codec_name]` and marcan `budget_reserved = true`. if luego falla the validation of formato (`color_format != 19 && color_format != 21`, `:492-495`), `AMediaCodec_configure` (`:521`) or `AMediaCodec_start` (`:522`), the function retorna `fail(...)` **without invocar `reset_codec()`**. the códec created queda huérfano until the destructor and the cupo of concurrencia queda retenido artificialmente if the codificador se reconfigura or retries.
-- **Remediación:** Invocar `reset_codec()` before of retornar `fail(...)` en the 3 ramas of error of `start_codec()` (exactamente as ya makes `start_codec_surface()`).
-
----
-
-## 3. findings Altos (P1 — Estabilidad, Concurrencia, security and documentation)
-
-### P1-1. Condiciones of carrera en `BrowserSourceManager.java` (zero-copy multi-thread)
-- **Ubicación:** `android/app/src/main/java/org/obsandroid/port/BrowserSourceManager.java:78-83, 98, 240, 251-278`
-- **Causa raíz:**
-  1. `surfaceZeroCopy` (`:98`) is to `boolean` no `volatile`, written en the thread Main (`ensurePresentation`) and leído without sincronización from `captureHandlerFor(id)` (`:251`).
-  2. `activeVisibleBrowserCount()` (`:78-83`) itera on `sInstances.values()` (to `HashMap` mutado en the thread Main by `createOrUpdate`/`destroy`) directamente from the thread of captures (`:256`), exponiendo `ConcurrentModificationException` to the add or delete invitados while other invitado is en vivo.
-- **Remediación:** Declarar `volatile boolean surfaceZeroCopy;` and migrar `sInstances` to `ConcurrentHashMap<Long, BrowserInstance>` (or mantener to `AtomicInteger sVisibleCount`).
-
-### P1-2. Limpieza incomplete of recursos GL and cache `EGLImageKHR` en `android-browser.cpp`
-- **Ubicación:** `android/app/src/main/cpp/android-browser.cpp:209, 674-699`
-- **Causa raíz:**
-  1. `android_browser_shutdown()` (`:674-699`) runs `g_instances.clear()` and destruye `g_browser_oes.prog`/`vao` without liberar `hw.clear_pending()` ni `hw.destroy_gl_resources()` of instancias that toún vivan en the mapa.
-  2. `BrowserHwState::img_cache` (`:209`) allows until 9 inputs (`> 8`) without etiqueta of generación (`reader_gen`), while that `ImageReader` uses `maxImages = 3`. if `ImageReader` se recrea (p. ej. to the volver of `interact()` or change transparency) conservando dimensiones iguales, the `AHardwareBuffer` anteriores quedan retenidos en `img_cache` until rebasar the umbral.
-- **Remediación:** Drenar `clear_pending()` + `destroy_gl_resources()` on to copies of `g_instances` dentro of `android_browser_shutdown()`, reduce the tope of `img_cache` to `4` and purgarlo to the receive `setVisible(false)` or changes of mode.
-
-### P1-3. Bloqueo of the thread GUI to the stop ISO and falta of drenaje en threads desacoplados to the close OBS
-- **Ubicación:** `android/app/src/main/cpp/android-iso-replay.cpp:767-790`, `out/src/obs-studio/frontend/utility/android-tools.cpp:5631, 5658, 5697, 7801, 8057, 9320`
-- **Causa raíz:**
-  1. although the botón `Detener ISO` runs `StopIsoRecordingNow()` en to `std::thread`, `obs_android_iso_stop()` mantiene tomado `g_iso_mutex` during the drenaje paralelo (`hasta 1,2 s`). during that ventana, the `QTimer` of 1 s llama `obs_android_iso_get_stats()` en the thread GUI of Qt and queda blocked esperando the same `g_iso_mutex`.
-  2. the 6 `std::thread(...).detach()` en `android-tools.cpp` no are contabilizados en to barrera of cierre (`std::atomic<int>` / `OBS_FRONTEND_EVENT_EXIT`), by lo that close the app en medio of to saved of replay or detención ISO can correr against `libobs` en process of apagado.
-- **Remediación:** En `obs_android_iso_stop()`, move `g_iso_tracks` to to vector local under `g_iso_mutex` and soltar the mutex **before** of `release_iso_tracks_parallel()` (usando to `std::atomic<bool> g_iso_stopping` for that `get_stats` responda to the instante without block). add to contador atómico of trabajadores activos with guard against `androidFrontendClosing`.
-
-### P1-4. Gobernador thermal of bitrate: latency initial and efecto of compresión en Tier 3
-- **Ubicación:** `android/app/src/main/cpp/android-encoders.cpp:277-301, 603`
-- **Causa raíz:** to the start to codificador when the device ya is en Tier 2 or Tier 3, `start_codec_surface()` configures the bitrate complete and no applies the factor thermal until the frame 60 (~2 s). in addition, recortar únicamente bitrate to the 65 % en 1080p during Tier 3 degrada the nitidez (macroblocking) with saving energético limitado, ya that the potencia of the SoC depende principalmente of the tasa of pixels (`W × H × FPS`).
-- **Remediación:** Evaluar the tier thermal to the configure `start_codec_surface()` and reportar the bitrate efectivo en `obs_android_encoder_stats()`; planificar escalado of tasa of pixels (60→30 FPS or downscale en Tier 3) en Sprint 6 (ver TRIZ #6).
-
-### P1-5. Exposición of tokens en UI and warnings faltantes en flujos sensibles
-- **Ubicación:** `BrowserSourceManager.java:683`, `WebRemoteServer.java:173-279`, `android-tools.cpp:5690-5693`
-- **Causa raíz:**
-  1. `BrowserSourceManager.interact()` (`:683`) shows the URL complete (`inst.url`) en the title of the ventana, exponiendo keys of sala/tokens en screen (contradiciendo the política of privacy of the resto of the module).
-  2. `WebRemoteServer.showQrDialog()` generates to QR with `http://127.0.0.1:4455/#token=...` without advertir to the user when no there is Wi-Fi/LAN active, no informa that the transporte LAN is HTTP en text plano, ni confirms with to Toast to the pulsar «disable LAN».
-  3. `OpenBackupRestoreDialog` redacta keys RTMP/SRT/PTZ to the export (`:5598-5604`), but to the **restore** (`:5690-5693`) no advierte that sobrescribirá the keys current with values vacíos.
-- **Remediación:** show only `Uri.parse(inst.url).getHost()` with `TruncateAt.END` en `interact()`; detectar `127.0.0.1` en `WebRemoteServer` for show warning of Wi-Fi + notice of network confiable HTTP + Toast to the disable LAN; advertir explícitamente en the confirmación of restore that the keys of streaming/SRT/PTZ deberán volver to ingresarse.
-
-### P1-6. Contradicciones and desactualizaciones en documentation of the repositorio
-- **Ubicación:** `docs/ARQUITECTURA.md:34-93`, `docs/DEPENDENCIAS.md:10-86`, `README.md:15, 23-24, 47, 66-67`, `docs/LICENCIAS.md:7, 16-35`, `docs/VERIFICACION-FASE1.md:54`
-- **findings verificados:**
-  1. `docs/ARQUITECTURA.md:79-93` conserva to section titulada *«integration Android propuesta, todavíto no implemented»* en time futuro, contradiciendo the lines `3-30` of the same document.
-  2. `docs/DEPENDENCIAS.md` sigue en state pre-Fase 2 (afirma that no there is `targetSdk`, ni `dependencies-lock.json`, ni Qt Android, and expone the path local `C:\Users\derli\AppData\Local\Android\Sdk`).
-  3. `README.md:47` todavíto afirma that *«browser and VTuber use entregas acotadas and conservan the copias CPU necessary»*, contradiciendo `README.md:15` (that to su vez must aclarar that the zero-copy `HardwareBuffer` applies to sources of browser opacas / **invitados individuales**, while that **Sala automatic** conserva transparency alfa by `PixelCopy`).
-  4. `README.md:23-24` ubica the filter Quitar Fondo IA dentro of the submenú *tools → audio and color* (when is to filter of source of video) and vincula the gobernador thermal to the diálogo of Diagnóstico (where toún no se shows).
-  5. `docs/LICENCIAS.md` omite `obs-advanced-masks v1.6.1`, `obs-stroke-glow-shadow v1.6.1` and `androidx.webkit:webkit:1.14.0`, presentes en `dependencies-lock.json` and `build.gradle.kts`.
+### P0-2. `AMediaCodec` handle leak and budget counter retained on `start_codec()` failures
+- **Location:** `android/app/src/main/cpp/android-encoders.cpp:465-522`
+- **Root cause:** In the buffer-fallback path (`start_codec()`), lines `465-469` increment `active_codec_counts[codec_name]` and set `budget_reserved = true`. If format validation (`color_format != 19 && color_format != 21`, `:492-495`), `AMediaCodec_configure` (`:521`), or `AMediaCodec_start` (`:522`) fails afterward, the function returns `fail(...)` without calling `reset_codec()`. The created codec remains orphaned until destruction, and the concurrency quota remains artificially reserved if the encoder is reconfigured or retried.
+- **Remediation:** Call `reset_codec()` before returning `fail(...)` from all three error branches in `start_codec()`, as `start_codec_surface()` already does.
 
 ---
 
-## 4. Arquitectura Zoom-Out, Mantenibilidad and UX/Accesibilidad (P2)
+## 3. High Findings (P1 — Stability, Concurrency, Security, and Documentation)
 
-### 4.1 Deuda estructural and duplicación of code
-1. **Triplicación of the pipeline GLES `OesBlit` (~250 lines × 3):** `eglGetNativeClientBufferANDROID` / `eglCreateImageKHR` / `GL_TEXTURE_EXTERNAL_OES` is duplicado casi idénticamente en `android-sources.cpp`, `android-browser.cpp` and `android-hw-video.cpp`, ejecutando in addition ~13 consultas síncronas `glGet*`/`glIsEnabled` by source and fotograma.
-2. **Duplicación of `AttachCurrentThread` (39 ocurrencias en 8 files C++):** only `android-browser.cpp` encapsula `JniAttachGuard`; the other 7 files repiten the boilerplate of attach/detach JNI.
-3. **Monolitos of difficult mantenimiento:** `android-tools.cpp` alcanzó **11.251 lines** and `LiveGraphicsManager.java` **3.129 lines**. divide `android-tools.cpp` en 5–6 unidades (`android-tools-webrtc.cpp`, `android-tools-director.cpp`, `android-tools-iso-replay.cpp`, `android-tools-graphics.cpp`, `android-tools-mobile-ui.cpp`, `android-tools-core.cpp`) aceleraríto compilaciones incrementales and reduceíto the superficie of conflictos en futuros parches OBS.
-4. **Superficies of control superpuestas:** currently coexisten 5 formas distintas of change scenes en vivo (`Modo Interfaz Móvil`, `Director Deck`, `Botón Flotante`, `Control Remoto Web` and `Modo Directo Seguro`). Conviene posicionar **Director Deck** as panel main of production touch en vivo and unificar the acceso fast from the barra mobile.
+### P1-1. Race conditions in `BrowserSourceManager.java` (multithreaded zero-copy)
+- **Location:** `android/app/src/main/java/org/obsandroid/port/BrowserSourceManager.java:78-83, 98, 240, 251-278`
+- **Root cause:**
+  1. `surfaceZeroCopy` (`:98`) is a non-`volatile` `boolean`, written on the main thread (`ensurePresentation`) and read without synchronization by `captureHandlerFor(id)` (`:251`).
+  2. `activeVisibleBrowserCount()` (`:78-83`) iterates over `sInstances.values()` (a `HashMap` mutated on the main thread by `createOrUpdate`/`destroy`) from the capture thread (`:256`), exposing `ConcurrentModificationException` when another browser is added or removed while one is active.
+- **Remediation:** Declare `volatile boolean surfaceZeroCopy;` and migrate `sInstances` to `ConcurrentHashMap<Long, BrowserInstance>` (or maintain an `AtomicInteger sVisibleCount`).
 
-### 4.2 Pulido of UX, Textos en Español and Accesibilidad touch
-1. **Tildes and símbolos faltantes:** Diálogo SRT (`android-tools.cpp:5140-5298`: `moviles`, `conexion`, `telefono`, `Contrasena`, `parametros`), barra mobile/docks (`android-tools.cpp:9986-11097`: `Movil`, `Menu`, `clasico`, `%1C` without `°`), `WebRemoteServer.java:415` (`Token invalido`), `QtObsActivity.java:281,308,635` (`moviles`, `Grabacion`).
-2. **Jerga of ingenieríto expuesta to the user:** delete `≥48dp` of the titles visibles of the Director Deck (`:9102, 9447`), `GPU zero-copy` (`:8745`), `Puente JNI` (`:7150`), `libndi.so sender / NDIlib_send_*` (`:9426`) and `dlopen()` (`QtObsActivity.java:1015`).
-3. **states visuales and retroalimentación incomplete:**
-   - En **Director Deck** (`:9124, 9248-9255`), `btnMic` aparece en verde as `MIC ACTIVO` although no exista none source `android_microphone` en the collection.
-   - En **titles Avanzados** (`:9064-9066`), after `autoHideSec` the botón changes to azul `#2563eb` en lugar of the verde `#16a34a` original, and the 3 spinboxes (`In / Out / Auto`) carecen of etiquetas individuales and `setSpecialValueText("Manual")`.
-   - En **ISO**, the encabezado always dice *«files MP4 independent»* although esté marcado *mode Mosaico 2×2*, no shows contador `X/4`, and `btnStop` remains enabled estando stopped.
-   - Faltan **states vacíos** and deshabilitación of botones without selection en `Director Deck`, `ISO`, `Instant Replay`, `Títulos Avanzados`, `Respaldo/Restaurar` and `Audio Pro`.
-4. **Geometríto of diálogos and blancos touch (<48dp):**
-   - `QtObsActivity.showQrDialog()` (`:1271-1334`) no uses `ScrollView`, by lo that the QR of `240dp` se recorta en teléfonos en orientación horizontal.
-   - 8 diálogos (`SRT`, `HDMI`, `PTZ`, `ISO`, `Replay`, `WebRTC`, `Títulos`, `Director Deck`) use tamaños fijos `520×560` without acotar to `screen()->availableGeometry().size()`.
-   - Controles of barra mobile (`28–30px`) and barra of docks web (`20×22px`) are demasiado pequeños for operación touch confiable en vivo; botones `🎨` and `↻` e images QR carecen of tooltips/`contentDescription`.
+### P1-2. Incomplete GL resource and `EGLImageKHR` cache cleanup in `android-browser.cpp`
+- **Location:** `android/app/src/main/cpp/android-browser.cpp:209, 674-699`
+- **Root cause:**
+  1. `android_browser_shutdown()` (`:674-699`) calls `g_instances.clear()` and destroys `g_browser_oes.prog`/`vao` without calling `hw.clear_pending()` or `hw.destroy_gl_resources()` for instances still in the map.
+  2. `BrowserHwState::img_cache` (`:209`) allows up to nine entries (`> 8`) without a generation tag (`reader_gen`), while `ImageReader` uses `maxImages = 3`. If `ImageReader` is recreated (for example, when returning from `interact()` or changing transparency) at the same dimensions, old `AHardwareBuffer` objects remain in `img_cache` until the limit is exceeded.
+- **Remediation:** Drain `clear_pending()` and `destroy_gl_resources()` for a copy of `g_instances` inside `android_browser_shutdown()`, reduce the `img_cache` limit to `4`, and purge it when receiving `setVisible(false)` or changing modes.
+
+### P1-3. GUI-thread blocking when stopping ISO and detached workers not drained on OBS shutdown
+- **Location:** `android/app/src/main/cpp/android-iso-replay.cpp:767-790`, `out/src/obs-studio/frontend/utility/android-tools.cpp:5631, 5658, 5697, 7801, 8057, 9320`
+- **Root cause:**
+  1. Although the **Stop ISO** button runs `StopIsoRecordingNow()` in a `std::thread`, `obs_android_iso_stop()` holds `g_iso_mutex` while draining in parallel (up to 1.2 s). During that time, the 1-second `QTimer` calls `obs_android_iso_get_stats()` on Qt's GUI thread and blocks on the same `g_iso_mutex`.
+  2. Six `std::thread(...).detach()` calls in `android-tools.cpp` are not counted by the shutdown barrier (`std::atomic<int>` / `OBS_FRONTEND_EVENT_EXIT`). Closing the app while saving a replay or stopping ISO may therefore race with the `libobs` shutdown operation.
+- **Remediation:** In `obs_android_iso_stop()`, move `g_iso_tracks` to a local vector under `g_iso_mutex`, then release the mutex before `release_iso_tracks_parallel()` (using `std::atomic<bool> g_iso_stopping` so `get_stats` can return immediately without blocking). Add an atomic counter for active workers and guard it with `androidFrontendClosing`.
+
+### P1-4. Thermal bitrate governor: startup latency and compression impact in Tier 3
+- **Location:** `android/app/src/main/cpp/android-encoders.cpp:277-301, 603`
+- **Root cause:** When the device is already at thermal Tier 2 or Tier 3 as the encoder starts, `start_codec_surface()` configures the full bitrate and does not apply the thermal factor until frame 60 (~2 s). Also, reducing only bitrate to 65 % at 1080p in Tier 3 degrades sharpness (macroblocking) for limited energy savings, since SoC improvement depends mainly on pixel rate (`W × H × FPS`).
+- **Remediation:** Evaluate the thermal tier while configuring `start_codec_surface()` and report effective bitrate in `obs_android_encoder_stats()`. Schedule pixel-rate scaling (60→30 FPS or downscaling in Tier 3) for Sprint 6 (see TRIZ #6).
+
+### P1-5. Token exposure in the UI and missing warnings in sensitive flows
+- **Location:** `BrowserSourceManager.java:683`, `WebRemoteServer.java:173-279`, `android-tools.cpp:5690-5693`
+- **Root cause:**
+  1. `BrowserSourceManager.interact()` (`:683`) shows the full URL (`inst.url`) in the window title, exposing room keys/tokens on screen (contrary to the module's privacy policy).
+  2. `WebRemoteServer.showQrDialog()` generates a QR code for `http://127.0.0.1:4455/#token=...` without warning when Wi-Fi/LAN is unavailable, explaining that LAN transport uses plaintext HTTP, or confirming through a Toast when the user taps “disable LAN.”
+  3. `OpenBackupRestoreDialog` redacts RTMP/SRT/PTZ keys from exports (`:5598-5604`), but restore (`:5690-5693`) does not warn that current keys will be overwritten with empty values.
+- **Remediation:** Show only `Uri.parse(inst.url).getHost()` with `TruncateAt.END` in `interact()`; detect `127.0.0.1` in `WebRemoteServer` to show the Wi-Fi warning, a notice that LAN uses unencrypted HTTP, and a Toast when LAN is disabled; explicitly warn in the restore confirmation that streaming/SRT/PTZ keys must be re-entered.
+
+### P1-6. Contradictions and outdated repository documentation
+- **Location:** `docs/ARQUITECTURA.md:34-93`, `docs/DEPENDENCIAS.md:10-86`, `README.md:15, 23-24, 47, 66-67`, `docs/LICENCIAS.md:7, 16-35`, `docs/VERIFICACION-FASE1.md:54`
+- **Verified findings:**
+  1. `docs/ARQUITECTURA.md:79-93` retains a future-tense section titled “Proposed Android integration, not yet implemented,” contradicting lines `3-30` in the same document.
+  2. `docs/DEPENDENCIAS.md` remains at the pre-Phase 2 state (claiming there is no `targetSdk`, `dependencies-lock.json`, or Qt Android, and exposing the local path `C:\Users\derli\AppData\Local\Android\Sdk`).
+  3. `README.md:47` still claims that “browser and VTuber use bounded deliveries and retain the necessary CPU copy,” contradicting `README.md:15`. The latter should clarify that zero-copy `HardwareBuffer` applies to opaque browser sources/individual guests, while automatic Room mode preserves alpha through `PixelCopy`.
+  4. `README.md:23-24` places the AI Background Removal filter under **Tools → Audio and Color** (although it is a video source filter) and links the thermal governor to the Diagnostics dialog (where it is not yet shown).
+  5. `docs/LICENCIAS.md` omits `obs-advanced-masks v1.6.1`, `obs-stroke-glow-shadow v1.6.1`, and `androidx.webkit:webkit:1.14.0`, which are present in `dependencies-lock.json` and `build.gradle.kts`.
 
 ---
 
-## 5. Catalizador Inventivo (TRIZ) — 6 Saltos of Arquitectura for v3
+## 4. Zoom-Out Architecture, Maintainability, and UX/Touch Accessibility (P2)
 
-| # | Contradicción current | solution inventiva (TRIZ) | Impacto esperado |
+### 4.1. Structural debt and code duplication
+1. **Three copies of the GLES `OesBlit` pipeline (~250 lines each):** `eglGetNativeClientBufferANDROID` / `eglCreateImageKHR` / `GL_TEXTURE_EXTERNAL_OES` are duplicated nearly identically in `android-sources.cpp`, `android-browser.cpp`, and `android-hw-video.cpp,` along with about 13 synchronous `glGet*`/`glIsEnabled` queries per source and frame.
+2. **Duplicated `AttachCurrentThread` logic (39 occurrences in 8 C++ files):** Only `android-browser.cpp` encapsulates it in `JniAttachGuard`; the other seven files repeat JNI attach/detach boilerplate.
+3. **Difficult-to-maintain monoliths:** `android-tools.cpp` has **11.251 lines** and `LiveGraphicsManager.java` has **3.129 lines**. Splitting `android-tools.cpp` into 5–6 units (`android-tools-webrtc.cpp`, `android-tools-director.cpp`, `android-tools-iso-replay.cpp`, `android-tools-graphics.cpp`, `android-tools-mobile-ui.cpp`, `android-tools-core.cpp`) could speed up incremental builds and reduce conflicts in future OBS patches.
+4. **Overlapping control surfaces:** Five distinct ways to change live scenes currently coexist: **Mobile Interface Mode**, **Director Deck**, **Floating Button**, **Web Remote Control**, and **Safe Direct Mode**. Consider making **Director Deck** the primary touch surface for live production and unifying quick access from the mobile bar.
+
+### 4.2. UX polish, Spanish text, and touch accessibility
+1. **Missing accents and symbols:** SRT dialog (`android-tools.cpp:5140-5298`: `moviles`, `conexion`, `telefono`, `Contrasena`, `parametros`); mobile bar/docks (`android-tools.cpp:9986-11097`: `Movil`, `Menu`, `clasico`, `%1C` without `°`); `WebRemoteServer.java:415` (`Token invalido`); `QtObsActivity.java:281,308,635` (`moviles`, `Grabacion`).
+2. **Engineering jargon exposed to users:** Remove `≥48dp` from Director Deck visible titles (`:9102, 9447`), `GPU zero-copy` (`:8745`), `JNI Bridge` (`:7150`), `libndi.so sender / NDIlib_send_*` (`:9426`), and `dlopen()` (`QtObsActivity.java:1015`).
+3. **Incomplete visual states and feedback:**
+   - In **Director Deck** (`:9124, 9248-9255`), `btnMic` appears green as `MIC ACTIVE` even when the collection has no `android_microphone` source.
+   - In **Advanced Titles** (`:9064-9066`), the button turns blue (`#2563eb`) after `autoHideSec`, instead of returning to the original green (`#16a34a`); the three spinboxes (`In / Out / Auto`) lack individual labels and `setSpecialValueText("Manual")`.
+   - In **ISO**, the heading always says “Independent MP4 files,” even in **2×2 Mosaic** mode; it does not show an `X/4` counter, and `btnStop` remains enabled while stopping.
+   - Empty states and disabled buttons when no selection is made are missing in **Director Deck**, **ISO**, **Instant Replay**, **Advanced Titles**, **Backup/Restore**, and **Pro Audio**.
+4. **Dialog geometry and touch targets (<48 dp):**
+   - `QtObsActivity.showQrDialog()` (`:1271-1334`) does not use `ScrollView`, so the `240dp` QR code is clipped on landscape phones.
+   - Eight dialogs (**SRT**, **HDMI**, **PTZ**, **ISO**, **Replay**, **WebRTC**, **Titles**, **Director Deck**) use fixed `520×560` sizes without limiting them to `screen()->availableGeometry().size()`.
+   - Mobile-bar controls (`28–30px`) and web-dock-bar controls (`20×22px`) are too small for reliable touch use during live operation; the `🎨` and `↻` buttons and QR images lack tooltips/`contentDescription`.
+
+---
+
+## 5. Inventive Catalyst (TRIZ) — Six Architectural Leaps for v3
+
+| # | Current contradiction | Inventive solution (*TRIZ) | Expected impact |
 | :---: | --- | --- | --- |
-| **1** | **Zero-Copy GPU vs. transparency Alfa** (`LiveGraphicsManager` renderiza en CPU Skia + 2 copias RGBA; `BrowserSourceManager` cae to `PixelCopy` with `transparent=true`). | Renderizar `LiveGraphicsManager` en GPU with `HardwareRenderer` + `RenderNode` (API 29+) toward `ImageReader(HardwareBuffer)` with alfa; add `u_preserve_alpha` to `kBrowserOesFS`; for VTuber WebGL2, empaquetar RGB+Alfa side by side en `HardwareBuffer` without `glReadPixels`. | 0 bytes/s of copies CPU en charts 30 FPS and overlays transparentes. |
-| **2** | **Doble conversión of color en `encode_texture2`** (`RGBA → NV12` en libobs → `NV12 → RGB` en shader → `RGB → NV12` en ISP MediaCodec + 2× `eglMakeCurrent`/frame). | pass RGBA directo to the `ANativeWindow` of MediaCodec en mode Surface and mantener the contexto EGL *sticky* en the thread dedicado of the codificador. | −2 pasadas of shader full-res by codificador/frame and smaller pérdida cromática 4:2:0. |
-| **3** | **Readbacks CPU forzados by WebRemote and Quitar Fondo IA** (`obs_add_raw_video_callback` enables readback 30–60 FPS by 6 s for to vista of 5 FPS; MediaPipe corre en CPU without `Delegate.GPU` with 4 copias). | Reemplazar `obs_add_raw_video_callback` by captures PBO 5 FPS under demanda en `obs_add_main_render_callback` toward `DirectByteBuffer` reutilizable; enable `Delegate.GPU` + `DirectByteBuffer` ping-pong (or `AHardwareBuffer`) en `BgSegmenterManager`. | −85 % of readbacks GPU en WebRemote and descarga of CPU en segmentación IA. |
-| **4** | **Triplicación `OesBlit` and SRT/UVC en CPU** (3 copias of `EGLImageKHR` + 13 `glGet*`/frame; SRT decodifica en 4 threads FFmpeg CPU; UVC converts NV12→I420 en CPU). | Unificar en `AndroidAhbTextureSink` with `reader_gen` and without `glGet*`; reutilizar decodificador `AMediaCodec` → `AImageReader` for SRT H.264/HEVC; entregar `VIDEO_FORMAT_NV12` directo en `android-uvc.cpp`. | same sink zero-copy for camera, screen, browser, video HW and SRT; cero `sws_scale` en UVC NV12. |
-| **5** | **Multiplicación of `VirtualDisplay` and audio Base64 en WebRTC** (4 invitados = 4 `VirtualDisplay` + 12 superficies + 50 allocs Base64/s by invitado en `PageAudioBridge`). | mode **Atlas 2×2** en 1 only `VirtualDisplay` with sub-sources UV en `android-browser.cpp`; migrar `PageAudioBridge` of Base64 `@JavascriptInterface` to `WebViewCompat` binario `TYPE_ARRAY_BUFFER`. | −75 % of carga SurfaceFlinger/VRAM en llamadas of 4 invitados and cero GC en audio web. |
-| **6** | **Emergencia thermal Tier 3 and 5 dominios of reloj to/V** (recortar only bitrate en 1080p generates artefactos; `android-hw-video` slow-mo and `android-srt` use `os_gettime_ns()` desacoplado of PTS). | Gobernador thermal by **tasa of pixels** (Tier 2: Bokeh 1/4 res + screen 720p; Tier 3: decimación 60→30 FPS or downscale IDR en stream); unificar `AndroidSyncClock` with anclaje PTS/PLL and `AudioTimestamp` en audio of screen. | Streams estables under calor extremo and lip-sync <15 ms incluso en Replay 0.5× and SRT. |
+| **1** | **Zero-copy GPU vs. alpha transparency** (`LiveGraphicsManager` renders with CPU Skia + 2 RGBA copies; `BrowserSourceManager` falls back to `PixelCopy` with `transparent=true`). | Render `LiveGraphicsManager` on the GPU with `HardwareRenderer` + `RenderNode` (API 29+) into `ImageReader(HardwareBuffer)` with alpha; add `u_preserve_alpha` to `kBrowserOesFS`; for VTuber WebGL2, pack RGB+alpha side by side in `HardwareBuffer` without `glReadPixels`. | 0 bytes/s of CPU copies for 30 FPS graphics and transparent overlays. |
+| **2** | **Double color conversion in `encode_texture2`** (`RGBA → NV12` in libobs → `NV12 → RGB` in shader → `RGB → NV12` in MediaCodec ISP + 2× `eglMakeCurrent`/frame). | Pass RGBA directly to MediaCodec's `ANativeWindow` in Surface mode and keep the EGL context sticky on the encoder thread. | −2 full-frame shader passes per encoder/frame and lower 4:2:0 chroma loss. |
+| **3** | **Forced CPU readbacks by WebRemote and AI Background Removal** (`obs_add_raw_video_callback` enables 30–60 FPS readback for 6 s to display a 5 FPS view; MediaPipe runs on CPU without `Delegate.GPU`, with 4 copies). | Replace `obs_add_raw_video_callback` with on-demand 5 FPS PBO capture in `obs_add_main_render_callback` into a reusable `DirectByteBuffer`; enable `Delegate.GPU` + `DirectByteBuffer` ping-pong (or `AHardwareBuffer`) in `BgSegmenterManager`. | −85 % GPU readbacks in WebRemote and CPU load in AI segmentation. |
+| **4** | **Duplicated `OesBlit` and CPU SRT/UVC paths** (3 copies of `EGLImageKHR` + 13 `glGet*`/frame; SRT decodes on 4 FFmpeg CPU threads; UVC converts NV12→I420 on CPU). | Unify in `AndroidAhbTextureSink` with `reader_gen` and no `glGet*`; reuse `AMediaCodec` → `AImageReader` decoding for SRT H.264/HEVC; pass `VIDEO_FORMAT_NV12` directly in `android-uvc.cpp`. | One zero-copy sink for camera, screen, browser, hardware video, and SRT; no `sws_scale` for UVC NV12. |
+| **5** | **Multiple `VirtualDisplay` instances and Base64 WebRTC audio** (4 guests = 4 `VirtualDisplay` + 12 surfaces + 50 Base64 allocations/s per guest in `PageAudioBridge`). | Use **Atlas 2×2** with one `VirtualDisplay` and UV sub-sources in `android-browser.cpp`; migrate `PageAudioBridge` from Base64 `@JavascriptInterface` to binary `TYPE_ARRAY_BUFFER` through `WebViewCompat`. | −75 % SurfaceFlinger/VRAM uploads in 4-guest calls and zero GC for web audio. |
+| **6** | **Thermal Tier 3 emergencies and 5 clock commands A/V** (reducing only bitrate at 1080p creates artifacts; `android-hw-video` slow motion and `android-srt` use `os_gettime_ns()` independently of PTS). | Pixel-rate thermal governor (Tier 2: Bokeh at 1/4 scale + 720p screen; Tier 3: decimate 60→30 FPS or downscale stream IDR); unify `AndroidSyncClock` with PTS/PLL anchoring and `AudioTimestamp` for screen audio. | Stable streams under extreme heat and <15 ms lip sync, even in Replay 0.5× and SRT. |
 
 ---
 
-## 6. state of Remediación (Sprints 5 and 6 Aplicados)
+## 6. Remediation Status (Sprints 5 and 6 Applied)
 
-- **Sprint 5 — closed to the 100 %:**
-  - **P0-1 (closed):** `OpenBackupRestoreDialog` migrado to lambdas with captures exclusiva by value (`QPointer`, `QString`) + `BusyCloseGuard` bloqueando cierre/Atrás while corre the respaldo/restauración.
-  - **P0-2 (closed):** `start_codec()` en `android-encoders.cpp` invoca `reset_codec()` en the 3 paths of error (`color_format`, `configure`, `start`).
-  - **P1-1 (closed):** `BrowserSourceManager` migrado to `ConcurrentHashMap` and `volatile boolean surfaceZeroCopy`.
-  - **P1-2 (closed):** `android_browser_shutdown()` drena `clear_pending()` and `destroy_gl_resources()` of all the instancias before of delete the programa OES; `img_cache` acotado to `<= 4`.
-  - **P1-3 (closed):** `obs_android_iso_stop()` suelta `g_iso_mutex` before of the drenaje paralelo usando `g_iso_stopping` no bloqueante; all the threads detached of `android-tools.cpp` respetan `androidFrontendClosing`.
-  - **P1-4 (Parcial / Mejorado):** Factor thermal initial aplicado to the arrancar `start_codec_surface()` and reportado en `obs_android_encoder_stats()`.
-  - **P1-5 (closed):** title of `BrowserSourceManager.interact()` shows only the host (without tokens) + botón Atrás; `WebRemoteServer` advierte falta of Wi-Fi (`127.0.0.1`), notice HTTP local and Toast to the disable LAN; restore respaldo advierte explícitamente on keys redactadas.
-  - **P1-6 (closed):** `README.md`, `docs/ARQUITECTURA.md`, `docs/DEPENDENCIAS.md` and `docs/LICENCIAS.md` alineados with the state real current.
-- **Sprint 6 — Victorias rápidas TRIZ + Pulido UX/A11y APLICADOS:**
-  - **TRIZ #3/#4:** `android-uvc.cpp` entrega `VIDEO_FORMAT_NV12` directo to `libobs` (cero `sws_scale` CPU), `BgSegmenterManager` habilita `Delegate.GPU` with fallback automatic CPU, and `obs-session.cpp` limita the copias of vista WebRemote to ~6 FPS and 2,5 s of inactividad.
-  - **UX/A11y:** Corregidas tildes en SRT/mobile/WebRemote/QtObsActivity, deleted jerga technical (`≥48dp`, `GPU zero-copy`, `Puente JNI`, `dlopen()`), botón of microphone real en Director Deck (`SIN MICRÓFONO` if no there is source), QR horizontal with `ScrollView` en `QtObsActivity`, tamaños acotados to screen en 8 diálogos, botones touch more grandes en docks web and barra mobile, contadores/states vacíos en ISO, Replay, audio Pro, Respaldo and Director Deck.
-- **Sprint 7 — Hoja of path futura (v3):**
-  - Extraer `AndroidAhbTextureSink` + `JniAttachGuard` shared, divide `android-tools.cpp` en modules temáticos, GPU `HardwareRenderer` for `LiveGraphicsManager`, `encode_texture2` RGBA directo + EGL sticky, Atlas WebRTC 2×2 + audio binario `WebMessage`, and `AndroidSyncClock` + gobernador thermal by tasa of pixels en Tier 3.
+## 6. Remediation Status (Sprints 5 and 6 Applied)
 
-## review later — 30 of noviembre of 2026
+- **Sprint 5 — 100% closed:**
+  - **P0-1 (closed):** `OpenBackupRestoreDialog` migrated to lambdas capturing only by value (`QPointer`, `QString`) plus `BusyCloseGuard`, which blocks close/Back while backup or restore is running.
+  - **P0-2 (closed):** `start_codec()` in `android-encoders.cpp` calls `reset_codec()` on the three error paths (`color_format`, `configure`, `start`).
+  - **P1-1 (closed):** `BrowserSourceManager` migrated to `ConcurrentHashMap` and `volatile boolean surfaceZeroCopy`.
+  - **P1-2 (closed):** `android_browser_shutdown()` drains `clear_pending()` and `destroy_gl_resources()` for all instances before deleting the OES program; `img_cache` is limited to `<= 4`.
+  - **P1-3 (closed):** `obs_android_iso_stop()` releases `g_iso_mutex` before parallel draining, using nonblocking `g_iso_stopping`; all detached threads in `android-tools.cpp` honor `androidFrontendClosing`.
+  - **P1-4 (Partial / Improved):** The initial thermal factor is applied when starting `start_codec_surface()` and reported in `obs_android_encoder_stats()`.
+  - **P1-5 (closed):** `BrowserSourceManager.interact()` displays only the host (no tokens) and has a Back button; `WebRemoteServer` warns about unavailable Wi-Fi (`127.0.0.1`), plaintext local HTTP, and confirms LAN disabling with a Toast; backup restore explicitly warns about redacted keys.
+  - **P1-6 (closed):** `README.md`, `docs/ARQUITECTURA.md`, `docs/DEPENDENCIAS.md`, and `docs/LICENCIAS.md` aligned with the current implementation.
+- **Sprint 6 — TRIZ quick wins and UX/accessibility polish applied:**
+  - **TRIZ #3/#4:** `android-uvc.cpp` passes `VIDEO_FORMAT_NV12` directly to `libobs` (zero CPU `sws_scale`); `BgSegmenterManager` enables `Delegate.GPU` with automatic CPU fallback; and `obs-session.cpp` limits WebRemote view copies to about 6 FPS and 2,5 s of inactivity.
+  - **UX/accessibility:** Corrected accents in SRT/mobile/WebRemote/QtObsActivity, removed technical jargon (`≥48dp`, `GPU zero-copy`, `JNI Bridge`, `dlopen()`), added a real microphone indicator in Director Deck (`NO MICROPHONE` when there is no source), added horizontal QR layout with `ScrollView` in `QtObsActivity`, bounded eight dialogs to screen size, enlarged touch targets in web docks and the mobile bar, and added counters/empty states in ISO, Replay, Pro Audio, Backup, and Director Deck.
+- **Sprint 7 — Future roadmap (v3):**
+  - Extract shared `AndroidAhbTextureSink` + `JniAttachGuard`; split `android-tools.cpp` into thematic modules; use GPU `HardwareRenderer` for `LiveGraphicsManager`; pass RGBA directly in `encode_texture2` with a sticky EGL context; use Atlas WebRTC 2×2 and binary audio `WebMessage`; and add `AndroidSyncClock` plus a pixel-rate thermal governor in Tier 3.
 
-this informe conserva the diagnóstico and the cierres historical of the days 26–27. the ronda of the 30 of noviembre reabrió específicamente the garantíto of the P1-3: move recursos ISO fuera of the mutex and check `androidFrontendClosing` no esperaba the duration complete of the worker. the remediación later adds to barrera of operaciones ISO/replay and protege the alternancia of interfaces with trabajos pendientes. also corrige persistencia and documentation after the incorporación of the frontend Flutter predeterminado. Ver [audit](audits/2026-11-30/goldfish_review_report.md) and [changes and tests](audits/2026-11-30/remediacion.md); those results no se atribuyen retrospectivamente to this date.
+## Later review — November 30, 2026
+
+This report preserves the historical diagnostics and closures from November 26–27. The November 30 round specifically reopened the P1-3 guarantee: ISO resources were moved outside the mutex, and checking `androidFrontendClosing` did not wait for the worker to finish. Later remediation added an ISO/replay operation barrier and protects frontend switching while work is pending. Persistence and documentation were also corrected after Flutter became the default frontend. See the [audit](audits/2026-11-30/goldfish_review_report.md) and [changes and tests](audits/2026-11-30/remediacion.md); their results are not retroactively attributed to this report.

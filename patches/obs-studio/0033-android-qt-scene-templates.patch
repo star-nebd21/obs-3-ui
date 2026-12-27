@@ -12,20 +12,6 @@ diff --git a/frontend/data/locale/en-US.ini b/frontend/data/locale/en-US.ini
  Basic.MainMenu.SceneCollection.Import="Import Scene Collection"
  Basic.MainMenu.SceneCollection.Export="Export Scene Collection"
  Basic.MainMenu.SceneCollection.Remigrate="Reset Base Resolution"
-diff --git a/frontend/data/locale/es-ES.ini b/frontend/data/locale/es-ES.ini
---- a/frontend/data/locale/es-ES.ini
-+++ b/frontend/data/locale/es-ES.ini
-@@ -702,6 +702,10 @@
- Basic.MainMenu.Profile="&Perfil"
- Basic.MainMenu.Profile.Import="Importar perfil"
- Basic.MainMenu.Profile.Export="Exportar perfil"
-+Basic.MainMenu.SceneCollection.FromTemplate="Desde plantilla…"
-+Basic.MainMenu.SceneCollection.TemplateChoose="Elige una plantilla"
-+Basic.MainMenu.SceneCollection.TemplateStopOutputs="Detén las salidas activas antes de crear una colección desde una plantilla."
-+Basic.MainMenu.SceneCollection.TemplateError="No se pudo crear la colección desde la plantilla."
- Basic.MainMenu.SceneCollection.Import="Importar colección de escenas"
- Basic.MainMenu.SceneCollection.Export="Exportar colección de escenas"
- Basic.MainMenu.SceneCollection.Remigrate="Restablecer la resolución base"
 diff --git a/frontend/utility/platform-android.cpp b/frontend/utility/platform-android.cpp
 --- a/frontend/utility/platform-android.cpp
 +++ b/frontend/utility/platform-android.cpp
@@ -49,7 +35,7 @@ diff --git a/frontend/utility/platform-android.cpp b/frontend/utility/platform-a
 +
  vector<string> GetPreferredLocales()
  {
- 	return {"es-ES", "en-US"};
+ 	return {"en-US"};
 diff --git a/frontend/utility/platform.hpp b/frontend/utility/platform.hpp
 --- a/frontend/utility/platform.hpp
 +++ b/frontend/utility/platform.hpp

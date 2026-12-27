@@ -1,176 +1,176 @@
-# verification and plan of consolidación mobile
+# Mobile Consolidation Verification and Plan
 
-date: 4 of diciembre of 2026. state of the review initial. the implementation and sus tests se registran en [Consolidación mobile](VERIFICACION-CONSOLIDACION-MOVIL-2026-12-04.md).
+Date: December 4, 2026. Initial review status. Implementation and its tests are recorded in [Mobile Consolidation Verification](VERIFICACION-CONSOLIDACION-MOVIL-2026-12-04.md).
 
-the application has to base of production amplia, but the comparación previous no demuestra superioridad general frente to other apps. Se comprobaron functions, controles and diferencias concretas; the facilidad of usage, estabilidad comparativa and autonomíto need tests with condiciones equivalentes.
+The application has a broad production foundation, but the previous comparison does not establish overall superiority over other apps. Functions, controls, and specific differences were checked; ease of use, comparative stability, and autonomy require tests under equivalent conditions.
 
-## scope of this review
+## Scope of this review
 
-- package revisado: únicamente the main, `org.obsandroid.port`, en Samsung SM-S931B. no se instaló ni actualizó other app.
-- the SHA256 of the APK instalado coincide with the APK of the proyecto: `6d53401b47890821d9b9d5e1f1f58d6acbb5fdc42470d0998ae247bd3bdfc691`.
-- Se inspeccionó code of Qt, Flutter, Compose, JNI, changes of interface and configuration of streaming.
-- Se recorrió **Qt → Compose → Flutter → Qt** using the controles of the application, without start transmission ni recording.
-- Se probó to incremento of cropping of **0 → 1 → 0 px** en Qt and Compose on screen, and en Flutter on camera. the camera se desbloqueó temporalmente for the test and volvió to quedar bloqueada.
-- before of the recorrido between interfaces se guardó to copies local private of the collections. Se compararon after identidades of sources, items, settings and filters.
-- Se repitieron tests automatic existing of cropping, recursos, audio, política thermal and cierre of callbacks.
-- Se consultó documentation official of the productos comparados. no se ejecutó to benchmark of PRISM, Streamlabs or Larix en the teléfono.
+- **Reviewed package:** Only the main app, `org.obsandroid.port`, on Samsung SM-S931B. No other app was installed or updated.
+- The installed APK's SHA-256 matches the project APK: `6d53401b47890821d9b9d5e1f1f58d6acbb5fdc42470d0998ae247bd3bdfc691`.
+- Reviewed Qt, Flutter, Compose, JNI, frontend switching, and streaming configuration code.
+- Visited **Qt → Compose → Flutter → Qt** using the app controls, without starting a stream or recording.
+- Tested a crop adjustment of **0 → 1 → 0 px** in Qt and on-screen Compose, and in Flutter on the camera. The camera was temporarily unlocked for the test and then locked again.
+- Before switching frontends, saved private local copies of the collections. Afterward, compared source identities, items, settings, and filters.
+- Repeated existing automated tests for cropping, resources, audio, thermal policy, and callback shutdown.
+- Consulted the official documentation of the compared products. No PRISM, Streamlabs, or Larix benchmark was run on the phone.
 
-the evidence is en `out/product-review-2026-12-04/`. the captures and the respaldo private can contener información of the user; no forman parte of to package public.
+Evidence is in `out/product-review-2026-12-04/`. Captures and private backups may contain user information and are not part of the public package.
 
-## 1. Potencia of production and comparación with other apps
+## 1. Production capabilities and comparison with other apps
 
-**result: base confirmada; liderazgo general no demostrado.**
+**Result: The foundation is confirmed; overall leadership is not demonstrated.**
 
-the proyecto uses libobs real and ofrece scenes, sources, properties, filters, mezcla of audio, Programa/preview, recording and multistream. there is tools adicionales en Qt. the presencia of to module or to menú no equivale to have validado toda su function en to streaming real.
+The project uses real libobs and offers scenes, sources, properties, filters, audio mixing, Program/Preview, recording, and multistream. Qt has additional tools. A module or menu being present does not mean every function has been validated in a real stream.
 
-the comparación needs these correcciones:
+The comparison needs these qualifications:
 
-| Producto | Lo respaldado by su documentation official | Lo that no podemos concluir todavíto |
+| Product | Supported by its official documentation | What cannot yet be concluded |
 | --- | --- | --- |
-| PRISM mobile | scenes with overlays, captures of screen, audio internal/microphone and avatares; publica límites by tipo of source and modalidad | that nuestro editor sea always more capaz or more sencillo for the same trabajo |
-| Streamlabs mobile | scenes, screen and camera simultáneas en Android, chat, alertas, multistream and services of continuidad of streaming | that nuestro multistream local equivalga to sus services of network or integration of cuentas |
+| PRISM mobile | scenes with overlays, capture of screen, audio internal/*microphone and avatars; it publishes limits by type of source and modality | that our editor was always dwell able or dwell simple for the same work |
+| Streamlabs mobile | scenes, screen and camera simultaneous in Android, chat, alerts, multistream and services of continuity of streaming | that our multistream local equivalga to his services of network or integration of accounts |
 | Larix Broadcaster | SRT, RTMPS, several destinos, bitrate adaptativo and controles of captures; in addition documenta other protocolos and functions premium | that nuestra transmission tenga equal robustez, latency or cobertura of protocolos |
 
-Referencias verificadas: [PRISM: sources and límites](https://guide.prismlive.com/mobile/guides/widgets-and-effects/others/source-usage-limit-guide), [PRISM: Screencast](https://guide.prismlive.com/mobile/guides/features/screencast/using-screencast), [Streamlabs mobile](https://streamlabs.com/mobile-app), [Larix Android](https://softvelum.com/larix/android/). the functions of each competidor se contrastaron with su propia documentation, without use comparaciones comerciales of terceros as test.
+Verified references: [PRISM: sources and limits](https://guide.prismlive.com/mobile/guides/widgets-and-effects/others/source-usage-limit-guide), [PRISM: Screencast](https://guide.prismlive.com/mobile/guides/features/screencast/using-screencast), [Streamlabs mobile](https://streamlabs.com/mobile-app), [Larix Android](https://softvelum.com/larix/android/). Each competitor's features were checked against its own documentation; no commercial third-party comparison was used as test evidence.
 
-**Trabajo propuesto:** inventario of functions with cuatro states: available en the interface, checked en device, checked en output received and pendiente. log by separado input/output of each protocolo, dependency external and límite by device.
+**Proposed work:** Inventory features in four states: available in the interface, checked on-device, checked in received output, and pending. Log each protocol's input/output separately, including external dependencies and device limitations.
 
-**Cierre:** each function anunciada has to path accesible and evidence identificable, or to indicación explícita of sus requisitos and state experimental.
+**Completion criterion:** Every advertised feature must have an accessible path and identifiable evidence, or an explicit statement of its requirements and experimental status.
 
-## 2. Facilidad of usage touch
+## 2. Touch usability
 
-**result: the dificultades exist and se observaron en the teléfono.**
+**Result: Difficulties were observed on the phone.**
 
-| finding | evidence | Consecuencia |
+| Finding | Evidence | Consequence |
 | --- | --- | --- |
-| the cropping responde en the tres interfaces | captures and XML of the recorrido 0 → 1 → 0; siete tests Flutter repetidas | the control basic funciona en this escenario; faltan bordes restantes, deslizamientos rápidos, sources giradas/reflejadas and reinicios en the tres interfaces |
-| Qt centra the panel of cropping en this teléfono | `qt-crop.png` | the `move()` previsto en code no garantiza colocarlo to to lado; tapa parte importante of the preview |
-| Compose cubre casi toda the preview en horizontal | `compose-crop.png` | Se modifies the margen with poca referencia visual of the composición |
-| Flutter obliga to desplazar the panel for alcanzar all the bordes | `flutter-camera-crop.png` | En horizontal only se ve to parte of the editor; the tamañor must adaptarse to the espacio real |
-| Siguen existiendo controles pequeños | Barra Qt and `_toolBtn` Flutter; `SmallChip` Compose | the new cropping no resuelve the resto of the editor touch |
+| Cropping responds in all three interfaces | Capture and XML from the 0 → 1 → 0 visit; seven repeated Flutter tests | Basic control works in this phase; remaining edge cases include fast gestures, rotated/reflected sources, and restarts in all three interfaces |
+| Qt centers the crop control on this phone | `qt-crop.png` | The `move()` call in the code does not guarantee side placement; the control covers an important part of the preview |
+| Compose covers almost the entire preview in landscape | `compose-crop.png` | Changes the margins with little visual reference to the composition |
+| Flutter requires moving the control to reach every edge | `flutter-camera-crop.png` | In landscape, only part of the editor is visible; the control size must adapt to the available space |
+| Other existing controls remain small | Qt sweep, Flutter `_toolBtn`, Compose `SmallChip` | The new cropping control does not resolve the rest of the touch editor |
 
-En the captures Qt, the botón of acceso to Recortar has to rectángulo of 125×60 pixels. with the densidad Android informada of 480 dpi, su height visible equivale approximately to 20 dp. Esto measures su rectángulo visible/accesible, no demuestra by yes only toda the área efectiva of toque. the scales Qt se calcula en `QtObsActivity.java` for acomodar the escritorio, by lo that to minimum en unidades Qt no garantiza the same minimum en dp Android.
+In the Qt capture, the Crop access button occupies a 125×60-pixel rectangle. At the reported Android density of 480 dpi, its visible height is approximately 20 dp. This measures the visible rectangle, not the entire effective touch area. Qt calculates scales in `QtObsActivity.java` to accommodate the desktop, so a minimum expressed in Qt units does not guarantee the same minimum in Android dp.
 
-the referencia of diseñor will be to objective of toque of **48×48 dp Android**, included the controles custom; measure the área efectiva, no only the icono. [Guíto official of accesibilidad](https://developer.android.com/guide/topics/ui/accessibility/apps#large-controls).
+The design reference should be Android's **48×48 dp** touch-target guideline, including custom controls; measure the effective area, not just the icon. [Official accessibility guidance](https://developer.android.com/guide/topics/ui/accessibility/apps#large-controls).
 
-**Trabajo propuesto, prioridad P0:**
+**Proposed work, priority P0:**
 
-1. Editor lateral en horizontal and panel inferior en vertical, reservando to preview visible and without superponer controles on ella. if falta espacio, show to borde selected by vez.
-2. adjust the scales touch of Qt without expand todo the escritorio indiscriminadamente. expand the áreas of toque of the acciones main en Flutter and Compose.
-3. Mantener always accesibles Listo, Volver to the initial and the value of the borde active. Unificar selection, bloqueo and names of the acciones.
-4. check semántica/accesibilidad: the panel Qt era visible en the captures, but no aparecíto complete en the árbol UIAutomator; Flutter also produjo to captures of jerarquíto fallida by falta of reposo.
+1. Use a side editor in landscape and a bottom panel in portrait, preserving a visible preview and avoiding control overlap. If space is insufficient, show one selected edge at a time.
+2. Adjust Qt touch scaling without indiscriminately enlarging the entire desktop. Enlarge the main action touch areas in Flutter and Compose.
+3. Keep Done, Reset, and the active edge value accessible at all times. Unify selection, locking, and action names.
+4. Check semantics/accessibility: the Qt control was visible in the capture but did not appear fully in the UIAutomator tree; Flutter also produced an incomplete hierarchy capture because the rest was missing.
 
-**Cierre:** select, move, adjust, block, recortar, restore and sort with the dedos en the tres interfaces; objectives of toque medidos; without controles esenciales fuera of screen with 320 dp of wide, horizontal and vertical, and source of the system to 100% and 130%. the preview must seguir mostrando the source during the edición.
+**Completion criterion:** Select, move, adjust, lock, crop, restore, and sort with touch in all three interfaces; measure touch targets; keep essential controls on-screen at 320 dp wide in portrait and landscape and at 100% and 130% system font size. The preview must continue showing the source during editing.
 
-## 3. Coherencia between Qt, Flutter and Compose
+## 3. Consistency across Qt, Flutter, and Compose
 
-**result: there is diferencias of functions and of behavior.**
+**Result: Differences in functionality and behavior exist.**
 
-### Diferencias comprobadas
+### Verified differences
 
-- **Orden visual of layers:** Qt and Compose muestran arriba Chat, camera and screen; Flutter shows first image and luego screen and camera. Compose invierte explícitamente the orden received of the engine en `ComposeStudioActivity.kt`; Flutter recorre `_state.sources` directamente. no se observó that this diferencia cambiara by yes sola the composición, but yes changes the interpretación of the list.
-- **Transición selected:** Qt volvió to show Desvanecimiento; Flutter mostraba Stinger, ambos to 300 ms. the engine mobile carga `android-flutter-transitions.json` en `obs-flutter-engine.cpp`; no shares íntegramente the selection of the frontend Qt.
-- **collections:** Qt and Flutter ofrecen gestión; en the contrato/UI Compose inspeccionado no there is gestión equivalente of collections.
-- **Controles VTuber:** Flutter ofrece gestos, expresiones and encuadre; no there is to panel equivalente en the contrato Compose inspeccionado. Esto no significa that to source VTuber no pueda renderizarse en Compose.
-- **audio advanced:** Flutter has to editor explícito of monitorización, sincroníto and pistas; Compose presenta to mezclador more reducido en the code revisado.
-- **tools profesionales:** SRT of output, NDI of output, ISO/Replay, PTZ and Director Deck have accesos específicos en Qt, without accesos equivalentes en the paneles mobile revisados.
-- **Deshacer:** se encontró the integration Qt; no se encontró to historial general equivalente expuesto by Flutter/Compose. Volver to the initial of the cropping is to restauración local of the editor.
+- **Visual layer order:** Qt and Compose show Chat, camera, and screen; Flutter shows the image first, followed by screen and camera. Compose explicitly reverses the order received from the engine in `ComposeStudioActivity.kt`; Flutter iterates over `_state.sources` directly. The reviewer did not observe that this difference alone changed composition, but it does change how the list is interpreted.
+- **Selected transition:** Qt returned to Fading; Flutter showed Stinger, both at 300 ms. The mobile engine loads `android-flutter-transitions.json` in `obs-flutter-engine.cpp`; it does not fully share Qt frontend selection.
+- **Collections:** Qt and Flutter provide collection management; no equivalent management was found in the inspected Compose contract/UI.
+- **VTuber controls:** Flutter provides gestures, expressions, and framing; no equivalent panel was found in the inspected Compose contract. This does not mean a VTuber source cannot render in Compose.
+- **Advanced audio:** Flutter has an explicit editor for monitoring, synchronization, and tracks; the reviewed Compose code provides a reduced mixer.
+- **Professional tools:** Output SRT, output NDI, ISO/Replay, PTZ, and Director Deck have specific Qt access, with no equivalent access in the reviewed mobile frontends.
+- **Undo:** Qt integration was found; no equivalent general-purpose undo history was found in Flutter/Compose. Resetting crop only restores the editor locally.
 
 ### Matriz initial of accesos
 
-this table describe paths of interface/code, no certifica all the functions en device.
+This table describes interface/code paths; it does not certify every function on-device.
 
-| function | Qt | Flutter | Compose |
+| Function | Qt | Flutter | Compose |
 | --- | --- | --- | --- |
 | scenes, sources, properties and filters | yes | yes | yes |
-| move and scale using gestos | yes | yes | yes |
-| cropping touch | yes, probado brevemente | yes, probado brevemente | yes, probado brevemente |
-| Programa/preview and recording | yes | yes | yes |
-| Mezclador basic | yes | yes | yes |
-| Gestión of collections | yes | yes | without acceso equivalente localizado |
-| Panel of gestos/expresiones VTuber | yes | yes | without panel equivalente localizado |
-| Multistream RTMP and vertical | yes | yes | yes |
-| charts en vivo | yes | yes | yes |
-| tools Qt específicas mencionadas arriba | yes | without accesos equivalentes localizados | without accesos equivalentes localizados |
+| Move and scale using gestures | yes | yes | yes |
+| Touch cropping | yes, briefly tested | yes, briefly tested | yes, briefly tested |
+| Program/Preview and recording | yes | yes | yes |
+| Basic mixer | yes | yes | yes |
+| Collection management | yes | yes | no equivalent access found |
+| VTuber gesture/expression panel | yes | yes | no equivalent panel found |
+| RTMP and vertical multistream | yes | yes | yes |
+| Live graphics | yes | yes | yes |
+| Qt-specific tools listed above | yes | no equivalent access found | no equivalent access found |
 
-**Trabajo propuesto, prioridad P0/P1:** acordar to contrato common of scenes, selection, orden, transformaciones, transiciones and saved. Corregir first the orden visual and the persistencia of transición. add after collections, audio advanced and to historial of deshacer common. Exponer the tools avanzadas according to the capacidades reales, without change of interface automáticamente during to streaming.
+**Proposed work, priority P0/P1:** Agree on a shared contract for scenes, selection, order, transformations, transitions, and persistence. First correct visual order and transition persistence. Then add collections, advanced audio, and a shared undo history. Expose advanced tools according to actual capabilities without switching frontends automatically during streaming.
 
-**Cierre:** the same conjunto of scenes and acciones produces the same orden, selection of transición and result after of pass between interfaces. each tool has acceso equivalente or to explicación clara of dónde is available.
+**Completion criterion:** The same scenes and actions produce the same order, transition selection, and result after switching between interfaces. Each tool must have equivalent access or a clear explanation of where it is available.
 
-## 4. first usage and preparación of to streaming
+## 4. First-use setup and streaming preparation
 
-**result: the flujo mobile is principalmente manual and there is problems reales of permissions.**
+**Result: The mobile workflow is mostly manual, and real permission issues were observed.**
 
-the presets of Flutter and Compose contain servers and fields of key RTMP/RTMPS. no se localizó to flujo native equivalente of start of session OAuth en those frontends. the paneles web existing are other forma of acceso; no must confundirse with integration native of cuentas.
+Flutter and Compose presets contain RTMP/RTMPS servers and key fields. No equivalent native OAuth sign-in flow was found in those frontends. Existing web docks provide another form of access and should not be confused with native account integration.
 
-during the change between interfaces apareció the solicitud MediaProjection of Android. En horizontal, en this Samsung/API, cancel and next aparecieron casi fuera of the área visible. the captures of screen en Flutter quedó temporalmente without dimensiones and the editor informó that was esperándolas. camera yes permitió the test. the user completó after the permission to the volver to Qt. no se atribuye the diseñor of the diálogo of the system exclusivamente to the code of OBS; must verificarse and resolverse the recorrido of the application that lo invoca.
+During frontend switching, Android's MediaProjection prompt appeared. In landscape on this Samsung/API, Cancel and Next were nearly outside the visible area. Flutter screen capture temporarily had no dimensions, and the editor reported that it was waiting for them. Camera access did allow the test. The user completed the permission flow after returning to Qt. The system dialog layout is not attributed solely to OBS; the app path that invokes it must be verified and addressed.
 
-**Trabajo propuesto, prioridad P0 for permissions and P1 for preparación:**
+**Proposed work, priority P0 for permissions and P1 for preparation:**
 
-1. show by source the states: without permission, esperando consentimiento, enables, stopped and error. Ofrecer to acción for resume en lugar of wait indefinidamente.
-2. Solicitar the captures when the user the active; explicar cuándo change of interface requires to consentimiento new. Probar aceptar, cancel, revocar and regresar to the app en ambas orientaciones.
-3. Preparar profiles initial camera and screen + camera with settings basados en the capacidades of the teléfono, empezando by 720p30 as candidato of test, no as promesa universal.
-4. Unificar the secuencia of preparación: sources → destino → check → start explícito. Preservar the flujo RTMP manual; evaluar the connection of cuentas as to etapa later with requisitos of each plataforma.
+1. Show per-source states: permission missing, consent pending, enabled, stopped, and error. Offer a resume action instead of waiting indefinitely.
+2. Request capture when the user activates it; explain when switching interfaces requires new consent. Test accept, cancel, revoke, and return to the app in both orientations.
+3. Prepare initial camera and screen-plus-camera profiles with settings based on the phone's capabilities, starting with 720p30 as a test candidate, not a universal promise.
+4. Unify preparation: sources → destination → check → explicit start. Preserve manual RTMP setup; evaluate account connection as a later phase based on each platform's requirements.
 
-**Cierre:** completar ambos profiles from to configuration empty without search menús of escritorio; cancel permissions no deja controles esperando without explicación; never se starts to output to the save or elegir to destino.
+**Completion criterion:** Complete both profiles from an empty configuration without searching desktop menus. Canceling permissions must not leave controls waiting without explanation. Never start output when saving or selecting a destination.
 
-## 5. Estabilidad, performance, temperature and bateríto
+## 5. Stability, performance, temperature, and battery
 
-**result: there is evidence positiva, but no alcanza for compare productos ni certificar all the cargas current.**
+**Result: There is positive evidence, but it is insufficient to compare products or certify all current workloads.**
 
-### Comprobaciones repetidas en this review
+### Checks repeated in this review
 
-| check | result | scope real |
+| Check | Result | Actual scope |
 | --- | --- | --- |
-| `flutter test ... touch_crop_editor_test.dart` | PASS, 7 tests | Widgets, límites, steps, orden of escrituras and cierre; puente simulado |
-| `scripts/test-source-performance.ps1` | PASS | Políticas of trabajo by source, buffers of audio and precarga, ejecutadas en the host |
-| `scripts/test-thermal-policy.ps1` | PASS | Políticas térmicas, ritmo of preview and bitrate, ejecutadas en the host |
-| `scripts/test-session-gate-device.ps1` | PASS | Ejecutable ARM64 independent; drenaje of callbacks and rechazo of entregas tardías; no test complete of the cierre of the app |
-| cropping 0 → 1 → 0 en tres interfaces | PASS, caso breve | Qt/Compose on screen and Flutter on camera; controles by ADB |
-| Qt → Compose → Flutter → Qt | Recorrido completado | to ciclo with intervención of the user for the permission of captures; no test prolongada |
-| Comparación of collections after the recorrido | Identidades, settings of sources and filters conservados | collection main of 14 sources, 5 scenes and 9 items; second collection also conservada |
+| *`flutter test ... touch_crop_editor_test.dart` | PASS, 7 tests | Widgets, limits, steps, order of writings and closing; mock bridge |
+| `scripts/test-source-performance.ps1` | PASS | Per-source work policy, audio buffers, and preloading, run on the host |
+| `scripts/test-thermal-policy.ps1` | PASS | Thermal policy, preview pacing, and bitrate, run on the host |
+| `scripts/test-session-gate-device.ps1` | PASS | Standalone ARM64 executable; callback draining and rejection of late deliveries; not a complete app-shutdown test |
+| Cropping 0 → 1 → 0 in three interfaces | PASS, brief case | Qt/Compose on-screen and Flutter on camera; controls via ADB |
+| Qt → Compose → Flutter → Qt | Visit completed | A cycle with user intervention to grant capture permission; not a sustained test |
+| Collection comparison after the visit | Source identities, settings, and filters preserved | Main collection: 14 sources, 5 scenes, 9 items; second collection also preserved |
 
-the comparación detectó to diferencia en `pos_rel` of the item camera, pese to volver to the same cropping. the fields absolutos `pos`, scales, bloqueo and the cuatro márgenes quedaron iguales to the respaldo. for example, `pos_rel.y` passed of approximately −0,07962805 to −0,07916665. no se presenta as to restauración binaria exacta. Revisar the conversión between coordenadas relativas and absolutas and evitar that to command of only cropping vuelva to apply toda the transformación.
+The comparison detected a difference in the camera item's `pos_rel` despite restoring the same crop. Absolute `pos`, scale, lock state, and all four margins remained equal to the backup. For example, `pos_rel.y` changed from approximately −0,07962805 to −0,07916665. This is not presented as an exact binary restoration. Review conversion between relative and absolute coordinates and ensure a crop-only command does not reapply the entire transform.
 
-### evidence historical that sigue siendo útil
+### Historical evidence that remains useful
 
-- to build of the 25 of noviembre completó 1800 s with minimum reportado of 30 FPS, recording and dos RTMP local, interrupción of the receptor and decodificación of files. the temperature of bateríto passed of 42,7 to 44,9 °C while cargaba and the state thermal maximum was 3. is to result of aquella build and of that escenario.
-- the 3 of diciembre hubo tests breves of 25–35 s, included render, audio and entrega local; no sustituyen the test long of the APK current.
-- the values of RAM vistos during the changes of interface are muestras aisladas with distintas vistas and states of captures. no demuestran by yes solos to ventaja of Compose, Flutter or Qt.
+- The November 25 build completed 1800 s with a reported minimum of 30 FPS, recording, two local RTMP outputs, receiver interruption, and file decoding. Battery temperature rose from 42,7 to 44,9 °C while charging, and the maximum thermal level was 3. These results apply to that build and test phase.
+- Brief tests on December 3 lasted 25–35 s and included rendering, audio, and local delivery; they do not replace a long test of the current APK.
+- RAM readings during frontend switches are isolated samples with different views and capture states. They do not alone demonstrate an advantage for Compose, Flutter, or Qt.
 
-Referencias local: [performance of the 25 of noviembre](VERIFICACION-RENDIMIENTO-2026-11-25.md) and [validation of the 3 of diciembre](VERIFICACION-MEJORAS-JUEGOS-2026-12-03.md).
+References: [November 25 performance report](VERIFICACION-RENDIMIENTO-2026-11-25.md) and [December 3 validation report](VERIFICACION-MEJORAS-JUEGOS-2026-12-03.md).
 
-### Trabajo propuesto, prioridad P1
+### Proposed work, priority P1
 
-1. Repetir with the APK current sessions of 60 minutes by profile: camera, screen + camera and composición with browser/charts. measure fotogramas recibidos and decodificados, no only the contador of the engine.
-2. Separar network local using USB of Wi-Fi real, RTMPS with TLS and SRT Caller/Listener. Probar desconexión of the receptor, pérdida of Wi-Fi and change Wi-Fi/data as escenarios distintos.
-3. Probar camera frontal/trasera, USB real, audio internal, microphone and Bluetooth; permissions revocados; second plano; giro; cierre and reapertura. Repetir en other fabricante before of generalizar.
-4. log FPS, retrasos of render/codificación, frames descartados, PSS/heap, sincroníto to/V, temperature and state thermal. for bateríto, measure without cargar, with brightness and network fijados.
-5. Revisar the idempotencia of the commands: recortar and restore no must alterar posición, scales ni other properties. add tests of the engine for this condición and for camera reflejada and sources with bounds.
+1. With the current APK, repeat 60-minute sessions for each profile: camera, screen plus camera, and a browser/live-graphics composition. Measure received and decoded frames, not just the engine counter.
+2. Separate local networking over USB from real Wi-Fi, RTMPS with TLS, and SRT Caller/Listener. Test receiver disconnection, Wi-Fi loss, and Wi-Fi switching as separate cases.
+3. Test front/rear cameras, real USB, internal audio, microphone, and Bluetooth; revoked permissions; backgrounding; rotation; shutdown; and relaunch. Repeat on another manufacturer before generalizing.
+4. Log FPS, render/encode delays, dropped frames, PSS/heap, A/V sync, temperature, and thermal state. For battery tests, measure without charging, with brightness and network fixed.
+5. Review command idempotency: crop and reset must not alter position, scale, or other properties. Add engine tests for this condition, reflected cameras, and bounded sources.
 
-**criteria propuestos:** for to profile of 30 FPS, to the less the 99% of the objective medio received, as maximum 1% of frames descartados by render/codificación, sincroníto to/V dentro of ±100 ms, recuperación dentro of 15 s after of restablecer the network and recordings complete decodificables. no cierre inesperado ni state thermal crítico. to tendencia of memory superior to the 10% between the minute 5 and the final se investiga; no se etiqueta automáticamente as fuga. adjust these umbrales if the protocolo or escenario requires other definición and log the motivo before of probar.
+**Proposed criteria:** For a 30 FPS profile, receive at least 99% of target frames, with at most 1% dropped by rendering/encoding; A/V sync within ±100 ms; recovery within 15 s after network restoration; and recordings that decode completely. No unexpected shutdown or critical thermal state. An upward memory trend of up to 10% between minute 5 and the final sample is not automatically labeled a leak. Adjust these thresholds if the protocol or phase requires another definition, and document the rationale before testing.
 
-## 6. Comparación medible and preparación of to versión stable
+## 6. Measurable comparison and preparation for a stable release
 
-**result: todavíto no exists to comparación controlada between apps.**
+**Result: No controlled comparison between apps exists yet.**
 
-**Trabajo propuesto, prioridad P2, after of close the puntos P0:**
+**Proposed work, priority P2, after P0 items are closed:**
 
-- compare first to profile common of camera to the same resolution, FPS, bitrate, audio, destino and network. compare juegos only between apps/modalidades that soporten the same carga; Larix Broadcaster and Larix Screencaster no are the same modalidad.
-- Mantener teléfono, brightness, orientación, state initial of bateríto and temperature. rotate the orden of the apps and repetir tres veces; proponer 10 minutes of calentamiento and 45 of measurement by pasada.
-- Separar the services of nube, bonding and protección of the lado of the server of the functions local of the teléfono. no count reconexión RTMP as equivalente to mantener to streaming remote during to crop.
-- measure facilidad using tasks iguales: time for preparar camera, screen + camera and to composición; errors of toque, steps and ayuda necessary. the inspección of documentation no reemplaza this ensayo.
-- Identificar each entrega with versión, date and review visibles. the APK current sigue usando `versionCode=1` and `versionName=0.0.1-dev`, that no distinguen the entregas to the user.
-- Mantener as destino of installation the package main. no instalar to second app of tests without that the user lo pida.
+- First compare a shared camera profile using the same resolution, FPS, bitrate, audio, destination, and network. Compare games only across apps/modes that support the same workload; Larix Broadcaster and Larix Screencaster are different modes.
+- Keep phone, brightness, orientation, starting battery state, and temperature consistent. Rotate app order and repeat three times; use 10 minutes of warm-up and 45 minutes of measurement per run.
+- Separate cloud services, bonding, and server-side protection from local phone functionality. Do not equate RTMP reconnection with maintaining a remote stream during cropping.
+- Measure usability with equivalent tasks: time to prepare camera, screen plus camera, and a composition; touch errors, steps, and assistance required. Documentation review does not replace this test.
+- Identify each build by visible version, date, and review. The current APK uses `versionCode=1` and `versionName=0.0.1-dev`, which do not distinguish user deliveries.
+- Keep the main package as the installation target. Do not install a second test app unless the user asks.
 
-**Cierre:** informe repetible with results and límites, without puntuaciones inventadas ni declaraciones of smaller usage basadas únicamente en arquitectura or to captures of RAM. only after decidir if the versión can anunciarse as stable.
+**Completion criterion:** Produce a repeatable report with results and limitations, without invented scores or claims of lower usage based only on architecture or RAM captures. Only then decide whether the version can be described as stable.
 
-## Orden of execution recomendado
+## Recommended execution order
 
-| Etapa | Prioridad | Entrega concreta | Condición for pass to the next |
+| Stage | Priority | Concrete work | Exit criterion |
 | --- | --- | --- | --- |
-| 1. Editor touch and permissions | P0 | cropping adaptativo, preview visible, acciones accesibles and reanudación of captures explicada | Recorrido manual and automatizado en the tres interfaces, without controles esenciales inaccesibles |
-| 2. state shared | P0/P1 | Orden of layers and transiciones coherentes; cropping without changes colaterales; tests of conservación | Repetir 10 ciclos by path of change with scenes, filters and transformaciones conservados; probar bloqueo of the change with outputs activas |
-| 3. functions common and preparación | P1 | collections/audio/acciones common according to matriz; profiles initial and flujo of streaming unificado | Completar the tasks of preparación with to configuration new and with to existing |
-| 4. duration and recuperación | P1 | tests of 60 min, network and captures; files recibidos and measurements | Cumplir criteria of recepción, sincroníto, recuperación and cierre en the cargas objective |
-| 5. Comparación and entrega | P2 | Ensayos equivalentes with other apps e identificación of versión | evidence reproducible; limitaciones documentadas; decisión of estabilidad basada en results |
+| 1. Touch editor and permissions | P0 | Adaptive cropping, visible preview, accessible actions, and explained capture resumption | Manual and automated paths work in all three interfaces, with no essential controls inaccessible |
+| 2. Shared state | P0/P1 | Layer order and consistent transitions; cropping without side effects; persistence tests | Repeat 10 frontend-switch cycles with scenes, filters, and transforms preserved; test blocking switches while outputs are active |
+| 3. Shared features and setup | P1 | Collections/audio/actions shared according to the matrix; initial profiles and unified streaming workflow | Complete setup tasks from both a new and existing configuration |
+| 4. Duration and recovery | P1 | 60-minute tests, network and capture tests, received files and measurements | Meet reception, sync, recovery, and shutdown criteria for target workloads |
+| 5. Comparison and release | P2 | Equivalent tests against other apps and version identification | Reproducible evidence, documented limitations, and a results-based stability decision |

@@ -42,7 +42,7 @@ index c6cfa0c..e77e971 100644
  	LoadServices(false);
  
 +#ifdef __ANDROID__
-+	ui->destinationGroupBox->setTitle(QStringLiteral("Destinos de emisión"));
++	ui->destinationGroupBox->setTitle(QStringLiteral("Stream Destinations"));
 +	// Keep extra outputs in the same stream settings scroll area, between the
 +	// primary destination and OBS's built-in multitrack video options.
 +	ui->streamkeyPageLayout->insertWidget(1, CreateAndroidMultistreamSettingsSection(ui->streamKeyPage));
@@ -154,11 +154,11 @@ index 0451ac4..5bd9c70 100644
 +				if (startMain)
 +					mainWin->StartStreamingFromAndroidOverlay();
 +				if (!failed.isEmpty())
-+					OBSMessageBox::warning(mainWin, QStringLiteral("Emisión"),
-+							       QStringLiteral("No se pudieron iniciar: %1").arg(failed.join(QStringLiteral(", "))));
++					OBSMessageBox::warning(mainWin, QStringLiteral("Stream"),
++							       QStringLiteral("Could not start: %1").arg(failed.join(QStringLiteral(", "))));
 +				resp["ok"] = !selected.isEmpty();
 +			} else {
-+				resp["error"] = "OBS no esta listo";
++				resp["error"] = "OBS is not ready";
 +			}
  		} else if (act == "toggle_record") {
  			if (obs_frontend_recording_active())
@@ -189,9 +189,9 @@ index 0451ac4..5bd9c70 100644
  
  	auto *dlg = new QDialog(parent);
  	dlg->setAttribute(Qt::WA_DeleteOnClose);
--	dlg->setWindowTitle(QStringLiteral("Captura Vertical 9:16 y Multistreaming"));
-+	dlg->setWindowTitle(showMultistream ? QStringLiteral("Emisión y destinos multistream")
-+					    : QStringLiteral("Captura Vertical 9:16"));
+-	dlg->setWindowTitle(QStringLiteral("9:16 Vertical Capture and Multistreaming"));
++	dlg->setWindowTitle(showMultistream ? QStringLiteral("Stream and Multistream Destinations")
++					    : QStringLiteral("9:16 Vertical Capture"));
  	dlg->resize(QSize(920, 560).boundedTo(parent->screen()->availableGeometry().size()));
  
  	auto *rootLayout = new QVBoxLayout(dlg);
@@ -207,9 +207,9 @@ index 0451ac4..5bd9c70 100644
  		}
  	});
  
--	tabs->addTab(vertTab, QStringLiteral("Captura Vertical 9:16"));
+-	tabs->addTab(vertTab, QStringLiteral("9:16 Vertical Capture"));
 +	if (!showMultistream)
-+		tabs->addTab(vertTab, QStringLiteral("Captura Vertical 9:16"));
++		tabs->addTab(vertTab, QStringLiteral("9:16 Vertical Capture"));
  
  	// ==================== TAB 2: MULTISTREAMING RTMP ====================
  	auto *multiTab = new QWidget(tabs);
@@ -222,21 +222,21 @@ index 0451ac4..5bd9c70 100644
  	};
  
  	auto *multiBtns = new QHBoxLayout();
--	auto *btnToggleOne = new QPushButton(QStringLiteral("Iniciar / Detener seleccionado"), multiTab);
--	auto *btnStartAll = new QPushButton(QStringLiteral("Iniciar todos"), multiTab);
-+	auto *btnStartAll = new QPushButton(QStringLiteral("Iniciar transmisión…"), multiTab);
- 	auto *btnStopAll = new QPushButton(QStringLiteral("Detener todos"), multiTab);
- 	auto *btnRemove = new QPushButton(QStringLiteral("Eliminar"), multiTab);
+-	auto *btnToggleOne = new QPushButton(QStringLiteral("Start / Stop Selected"), multiTab);
+-	auto *btnStartAll = new QPushButton(QStringLiteral("Start All"), multiTab);
++	auto *btnStartAll = new QPushButton(QStringLiteral("Start stream…"), multiTab);
+ 	auto *btnStopAll = new QPushButton(QStringLiteral("Stop All"), multiTab);
+ 	auto *btnRemove = new QPushButton(QStringLiteral("Delete"), multiTab);
 -	multiBtns->addWidget(btnToggleOne);
  	multiBtns->addWidget(btnStartAll);
  	multiBtns->addWidget(btnStopAll);
  	multiBtns->addWidget(btnRemove);
 @@ -2728,6 +2803,12 @@ void OpenMultistreamAndVerticalDialog(QWidget *parent, bool openMultistream)
- 	addForm->addRow(QStringLiteral("Formato:"), cbFeed);
+ 	addForm->addRow(QStringLiteral("Format:"), cbFeed);
  	addForm->addRow(QStringLiteral("Bitrate (kbps):"), spBitrate);
  	multiLayout->addLayout(addForm);
 +	auto *bitrateHint = new QLabel(
-+		QStringLiteral("Los destinos del mismo formato comparten un encoder; el primer destino activo fija el bitrate."),
++		QStringLiteral("Destinations with the same format share an encoder; the first active destination determines the bitrate."),
 +		multiTab);
 +	bitrateHint->setWordWrap(true);
 +	bitrateHint->setStyleSheet(QStringLiteral("color: #94a3b8; font-size: 11px;"));
@@ -259,7 +259,7 @@ index 0451ac4..5bd9c70 100644
 -				fnStopMulti(id.c_str());
 -		} else if (!startTarget(t)) {
 -			OBSMessageBox::warning(dlg, QStringLiteral("Multistreaming"),
--					       QStringLiteral("No se pudo iniciar la transmisión al destino seleccionado."));
+-					       QStringLiteral("The stream could not be started for the selected destination."));
 -		}
 -		refreshList();
 -	});
@@ -269,13 +269,13 @@ index 0451ac4..5bd9c70 100644
 -			std::string id = t.value("id", "");
 -			if (fnIsMulti && fnIsMulti(id.c_str()))
 +		QDialog picker(dlg);
-+		picker.setWindowTitle(QStringLiteral("Elegir destinos de transmisión"));
++		picker.setWindowTitle(QStringLiteral("Choose Stream Destinations"));
 +		auto *layout = new QVBoxLayout(&picker);
-+		layout->addWidget(new QLabel(QStringLiteral("Selecciona uno o varios destinos guardados:"), &picker));
++		layout->addWidget(new QLabel(QStringLiteral("Select one or more saved destinations:"), &picker));
 +		auto *choices = new QListWidget(&picker);
 +		std::vector<std::string> ids;
 +		const bool verticalActive = IsVerticalStreamingActive();
-+		auto *verticalItem = new QListWidgetItem(QStringLiteral("Transmisión vertical 9:16"), choices);
++		auto *verticalItem = new QListWidgetItem(QStringLiteral("Vertical 9:16 Stream"), choices);
 +		verticalItem->setData(Qt::UserRole, QStringLiteral("@vertical"));
 +		verticalItem->setFlags(verticalItem->flags() | Qt::ItemIsUserCheckable);
 +		verticalItem->setCheckState(verticalActive ? Qt::Checked : Qt::Unchecked);
@@ -285,11 +285,11 @@ index 0451ac4..5bd9c70 100644
 +		for (const auto &target : (*cfg)["targets"]) {
 +			const std::string id = target.value("id", "");
 +			const bool active = fnIsMulti && fnIsMulti(id.c_str());
-+			QString label = QString::fromStdString(target.value("name", "Destino"));
++			QString label = QString::fromStdString(target.value("name", "Destination"));
 +			label += target.value("vertical", false) ? QStringLiteral(" · Vertical 9:16")
-+									 : QStringLiteral(" · Horizontal 16:9");
++									 : QStringLiteral(" · 16:9 Horizontal");
 +				if (active)
-+					label += QStringLiteral(" · EN VIVO");
++					label += QStringLiteral(" · LIVE");
 +			auto *item = new QListWidgetItem(label, choices);
 +			item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
 +			item->setCheckState(active ? Qt::Checked : Qt::Unchecked);
@@ -299,7 +299,7 @@ index 0451ac4..5bd9c70 100644
 +		}
 +		layout->addWidget(choices, 1);
 +		auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &picker);
-+		buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("Iniciar seleccionados"));
++		buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("Start selected"));
 +		QObject::connect(buttons, &QDialogButtonBox::accepted, &picker, &QDialog::accept);
 +		QObject::connect(buttons, &QDialogButtonBox::rejected, &picker, &QDialog::reject);
 +		layout->addWidget(buttons);
@@ -313,7 +313,7 @@ index 0451ac4..5bd9c70 100644
 +				if (choices->item(i)->checkState() == Qt::Checked) {
 +					anySelected = true;
 +					if (!verticalActive && !ToggleVerticalStream(dlg, true))
-+						failed << QStringLiteral("Transmisión vertical 9:16");
++						failed << QStringLiteral("Vertical 9:16 stream");
 +				}
 +				continue;
 +			}
@@ -327,16 +327,16 @@ index 0451ac4..5bd9c70 100644
 +			const auto &target = (*cfg)["targets"][targetIndex];
 +			const std::string id = ids[targetIndex + 1];
 +			if ((!fnIsMulti || !fnIsMulti(id.c_str())) && !startTarget(target))
-+				failed << QString::fromStdString(target.value("name", "Destino"));
++				failed << QString::fromStdString(target.value("name", "Destination"));
 +		}
 +		if (!anySelected) {
 +			OBSMessageBox::information(dlg, QStringLiteral("Multistreaming"),
-+					   QStringLiteral("Selecciona al menos un destino."));
++					   QStringLiteral("Select at least one destination."));
 +			return;
  		}
 +		if (!failed.isEmpty())
 +			OBSMessageBox::warning(dlg, QStringLiteral("Multistreaming"),
-+					       QStringLiteral("No se pudieron iniciar: %1").arg(failed.join(QStringLiteral(", "))));
++					       QStringLiteral("Could not start: %1").arg(failed.join(QStringLiteral(", "))));
  		refreshList();
  	});
  
@@ -347,7 +347,7 @@ index 0451ac4..5bd9c70 100644
 -	tabs->addTab(multiTab, QStringLiteral("Multistreaming RTMP"));
 -	if (openMultistream)
 +	if (showMultistream)
-+		tabs->addTab(multiTab, QStringLiteral("Destinos multistream"));
++		tabs->addTab(multiTab, QStringLiteral("Multistream Destinations"));
 +	if (openMultistream && showMultistream)
  		tabs->setCurrentWidget(multiTab);
  
@@ -367,7 +367,7 @@ index 0451ac4..5bd9c70 100644
 +	sectionTitle->setStyleSheet(QStringLiteral("font-weight: 600; color: palette(text); padding-top: 4px;"));
 +	root->addWidget(sectionTitle);
 +	auto *description = new QLabel(
-+		QStringLiteral("Añade redes adicionales. Se pueden iniciar junto con la emisión principal o vertical."), section);
++		QStringLiteral("Add more networks. They can start together with the main or vertical stream."), section);
 +	description->setWordWrap(true);
 +	root->addWidget(description);
 +
@@ -383,9 +383,9 @@ index 0451ac4..5bd9c70 100644
 +	root->addWidget(status);
 +
 +	auto *actions = new QHBoxLayout();
-+	auto *addButton = new QPushButton(QStringLiteral("＋ Agregar destino"), section);
-+	auto *editButton = new QPushButton(QStringLiteral("Editar"), section);
-+	auto *removeButton = new QPushButton(QStringLiteral("Eliminar"), section);
++	auto *addButton = new QPushButton(QStringLiteral("＋ Add destination"), section);
++	auto *editButton = new QPushButton(QStringLiteral("Edit"), section);
++	auto *removeButton = new QPushButton(QStringLiteral("Delete"), section);
 +	actions->addWidget(addButton, 1);
 +	actions->addWidget(editButton);
 +	actions->addWidget(removeButton);
@@ -398,34 +398,34 @@ index 0451ac4..5bd9c70 100644
 +	formLayout->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
 +	auto *name = new QLineEdit(form);
 +	name->setMinimumHeight(48);
-+	name->setPlaceholderText(QStringLiteral("Ej. YouTube, Twitch o TikTok"));
++	name->setPlaceholderText(QStringLiteral("e.g. YouTube, Twitch or TikTok"));
 +	auto *server = new QLineEdit(form);
 +	server->setMinimumHeight(48);
-+	server->setPlaceholderText(QStringLiteral("rtmps://servidor/live"));
++	server->setPlaceholderText(QStringLiteral("rtmps://server/live"));
 +	auto *key = new QLineEdit(form);
 +	key->setMinimumHeight(48);
 +	key->setEchoMode(QLineEdit::Password);
-+	key->setPlaceholderText(QStringLiteral("Clave de transmisión"));
++	key->setPlaceholderText(QStringLiteral("Stream key"));
 +	auto *format = new QComboBox(form);
 +	format->setMinimumHeight(48);
-+	format->addItem(QStringLiteral("Programa horizontal · 16:9"), false);
-+	format->addItem(QStringLiteral("Lienzo vertical · 9:16"), true);
++	format->addItem(QStringLiteral("Program horizontal · 16:9"), false);
++	format->addItem(QStringLiteral("Vertical canvas · 9:16"), true);
 +	auto *bitrate = new QSpinBox(form);
 +	bitrate->setMinimumHeight(48);
 +	bitrate->setRange(500, 12000);
 +	bitrate->setSingleStep(500);
 +	bitrate->setValue(4000);
 +	bitrate->setSuffix(QStringLiteral(" kbps"));
-+	formLayout->addRow(QStringLiteral("Nombre:"), name);
-+	formLayout->addRow(QStringLiteral("Servidor:"), server);
-+	formLayout->addRow(QStringLiteral("Clave:"), key);
-+	formLayout->addRow(QStringLiteral("Formato:"), format);
++	formLayout->addRow(QStringLiteral("Name:"), name);
++	formLayout->addRow(QStringLiteral("Server:"), server);
++	formLayout->addRow(QStringLiteral("Key:"), key);
++	formLayout->addRow(QStringLiteral("Format:"), format);
 +	formLayout->addRow(QStringLiteral("Bitrate:"), bitrate);
 +
 +	auto *formActions = new QHBoxLayout();
 +	formActions->addStretch();
-+	auto *cancelButton = new QPushButton(QStringLiteral("Cancelar"), form);
-+	auto *saveButton = new QPushButton(QStringLiteral("Guardar destino"), form);
++	auto *cancelButton = new QPushButton(QStringLiteral("Cancel"), form);
++	auto *saveButton = new QPushButton(QStringLiteral("Save destination"), form);
 +	cancelButton->setMinimumHeight(46);
 +	saveButton->setMinimumHeight(46);
 +	formActions->addWidget(cancelButton);
@@ -449,23 +449,23 @@ index 0451ac4..5bd9c70 100644
 +			activeCount += active ? 1 : 0;
 +			const QString line = QStringLiteral("%1%2  ·  %3  ·  %4 kbps\n%5")
 +					     .arg(active ? QStringLiteral("●  ") : QString())
-+					     .arg(QString::fromStdString(target.value("name", "Destino")))
++					     .arg(QString::fromStdString(target.value("name", "Destination")))
 +					     .arg(target.value("vertical", false) ? QStringLiteral("Vertical 9:16")
-+											 : QStringLiteral("Horizontal 16:9"))
++											 : QStringLiteral("16:9 Horizontal"))
 +					     .arg(target.value("bitrate", 4000))
 +					     .arg(QString::fromStdString(target.value("server", "")));
 +			auto *item = new QListWidgetItem(line, list);
 +			item->setSizeHint(QSize(0, 52));
 +			item->setToolTip(line);
 +		}
-+		// Let the parent Emisión scroll area move the complete section; a nested
++		// Let the parent Stream scroll area move the complete section; a nested
 +		// list scroller traps swipe gestures on Android even when the list is empty.
 +		list->setFixedHeight(int((*cfg)["targets"].size()) * 58);
 +		if (list->count() == 0) {
-+			status->setText(QStringLiteral("Aún no hay destinos guardados."));
++			status->setText(QStringLiteral("No destinations have been saved yet."));
 +		} else {
-+			status->setText(activeCount ? QStringLiteral("%1 destino(s) en vivo.").arg(activeCount)
-+						    : QStringLiteral("%1 destino(s) guardado(s). Ninguno está transmitiendo.")
++			status->setText(activeCount ? QStringLiteral("%1 destination(s) streaming.").arg(activeCount)
++						    : QStringLiteral("%1 destination(s) saved. None are streaming.")
 +							  .arg(list->count()));
 +		}
 +		editButton->setEnabled(list->currentRow() >= 0);
@@ -479,7 +479,7 @@ index 0451ac4..5bd9c70 100644
 +		format->setCurrentIndex(0);
 +		bitrate->setValue(4000);
 +		form->hide();
-+		addButton->setText(QStringLiteral("＋ Agregar destino"));
++		addButton->setText(QStringLiteral("＋ Add destination"));
 +	};
 +	QObject::connect(list, &QListWidget::currentRowChanged, section, [=](int row) {
 +		editButton->setEnabled(row >= 0);
@@ -493,7 +493,7 @@ index 0451ac4..5bd9c70 100644
 +		resetForm();
 +		form->show();
 +		name->setFocus();
-+		addButton->setText(QStringLiteral("Cerrar formulario"));
++		addButton->setText(QStringLiteral("Close Form"));
 +	});
 +	QObject::connect(editButton, &QPushButton::clicked, section, [=]() {
 +		const int row = list->currentRow();
@@ -507,7 +507,7 @@ index 0451ac4..5bd9c70 100644
 +		format->setCurrentIndex(target.value("vertical", false) ? 1 : 0);
 +		bitrate->setValue(target.value("bitrate", 4000));
 +		form->show();
-+		addButton->setText(QStringLiteral("Cerrar formulario"));
++		addButton->setText(QStringLiteral("Close Form"));
 +	});
 +	QObject::connect(removeButton, &QPushButton::clicked, section, [=]() {
 +		const int row = list->currentRow();
@@ -529,13 +529,13 @@ index 0451ac4..5bd9c70 100644
 +	QObject::connect(saveButton, &QPushButton::clicked, section, [=]() {
 +		const QString srv = server->text().trimmed();
 +		if (srv.isEmpty()) {
-+			status->setText(QStringLiteral("Escribe la dirección del servidor RTMP/RTMPS."));
++			status->setText(QStringLiteral("Enter the RTMP/RTMPS server address."));
 +			server->setFocus();
 +			return;
 +		}
 +		QString nm = name->text().trimmed();
 +		if (nm.isEmpty())
-+			nm = QStringLiteral("Destino %1").arg(*editIndex >= 0 ? *editIndex + 1 : (*cfg)["targets"].size() + 1);
++			nm = QStringLiteral("Destination %1").arg(*editIndex >= 0 ? *editIndex + 1 : (*cfg)["targets"].size() + 1);
 +		nlohmann::json target = {{"name", nm.toStdString()},
 +					 {"server", srv.toStdString()},
 +					 {"key", key->text().trimmed().toStdString()},
@@ -549,7 +549,7 @@ index 0451ac4..5bd9c70 100644
 +					using IsActiveFn = bool (*)(const char *);
 +					if (auto active = reinterpret_cast<IsActiveFn>(dlsym(jni, "obs_android_multistream_is_active"));
 +					    active && active(id.c_str())) {
-+						status->setText(QStringLiteral("Detén este destino antes de editarlo."));
++						status->setText(QStringLiteral("Stop this destination before editing it."));
 +						return;
 +					}
 +				}
@@ -572,9 +572,9 @@ index 0451ac4..5bd9c70 100644
 +{
 +	const auto cfg = LoadMultiConfig();
 +	QDialog picker(parent);
-+	picker.setWindowTitle(QStringLiteral("Elegir destinos de transmisión"));
++	picker.setWindowTitle(QStringLiteral("Choose Stream Destinations"));
 +	auto *layout = new QVBoxLayout(&picker);
-+	layout->addWidget(new QLabel(QStringLiteral("Selecciona dónde quieres transmitir:"), &picker));
++	layout->addWidget(new QLabel(QStringLiteral("Select where you want to stream:"), &picker));
 +	auto *choices = new QListWidget(&picker);
 +	choices->setSelectionMode(QAbstractItemView::NoSelection);
 +	auto addChoice = [choices](const QString &label, const QString &id, bool active) {
@@ -585,10 +585,10 @@ index 0451ac4..5bd9c70 100644
 +		if (active)
 +			item->setFlags(item->flags() & ~Qt::ItemIsEnabled);
 +	};
-+	addChoice(QStringLiteral("Emisión principal (Ajustes → Emisión)"), QStringLiteral("@main"),
++	addChoice(QStringLiteral("Main Stream (Settings → Stream)"), QStringLiteral("@main"),
 +		  obs_frontend_streaming_active());
 +	const bool verticalActive = IsVerticalStreamingActive();
-+	addChoice(QStringLiteral("Transmisión vertical 9:16"), QStringLiteral("@vertical"), verticalActive);
++	addChoice(QStringLiteral("Vertical 9:16 Stream"), QStringLiteral("@vertical"), verticalActive);
 +	void *jni = FindAndroidJni();
 +	using IsMultiActiveFn = bool (*)(const char *);
 +	auto fnIsMulti = jni ? reinterpret_cast<IsMultiActiveFn>(dlsym(jni, "obs_android_multistream_is_active")) : nullptr;
@@ -597,18 +597,18 @@ index 0451ac4..5bd9c70 100644
 +			const std::string id = target.value("id", "");
 +			if (id.empty())
 +				continue;
-+			QString label = QString::fromStdString(target.value("name", "Destino"));
++			QString label = QString::fromStdString(target.value("name", "Destination"));
 +			label += target.value("vertical", false) ? QStringLiteral(" · Vertical 9:16")
-+							 : QStringLiteral(" · Horizontal 16:9");
++							 : QStringLiteral(" · 16:9 Horizontal");
 +			const bool active = fnIsMulti && fnIsMulti(id.c_str());
 +			if (active)
-+				label += QStringLiteral(" · EN VIVO");
++				label += QStringLiteral(" · LIVE");
 +			addChoice(label, QString::fromStdString(id), active);
 +		}
 +	}
 +	layout->addWidget(choices, 1);
 +	auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &picker);
-+	buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("Iniciar seleccionados"));
++	buttons->button(QDialogButtonBox::Ok)->setText(QStringLiteral("Start selected"));
 +	QObject::connect(buttons, &QDialogButtonBox::accepted, &picker, &QDialog::accept);
 +	QObject::connect(buttons, &QDialogButtonBox::rejected, &picker, &QDialog::reject);
 +	layout->addWidget(buttons);
@@ -657,7 +657,7 @@ index 0451ac4..5bd9c70 100644
 +	}
 +	if (parent)
 +		OBSMessageBox::warning(parent, QStringLiteral("Multistreaming"),
-+				       QStringLiteral("No se pudo iniciar el destino seleccionado."));
++				       QStringLiteral("Could not start the destination selected."));
 +	return false;
 +}
 +
@@ -673,7 +673,7 @@ index 0451ac4..5bd9c70 100644
 -			OpenMultistreamAndVerticalDialog(mainWindow, true);
 -		});
 -
- 		QAction *actSrt = toolsMenu->addAction(QStringLiteral("Salida SRT (Wi-Fi / Datos moviles)..."));
+ 		QAction *actSrt = toolsMenu->addAction(QStringLiteral("SRT Output (Wi-Fi / Mobile Data)..."));
  		QObject::connect(actSrt, &QAction::triggered, mainWindow, [mainWindow]() {
  			OpenSrtOutputDialog(mainWindow);
 diff --git a/frontend/widgets/OBSBasic.hpp b/frontend/widgets/OBSBasic.hpp

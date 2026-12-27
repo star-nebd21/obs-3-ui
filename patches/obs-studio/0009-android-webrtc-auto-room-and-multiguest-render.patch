@@ -103,8 +103,8 @@ index 198b1d2ab..920e5655b 100644
 +			if (!s) return true;
 +			const char *nm = obs_source_get_name(s);
 +			if (!nm) return true;
-+			const bool isAuto = (std::strncmp(nm, "Llamada Autom", 13) == 0);
-+			const bool isIndiv = (std::strncmp(nm, "Llamada: ", 9) == 0 || std::strncmp(nm, "WebRTC: ", 8) == 0);
++			const bool isAuto = (std::strncmp(nm, "Automatic Call", 13) == 0);
++			const bool isIndiv = (std::strncmp(nm, "Call: ", 9) == 0 || std::strncmp(nm, "WebRTC: ", 8) == 0);
 +			if (wantAuto && isIndiv) {
 +				obs_sceneitem_set_visible(item, false);
 +			} else if (!wantAuto && isAuto) {
@@ -128,8 +128,8 @@ index 198b1d2ab..920e5655b 100644
 +			if (*f || !obs_sceneitem_visible(item)) return true;
 +			obs_source_t *s = obs_sceneitem_get_source(item);
 +			const char *nm = s ? obs_source_get_name(s) : nullptr;
-+			if (nm && (std::strncmp(nm, "Llamada Autom", 13) == 0 ||
-+				   std::strncmp(nm, "Llamada: ", 9) == 0 ||
++			if (nm && (std::strncmp(nm, "Automatic Call", 13) == 0 ||
++				   std::strncmp(nm, "Call: ", 9) == 0 ||
 +				   std::strncmp(nm, "WebRTC: ", 8) == 0)) {
 +				*f = true;
 +			}
@@ -188,7 +188,7 @@ index 198b1d2ab..920e5655b 100644
 +	obs_scene_t *scene = curSceneSrc ? obs_scene_from_source(curSceneSrc) : nullptr;
 +	obs_video_info ovi{};
 +	if (!scene || !obs_get_video_info(&ovi))
-+		return QStringLiteral("No hay una escena activa.");
++		return QStringLiteral("No active scene is available.");
 +
 +	const float W = float(ovi.base_width);
 +	const float H = float(ovi.base_height);
@@ -206,8 +206,8 @@ index 198b1d2ab..920e5655b 100644
 +			if (!s || !obs_sceneitem_visible(item)) return true;
 +			const char *nm = obs_source_get_name(s);
 +			const char *id = obs_source_get_unversioned_id(s);
-+			if (nm && (std::strncmp(nm, "Llamada Autom", 13) == 0 ||
-+				   std::strncmp(nm, "Llamada: ", 9) == 0 ||
++			if (nm && (std::strncmp(nm, "Automatic Call", 13) == 0 ||
++				   std::strncmp(nm, "Call: ", 9) == 0 ||
 +				   std::strncmp(nm, "WebRTC: ", 8) == 0)) {
 +				c->guests.push_back(item);
 +			} else if (!c->hostCam && id &&
@@ -221,18 +221,18 @@ index 198b1d2ab..920e5655b 100644
 +		&col);
 +
 +	if (col.guests.empty())
-+		return QStringLiteral("Primero toca 'Mostrar en pantalla' en al menos un invitado.");
++		return QStringLiteral("First tap “Show on Screen” for at least one guest.");
 +
 +	const float pad = 16.0f;
 +	if (mode == 0) {
-+		// Pantalla completa: 1280x720 nitido
++		// Full screen: 1280x720, sharp
 +		UpdateBrowserSourceRenderProfile(col.guests[0], 1280, 720, 30, false);
 +		SetSceneItemBox(col.guests[0], 0.0f, 0.0f, W, H, false);
 +		obs_sceneitem_set_order(col.guests[0], OBS_ORDER_MOVE_TOP);
-+		return QStringLiteral("Listo: invitado en pantalla completa (720p).");
++		return QStringLiteral("Ready: guest shown full screen (720p).");
 +	}
 +	if (mode == 1) {
-+		// 2 Lado a lado (Entrevista): 640x720 por invitado -> mitad de carga GPU + encuadre broadcast sin bordes
++		// 2. Side by Side (Interview): 640x720 per guest -> half the GPU load + broadcast framing without borders
 +		std::vector<obs_sceneitem_t *> pair;
 +		if (col.guests.size() >= 2) {
 +			pair = {col.guests[0], col.guests[1]};
@@ -241,7 +241,7 @@ index 198b1d2ab..920e5655b 100644
 +		} else {
 +			UpdateBrowserSourceRenderProfile(col.guests[0], 1280, 720, 30, false);
 +			SetSceneItemBox(col.guests[0], 0.0f, 0.0f, W, H, false);
-+			return QStringLiteral("Solo hay 1 invitado en pantalla (se ajustó centrado).");
++			return QStringLiteral("There is only 1 guest on screen (it was centered).");
 +		}
 +		const float cellW = (W - pad * 3.0f) * 0.5f;
 +		const float cellH = H - pad * 2.0f;
@@ -251,10 +251,10 @@ index 198b1d2ab..920e5655b 100644
 +		SetSceneItemBox(pair[1], pad * 2.0f + cellW, pad, cellW, cellH, false);
 +		obs_sceneitem_set_order(pair[0], OBS_ORDER_MOVE_TOP);
 +		obs_sceneitem_set_order(pair[1], OBS_ORDER_MOVE_TOP);
-+		return QStringLiteral("Listo: lado a lado optimizado (640×720 por cuadro, sin bordes).");
++		return QStringLiteral("Ready: optimized side-by-side (640×720 per frame, no borders).");
 +	}
 +	if (mode == 2) {
-+		// Cuadrícula 2x2: 640x360 @ 25fps por invitado -> 4x más liviano para 3-4 personas
++		// 2×2 grid: 640x360 @ 25 fps per guest -> 4× lighter for 3–4 people
 +		std::vector<obs_sceneitem_t *> items;
 +		if (col.hostCam && col.guests.size() <= 3) items.push_back(col.hostCam);
 +		for (auto *g : col.guests) {
@@ -269,9 +269,9 @@ index 198b1d2ab..920e5655b 100644
 +			SetSceneItemBox(items[i], cx, cy, cellW, cellH, false);
 +			obs_sceneitem_set_order(items[i], OBS_ORDER_MOVE_TOP);
 +		}
-+		return QStringLiteral("Listo: cuadrícula 2×2 optimizada (4× más ligera para varios invitados).");
++		return QStringLiteral("Ready: optimized 2×2 grid (4× lighter for several guests).");
 +	}
-+	// mode == 3: Esquina PIP (tu cámara grande + invitado ligero 640x360 en esquina inferior derecha)
++	// mode == 3: PIP corner (your large camera + 640x360 guest view in the lower-right corner)
 +	if (col.hostCam) {
 +		SetSceneItemBox(col.hostCam, 0.0f, 0.0f, W, H, false);
 +	}
@@ -280,7 +280,7 @@ index 198b1d2ab..920e5655b 100644
 +	const float pipH = pipW * 9.0f / 16.0f;
 +	SetSceneItemBox(col.guests[0], W - pipW - 24.0f, H - pipH - 24.0f, pipW, pipH, false);
 +	obs_sceneitem_set_order(col.guests[0], OBS_ORDER_MOVE_TOP);
-+	return QStringLiteral("Listo: invitado en esquina (PIP) optimizado.");
++	return QStringLiteral("Ready: guest shown in a corner (optimized PIP).");
  }
  
  static QWidget *CreateWebRtcGuestsWidget(QWidget *parent = nullptr)
@@ -294,40 +294,40 @@ index 198b1d2ab..920e5655b 100644
  	auto cfg = std::make_shared<nlohmann::json>(LoadWebRtcConfig());
 -
 -	auto *info = new QLabel(QStringLiteral(
--		"Invita cámaras remotas por WebRTC (iPhone, Android o PC desde el navegador, sin instalar apps). "
--		"Al tocar '+ Escena' el video y el audio del invitado entran directo a OBS."), rootW);
+-		"Invite remote cameras over WebRTC (iPhone, Android, or PC from the browser, without installing apps). "
+-		"Tapping “+ Scene” sends the guest’s video and audio directly into OBS."), rootW);
 -	info->setWordWrap(true);
 -	info->setStyleSheet(QStringLiteral("color:#cbd5e1; font-size:11px;"));
 -	root->addWidget(info);
 -
 -	auto *roomRow = new QHBoxLayout();
 -	auto *edRoom = new QLineEdit(QString::fromStdString((*cfg)["room"].get<std::string>()), rootW);
--	auto *btnNewRoom = new QPushButton(QStringLiteral("Nueva Sala"), rootW);
--	roomRow->addWidget(new QLabel(QStringLiteral("Sala:"), rootW));
+-	auto *btnNewRoom = new QPushButton(QStringLiteral("New Room"), rootW);
+-	roomRow->addWidget(new QLabel(QStringLiteral("Room:"), rootW));
 -	roomRow->addWidget(edRoom, 1);
 -	roomRow->addWidget(btnNewRoom);
 -	root->addLayout(roomRow);
 -
 -	auto *srvRow = new QHBoxLayout();
 -	auto *edBase = new QLineEdit(QString::fromStdString((*cfg)["baseUrl"].get<std::string>()), rootW);
--	srvRow->addWidget(new QLabel(QStringLiteral("Servidor:"), rootW));
+-	srvRow->addWidget(new QLabel(QStringLiteral("Server:"), rootW));
 -	srvRow->addWidget(edBase, 1);
 -	root->addLayout(srvRow);
 +	if (!cfg->contains("groupCall")) (*cfg)["groupCall"] = true;
 +
-+	const QString kAutoRoomSource = QStringLiteral("Llamada Automática (Sala)");
++	const QString kAutoRoomSource = QStringLiteral("Automatic Call (Room)");
 +
 +	// Ultra-simple 1-step explanation
 +	auto *guide = new QLabel(QStringLiteral(
-+		"<b>Sala Automática (1 solo enlace para todos):</b><br>"
-+		"Toca el botón verde y manda el enlace por WhatsApp o muestra el QR. "
-+		"En cuanto entren (1, 2, 3 o más personas), <b>aparecen solos con video y voz y la pantalla se acomoda automáticamente</b>."), rootW);
++		"<b>Automatic Room (1 link for everyone):</b><br>"
++		"Tap the green button and send the link via WhatsApp or show the QR. "
++		"As guests join (1, 2, 3, or more), <b>they appear automatically with video and audio and the layout adjusts itself</b>."), rootW);
 +	guide->setWordWrap(true);
 +	guide->setStyleSheet(QStringLiteral("background:#1e293b; color:#f1f5f9; border-radius:8px; padding:9px; font-size:12px;"));
 +	root->addWidget(guide);
 +
 +	// Big hero 1-tap automatic room button
-+	auto *btnStartAuto = new QPushButton(QStringLiteral("Iniciar Sala Automática (Enviar WhatsApp / QR)"), rootW);
++	auto *btnStartAuto = new QPushButton(QStringLiteral("Start Automatic Room (Send via WhatsApp / QR)"), rootW);
 +	btnStartAuto->setMinimumHeight(46);
 +	btnStartAuto->setStyleSheet(QStringLiteral(
 +		"QPushButton { background:#16a34a; color:white; font-weight:bold; font-size:13px; border-radius:8px; padding:8px; }"
@@ -337,9 +337,9 @@ index 198b1d2ab..920e5655b 100644
 +	// Quick on/off toggle + reset room
 +	auto *roomCtrlRow = new QHBoxLayout();
 +	roomCtrlRow->setSpacing(6);
-+	auto *btnToggleRoom = new QPushButton(QStringLiteral("Mostrar Sala en pantalla"), rootW);
++	auto *btnToggleRoom = new QPushButton(QStringLiteral("Show Room on Screen"), rootW);
 +	btnToggleRoom->setMinimumHeight(36);
-+	auto *btnResetRoom = new QPushButton(QStringLiteral("Cerrar / Nueva sala"), rootW);
++	auto *btnResetRoom = new QPushButton(QStringLiteral("Close / New Room"), rootW);
 +	btnResetRoom->setMinimumHeight(36);
 +	btnResetRoom->setStyleSheet(QStringLiteral(
 +		"QPushButton { background:#475569; color:white; font-weight:600; border-radius:6px; padding:6px; font-size:11px; }"));
@@ -348,7 +348,7 @@ index 198b1d2ab..920e5655b 100644
 +	root->addLayout(roomCtrlRow);
 +
 +	// 1-Tap automatic screen placement buttons
-+	auto *layTitle = new QLabel(QStringLiteral("¿Dónde quieres ver la llamada? (1 toque):"), rootW);
++	auto *layTitle = new QLabel(QStringLiteral("Where do you want to display the call? (1 tap):"), rootW);
 +	layTitle->setStyleSheet(QStringLiteral("color:#94a3b8; font-size:11px; font-weight:bold;"));
 +	root->addWidget(layTitle);
 +
@@ -362,17 +362,17 @@ index 198b1d2ab..920e5655b 100644
 +			"QPushButton:pressed { background:#2563eb; }"));
 +		return b;
 +	};
-+	auto *btnLayFull = makeLayBtn(QStringLiteral("Pantalla completa"));
-+	auto *btnLaySide = makeLayBtn(QStringLiteral("Lado a lado con mi cámara"));
-+	auto *btnLayPip = makeLayBtn(QStringLiteral("En una esquina (PIP)"));
-+	auto *btnLayGrid = makeLayBtn(QStringLiteral("Cuadrícula 2×2"));
++	auto *btnLayFull = makeLayBtn(QStringLiteral("Screen full"));
++	auto *btnLaySide = makeLayBtn(QStringLiteral("Side by Side with My Camera"));
++	auto *btnLayPip = makeLayBtn(QStringLiteral("In a Corner (PIP)"));
++	auto *btnLayGrid = makeLayBtn(QStringLiteral("2×2 Grid"));
 +	layGrid->addWidget(btnLayFull, 0, 0);
 +	layGrid->addWidget(btnLaySide, 0, 1);
 +	layGrid->addWidget(btnLayPip, 1, 0);
 +	layGrid->addWidget(btnLayGrid, 1, 1);
 +	root->addLayout(layGrid);
 +
-+	auto *statusLbl = new QLabel(QStringLiteral("Toca el botón verde para empezar: todo se configura solo."), rootW);
++	auto *statusLbl = new QLabel(QStringLiteral("Tap the green button to start: everything is configured automatically."), rootW);
 +	statusLbl->setWordWrap(true);
 +	statusLbl->setStyleSheet(QStringLiteral("color:#93c5fd; font-size:11px; font-weight:600;"));
 +	root->addWidget(statusLbl);
@@ -392,8 +392,8 @@ index 198b1d2ab..920e5655b 100644
 -	};
  
 -	auto *dirRow = new QHBoxLayout();
--	auto *btnDirQr = new QPushButton(QStringLiteral("QR Director"), rootW);
--	auto *btnDirCopy = new QPushButton(QStringLiteral("Copiar Director"), rootW);
+-	auto *btnDirQr = new QPushButton(QStringLiteral("Director QR"), rootW);
+-	auto *btnDirCopy = new QPushButton(QStringLiteral("Copy Director"), rootW);
 -	dirRow->addWidget(btnDirQr, 1);
 -	dirRow->addWidget(btnDirCopy, 1);
 -	root->addLayout(dirRow);
@@ -404,10 +404,10 @@ index 198b1d2ab..920e5655b 100644
 +	indivLay->setContentsMargins(0, 4, 0, 4);
 +	indivLay->setSpacing(6);
  
--	auto *statusLbl = new QLabel(QStringLiteral("Listo"), rootW);
+-	auto *statusLbl = new QLabel(QStringLiteral("Ready"), rootW);
 -	statusLbl->setWordWrap(true);
 -	statusLbl->setStyleSheet(QStringLiteral("color:#93c5fd; font-size:11px;"));
-+	auto *cbGroupCall = new QCheckBox(QStringLiteral("Los invitados se ven y escuchan entre sí"), indivBox);
++	auto *cbGroupCall = new QCheckBox(QStringLiteral("Guests can see and hear each other"), indivBox);
 +	cbGroupCall->setChecked(cfg->value("groupCall", true));
 +	indivLay->addWidget(cbGroupCall);
 +
@@ -420,17 +420,17 @@ index 198b1d2ab..920e5655b 100644
 +
 +	auto *roomRow = new QHBoxLayout();
 +	auto *edRoom = new QLineEdit(QString::fromStdString((*cfg)["room"].get<std::string>()), advBox);
-+	roomRow->addWidget(new QLabel(QStringLiteral("Código sala:"), advBox));
++	roomRow->addWidget(new QLabel(QStringLiteral("Room Code:"), advBox));
 +	roomRow->addWidget(edRoom, 1);
 +	advLay->addLayout(roomRow);
 +
 +	auto *srvRow = new QHBoxLayout();
 +	auto *edBase = new QLineEdit(QString::fromStdString((*cfg)["baseUrl"].get<std::string>()), advBox);
-+	srvRow->addWidget(new QLabel(QStringLiteral("Servidor:"), advBox));
++	srvRow->addWidget(new QLabel(QStringLiteral("Server:"), advBox));
 +	srvRow->addWidget(edBase, 1);
 +	advLay->addLayout(srvRow);
 +
-+	auto *btnDirQr = new QPushButton(QStringLiteral("QR de Sala de Director (moderar invitados)"), advBox);
++	auto *btnDirQr = new QPushButton(QStringLiteral("Director Room QR (moderate guests)"), advBox);
 +	advLay->addWidget(btnDirQr);
  
 -	auto saveCfg = [cfg, edRoom, edBase]() {
@@ -450,7 +450,7 @@ index 198b1d2ab..920e5655b 100644
 -		edRoom->setText(QString::fromStdString("obs" + GenerateShortRoomToken(8)));
 +	auto getAutoRoomSceneUrl = [cfg, saveCfg]() -> QString {
  		saveCfg();
--		statusLbl->setText(QStringLiteral("Nueva sala privada generada."));
+-		statusLbl->setText(QStringLiteral("A new private room was created."));
 -	});
 -	QObject::connect(btnDirQr, &QPushButton::clicked, rootW, [cfg, saveCfg, showQr]() {
 +		return QStringLiteral("%1/?scene=0&room=%2&cleanoutput&transparent&autostart&cover&margin=10&codec=h264&bitrate=1800")
@@ -464,7 +464,7 @@ index 198b1d2ab..920e5655b 100644
 +		return QStringLiteral("%1/?room=%2&autostart&cleanish&codec=h264")
  			.arg(QString::fromStdString((*cfg)["baseUrl"].get<std::string>()))
  			.arg(QString::fromStdString((*cfg)["room"].get<std::string>()));
--		showQr(QStringLiteral("Sala de Director WebRTC"), QStringLiteral("Abre desde tablet o PC para controlar a los invitados"), url);
+-		showQr(QStringLiteral("WebRTC Director Room"), QStringLiteral("Open from a tablet or PC to control guests"), url);
 -	});
 -	QObject::connect(btnDirCopy, &QPushButton::clicked, rootW, [cfg, saveCfg, statusLbl]() {
 +	};
@@ -472,11 +472,11 @@ index 198b1d2ab..920e5655b 100644
 +	auto refreshAutoToggle = [btnToggleRoom, kAutoRoomSource]() {
 +		const bool on = IsWebRtcGuestVisibleInCurrentScene(kAutoRoomSource);
 +		if (on) {
-+			btnToggleRoom->setText(QStringLiteral("SALA EN PANTALLA ✓ (Ocultar)"));
++			btnToggleRoom->setText(QStringLiteral("ROOM ON SCREEN ✓ (Hide)"));
 +			btnToggleRoom->setStyleSheet(QStringLiteral(
 +				"QPushButton { background:#16a34a; color:white; font-weight:bold; border-radius:6px; padding:6px; font-size:12px; }"));
 +		} else {
-+			btnToggleRoom->setText(QStringLiteral("Mostrar Sala en pantalla"));
++			btnToggleRoom->setText(QStringLiteral("Show Room on Screen"));
 +			btnToggleRoom->setStyleSheet(QStringLiteral(
 +				"QPushButton { background:#2563eb; color:white; font-weight:bold; border-radius:6px; padding:6px; font-size:12px; }"));
 +		}
@@ -487,10 +487,10 @@ index 198b1d2ab..920e5655b 100644
 +				 SetCallModeExclusivity(true);
 +				 EnsureWebRtcGuestInScene(kAutoRoomSource, getAutoRoomSceneUrl(), true, true);
 +				 refreshAutoToggle();
-+				 showQr(QStringLiteral("Invitar a la Sala en Vivo"),
-+					QStringLiteral("Manda este enlace a 1 o varias personas por WhatsApp, o muéstrales el QR. Aparecen solos en OBS."),
++				 showQr(QStringLiteral("Invite to the Live Room"),
++					QStringLiteral("Send this link to one or more people via WhatsApp or show them the QR. They appear automatically in OBS."),
 +					getUniversalInviteUrl());
-+				 statusLbl->setText(QStringLiteral("Sala automática ACTIVA en pantalla. En cuanto entren, aparecen solos."));
++				 statusLbl->setText(QStringLiteral("Automatic room is ACTIVE on screen. As guests join, they appear automatically."));
 +			 });
 +
 +	QObject::connect(btnToggleRoom, &QPushButton::clicked, rootW,
@@ -500,8 +500,8 @@ index 198b1d2ab..920e5655b 100644
 +				 EnsureWebRtcGuestInScene(kAutoRoomSource, getAutoRoomSceneUrl(), true, !currentlyOn);
 +				 refreshAutoToggle();
 +				 statusLbl->setText(!currentlyOn
-+					? QStringLiteral("Sala automática EN PANTALLA.")
-+					: QStringLiteral("Sala oculta de la pantalla (los invitados siguen conectados)."));
++					? QStringLiteral("Automatic room ON SCREEN.")
++					: QStringLiteral("Room hidden from the screen (guests remain connected)."));
 +			 });
 +
 +	QObject::connect(btnResetRoom, &QPushButton::clicked, rootW,
@@ -512,7 +512,7 @@ index 198b1d2ab..920e5655b 100644
 +					 EnsureWebRtcGuestInScene(kAutoRoomSource, getAutoRoomSceneUrl(), true, true);
 +				 }
 +				 refreshAutoToggle();
-+				 statusLbl->setText(QStringLiteral("Se creó una sala nueva limpia. Toca el botón verde para invitar."));
++				 statusLbl->setText(QStringLiteral("A new clean room was created. Tap the green button to invite."));
 +			 });
 +
 +	QObject::connect(cbGroupCall, &QCheckBox::toggled, rootW, [saveCfg](bool) { saveCfg(); });
@@ -524,8 +524,8 @@ index 198b1d2ab..920e5655b 100644
  			.arg(QString::fromStdString((*cfg)["baseUrl"].get<std::string>()))
  			.arg(QString::fromStdString((*cfg)["room"].get<std::string>()));
 -		if (auto *cb = QApplication::clipboard()) cb->setText(url);
--		statusLbl->setText(QStringLiteral("Enlace de Director copiado."));
-+		showQr(QStringLiteral("Control de Director"), QStringLiteral("Abre desde tablet o PC para moderar a los invitados"), url);
+-		statusLbl->setText(QStringLiteral("Director link copied."));
++		showQr(QStringLiteral("Director Control"), QStringLiteral("Open from a tablet or PC to moderate guests"), url);
  	});
  
 -	for (int i = 0; i < 6; ++i) {
@@ -541,15 +541,15 @@ index 198b1d2ab..920e5655b 100644
 +		fl->setContentsMargins(8, 6, 8, 6);
 +		fl->setSpacing(6);
  
- 		auto *edName = new QLineEdit(QString::fromStdString((*cfg)["guests"][i].value("name", "Invitado")), frame);
-+		edName->setPlaceholderText(QStringLiteral("Nombre del invitado"));
+ 		auto *edName = new QLineEdit(QString::fromStdString((*cfg)["guests"][i].value("name", "Guest")), frame);
++		edName->setPlaceholderText(QStringLiteral("Guest Name"));
  		fl->addWidget(edName);
  
  		auto *brow = new QHBoxLayout();
 -		auto *bQr = new QPushButton(QStringLiteral("QR"), frame);
--		auto *bCopy = new QPushButton(QStringLiteral("Copiar"), frame);
--		auto *bShare = new QPushButton(QStringLiteral("Enviar"), frame);
--		auto *bAdd = new QPushButton(QStringLiteral("+ Escena"), frame);
+-		auto *bCopy = new QPushButton(QStringLiteral("Copy"), frame);
+-		auto *bShare = new QPushButton(QStringLiteral("Send"), frame);
+-		auto *bAdd = new QPushButton(QStringLiteral("+ Scene"), frame);
 -		bAdd->setStyleSheet(QStringLiteral("background:#2563eb; color:white; font-weight:bold; border-radius:4px; padding:4px 8px;"));
 -		brow->addWidget(bQr);
 -		brow->addWidget(bCopy);
@@ -559,7 +559,7 @@ index 198b1d2ab..920e5655b 100644
 +		auto *bInvite = new QPushButton(QStringLiteral("Invitar (QR / WhatsApp)"), frame);
 +		bInvite->setMinimumHeight(34);
 +		bInvite->setStyleSheet(QStringLiteral("background:#2563eb; color:white; font-weight:bold; border-radius:6px; padding:5px; font-size:11px;"));
-+		auto *bShow = new QPushButton(QStringLiteral("Mostrar en pantalla"), frame);
++		auto *bShow = new QPushButton(QStringLiteral("Show on Screen"), frame);
 +		bShow->setMinimumHeight(34);
 +		brow->addWidget(bInvite, 1);
 +		brow->addWidget(bShow, 1);
@@ -570,8 +570,8 @@ index 198b1d2ab..920e5655b 100644
 -		auto getInviteUrl = [cfg, saveCfg, edName, i]() -> QString {
 +		auto getSrcName = [edName, i]() -> QString {
 +			QString nm = edName->text().trimmed();
-+			if (nm.isEmpty()) nm = QStringLiteral("Invitado %1").arg(i + 1);
-+			return QStringLiteral("Llamada: ") + nm;
++			if (nm.isEmpty()) nm = QStringLiteral("Guest %1").arg(i + 1);
++			return QStringLiteral("Call: ") + nm;
 +		};
 +		auto getInviteUrl = [cfg, saveCfg, edName, cbGroupCall, i]() -> QString {
  			(*cfg)["guests"][i]["name"] = edName->text().trimmed().toStdString();
@@ -587,13 +587,13 @@ index 198b1d2ab..920e5655b 100644
 +			if (cbGroupCall->isChecked()) {
 +				return QStringLiteral("%1/?room=%2&push=%3&autostart&cleanish&codec=h264").arg(base, room, sid);
 +			}
-+			return QStringLiteral("%1/?push=%2&room=%3&autostart&solo&cleanish&codec=h264").arg(base, sid, room);
++			return QStringLiteral("%1/?push=%2&room=%3&autostart&only&cleanish&codec=h264").arg(base, sid, room);
  		};
  		auto getViewUrl = [cfg, saveCfg, edName, i]() -> QString {
  			(*cfg)["guests"][i]["name"] = edName->text().trimmed().toStdString();
  			saveCfg();
--			return QStringLiteral("%1/?view=%2&room=%3&solo&cleanoutput&autostart&transparent")
-+			return QStringLiteral("%1/?room=%2&view=%3&solo&cleanoutput&autostart&transparent&cover&codec=h264&bitrate=1600")
+-			return QStringLiteral("%1/?view=%2&room=%3&only&cleanoutput&autostart&transparent")
++			return QStringLiteral("%1/?room=%2&view=%3&only&cleanoutput&autostart&transparent&cover&codec=h264&bitrate=1600")
  				.arg(QString::fromStdString((*cfg)["baseUrl"].get<std::string>()))
 -				.arg(QString::fromStdString((*cfg)["guests"][i]["streamId"].get<std::string>()))
 -				.arg(QString::fromStdString((*cfg)["room"].get<std::string>()));
@@ -602,66 +602,66 @@ index 198b1d2ab..920e5655b 100644
 +		};
 +		auto refreshInd = [bShow, getSrcName]() {
 +			const bool on = IsWebRtcGuestVisibleInCurrentScene(getSrcName());
-+			bShow->setText(on ? QStringLiteral("EN PANTALLA ✓ (Ocultar)") : QStringLiteral("Mostrar en pantalla"));
++			bShow->setText(on ? QStringLiteral("ON SCREEN ✓ (Hide)") : QStringLiteral("Show on Screen"));
 +			bShow->setStyleSheet(on
 +				? QStringLiteral("background:#16a34a; color:white; font-weight:bold; border-radius:6px; padding:5px; font-size:11px;")
 +				: QStringLiteral("background:#334155; color:#f8fafc; font-weight:bold; border-radius:6px; padding:5px; font-size:11px;"));
  		};
  
 -		QObject::connect(bQr, &QPushButton::clicked, frame, [edName, getInviteUrl, showQr]() {
--			showQr(QStringLiteral("Invitar: ") + edName->text(),
--			       QStringLiteral("El invitado escanea este QR y entra con cámara y micrófono en vivo"),
+-			showQr(QStringLiteral("Invite: ") + edName->text(),
+-			       QStringLiteral("The guest scans this QR and joins with camera and microphone live"),
 +		QObject::connect(bInvite, &QPushButton::clicked, frame, [edName, getSrcName, getInviteUrl, getViewUrl, showQr, refreshInd, refreshAutoToggle, statusLbl]() {
 +			SetCallModeExclusivity(false);
 +			EnsureWebRtcGuestInScene(getSrcName(), getViewUrl(), true, true);
 +			refreshAutoToggle();
 +			refreshInd();
-+			showQr(QStringLiteral("Invitar a ") + edName->text(),
-+			       QStringLiteral("Al entrar aparecerá automáticamente en su propio cuadro en OBS."),
++			showQr(QStringLiteral("Invite ") + edName->text(),
++			       QStringLiteral("When joining, it appears automatically in its own OBS frame."),
  			       getInviteUrl());
-+			statusLbl->setText(QStringLiteral("%1 listo y en pantalla (modo individual, sin duplicar la sala).").arg(edName->text()));
++			statusLbl->setText(QStringLiteral("%1 is ready and on screen (individual mode without duplicating the room).").arg(edName->text()));
  		});
 -		QObject::connect(bCopy, &QPushButton::clicked, frame, [edName, getInviteUrl, statusLbl]() {
 -			if (auto *cb = QApplication::clipboard()) cb->setText(getInviteUrl());
--			statusLbl->setText(QStringLiteral("Enlace copiado para ") + edName->text());
+-			statusLbl->setText(QStringLiteral("Link copied for ") + edName->text());
 -		});
 -		QObject::connect(bShare, &QPushButton::clicked, frame, [edName, getInviteUrl, shareUrl]() {
--			shareUrl(QStringLiteral("Invitación en vivo: ") + edName->text(), getInviteUrl());
+-			shareUrl(QStringLiteral("Live invitation: ") + edName->text(), getInviteUrl());
 -		});
 -		QObject::connect(bAdd, &QPushButton::clicked, frame, [edName, getViewUrl, statusLbl]() {
--			QString srcName = QStringLiteral("WebRTC: ") + (edName->text().trimmed().isEmpty() ? QStringLiteral("Invitado") : edName->text().trimmed());
+-			QString srcName = QStringLiteral("WebRTC: ") + (edName->text().trimmed().isEmpty() ? QStringLiteral("Guest") : edName->text().trimmed());
 -			AddWebRtcGuestBrowserSource(srcName, getViewUrl());
--			statusLbl->setText(QStringLiteral("Fuente '%1' agregada a la escena actual (video + audio).").arg(srcName));
+-			statusLbl->setText(QStringLiteral("Source '%1' added to the current scene (video + audio).").arg(srcName));
 +		QObject::connect(bShow, &QPushButton::clicked, frame, [edName, getSrcName, getViewUrl, refreshInd, refreshAutoToggle, statusLbl]() {
 +			const bool on = IsWebRtcGuestVisibleInCurrentScene(getSrcName());
 +			if (!on) SetCallModeExclusivity(false);
 +			EnsureWebRtcGuestInScene(getSrcName(), getViewUrl(), true, !on);
 +			refreshAutoToggle();
 +			refreshInd();
-+			statusLbl->setText(!on ? QStringLiteral("%1 EN PANTALLA.").arg(edName->text())
-+					       : QStringLiteral("%1 oculto.").arg(edName->text()));
++			statusLbl->setText(!on ? QStringLiteral("%1 ON SCREEN.").arg(edName->text())
++					       : QStringLiteral("%1 hidden.").arg(edName->text()));
  		});
 +		refreshInd();
  	}
  
 -	root->addWidget(statusLbl);
-+	auto *btnIndiv = new QPushButton(QStringLiteral("Invitados por separado (1 cuadro cada uno) ▾"), rootW);
++	auto *btnIndiv = new QPushButton(QStringLiteral("Separate Guests (1 frame each) ▾"), rootW);
 +	btnIndiv->setCheckable(true);
 +	btnIndiv->setStyleSheet(QStringLiteral("background:transparent; color:#94a3b8; border:1px solid #334155; border-radius:6px; padding:6px; font-size:11px;"));
 +	QObject::connect(btnIndiv, &QPushButton::toggled, rootW, [indivBox, btnIndiv](bool on) {
 +		indivBox->setVisible(on);
-+		btnIndiv->setText(on ? QStringLiteral("Invitados por separado (1 cuadro cada uno) ▴")
-+				     : QStringLiteral("Invitados por separado (1 cuadro cada uno) ▾"));
++		btnIndiv->setText(on ? QStringLiteral("Separate Guests (1 frame each) ▴")
++				     : QStringLiteral("Separate Guests (1 frame each) ▾"));
 +	});
 +	root->addWidget(btnIndiv);
 +	root->addWidget(indivBox);
 +
-+	auto *btnAdv = new QPushButton(QStringLiteral("Opciones avanzadas ▾"), rootW);
++	auto *btnAdv = new QPushButton(QStringLiteral("Options avanzadas ▾"), rootW);
 +	btnAdv->setCheckable(true);
 +	btnAdv->setStyleSheet(QStringLiteral("background:transparent; color:#94a3b8; border:1px solid #334155; border-radius:6px; padding:6px; font-size:11px;"));
 +	QObject::connect(btnAdv, &QPushButton::toggled, rootW, [advBox, btnAdv](bool on) {
 +		advBox->setVisible(on);
-+		btnAdv->setText(on ? QStringLiteral("Opciones avanzadas ▴") : QStringLiteral("Opciones avanzadas ▾"));
++		btnAdv->setText(on ? QStringLiteral("Options avanzadas ▴") : QStringLiteral("Options avanzadas ▾"));
 +	});
 +	root->addWidget(btnAdv);
 +	root->addWidget(advBox);
@@ -688,11 +688,11 @@ index 198b1d2ab..920e5655b 100644
  static void OpenWebRtcGuestsDialog(QWidget *parent)
  {
  	QDialog dlg(parent);
--	dlg.setWindowTitle(QStringLiteral("Invitados mediante WebRTC"));
-+	dlg.setWindowTitle(QStringLiteral("Llamadas e Invitados en Vivo"));
+-	dlg.setWindowTitle(QStringLiteral("Guests over WebRTC"));
++	dlg.setWindowTitle(QStringLiteral("Calls and Guests in Live Production"));
  	auto *lay = new QVBoxLayout(&dlg);
  	lay->addWidget(CreateWebRtcGuestsWidget(&dlg), 1);
- 	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
+ 	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
  	QObject::connect(btnClose, &QPushButton::clicked, &dlg, &QDialog::accept);
  	lay->addWidget(btnClose);
 -	dlg.resize(540, 560);
@@ -702,19 +702,19 @@ index 198b1d2ab..920e5655b 100644
  
 @@ -8519,7 +8917,7 @@ void InstallAndroidToolsAndRemote(QWidget *mainWindow, QMenu *toolsMenu)
          QObject::connect(isoAct, &QAction::triggered, mainWindow, [mainWindow] { OpenIsoRecordingDialog(mainWindow); });
-         auto *replayAct = toolsMenu->addAction(QStringLiteral("Repetición Instantánea (Instant Replay)..."));
+         auto *replayAct = toolsMenu->addAction(QStringLiteral("Instant Replay..."));
          QObject::connect(replayAct, &QAction::triggered, mainWindow, [mainWindow] { OpenInstantReplayDialog(mainWindow); });
--        auto *webrtcAct = toolsMenu->addAction(QStringLiteral("Invitados WebRTC (QR y Sala)..."));
-+        auto *webrtcAct = toolsMenu->addAction(QStringLiteral("Llamadas e Invitados en Vivo..."));
+-        auto *webrtcAct = toolsMenu->addAction(QStringLiteral("WebRTC Guests (QR and Room)…"));
++        auto *webrtcAct = toolsMenu->addAction(QStringLiteral("Calls and Guests in Live Production..."));
          QObject::connect(webrtcAct, &QAction::triggered, mainWindow, [mainWindow] { OpenWebRtcGuestsDialog(mainWindow); });
-         auto *advTitlesAct = toolsMenu->addAction(QStringLiteral("Generador Avanzado de Títulos Animados..."));
+         auto *advTitlesAct = toolsMenu->addAction(QStringLiteral("Advanced Animated Titles Generator..."));
          QObject::connect(advTitlesAct, &QAction::triggered, mainWindow, [mainWindow] { OpenAdvancedTitlesDialog(mainWindow); });
 @@ -8653,7 +9051,7 @@ void InstallAndroidToolsAndRemote(QWidget *mainWindow, QMenu *toolsMenu)
- 		obs_frontend_add_dock_by_id("obs_android_dock_ptz", "Control: PTZ (Mando PS)", CreatePtzControlWidget(mainWindow));
- 		obs_frontend_add_dock_by_id("obs_android_dock_iso", "Control: Grabación ISO", CreateIsoRecordingWidget(mainWindow));
- 		obs_frontend_add_dock_by_id("obs_android_dock_replay", "Control: Repetición", CreateInstantReplayWidget(mainWindow));
--		obs_frontend_add_dock_by_id("obs_android_dock_webrtc", "Control: Invitados WebRTC", CreateWebRtcGuestsWidget(mainWindow));
-+		obs_frontend_add_dock_by_id("obs_android_dock_webrtc", "Control: Llamadas / Invitados", CreateWebRtcGuestsWidget(mainWindow));
- 		obs_frontend_add_dock_by_id("obs_android_dock_advtitles", "Control: Títulos Animados", CreateAdvancedTitlesWidget(mainWindow));
+ 		obs_frontend_add_dock_by_id("obs_android_dock_ptz", "Control: PTZ (PS Controller)", CreatePtzControlWidget(mainWindow));
+ 		obs_frontend_add_dock_by_id("obs_android_dock_iso", "Control: ISO Recording", CreateIsoRecordingWidget(mainWindow));
+ 		obs_frontend_add_dock_by_id("obs_android_dock_replay", "Control: Replay", CreateInstantReplayWidget(mainWindow));
+-		obs_frontend_add_dock_by_id("obs_android_dock_webrtc", "Control: WebRTC Guests", CreateWebRtcGuestsWidget(mainWindow));
++		obs_frontend_add_dock_by_id("obs_android_dock_webrtc", "Control: Calls / Guests", CreateWebRtcGuestsWidget(mainWindow));
+ 		obs_frontend_add_dock_by_id("obs_android_dock_advtitles", "Control: Animated Titles", CreateAdvancedTitlesWidget(mainWindow));
  
  		// Install Undo button below Settings + compact touch resize handles + ensure visible Movies/OBS Studio recording folder

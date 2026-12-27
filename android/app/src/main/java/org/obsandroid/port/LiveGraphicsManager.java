@@ -113,7 +113,7 @@ public final class LiveGraphicsManager {
         int sbStyle = 0; // 0=Barra clasica, 1=Esquina TV, 2=Tarjeta torneo, 3=Esports Neon, 4=Minimalista Claro
         String sbHomeName = "LOCAL";
         String sbAwayName = "VISITA";
-        String sbLeague = "EN VIVO";
+        String sbLeague = "LIVE";
         String sbHomeColor = "#2563EB";
         String sbAwayColor = "#DC2626";
         String sbHomeLogo = "";
@@ -128,9 +128,9 @@ public final class LiveGraphicsManager {
 
         // Lower Third
         boolean ltVisible = true;
-        String ltBadge = "EN VIVO";
+        String ltBadge = "LIVE";
         String ltTitle = "Presenter name";
-        String ltSubtitle = "Cargo o Tema del Programa";
+        String ltSubtitle = "Program Role or Topic";
         String ltAccent = "#2563EB";
         int ltStyle = 0; // 0=Modern bar, 1=Card, 2=Minimal, 3=News, 4=Centered
         final List<JSONObject> ltPresets = new ArrayList<>();
@@ -139,8 +139,8 @@ public final class LiveGraphicsManager {
         boolean tmVisible = true;
         int tmStyle = 0; // 0=Tarjeta oscura, 1=Pildora, 2=Anillo circular, 3=LED contraste, 4=Minimalista
         String tmMode = "countdown"; // "countdown" | "stopwatch"
-        String tmLabel = "COMENZAMOS EN";
-        String tmDone = "EN VIVO";
+        String tmLabel = "WE GO LIVE IN";
+        String tmDone = "LIVE";
         String tmAccent = "#2563EB";
         int tmDurationSec = 300;
         long tmElapsedBaseMs = 0L;
@@ -171,7 +171,7 @@ public final class LiveGraphicsManager {
         int atOutMs = 450;
         int atAutoHideSec = 0;
         boolean atShimmer = true;
-        String atBadge = "EN VIVO";
+        String atBadge = "LIVE";
         String atTitle = "SHOW MAIN TITLE";
         String atSubtitle = "On-screen subtitle or description";
         String atTicker = "BREAKING NEWS  •  LIVE BROADCAST  •  FOLLOW US ON SOCIAL MEDIA  •  ";
@@ -354,7 +354,7 @@ public final class LiveGraphicsManager {
                     sState.sbStyle = sb.optInt("style", 0);
                     sState.sbHomeName = sb.optString("homeName", "LOCAL");
                     sState.sbAwayName = sb.optString("awayName", "VISITA");
-                    sState.sbLeague = sb.optString("league", "EN VIVO");
+                    sState.sbLeague = sb.optString("league", "LIVE");
                     sState.sbHomeColor = sb.optString("homeColor", "#2563EB");
                     sState.sbAwayColor = sb.optString("awayColor", "#DC2626");
                     sState.sbHomeLogo = sb.optString("homeLogo", "");
@@ -368,9 +368,9 @@ public final class LiveGraphicsManager {
                 JSONObject lt = j.optJSONObject("lowerthird");
                 if (lt != null) {
                     sState.ltVisible = lt.optBoolean("visible", true);
-                    sState.ltBadge = lt.optString("badge", "EN VIVO");
+                    sState.ltBadge = lt.optString("badge", "LIVE");
                     sState.ltTitle = lt.optString("title", "Presenter name");
-                    sState.ltSubtitle = lt.optString("subtitle", "Cargo o Tema del Programa");
+                    sState.ltSubtitle = lt.optString("subtitle", "Program Role or Topic");
                     sState.ltAccent = lt.optString("accentColor", "#2563EB");
                     sState.ltStyle = lt.optInt("style", 0);
                     JSONArray pr = lt.optJSONArray("presets");
@@ -387,8 +387,8 @@ public final class LiveGraphicsManager {
                     sState.tmVisible = tm.optBoolean("visible", true);
                     sState.tmStyle = tm.optInt("style", 0);
                     sState.tmMode = tm.optString("mode", "countdown");
-                    sState.tmLabel = tm.optString("label", "COMENZAMOS EN");
-                    sState.tmDone = tm.optString("doneText", "EN VIVO");
+                    sState.tmLabel = tm.optString("label", "WE GO LIVE IN");
+                    sState.tmDone = tm.optString("doneText", "LIVE");
                     sState.tmAccent = tm.optString("accentColor", "#2563EB");
                     sState.tmDurationSec = tm.optInt("durationSec", 300);
                     sState.tmElapsedBaseMs = tm.optLong("elapsedMs", 0L);
@@ -423,7 +423,7 @@ public final class LiveGraphicsManager {
                     sState.atOutMs = Math.max(150, at.optInt("outMs", 450));
                     sState.atAutoHideSec = Math.max(0, at.optInt("autoHideSec", 0));
                     sState.atShimmer = at.optBoolean("shimmer", true);
-                    sState.atBadge = at.optString("badge", "EN VIVO");
+                    sState.atBadge = at.optString("badge", "LIVE");
                     sState.atTitle = at.optString("title", "SHOW MAIN TITLE");
                     sState.atSubtitle = at.optString("subtitle", "On-screen subtitle or description");
                     sState.atTicker = at.optString("ticker", sState.atTicker);
@@ -2163,7 +2163,7 @@ public final class LiveGraphicsManager {
         LinearLayout tabRow = new LinearLayout(act);
         tabRow.setOrientation(LinearLayout.HORIZONTAL);
         String[] tabKeys = {"scoreboard", "lowerthird", "timer", "bible"};
-        String[] tabLabels = {"Marcador", "Lower Third", "Cronometro", "Biblia"};
+        String[] tabLabels = {"Scoreboard", "Lower Third", "Timer", "Bible"};
         Button[] tabBtns = new Button[4];
 
         ScrollView scroll = new ScrollView(act);
@@ -2252,7 +2252,7 @@ public final class LiveGraphicsManager {
         EditText edHome = new EditText(act); edHome.setHint("Home team name"); edHome.setText(sState.sbHomeName);
         EditText edAway = new EditText(act); edAway.setHint("Away team name"); edAway.setText(sState.sbAwayName);
         EditText edPer = new EditText(act); edPer.setHint("Periodo (1T, 2T, Q1...)"); edPer.setText(sState.sbPeriod);
-        EditText edLeague = new EditText(act); edLeague.setHint("Torneo / Etiqueta"); edLeague.setText(sState.sbLeague);
+        EditText edLeague = new EditText(act); edLeague.setHint("Tournament / Label"); edLeague.setText(sState.sbLeague);
         p.addView(edHome); p.addView(edAway); p.addView(edPer); p.addView(edLeague);
         p.addView(makeBtn(act,         "Apply names and period", v -> {
             try {
@@ -2269,7 +2269,7 @@ public final class LiveGraphicsManager {
     }
 
     private static void buildLowerThirdUi(Activity act, LinearLayout p, Runnable refresh) {
-        EditText edBadge = new EditText(act); edBadge.setHint("Etiqueta (ej. EN VIVO, INVITADO)"); edBadge.setText(sState.ltBadge);
+        EditText edBadge = new EditText(act); edBadge.setHint("Badge (e.g., LIVE, GUEST)"); edBadge.setText(sState.ltBadge);
         EditText edTitle = new EditText(act); edTitle.setHint("Main title"); edTitle.setText(sState.ltTitle);
         EditText edSub = new EditText(act); edSub.setHint("Subtitulo / Cargo"); edSub.setText(sState.ltSubtitle);
         p.addView(edBadge); p.addView(edTitle); p.addView(edSub);
@@ -2351,8 +2351,8 @@ public final class LiveGraphicsManager {
         row2.addView(makeBtn(act,         "Stopwatch mode", v -> { executeActionJson(act, "{\"action\":\"tm_update\",\"mode\":\"stopwatch\"}"); refresh.run(); }));
         p.addView(row2);
 
-        EditText edLabel = new EditText(act); edLabel.setHint("Etiqueta superior"); edLabel.setText(sState.tmLabel);
-        EditText edMin = new EditText(act); edMin.setHint("Minutos iniciales"); edMin.setText(String.valueOf(sState.tmDurationSec / 60));
+        EditText edLabel = new EditText(act); edLabel.setHint("Top label"); edLabel.setText(sState.tmLabel);
+        EditText edMin = new EditText(act); edMin.setHint("Starting minutes"); edMin.setText(String.valueOf(sState.tmDurationSec / 60));
         p.addView(edLabel); p.addView(edMin);
         p.addView(makeBtn(act,         "Apply label and minutes", v -> {
             try {
@@ -2402,7 +2402,7 @@ public final class LiveGraphicsManager {
             @Override public void onNothingSelected(android.widget.AdapterView<?> parent) {}
         });
         verRow.addView(spVer, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        verRow.addView(makeBtn(act, "Importar Biblia", v -> {
+        verRow.addView(makeBtn(act, "Import Bible", v -> {
             ObsHost.pickBibleFile(pickedPath -> {
                 if (pickedPath == null || pickedPath.isEmpty()) return;
                 act.runOnUiThread(() -> {
@@ -2413,13 +2413,13 @@ public final class LiveGraphicsManager {
                     EditText edName = new EditText(act);
                     edName.setHint("Version name (optional, e.g. Reina-Valera 1960)");
                     EditText edAbbr = new EditText(act);
-                    edAbbr.setHint("Sigla (opcional, ej. RVR60, NVI, NTV)");
+                    edAbbr.setHint("Abbreviation (optional, e.g., RVR60, NVI, NTV)");
                     box.addView(edName);
                     box.addView(edAbbr);
                     new AlertDialog.Builder(act, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                         .setTitle("Import Bible version")
                         .setView(box)
-                        .setPositiveButton("Importar", (d, which) -> {
+                        .setPositiveButton("Import", (d, which) -> {
                             final String vName = edName.getText().toString().trim();
                             final String vAbbr = edAbbr.getText().toString().trim();
                             new Thread(() -> {
@@ -2447,7 +2447,7 @@ public final class LiveGraphicsManager {
                                         }
                                     });
                                 } catch (Throwable t) {
-                                    act.runOnUiThread(() -> Toast.makeText(act, "Error importando Biblia: " + t.getMessage(), Toast.LENGTH_LONG).show());
+                                    act.runOnUiThread(() -> Toast.makeText(act, "Error importing Bible: " + t.getMessage(), Toast.LENGTH_LONG).show());
                                 }
                             }, "obs-bible-import").start();
                         })
@@ -2564,16 +2564,16 @@ public final class LiveGraphicsManager {
         return isDay ? 1 : 2;
     }
 
-    private static String conditionLabelEs(int cond) {
+    private static String conditionLabel(int cond) {
         switch (cond) {
-            case 0: return "Despejado";
-            case 1: return "Parc. nublado";
-            case 2: return "Nublado";
-            case 3: return "Lluvia";
-            case 4: return "Tormenta";
-            case 5: return "Despejado";
-            case 6: return "Niebla";
-            default: return "Clima";
+            case 0: return "Clear";
+            case 1: return "Partly cloudy";
+            case 2: return "Cloudy";
+            case 3: return "Rain";
+            case 4: return "Thunderstorm";
+            case 5: return "Clear";
+            case 6: return "Fog";
+            default: return "Weather";
         }
     }
 
@@ -2620,7 +2620,7 @@ public final class LiveGraphicsManager {
             boolean ok = false;
             try {
                 String q = java.net.URLEncoder.encode(city, "UTF-8");
-                String geoRaw = httpGetSimple("https://geocoding-api.open-meteo.com/v1/search?name=" + q + "&count=1&language=es&format=json");
+                String geoRaw = httpGetSimple("https://geocoding-api.open-meteo.com/v1/search?name=" + q + "&count=1&language=en&format=json");
                 if (geoRaw == null) return;
                 JSONObject geo = new JSONObject(geoRaw);
                 JSONArray results = geo.optJSONArray("results");
@@ -2645,7 +2645,7 @@ public final class LiveGraphicsManager {
                 WeatherEntry entry = new WeatherEntry();
                 entry.tempC = tempC;
                 entry.cond = wmoToCondition(wmo, isDay);
-                entry.condLabel = conditionLabelEs(entry.cond);
+                entry.condLabel = conditionLabel(entry.cond);
                 entry.resolvedCity = resolved;
                 entry.fetchedAtMs = System.currentTimeMillis();
                 entry.valid = true;
@@ -2670,7 +2670,7 @@ public final class LiveGraphicsManager {
         }, "OBS-WeatherFetch").start();
     }
 
-    private static String formatSpanishDate(int fmt) {
+    private static String formatEnglishDate(int fmt) {
         java.util.Calendar cal = java.util.Calendar.getInstance();
         String[] daysShort = {"", "Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"};
         String[] daysFull = {"", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
@@ -2821,7 +2821,7 @@ public final class LiveGraphicsManager {
         boolean vertical = (layout >= 1);
 
         String timeStr = showTime ? formatCurrentTime(fmt24, showSec) : "";
-        String dateStr = showDate ? formatSpanishDate(dateFmt) : "";
+        String dateStr = showDate ? formatEnglishDate(dateFmt) : "";
 
         double tempC = manualTemp;
         int cond = manualCond;
@@ -2841,8 +2841,8 @@ public final class LiveGraphicsManager {
             : (int) Math.round(tempC);
         String tempStr = displayTemp + "°" + ("F".equalsIgnoreCase(unit) ? "F" : "C");
         String wxSub = showCity && !displayCity.isEmpty()
-            ? (displayCity + " · " + conditionLabelEs(cond))
-            : conditionLabelEs(cond);
+            ? (displayCity + " · " + conditionLabel(cond))
+            : conditionLabel(cond);
 
         int a255 = Math.round(alpha * 255);
         Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
@@ -2902,7 +2902,7 @@ public final class LiveGraphicsManager {
             // 3: Minimalista Transparente (sin fondo, con sombra)
             txt.setShadowLayer(6f, 2f, 2f, Color.argb(Math.round(215 * alpha), 0, 0, 0));
         } else if (style == 4) {
-            // 4: Editorial Claro (Fondo blanco)
+            // 4: Light Editorial (white background)
             p.setColor(Color.argb(Math.round(244 * alpha), 248, 250, 252));
             c.drawRoundRect(card, 14f, 14f, p);
             p.setColor((accent & 0x00FFFFFF) | (a255 << 24));
@@ -3245,7 +3245,7 @@ public final class LiveGraphicsManager {
             animIn = localCfg != null ? localCfg.optInt("animIn", 0) : sState.atAnimIn;
             animOut = localCfg != null ? localCfg.optInt("animOut", 0) : sState.atAnimOut;
             shimmer = localCfg != null ? localCfg.optBoolean("shimmer", true) : sState.atShimmer;
-            badge = localCfg != null ? localCfg.optString("badge", "EN VIVO") : sState.atBadge;
+            badge = localCfg != null ? localCfg.optString("badge", "LIVE") : sState.atBadge;
             title = localCfg != null ? localCfg.optString("title", "MAIN TITLE") : sState.atTitle;
             subtitle = localCfg != null ? localCfg.optString("subtitle", "") : sState.atSubtitle;
             ticker = localCfg != null ? localCfg.optString("ticker", "") : sState.atTicker;

@@ -279,7 +279,7 @@ obs_properties_t *frame_get_properties(void *)
 	obs_properties_t *props = obs_properties_create();
 
 	obs_property_t *sh = obs_properties_add_list(
-		props, "shape", "Forma del marco", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
+		props, "shape", "Frame shape", OBS_COMBO_TYPE_LIST, OBS_COMBO_FORMAT_INT);
 	obs_property_list_add_int(sh, "Rounded rectangle", 0);
 	obs_property_list_add_int(sh, "Perfect circle (1:1)", 1);
 	obs_property_list_add_int(sh, "Oval / Ellipse", 2);
@@ -287,25 +287,25 @@ obs_properties_t *frame_get_properties(void *)
 	obs_property_set_modified_callback(sh, on_frame_props_modified);
 
 	obs_properties_add_int_slider(props, "corner_radius", "Redondeo de esquinas (%)", 0, 50, 1);
-	obs_properties_add_int_slider(props, "border_width", "Grosor del borde (px)", 0, 48, 1);
-	obs_properties_add_color(props, "border_color", "Color del borde");
+	obs_properties_add_int_slider(props, "border_width", "Border width (px)", 0, 48, 1);
+	obs_properties_add_color(props, "border_color", "Border color");
 
 	obs_property_t *gr = obs_properties_add_bool(props, "border_gradient", "Borde degradado (2 colores)");
 	obs_property_set_modified_callback(gr, on_frame_props_modified);
-	obs_properties_add_color(props, "border_color2", "Segundo color del borde");
+	obs_properties_add_color(props, "border_color2", "Secondary border color");
 	obs_properties_add_int_slider(props, "border_angle", "Gradient angle (°)", 0, 360, 5);
 
 	obs_property_t *sw = obs_properties_add_bool(props, "shadow_enabled", "Sombra paralela (Drop Shadow)");
 	obs_property_set_modified_callback(sw, on_frame_props_modified);
 	obs_properties_add_int_slider(props, "shadow_opacity", "Opacidad de sombra (%)", 0, 100, 1);
 	obs_properties_add_int_slider(props, "shadow_blur", "Shadow smoothing (px)", 1, 48, 1);
-	obs_properties_add_int_slider(props, "shadow_offset_x", "Sombra desplazamiento X (px)", -48, 48, 1);
-	obs_properties_add_int_slider(props, "shadow_offset_y", "Sombra desplazamiento Y (px)", -48, 48, 1);
-	obs_properties_add_color(props, "shadow_color", "Color de sombra");
+	obs_properties_add_int_slider(props, "shadow_offset_x", "Shadow offset X (px)", -48, 48, 1);
+	obs_properties_add_int_slider(props, "shadow_offset_y", "Shadow offset Y (px)", -48, 48, 1);
+	obs_properties_add_color(props, "shadow_color", "Shadow color");
 
 	obs_properties_add_int_slider(props, "source_blur", "Source blur (%)", 0, 100, 1);
 	obs_properties_add_int_slider(props, "feather", "Edge smoothing (px)", 0, 24, 1);
-	obs_properties_add_int_slider(props, "padding", "Margen exterior para sombra (px)", 0, 80, 2);
+	obs_properties_add_int_slider(props, "padding", "Outer shadow margin (px)", 0, 80, 2);
 
 	return props;
 }
@@ -416,7 +416,7 @@ void set_frame_uniforms(FrameStyleFilter *f, uint32_t sw, uint32_t sh, uint32_t 
 	vec2 out_sz{float(ow), float(oh)};
 
 	// Conform the SDF frame/border/corners/shadow to the active scene-item crop
-	// (e.g. when a 16:9 webcam is cropped to a 1:1 square via Recortar or bounds crop).
+	// (e.g. when a 16:9 webcam is cropped to a 1:1 square via Crop or bounds crop).
 	const float pad = float(effective_padding(f));
 	float frame_l = pad;
 	float frame_r = pad + float(sw);

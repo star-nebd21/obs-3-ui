@@ -1,55 +1,55 @@
-# Correcciones EGM — 30 of noviembre of 2026
+# EGM Remediation — November 30, 2026
 
-the user aceptó the ocho propuestas of the ronda 1 using «applies the CORRECCIONES». Se aplicaron to code and documentation on HEAD `711c1456a24b8e2149ba59f6a4258bc9d97ebf22`, as changes local without commit. `goldfish_review_report-ronda1.md` conserva the diagnóstico previous to the changes. the resolution of these propuestas no equivale to convergencia EGM ni to to new aprobación by Goldfish.
+The user accepted the eight Round 1 proposals with “apply the corrections.” They were applied to code and documentation on HEAD `711c1456a24b8e2149ba59f6a4258bc9d97ebf22` as local, uncommitted changes. `goldfish_review_report-ronda1.md` retains the pre-change diagnosis. Resolving these proposals does not equal EGM convergence or a new Goldfish approval.
 
-## changes aplicados
+## Applied changes
 
-| finding | Corrección |
+| finding | Correction |
 | --- | --- |
-| EGM-01 | Preview mantiene to referencia fuerte publicada atómicamente; render deja of adquirir `g_fe_mutex`. Start/stop/reconfiguración se serializan with mutex of ciclo of vida. the restart waits fuera of the mutex of the controlador, checks errors e intenta restore the video previous; no saves settings fallidos ni allows changes of video with outputs activas. |
-| EGM-02 | the barrera reutilizable `AndroidSessionGate` admite instancias independent. ISO/replay protege toda the duration of sus operaciones, included the recursos local retirados of globals; shutdown closes admisión and waits before of destruir recursos. |
-| EGM-03 | Se comprueban outputs libobs, operaciones ISO/replay and exports Java. Qt verifies/saves/blocks UI en su thread and contabiliza sus seis tipos of workers detached from the momento of programarlos. the change se rejects with notice while there is trabajo. the process `:switch` exige confirmación of preparación and checks the muerte of the process previous; se retiró the supuesto of cierre basado en 120/220 ms. |
-| EGM-04 | Se sustituyó the saved parcial of cierre by the helper merged shared, without bloqueo recursivo. volume/mute and selection of scenes marcan changes. the filters no available se conservan to sola vez, also en audio global. |
-| EGM-05 | change collection libera the channels globales 1–6 and carga the of the collection entrante. save deletes keys of channels ausentes; to collection saved without microphone no receives to microphone of fallback. |
-| EGM-06 | the service se carga and updates conservando tipo, autenticación and fields no editados. if server/key no cambiaron, the file no se reescribe. the settings of autenticación preservados also se entregan to the service RTMP created by Flutter. no se probó autenticación against to server real. |
-| EGM-07 | Flutter `3.44.4`, review `ad70ec4617166f1c38e5d2bfd388af71fda14f06`, Dart `3.12.2`, fijados en the lock. the preflight exige that SDK incluso with AAR previous. Se compares fingerprint of sources/assets/pubspec/locks en lugar of timestamps; to cache without fingerprint se reconstruye. |
-| EGM-08 | README, Arquitectura, dependencies and Plataformas mobile describen Flutter predeterminado, Qt alternativo, propietarios by mode, selection of plugins and restart of process. the audit historical se conserva with note of review later. |
+| EGM-01 | Preview retains an atomically published strong reference; rendering no longer acquires `g_fe_mutex`. Start/stop/reconfiguration are serialized with the lifecycle mutex. Restart waits outside the controller mutex, checks errors, and attempts to restore the prior video configuration; failed settings are not saved, and video settings cannot change while outputs are active. |
+| EGM-02 | The reusable `AndroidSessionGate` supports independent instances. ISO/replay protects the full duration of operations, including local resources removed from globals; shutdown closes admission and waits before destroying resources. |
+| EGM-03 | Checks libobs outputs, ISO/replay operations, and Java exports. Qt verifies/saves/blocks UI on its thread and counts its six types of detached workers from scheduling onward. Switching is rejected with a notice while work remains. The `:switch` process requires preparation confirmation and checks that the prior process died; it removes the assumed closure based on 120/220 ms delays. |
+| EGM-04 | Replaced partial close-time saving with the shared merged helper, without recursive locking. Volume/mute and scene selection mark changes. Unavailable filters are retained temporarily, including in global audio. |
+| EGM-05 | Switching collections releases global channels 1–6 and loads those from the incoming collection. Saving deletes keys for missing channels; a collection saved without a microphone does not inherit the fallback microphone. |
+| EGM-06 | The service loads and updates while preserving type, authentication, and unedited fields. If server/key are unchanged, the file is not rewritten. Authentication settings are also preserved when handed to Flutter-created RTMP services. Authentication against a real server was not tested. |
+| EGM-07 | Flutter `3.44.4`, revision `ad70ec4617166f1c38e5d2bfd388af71fda14f06`, Dart `3.12.2`, pinned in the lock. Preflight requires that SDK even when an earlier AAR exists. Source/assets/pubspec/lock fingerprints are compared instead of timestamps; a cache without a fingerprint is rebuilt. |
+| EGM-08 | README, architecture, dependencies, and mobile platforms now describe Flutter as the default, Qt as the alternative, mode-specific ownership, plugin selection, and process restart. The historical audit is retained with a note about the later review. |
 
-the changes Qt se preservan en `patches/obs-studio/0015-android-egm-ui-switch-drain.patch` and en the hash updated of `android/source-manifest.json`. `upstream/obs-studio` remains without modificaciones.
+Qt changes are preserved in `patches/obs-studio/0015-android-egm-ui-switch-drain.patch` and the updated hash in `android/source-manifest.json`. `upstream/obs-studio` remains unmodified.
 
-## build
+## Build
 
-- frontend Qt: target `obs-studio` compiló/enlazó with CMake/NDK. Se emitieron siete warnings of inicialización added en sections ajenas to the corrección; no errors. evidence: `qt-build.log`.
-- APK of regresión: application separada `org.obsandroid.port.egmtest`, C++/JNI/Java reales, build debug. Se instaló and lanzó en Samsung SM-S931B by USB, Android API **37** (observado with ADB; compile/target SDK of the proyecto sigue en 36).
-- APK final: `build-apk.ps1 -FlutterPath C:/dev/flutter -WithOmt -WithSceneSwitcher`, ID `org.obsandroid.port`. build exitosa; evidence `final-gradle-build.log` and `artefacto.json`. Se conservan OMT and Advanced Scene Switcher en the empaquetado. no se instaló on the application habitual.
+- Qt frontend: `obs-studio` target compiled/linked with CMake/NDK. Seven initialization warnings appeared in sections unrelated to the correction; no errors. Evidence: `qt-build.log`.
+- Regression APK: separate `org.obsandroid.port.egmtest` application, using real C++/JNI/Java, debug build. Installed and launched on Samsung SM-S931B over USB, Android API **37** (observed with ADB; project compile/target SDK remains 36).
+- Final APK: `build-apk.ps1 -FlutterPath C:/dev/flutter -WithOmt -WithSceneSwitcher`, package ID `org.obsandroid.port`. Build succeeded; evidence: `final-gradle-build.log` and `artefacto.json`. OMT and Advanced Scene Switcher remain packaged. It was not installed over the regular application.
 
-Artefacto entregado: `artifacts/egm-2026-11-30/obs-android-egm-arm64-debug.apk`, SHA-256 `BB2C9002312AA6F6CF935F174F36A69327049EB1BCF09E1FDCDE95D76A8A6408`.
+Delivered artifact: `artifacts/egm-2026-11-30/obs-android-egm-arm64-debug.apk`, SHA-256 `BB2C9002312AA6F6CF935F174F36A69327049EB1BCF09E1FDCDE95D76A8A6408`.
 
-## Regresión en device
+## Device regression
 
 **PASS**, run ID `c23facc587af44d9b5d8b13d66644de5`; result complete en `device-regression.json`.
 
-the application of diagnóstico uses to process `:egmtest` and to folder new with data sintéticos. no logs hosts of camera/microphone ni starts outputs of network. Su ImageReader consumes realmente the cuadros of Preview; the operaciones se ejecutan against the libobs and JNI compilados of the proyecto.
+The diagnostic application uses process `:egmtest` and a new directory with synthetic data. It does not log camera/microphone hosts or start network outputs. Its ImageReader consumes actual Preview frames; operations run against the project's compiled libobs and JNI.
 
-Se comprobó:
+It checked:
 
-1. Callback of Preview paused of forma controlada while comienza the restart of video; the callback continues and the restart termina. after se completaron seis changes adicionales of FPS with preview adjunto.
-2. Carga to → B with devices/mute different, seguida of C without audio global. B gets su propio audio and C remains without channels; save C no incorpora the microphone previous.
-3. hide source and change volume/mute, seguido directamente of the cierre of engine without CRUD intermedio: the changes llegan to the JSON. the filter of plugin no cargado conserva su sentinel and no se duplica after guardados repetidos.
-4. change tema and close without changes of streaming conserva `service.json` byte to byte. edit explícitamente the key sintética conserva autenticación, password and fields adicionales.
-5. change of interface and reconfiguración of video rechazados during to output local of video without network. the check of reposo yes admite the session inactive.
-6. Stop ISO paused after of retirar globals: shutdown waits the operación, the check of change of mode the detecta and the consultas ISO later to the cierre se rechazan. this test controla duration of the operación with pistas vacías; no valida finalización of 1/4 recordings ISO reales.
-7. the reserva Java of change of mode se rejects while is contabilizada to exportación and vuelve to admitirse when termina.
+1. The Preview callback was paused at controlled points while video restart began; the callback continued and restart completed. Six additional FPS changes completed with Preview attached.
+2. Load A → B with different devices/mute states, followed by C without global audio. B receives its own audio and C remains without channels; saving C does not inherit the previous microphone.
+3. Hide a source and change volume/mute, then close the engine directly without an intervening CRUD operation: changes reach JSON. An unloaded plugin filter retains its sentinel and is not duplicated by repeated saves.
+4. Change the subject and close without changing streaming; `service.json` remains byte-for-byte identical. Explicitly edit a synthetic key; authentication, password, and additional fields are preserved.
+5. Interface switching and video reconfiguration are rejected during local video output without network. The idle-state check admits the inactive session.
+6. Pause ISO stop after removing globals: shutdown waits for the operation, mode switching detects it, and later ISO access after close is rejected. This test controls operation duration with empty tracks; it does not validate finalization of real ISO recordings with 1/4 tracks.
+7. The Java mode-switch reservation rejects while an export is counted and admits again when it completes.
 
-the instrumentación of barreras is limitada to the build Debug (`OBS_ANDROID_EGM_TEST`); the paths of production are the mismas that ejercita the test. the application of diagnóstico can retirarse after of capture the evidence; no uses the collections of the application habitual.
+Barrier instrumentation is limited to the debug build (`OBS_ANDROID_EGM_TEST`); production paths are the same ones exercised by the test. The diagnostic application can be removed after evidence capture; do not use the regular application's collections.
 
-## other comprobaciones
+## Other checks
 
-- **PASS** `test-session-gate-device.ps1`: waits entrega en curso and rejects callbacks tardíos; 60.000 intentos contabilizados (`session-gate.log`).
-- **PASS** application limpia of **15 parches** to the commit OBS fijado, en copies independent local; **111/111 hashes LF** coinciden tanto en the reconstrucción as en `out/src/obs-studio` (`reproducibilidad-15.json`). `prepare-source.ps1` acepta the árbol preparado. this check no reconstruye all the dependencies from cero.
-- **PASS** `flutter analyze --no-pub`: without problems. no se modificó Dart during the remediación.
-- **PASS** SDK ausente or review distinct se rechazan en preflight (`flutter-preflight.log`). the SDK fijado se aceptó en all the compilaciones.
-- **PASS** parseo of scripts PowerShell modificados and `git diff --check` with the configuration normal of the repositorio.
+- **PASS** `test-session-gate-device.ps1`: waits for in-flight work and rejects late callbacks; 60,000 attempts counted (`session-gate.log`).
+- **PASS** Clean application of **15 patches** to the pinned OBS commit in an independent local copy; **111/111 LF hashes** match both the reconstruction and `out/src/obs-studio` (`reproducibilidad-15.json`). `prepare-source.ps1` accepts the pinned tree. This check does not reconstruct all dependencies from scratch.
+- **PASS** `flutter analyze --no-pub`: no issues. Dart was not modified during remediation.
+- **PASS** Missing or distinct SDK revisions are rejected in preflight (`flutter-preflight.log`). The pinned SDK was accepted in all builds.
+- **PASS** Parsing of modified PowerShell scripts and `git diff --check` with the repository's normal configuration.
 
 ## playback
 
@@ -61,8 +61,8 @@ the instrumentación of barreras is limitada to the build Debug (`OBS_ANDROID_EG
 & ./scripts/build-apk.ps1 -FlutterPath '<raíz del SDK Flutter fijado>' -WithOmt -WithSceneSwitcher
 ```
 
-## Límites and next checkpoint
+## Limitations and next checkpoint
 
-no se hizo transmission to servers públicos, test of reconexión/autenticación real, session long, test with several fabricantes ni review touch. no se ejecutó the change complete Qt ↔ Flutter from sus screens: se compilaron ambas paths and se probaron barreras native/Java of reposo with fixtures. Tampoco se validó the copies SAF real ni finalización ISO with múltiples codificadores. the test of restauración of the video ante to failure real of EGL/driver queda pendiente.
+No transmission to public servers, real reconnection/authentication test, long session, multi-manufacturer test, or touch review was performed. The complete Qt ↔ Flutter switch was not exercised through its screens: both paths were compiled and native/Java idle barriers were tested with fixtures. Real SAF copying and ISO finalization with multiple encoders were not validated. Video restoration after an actual EGL/driver failure remains pending.
 
-the ocho changes aceptados are implementados and the comprobaciones anteriores passed. no se ejecutó to new ronda EGM ni se declara convergencia: the workflow exige decisión of the user before of volver to launch reviewers.
+The eight accepted changes were implemented and the checks above passed. No new EGM round was run and convergence was not declared: the workflow requires the user's decision before reviewers are launched again.

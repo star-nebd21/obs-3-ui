@@ -61,21 +61,21 @@ public final class ObsPcRemoteClient {
         // Common video filters (present in OBS Desktop and OBS Android libobs)
         registerKnownFilter("color_filter_v2", "Color correction", "video", true);
         registerKnownFilter("chroma_key_filter_v2", "Chroma key", "video", true);
-        registerKnownFilter("color_key_filter_v2", "Clave de color (Color Key)", "video", true);
-        registerKnownFilter("luma_key_filter", "Clave de luminancia (Luma Key)", "video", true);
-        registerKnownFilter("sharpness_filter_v2", "Enfocar / Nitidez", "video", true);
-        registerKnownFilter("crop_filter", "Recortar / Acolchar", "video", true);
+        registerKnownFilter("color_key_filter_v2", "Color key", "video", true);
+        registerKnownFilter("luma_key_filter", "Luma key", "video", true);
+        registerKnownFilter("sharpness_filter_v2", "Sharpen / Sharpness", "video", true);
+        registerKnownFilter("crop_filter", "Crop / Pad", "video", true);
         registerKnownFilter("scale_filter", "Scaling / Aspect ratio", "video", true);
-        registerKnownFilter("scroll_filter", "Desplazamiento (Scroll)", "video", true);
+        registerKnownFilter("scroll_filter", "Scroll", "video", true);
         registerKnownFilter("mask_filter", "Image mask / Blend", "video", true);
         registerKnownFilter("clut_filter", "Apply LUT", "video", true);
-        registerKnownFilter("hdr_tonemap_filter", "Mapeo de tonos HDR (Override)", "video", true);
-        registerKnownFilter("gpu_delay", "Retardo de renderizado", "video", true);
+        registerKnownFilter("hdr_tonemap_filter", "HDR tone mapping (Override)", "video", true);
+        registerKnownFilter("gpu_delay", "Render delay", "video", true);
         registerKnownFilter("async_delay_filter", "Video delay (async)", "video", true);
         // Common audio filters
-        registerKnownFilter("gain_filter", "Ganancia de audio", "audio", true);
+        registerKnownFilter("gain_filter", "Audio gain", "audio", true);
         registerKnownFilter("noise_suppress_filter_v2", "Noise suppression", "audio", true);
-        registerKnownFilter("noise_gate_filter", "Puerta antirruidos", "audio", true);
+        registerKnownFilter("noise_gate_filter", "Noise gate", "audio", true);
         registerKnownFilter("compressor_filter", "Compresor", "audio", true);
         registerKnownFilter("limiter_filter", "Limiter", "audio", true);
         registerKnownFilter("expander_filter", "Expander", "audio", true);
@@ -102,7 +102,7 @@ public final class ObsPcRemoteClient {
         registerKnownInput("display_capture", "Screen capture", true, false);
         registerKnownInput("screen_capture", "Screen capture", true, false);
         registerKnownInput("browser_source", "Navegador", true, true);
-        registerKnownInput("image_source", "Imagen", true, false);
+        registerKnownInput("image_source", "Image", true, false);
         registerKnownInput("slideshow", "Image slideshow", true, false);
         registerKnownInput("slideshow_v2", "Image slideshow", true, false);
         registerKnownInput("ffmpeg_source", "Media source", true, true);
@@ -335,7 +335,7 @@ public final class ObsPcRemoteClient {
                     SSLSocket ssl = (SSLSocket) s;
                     ssl.startHandshake();
                     if (!HttpsURLConnection.getDefaultHostnameVerifier().verify(h, ssl.getSession())) {
-                        throw new IOException("Certificado TLS no coincide con el host: " + h);
+                        throw new IOException("TLS certificate does not match the host: " + h);
                     }
                 }
 

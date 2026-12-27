@@ -71,7 +71,7 @@ index f4709ea..3507998 100644
  
  	QAction *action = (QAction *)obs_frontend_add_tools_menu_qaction(
 +		#ifdef __ANDROID__
-+		"Configurar Director automático...");
++		"Configure Automatic Director…");
 +#else
  		obs_module_text("AdvSceneSwitcher.pluginName"));
 +#endif
@@ -115,7 +115,7 @@ index fd4fd11..31f5d61 100644
 +#ifdef __ANDROID__
 +	ui->openSetupWizard->hide();
 +	ui->startupBehavior->setEnabled(false);
-+	ui->startupBehavior->setToolTip("Android: encendido manual desde Director automático");
++	ui->startupBehavior->setToolTip("Start Automatic Director manually on Android");
 +	ui->autoStartEvent->setEnabled(false);
 +#endif
  	populateAutoStartEventSelection(ui->autoStartEvent);

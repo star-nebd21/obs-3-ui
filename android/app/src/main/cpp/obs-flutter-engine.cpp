@@ -94,12 +94,12 @@ std::string g_preview_scene_name;
 
 obs_source_t *g_transition = nullptr;
 std::string g_transition_id = "fade_transition";
-std::string g_transition_name = "Fundido";
+std::string g_transition_name = "Fade";
 int g_transition_duration = 300;
 std::string g_stinger_path;
 int g_stinger_point_ms = 300;
 
-// Global Moscas (overlays on channel 63, synced with Qt's android-bugs.json)
+// Global bug overlays (channel 63, synced with Qt's android-bugs.json)
 struct DirectBugSlot {
     std::string uuid;
     std::string sourceName;
@@ -665,7 +665,7 @@ void load_profile_and_service_config()
 
 void save_theme_config()
 {
-    // Save Theme into user.ini so Qt Escritorio & Flutter share the exact OBS Studio theme
+    // Save the theme into user.ini so Qt desktop and Flutter share the exact OBS Studio theme.
     if (g_cfg.themeId.empty()) return;
     config_t *userCfg = nullptr;
     std::string userIni = obs_config_root() + "/user.ini";
@@ -1085,7 +1085,7 @@ void load_scene_collection_from_disk()
         }
         obs_data_array_release(canvases);
         // Load global desktop/aux audio channels (1..6) and track their UUIDs/names
-        // so we never create duplicate "Mic/Aux 3" / "Audio del escritorio 3" entries.
+        // so we never create duplicate "Mic/Aux 3" / "Desktop Audio 3" entries.
         std::unordered_set<std::string> globalUuids;
         std::unordered_set<std::string> globalNames;
         const char *chNames[6] = {
@@ -1236,17 +1236,22 @@ void load_scene_collection_from_disk()
     }
 
     auto friendly_tr_name = [](const std::string &id) -> std::string {
-        if (id == "cut_transition") return "Corte";
-        if (id == "fade_transition") return "Fundido";
+        if (id == "cut_transition") return "Cut";
+        if (id == "fade_transition") return "Fade";
         if (id == "android_move_transition") return "Move Transition";
         if (id == "obs_stinger_transition") return "Stinger";
-        if (id == "swipe_transition") return "Deslizamiento";
-        if (id == "slide_transition") return "Diapositiva";
-        if (id == "fade_to_color_transition") return "Desvanecimiento a color";
+        if (id == "swipe_transition") return "Swipe";
+        if (id == "slide_transition") return "Slide";
+        if (id == "fade_to_color_transition") return "Fade to color";
         if (id == "wipe_transition") return "Luma Wipe";
         return id;
     };
-    g_transition_name = sharedTransitionName.empty() ? friendly_tr_name(g_transition_id) : sharedTransitionName;
+    const bool legacyLocalizedName = sharedTransitionName == "Corte" ||
+        sharedTransitionName == "Fundido" || sharedTransitionName == "Deslizamiento" ||
+        sharedTransitionName == "Diapositiva" || sharedTransitionName == "Desvanecimiento a color" ||
+        sharedTransitionName == "Desvanecer a color";
+    g_transition_name = sharedTransitionName.empty() || legacyLocalizedName
+        ? friendly_tr_name(g_transition_id) : sharedTransitionName;
 
     obs_data_t *tSet = sharedTransitionSettings ? sharedTransitionSettings : obs_data_create();
     if (g_transition_id == "obs_stinger_transition" && !g_stinger_path.empty()) {
@@ -1258,13 +1263,13 @@ void load_scene_collection_from_disk()
     obs_data_release(tSet);
     if (!g_transition) {
         g_transition_id = "fade_transition";
-        g_transition_name = "Fundido";
-        g_transition = obs_source_create_private("fade_transition", "Fundido", nullptr);
+        g_transition_name = "Fade";
+        g_transition = obs_source_create_private("fade_transition", "Fade", nullptr);
     }
     if (!g_transition) {
         g_transition_id = "cut_transition";
-        g_transition_name = "Corte";
-        g_transition = obs_source_create_private("cut_transition", "Corte", nullptr);
+        g_transition_name = "Cut";
+        g_transition = obs_source_create_private("cut_transition", "Cut", nullptr);
     }
     if (g_transition) {
         obs_source_t *progSrc = obs_get_source_by_name(g_active_scene_name.c_str());
@@ -1291,13 +1296,13 @@ bool apply_direct_transition_locked(const std::string &id, int durationMs,
     int spm = (stingerPointMs >= 0) ? std::clamp(stingerPointMs, 0, 15000) : g_stinger_point_ms;
 
     auto friendly_name = [](const std::string &tid) -> std::string {
-        if (tid == "cut_transition") return "Corte";
-        if (tid == "fade_transition") return "Fundido";
+        if (tid == "cut_transition") return "Cut";
+        if (tid == "fade_transition") return "Fade";
         if (tid == "android_move_transition") return "Move Transition";
         if (tid == "obs_stinger_transition") return "Stinger";
-        if (tid == "swipe_transition") return "Deslizamiento";
-        if (tid == "slide_transition") return "Diapositiva";
-        if (tid == "fade_to_color_transition") return "Desvanecimiento a color";
+        if (tid == "swipe_transition") return "Swipe";
+        if (tid == "slide_transition") return "Slide";
+        if (tid == "fade_to_color_transition") return "Fade to color";
         if (tid == "wipe_transition") return "Luma Wipe";
         return tid;
     };
@@ -1510,7 +1515,7 @@ bool apply_bug_slot_locked(size_t index)
     if (slot.hasContent() && !content) return false;
 
     if (!g_bug_scene && content) {
-        g_bug_scene = obs_scene_create_private("OBS Android · Moscas");
+        g_bug_scene = obs_scene_create_private("OBS Android · Bug Overlays");
         if (!g_bug_scene) {
             obs_source_release(content);
             return false;
@@ -2166,7 +2171,7 @@ std::string build_direct_state_json_locked(bool include_scene_details = true)
     obs_data_set_array(j, "audio", audArr);
     obs_data_array_release(audArr);
 
-    // Global Moscas (channel 63, synced with android-bugs.json)
+    // Global bug overlays (channel 63, synced with android-bugs.json)
     obs_data_array_t *bugsArr = obs_data_array_create();
     for (size_t i = 0; i < g_bug_slots.size(); ++i) {
         const DirectBugSlot &sl = g_bug_slots[i];
@@ -2647,7 +2652,7 @@ Java_org_obsandroid_port_NativeBridge_flutterStartEngine(JNIEnv *env, jclass,
     std::string cfgRoot = obs_config_root();
     ensure_dir_recursive(cfgRoot);
     const bool reusingEngine = obs_initialized();
-    if (!reusingEngine && !obs_startup("es-ES", cfgRoot.c_str(), nullptr))
+    if (!reusingEngine && !obs_startup("en-US", cfgRoot.c_str(), nullptr))
         return JNI_FALSE;
 
     if (!reusingEngine) {

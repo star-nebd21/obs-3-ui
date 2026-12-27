@@ -24,13 +24,13 @@ index 592e338e5..0e2c2f876 100644
 +					diag->autoPreviewed = false;
 +				}
  				if (path.isEmpty()) {
- 					status->setText(QStringLiteral("Selecciona un video y pulsa Vista previa de transición."));
+ 					status->setText(QStringLiteral("Select a video and click Preview Transition."));
  					return;
  				}
 -				if (!QFileInfo(path).isReadable()) {
 +				QFileInfo fi(path);
 +				if (!fi.isReadable()) {
- 					status->setText(QStringLiteral("El archivo no está disponible. Vuelve a seleccionarlo."));
+ 					status->setText(QStringLiteral("The file is unavailable. Select it again."));
  					return;
  				}
 @@ -164,13 +179,47 @@ OBSBasicProperties::OBSBasicProperties(QWidget *parent, OBSSource source_)
@@ -59,29 +59,29 @@ index 592e338e5..0e2c2f876 100644
 +				const double sizeMb = double(fi.size()) / (1024.0 * 1024.0);
 +				QString ramWarn;
 +				if (preload && sizeMb >= 25.0) {
-+					ramWarn = QStringLiteral(" Aviso: archivo de %1 MB; desactiva 'Precargar video en RAM' para evitar demoras o falta de memoria en Android.")
++					ramWarn = QStringLiteral(" Warning: file size is %1 MB; disable 'Preload video in RAM' to avoid delays or insufficient memory on Android.")
 +							  .arg(sizeMb, 0, 'f', 1);
 +				}
  				if (media && obs_source_media_get_state(media) == OBS_MEDIA_STATE_ERROR) {
--					status->setText(QStringLiteral("No se pudo decodificar el video. Comprueba el códec o prueba MOV con ProRes/Animation, o MP4 con H.264."));
+-					status->setText(QStringLiteral("The video could not be decoded. Check the codec or try MOV with ProRes/Animation or MP4 with H.264."));
 -				} else if (media && obs_source_get_width(media) && obs_source_get_height(media)) {
--					status->setText(QStringLiteral("Video decodificado: %1 × %2. Revisa la transparencia y el punto de cambio en la vista previa.")
+-					status->setText(QStringLiteral("Video decoded: %1 × %2. Check transparency and the transition point in the preview.")
 -						.arg(obs_source_get_width(media)).arg(obs_source_get_height(media)));
-+					status->setText(QStringLiteral("No se pudo decodificar el video. Comprueba el códec o prueba MOV (ProRes/Animation) o MP4 (H.264).") + ramWarn);
++					status->setText(QStringLiteral("The video could not be decoded. Check the codec or try MOV (ProRes/Animation) or MP4 (H.264).") + ramWarn);
 +				} else if (diag->seenW && diag->seenH) {
 +					QString durTxt = durNs > 0 ? QStringLiteral(" · %1 s").arg(double(durNs) / 1e9, 0, 'f', 2) : QString();
-+					status->setText(QStringLiteral("Video decodificado: %1 × %2%3. Listo para usar (revisa transparencia y punto de transición).")
++					status->setText(QStringLiteral("Video decoded: %1 × %2%3. Ready to use (check transparency and the transition point).")
 +								.arg(diag->seenW).arg(diag->seenH).arg(durTxt) + ramWarn);
 +				} else if (durNs > 0 || nbFrames > 0) {
 +					if (!diag->autoPreviewed) {
 +						diag->autoPreviewed = true;
 +						QTimer::singleShot(150, this, &OBSBasicProperties::previewTransitionClicked);
 +					}
-+					status->setText(QStringLiteral("Archivo cargado (%1 s). Ejecutando vista previa de transición...")
++					status->setText(QStringLiteral("File loaded (%1 s). Running transition preview...")
 +								.arg(double(durNs) / 1e9, 0, 'f', 2) + ramWarn);
  				} else {
--					status->setText(QStringLiteral("Todavía no hay fotogramas decodificados. Usa Vista previa de transición; si no aparece el video, prueba otro códec."));
-+					status->setText(QStringLiteral("Cargando archivo (%1 MB)... Pulsa Vista previa de transición; si no aparece el video, desactiva 'Precargar video en RAM' o prueba otro códec.")
+-					status->setText(QStringLiteral("No decoded frames are available yet. Use Preview Transition; if the video does not appear, try another codec."));
++					status->setText(QStringLiteral("Loading file (%1 MB)... Click Preview Transition; if the video does not appear, disable 'Preload video in RAM' or try another codec.")
 +								.arg(sizeMb, 0, 'f', 1) + ramWarn);
  				}
  			};

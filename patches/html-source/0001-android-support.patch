@@ -33,31 +33,6 @@ index 577c8b3..9ee3dbb 100644
 +FontUnderline="Underline"
 +FontStrikeout="Strikeout"
  
-diff --git a/data/locale/es-ES.ini b/data/locale/es-ES.ini
-new file mode 100644
-index 0000000..1d7d12f
---- /dev/null
-+++ b/data/locale/es-ES.ini
-@@ -0,0 +1,19 @@
-+HtmlSource="HTML Source"
-+Html="Código HTML"
-+Text="Texto HTML"
-+File="Archivo"
-+Web="URL web"
-+HtmlFile="Archivo HTML"
-+HtmlUrl="Dirección del documento HTML"
-+AutomaticRefresh="Actualizar automáticamente"
-+RefreshInterval="Intervalo de actualización"
-+DefaultFont="Tipografía predeterminada"
-+FixedSize="Tamaño fijo"
-+Width="Ancho"
-+Height="Alto"
-+FontFamily="Familia tipográfica (vacío = predeterminada)"
-+FontSize="Tamaño de letra (pt)"
-+FontBold="Negrita"
-+FontItalic="Cursiva"
-+FontUnderline="Subrayado"
-+FontStrikeout="Tachado"
 diff --git a/html-source-android.c b/html-source-android.c
 new file mode 100644
 index 0000000..87241ef

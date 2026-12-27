@@ -44,13 +44,13 @@ index c7843df6c..7e8ad80e4 100644
 +	lay->setContentsMargins(8, 8, 8, 8);
 +	lay->setSpacing(8);
 +
-+	auto *hdr = new QLabel(QStringLiteral("CONTROL VTUBER EN VIVO · Gestos, Expresiones y Encuadre"), rootW);
++	auto *hdr = new QLabel(QStringLiteral("VTuber Live Control · Gestures, Expressions, and Framing"), rootW);
 +	hdr->setStyleSheet(QStringLiteral(
 +		"background:#0f172a; color:#38bdf8; font-weight:bold; padding:8px; border-radius:6px; font-size:12px;"));
 +	hdr->setAlignment(Qt::AlignCenter);
 +	lay->addWidget(hdr);
 +
-+	auto *statusLbl = new QLabel(QStringLiteral("Toca un gesto, expresión o encuadre para aplicarlo al instante."), rootW);
++	auto *statusLbl = new QLabel(QStringLiteral("Touch a gesture, expression, or framing option to apply it instantly."), rootW);
 +	statusLbl->setWordWrap(true);
 +	statusLbl->setStyleSheet(QStringLiteral("color:#94a3b8; font-size:11px;"));
 +	lay->addWidget(statusLbl);
@@ -61,7 +61,7 @@ index c7843df6c..7e8ad80e4 100644
 +			if (auto fn = reinterpret_cast<Fn>(dlsym(jni, "obs_android_vtuber_trigger_gesture")))
 +				fn(id, durationMs);
 +		}
-+		statusLbl->setText(QStringLiteral("Gesto activo: %1").arg(label));
++		statusLbl->setText(QStringLiteral("Gesture active: %1").arg(label));
 +	};
 +	auto callExpr = [statusLbl](const char *key, bool on, const QString &label) {
 +		if (void *jni = FindAndroidJni()) {
@@ -69,7 +69,7 @@ index c7843df6c..7e8ad80e4 100644
 +			if (auto fn = reinterpret_cast<Fn>(dlsym(jni, "obs_android_vtuber_trigger_live2d_expr")))
 +				fn(key, on);
 +		}
-+		statusLbl->setText(QStringLiteral("Expresión Live2D: %1 (%2)").arg(label, on ? QStringLiteral("ON") : QStringLiteral("OFF")));
++		statusLbl->setText(QStringLiteral("Live2D Expression: %1 (%2)").arg(label, on ? QStringLiteral("ON") : QStringLiteral("OFF")));
 +	};
 +	auto callFraming = [statusLbl](const char *framing, const QString &label) {
 +		if (void *jni = FindAndroidJni()) {
@@ -77,7 +77,7 @@ index c7843df6c..7e8ad80e4 100644
 +			if (auto fn = reinterpret_cast<Fn>(dlsym(jni, "obs_android_vtuber_set_framing")))
 +				fn(framing);
 +		}
-+		statusLbl->setText(QStringLiteral("Encuadre aplicado: %1").arg(label));
++		statusLbl->setText(QStringLiteral("Framing applied: %1").arg(label));
 +	};
 +	auto callVeadoState = [statusLbl](int idx) {
 +		if (void *jni = FindAndroidJni()) {
@@ -85,7 +85,7 @@ index c7843df6c..7e8ad80e4 100644
 +			if (auto fn = reinterpret_cast<Fn>(dlsym(jni, "obs_android_vtuber_set_veado_state")))
 +				fn(idx);
 +		}
-+		statusLbl->setText(QStringLiteral("Estado .veadomini activo: #%1").arg(idx));
++		statusLbl->setText(QStringLiteral("Status .veadomini active: #%1").arg(idx));
 +	};
 +
 +	const QString gestCss = QStringLiteral(
@@ -98,7 +98,7 @@ index c7843df6c..7e8ad80e4 100644
 +		"QPushButton:checked { background:#7c3aed; color:#ffffff; border:2px solid #c4b5fd; }");
 +
 +	// Section 1: Quick Gestures (VRM / Live2D / Inochi2D)
-+	auto *gBox = new QGroupBox(QStringLiteral("Gestos rápidos (1 toque)"), rootW);
++	auto *gBox = new QGroupBox(QStringLiteral("Quick Gestures (1 Tap)"), rootW);
 +	auto *gGrid = new QGridLayout(gBox);
 +	gGrid->setSpacing(6);
 +	struct GestDef { const char *id; const char *label; int dur; };
@@ -124,7 +124,7 @@ index c7843df6c..7e8ad80e4 100644
 +	lay->addWidget(gBox);
 +
 +	// Section 2: Live2D Expression Toggles (.cdi3.json auto-discovered)
-+	auto *eBox = new QGroupBox(QStringLiteral("Expresiones Live2D (Toggle en vivo)"), rootW);
++	auto *eBox = new QGroupBox(QStringLiteral("Live2D Expressions (toggle during live)"), rootW);
 +	auto *eGrid = new QGridLayout(eBox);
 +	eGrid->setSpacing(6);
 +	struct ExprDef { const char *key; const char *label; };
@@ -132,7 +132,7 @@ index c7843df6c..7e8ad80e4 100644
 +		{"happy", "Brillos / Feliz"},
 +		{"star", "Ojos Estrella"},
 +		{"gloom", "Gloom / Enojo"},
-+		{"cry", "Lágrimas"},
++		{"cry", "Tears"},
 +		{"coat", "Chaqueta / Coat"},
 +	};
 +	auto toggleBtns = std::make_shared<std::vector<QPushButton *>>();
@@ -165,14 +165,14 @@ index c7843df6c..7e8ad80e4 100644
 +	lay->addWidget(eBox);
 +
 +	// Section 3: Quick Framing (Bust / Close-up / Full Body)
-+	auto *fBox = new QGroupBox(QStringLiteral("Encuadre rápido (Live2D / VRM / Inochi2D)"), rootW);
++	auto *fBox = new QGroupBox(QStringLiteral("Quick Framing (Live2D / VRM / Inochi2D)"), rootW);
 +	auto *fRow = new QHBoxLayout(fBox);
 +	fRow->setSpacing(6);
 +	struct FrameDef { const char *id; const char *label; };
 +	const FrameDef frames[] = {
-+		{"bust", "Busto (sin pies)"},
++		{"bust", "Busto (without pies)"},
 +		{"closeup", "Primer plano"},
-+		{"full", "Cuerpo completo"},
++		{"full", "Cuerpo full"},
 +	};
 +	for (const auto &fr : frames) {
 +		auto *btn = new QPushButton(QString::fromUtf8(fr.label), fBox);
@@ -206,10 +206,10 @@ index c7843df6c..7e8ad80e4 100644
 +static void OpenVtuberDeckDialog(QWidget *parent)
 +{
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Control VTuber en Vivo — Gestos y Expresiones"));
++	dlg.setWindowTitle(QStringLiteral("VTuber Control for Live — Gestures and Expressions"));
 +	auto *lay = new QVBoxLayout(&dlg);
 +	lay->addWidget(CreateVtuberDeckWidget(&dlg), 1);
-+	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
++	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
 +	btnClose->setMinimumHeight(48);
 +	QObject::connect(btnClose, &QPushButton::clicked, &dlg, &QDialog::accept);
 +	lay->addWidget(btnClose);
@@ -223,20 +223,20 @@ index c7843df6c..7e8ad80e4 100644
      QMenu *menuProd = nullptr;
 @@ -9585,6 +9771,8 @@ void InstallAndroidToolsAndRemote(QWidget *mainWindow, QMenu *toolsMenu)
  
-         auto *directorAct = menuProd->addAction(QStringLiteral("Director Deck (Control táctil en vivo)..."));
+         auto *directorAct = menuProd->addAction(QStringLiteral("Director Deck (Touch Controls for Live)…"));
          QObject::connect(directorAct, &QAction::triggered, mainWindow, [mainWindow] { OpenDirectorDeckDialog(mainWindow); });
-+        auto *vtuberDeckAct = menuProd->addAction(QStringLiteral("Control VTuber en Vivo (Gestos y Expresiones)..."));
++        auto *vtuberDeckAct = menuProd->addAction(QStringLiteral("VTuber Control for Live (Gestures and Expressions)…"));
 +        QObject::connect(vtuberDeckAct, &QAction::triggered, mainWindow, [mainWindow] { OpenVtuberDeckDialog(mainWindow); });
-         auto *webrtcAct = menuProd->addAction(QStringLiteral("Llamadas e Invitados en Vivo (WebRTC)..."));
+         auto *webrtcAct = menuProd->addAction(QStringLiteral("Calls and Guests in Live Production (WebRTC)..."));
          QObject::connect(webrtcAct, &QAction::triggered, mainWindow, [mainWindow] { OpenWebRtcGuestsDialog(mainWindow); });
-         auto *advTitlesAct = menuProd->addAction(QStringLiteral("Generador Avanzado de Títulos Animados..."));
+         auto *advTitlesAct = menuProd->addAction(QStringLiteral("Advanced Animated Titles Generator..."));
 @@ -9718,6 +9906,7 @@ void InstallAndroidToolsAndRemote(QWidget *mainWindow, QMenu *toolsMenu)
  
- 		// Register independent control dock panels (accessible in Paneles / Docks menu)
+ 		// Register independent control dock panels (accessible in Panels / Docks menu)
  		obs_frontend_add_dock_by_id("obs_android_dock_director", "Control: Director Deck", CreateDirectorDeckWidget(mainWindow));
-+		obs_frontend_add_dock_by_id("obs_android_dock_vtuber", "Control: VTuber en Vivo", CreateVtuberDeckWidget(mainWindow));
++		obs_frontend_add_dock_by_id("obs_android_dock_vtuber", "Control: VTuber for Live", CreateVtuberDeckWidget(mainWindow));
  		obs_frontend_add_dock_by_id("obs_android_dock_vertical", "Vertical 9:16", CreateVerticalDockWidget(mainWindow));
- 		obs_frontend_add_dock_by_id("obs_android_dock_scoreboard", "Control: Marcador", CreateScoreboardDockWidget());
+ 		obs_frontend_add_dock_by_id("obs_android_dock_scoreboard", "Control: Scoreboard", CreateScoreboardDockWidget());
  		obs_frontend_add_dock_by_id("obs_android_dock_lowerthird", "Control: Lower Third", CreateLowerThirdDockWidget());
 diff --git a/libobs/obs-core-modules-loader-android.c b/libobs/obs-core-modules-loader-android.c
 index 6378e8eb0..6fb286488 100644

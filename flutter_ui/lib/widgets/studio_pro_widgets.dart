@@ -922,8 +922,8 @@ Future<void> showAdvancedAudioSheet({
         final balLabel = (balance - 0.5).abs() < 0.03
             ? 'Center'
             : (balance < 0.5
-                  ? 'Izq ${((0.5 - balance) * 200).round()}%'
-                  : 'Der ${((balance - 0.5) * 200).round()}%');
+                  ? 'Left ${((0.5 - balance) * 200).round()}%'
+                  : 'Right ${((balance - 0.5) * 200).round()}%');
         return keyboardSafeSheetFrame(
           ctx,
           maxFraction: 0.82,

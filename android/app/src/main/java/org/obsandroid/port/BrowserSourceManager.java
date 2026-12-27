@@ -690,7 +690,7 @@ public final class BrowserSourceManager {
                         }
                     } catch (RuntimeException failure) {
                         retryCapture();
-                        if (!destroyed) warnCapture("Error al entregar el fotograma GPU");
+                        if (!destroyed) warnCapture("Error delivering the GPU frame");
                     } finally {
                         synchronized (frameLock) {
                             capturePending = false;
@@ -705,7 +705,7 @@ public final class BrowserSourceManager {
                     if (destroyed || !captureActive() || surfaceZeroCopy) releaseBuffers();
                 }
                 retryCapture();
-                warnCapture("Error de captura: " + t.getClass().getSimpleName());
+                warnCapture("Capture error: " + t.getClass().getSimpleName());
                 scheduleTick();
             }
         }

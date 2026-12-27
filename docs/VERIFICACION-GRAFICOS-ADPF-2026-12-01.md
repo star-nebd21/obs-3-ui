@@ -60,7 +60,7 @@ ADPF references: [Native APerformanceHint API](https://developer.android.com/ndk
 
 These tests do not measure battery savings, temperature, or sustained FPS. Thermal suspension was tested using an injected control level without physically heating the phone. The release microbenchmark uses small synthetic buffers; its timings show only the cost of those calls in this run and do not demonstrate an FPS increase or lower streaming thermals. Diagnostics do not certify YUV cameras, USB, HEVC, simultaneous outputs, public streaming, long sessions, or other manufacturers. The decoder test confirmed fenced transfers but did not verify the preview image. No clean build or new visual check of the entire Qt interface was performed. ADPF performance gains and GPU synchronization under real workloads require sustained measurement.
 
-APK debug preparado e instalado by ADB en the package main, with OMT, Advanced Scene Switcher and fences of liberación GPU: `out/artifacts/OBS-Android-gpu-async-2026-12-01.apk`.
+The debug APK was prepared and installed via ADB in the main package, with OMT, Advanced Scene Switcher, and GPU release fences: `out/artifacts/OBS-Android-gpu-async-2026-12-01.apk`.
 
 SHA-256: `43e83f83a7e6167c33134f24585838a9fa9ed9e1eec0330f252406879acdcbb9`.
 

@@ -477,8 +477,8 @@ Java_org_obsandroid_port_EgmRegressionActivity_runProbe(JNIEnv *env, jclass, jst
                 return data;
             };
             const std::array<const char *, 6> expectedSources{
-                "Pantalla del juego", "Cámara del escenario", "Texto bíblico",
-                "Marcador", "Cámara del invitado", "Vista del recorrido"};
+                "Game Screen", "Stage Camera", "Bible Text",
+                "Scoreboard", "Guest Camera", "Tour Camera"};
             const auto templates = collectionsJson().at("templates");
             require(templates.size() == expectedSources.size(), "Template catalog is incomplete");
             auto createdTemplates = json::array();
@@ -489,18 +489,18 @@ Java_org_obsandroid_port_EgmRegressionActivity_runProbe(JNIEnv *env, jclass, jst
                     {{"action", "create_collection"}, {"name", name}, {"template", id}});
                 auto current = collectionsJson().at("current").get<std::string>();
                 auto saved = json::parse(read(root + "/basic/scenes/" + current));
-                require(saved.value("name", "") == name && saved.value("current_program_scene", "") == "Inicio",
+                require(saved.value("name", "") == name && saved.value("current_program_scene", "") == "Start",
                         "Template did not open on its intro scene");
                 auto *special = obs_get_source_by_name(expectedSources[i]);
-                auto *intro = obs_get_source_by_name("Inicio");
-                auto *mic = obs_get_source_by_name("Micrófono");
+                auto *intro = obs_get_source_by_name("Start");
+                auto *mic = obs_get_source_by_name("Microphone");
                 require(special && intro && mic, "Template source registrations did not load");
                 auto *micSettings = obs_source_get_settings(mic);
                 require(!obs_data_get_bool(micSettings, "enabled"), "Template unexpectedly activated the microphone");
                 obs_data_release(micSettings);
                 obs_source_release(mic);
                 auto *introScene = obs_scene_from_source(intro);
-                auto *titleItem = introScene ? obs_scene_find_source(introScene, "Título · Inicio") : nullptr;
+                auto *titleItem = introScene ? obs_scene_find_source(introScene, "Title · Start") : nullptr;
                 require(titleItem != nullptr, "Template intro title could not be loaded");
                 vec2 bounds{};
                 obs_sceneitem_get_bounds(titleItem, &bounds);
@@ -511,7 +511,7 @@ Java_org_obsandroid_port_EgmRegressionActivity_runProbe(JNIEnv *env, jclass, jst
             }
             require(!obs_flutter_create_collection("Plantilla QA gaming", error, "gaming"),
                     "Creating a template replaced an existing collection");
-            require(!obs_flutter_create_collection("Plantilla QA inválida", error, "no-such-template"),
+            require(!obs_flutter_create_collection("Invalid QA Template", error, "no-such-template"),
                     "Unknown template created a collection");
             require(obs_flutter_switch_collection("B", error), "Existing collection did not reopen after creating templates");
             auto *originalSource = obs_get_source_by_name("Color");

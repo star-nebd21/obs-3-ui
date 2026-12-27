@@ -266,7 +266,7 @@ SRTSOCKET OpenSrtSocket(const SrtEndpoint &ep, bool sender, std::atomic<bool> &r
 
     // Caller mode (works over Wi-Fi AND 4G/5G mobile data)
     if (ep.host.empty()) {
-        if (outErr) *outErr = "Host SRT vacio";
+        if (outErr) *outErr = "SRT host is empty";
         srt_close(sock);
         return SRT_INVALID_SOCK;
     }
@@ -624,7 +624,7 @@ obs_properties_t *srt_src_get_properties(void *)
 {
     obs_properties_t *p = obs_properties_create();
     obs_properties_add_text(p, "info",
-        "Recibe video y audio SRT por Wi-Fi o datos moviles (4G/5G).\n"
+        "Receive SRT video and audio over Wi-Fi or mobile data (4G/5G).\n"
         "- Caller: connect to a remote server/OBS/vMix/MediaMTX.\n"
         "- Listener: receive an incoming connection on this phone's local port.",
         OBS_TEXT_INFO);
@@ -634,8 +634,8 @@ obs_properties_t *srt_src_get_properties(void *)
     obs_properties_add_text(p, "srt_url", "URL o IP remota (ej: srt://IP:9999 o 192.168.1.10)", OBS_TEXT_DEFAULT);
     obs_properties_add_int(p, "srt_port", "SRT port", 1024, 65535, 1);
     obs_properties_add_int(p, "srt_latency_ms", "Latencia SRT (ms, 200 Wi-Fi / 400 datos)", 20, 4000, 10);
-    obs_properties_add_text(p, "srt_streamid", "Stream ID (opcional)", OBS_TEXT_DEFAULT);
-    obs_properties_add_text(p, "srt_passphrase", "Contrasena AES (opcional, 10+ chars)", OBS_TEXT_PASSWORD);
+    obs_properties_add_text(p, "srt_streamid", "Stream ID (optional)", OBS_TEXT_DEFAULT);
+    obs_properties_add_text(p, "srt_passphrase", "AES Passphrase (optional, 10+ characters)", OBS_TEXT_PASSWORD);
     obs_properties_add_bool(p, "enable_audio", "Enable audio from SRT source");
     obs_properties_add_bool(p, "reconnect", "Reconexion automatica (Wi-Fi / 4G)");
     return p;
@@ -775,7 +775,7 @@ void SrtOutputSenderLoop(SrtOutputInstance *o)
         SRTSOCKET sock = OpenSrtSocket(o->ep, true, o->running, &peer, &err);
         if (sock == SRT_INVALID_SOCK) {
             if (!o->running.load()) break;
-            UpdateOutStatus(o, "Reconectando...", err);
+            UpdateOutStatus(o, "Reconnecting...", err);
             retry.wait(o);
             continue;
         }
@@ -888,7 +888,7 @@ void SrtOutputSenderLoop(SrtOutputInstance *o)
                 if (avp->dts > avp->pts) avp->dts = avp->pts;
                 if (epkt.keyframe) avp->flags |= AV_PKT_FLAG_KEY;
                 if (av_interleaved_write_frame(fmt, avp) < 0) {
-                    UpdateOutStatus(o, "Reconectando...", "Conexion SRT interrumpida");
+                    UpdateOutStatus(o, "Reconnecting...", "SRT connection interrupted");
                     break;
                 }
                 if (epkt.is_video) retry.sentVideo();

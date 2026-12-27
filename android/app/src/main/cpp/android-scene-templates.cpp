@@ -24,15 +24,15 @@ constexpr std::array catalog{
     Template{"gaming", "Gaming", "Game screen, corner front camera, and camera-only scene.",
              Format::Gaming, "GAMING", "#53E5E0", "#081223", "#132342"},
     Template{"event", "Events", "Stage, second camera, and presenter lower third.",
-             Format::Event, "EVENTO EN VIVO", "#F9BC68", "#161018", "#302038"},
+             Format::Event, "LIVE EVENT", "#F9BC68", "#161018", "#302038"},
     Template{"worship", "Worship", "Praise, sermon, second shot, and Bible reading.",
-             Format::Worship, "CULTO EN VIVO", "#F2CD86", "#102421", "#1E3732"},
+             Format::Worship, "LIVE WORSHIP", "#F2CD86", "#102421", "#1E3732"},
     Template{"sports", "Sports", "Field camera, editable scoreboard, halftime, and closing scene.",
              Format::Sports, "DEPORTES", "#9DE66D", "#101C20", "#20341F"},
     Template{"interview", "Interviews", "Presenter and guest side by side, plus a presenter-only shot.",
              Format::Interview, "ENTREVISTA", "#D1AAFF", "#18122B", "#2B2149"},
     Template{"irl", "IRL", "Rear camera for exploring and front camera for addressing the audience.",
-             Format::Irl, "EN DIRECTO", "#FF986B", "#231620", "#3D2632"},
+             Format::Irl, "LIVE IN-PERSON", "#FF986B", "#231620", "#3D2632"},
 };
 
 struct Rect { double x, y, w, h; };
@@ -105,8 +105,8 @@ class Collection {
     json frame() const
     {
         json items = json::array();
-        layer(items, "Fondo", full, OBS_BOUNDS_STRETCH, true);
-        layer(items, "Acento", {0, 0, 1, .013}, OBS_BOUNDS_STRETCH, true);
+        layer(items, "Background", full, OBS_BOUNDS_STRETCH, true);
+        layer(items, "Accent", {0, 0, 1, .013}, OBS_BOUNDS_STRETCH, true);
         return items;
     }
 
@@ -200,7 +200,7 @@ public:
             break;
         case Format::Sports:
             camera("Field Camera", "back");
-            source("android_scoreboard_source", "Marcador", {{"sb_style", 1}, {"show_clock", true}});
+            source("android_scoreboard_source", "Scoreboard", {{"sb_style", 1}, {"show_clock", true}});
             live("Game", "Field Camera", "Live coverage", {}, false, "Scoreboard");
             slate("Halftime", "Halftime", "The game will resume shortly");
             break;
@@ -212,9 +212,9 @@ public:
             slate("Break", "Back shortly", "Thanks for joining us");
             break;
         case Format::Irl:
-            camera("Vista del recorrido", "back");
+            camera("Tour Camera", "back");
             camera("Front Camera", "front");
-            live("Recorrido", "Vista del recorrido", "En ruta");
+            live("Walking Tour", "Tour Camera", "On the road");
             live("Presenter", "Front Camera", "On location");
             slate("Break", "Back shortly", "We'll continue the tour in a moment");
             break;

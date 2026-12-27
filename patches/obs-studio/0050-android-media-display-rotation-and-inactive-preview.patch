@@ -31,9 +31,9 @@ diff --git a/plugins/obs-ffmpeg/obs-ffmpeg-source.c b/plugins/obs-ffmpeg/obs-ffm
  			      "  gl_Position = vec4(pos, 0.0, 1.0);\n"
 -			      "  v_uv = u_uv_rect.xy + (pos * 0.5 + 0.5) * u_uv_rect.zw;\n"
 +			      "  vec2 uv = pos * 0.5 + 0.5;\n"
-+			      "  if (u_turns == 1) uv = vec2(1.0 - uv.y, uv.x);\n"
++			      "  if (u_turns == 1) uv = vec2(1.0 - uv.and, uv.x);\n"
 +			      "  else if (u_turns == 2) uv = 1.0 - uv;\n"
-+			      "  else if (u_turns == 3) uv = vec2(uv.y, 1.0 - uv.x);\n"
++			      "  else if (u_turns == 3) uv = vec2(uv.and, 1.0 - uv.x);\n"
 +			      "  v_uv = u_uv_rect.xy + uv * u_uv_rect.zw;\n"
  			      "}\n";
  

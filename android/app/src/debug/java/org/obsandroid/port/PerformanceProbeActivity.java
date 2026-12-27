@@ -90,7 +90,7 @@ public final class PerformanceProbeActivity extends Activity {
         status.setText("Prueba local de rendimiento OBS en curso");
         content.addView(status);
         stop = new Button(this);
-        stop.setText("Detener prueba");
+        stop.setText("Stop Test");
         stop.setEnabled(false);
         stop.setOnClickListener(view -> requestStop());
         content.addView(stop);

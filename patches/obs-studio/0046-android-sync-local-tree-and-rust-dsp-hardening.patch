@@ -325,13 +325,13 @@ index 0000000..8822de1
 +{
 +	void *h = FindJniLib();
 +	if (!h)
-+		return "{\"ok\":false,\"error\":\"Puente JNI no disponible\"}";
++		return "{\"ok\":false,\"error\":\"Bridge JNI no available\"}";
 +	using CallFn = char *(*)(const char *, const char *, const char *, const char *);
 +	using FreeFn = void (*)(char *);
 +	auto callFn = reinterpret_cast<CallFn>(dlsym(h, "obs_android_pc_remote_call"));
 +	auto freeFn = reinterpret_cast<FreeFn>(dlsym(h, "obs_android_pc_remote_free"));
 +	if (!callFn || !freeFn)
-+		return "{\"ok\":false,\"error\":\"Símbolos OBS PC remoto no encontrados\"}";
++		return "{\"ok\":false,\"error\":\"Symbols OBS PC remote no found\"}";
 +	char *raw = callFn(op ? op : "", a1 ? a1 : "", a2 ? a2 : "", a3 ? a3 : "");
 +	if (!raw)
 +		return "{}";
@@ -890,7 +890,7 @@ index 0000000..8822de1
 +
 +	obs_sceneitem_t *bgItem = ctx.found;
 +	if (!bgItem) {
-+		std::string feedName = "Vista Previa OBS PC [" + sceneName + "]";
++		std::string feedName = "OBS PC Preview [" + sceneName + "]";
 +		OBSSourceAutoRelease src = obs_get_source_by_name(feedName.c_str());
 +		if (!src) {
 +			OBSDataAutoRelease settings = obs_data_create();
@@ -953,7 +953,7 @@ index 0000000..8822de1
 +		g_pc.baseH = baseH;
 +	}
 +
-+	// 1. Reconcile PC Scenes inside Qt's real Escenas dock
++	// 1. Reconcile PC Scenes inside Qt's real Scenes dock
 +	std::set<std::string> remoteScenes;
 +	if (j.contains("scenes") && j["scenes"].is_array()) {
 +		for (const auto &s : j["scenes"]) {
@@ -999,7 +999,7 @@ index 0000000..8822de1
 +		}
 +	}
 +
-+	// 2. Reconcile PC Sources inside Qt's real Fuentes dock for inspectedScene
++	// 2. Reconcile PC Sources inside Qt's real Sources dock for inspectedScene
 +	if (!inspectedScene.empty() && j.contains("sources") && j["sources"].is_array()) {
 +		OBSSourceAutoRelease scSrc = obs_get_source_by_name(inspectedScene.c_str());
 +		obs_scene_t *scene = scSrc ? obs_scene_from_source(scSrc) : nullptr;
@@ -1197,7 +1197,7 @@ index 0000000..8822de1
 +	double fps = j.value("fps", 0.0);
 +	double cpu = j.value("cpu", 0.0);
 +	if (QStatusBar *sb = main->statusBar()) {
-+		sb->showMessage(QStringLiteral("OBS PC · %1 FPS · CPU %2% · Escena: %3")
++		sb->showMessage(QStringLiteral("OBS PC · %1 FPS · CPU %2% · Scene: %3")
 +					.arg(fps, 0, 'f', 1)
 +					.arg(cpu, 0, 'f', 1)
 +					.arg(QString::fromStdString(programScene)),
@@ -1350,7 +1350,7 @@ index 0000000..8822de1
 +	std::string raw = JniPcRemoteCall("properties", pcSourceName.c_str(), pcFilterName.c_str());
 +	json root = json::parse(raw, nullptr, false);
 +	if (root.is_discarded() || !root.contains("properties") || !root["properties"].is_array()) {
-+		form->addRow(new QLabel(QStringLiteral("No se pudieron cargar las propiedades desde OBS PC."), container));
++		form->addRow(new QLabel(QStringLiteral("Could not load properties from the OBS on the PC."), container));
 +		return;
 +	}
 +
@@ -1554,9 +1554,9 @@ index 0000000..8822de1
 +void AndroidPcRemoteQtAddScene(QWidget *parent)
 +{
 +	bool ok = false;
-+	QString name = QInputDialog::getText(parent, QStringLiteral("Nueva escena en OBS PC"),
-+					     QStringLiteral("Nombre de la escena:"), QLineEdit::Normal,
-+					     QStringLiteral("Nueva Escena"), &ok);
++	QString name = QInputDialog::getText(parent, QStringLiteral("New scene on OBS PC"),
++					     QStringLiteral("Scene Name:"), QLineEdit::Normal,
++					     QStringLiteral("New Scene"), &ok);
 +	if (!ok || name.trimmed().isEmpty())
 +		return;
 +	json p = {{"action", "create_scene"}, {"name", name.trimmed().toStdString()}};
@@ -1568,8 +1568,8 @@ index 0000000..8822de1
 +	if (sceneName.empty())
 +		return;
 +	auto btn = QMessageBox::question(
-+		parent, QStringLiteral("Eliminar escena en OBS PC"),
-+		QStringLiteral("¿Seguro que querés eliminar la escena \"%1\" en el OBS de tu PC?")
++		parent, QStringLiteral("Delete scene on OBS PC"),
++		QStringLiteral("Are you sure you want to delete the scene \"%1\" in the OBS on your PC?")
 +			.arg(QString::fromStdString(sceneName)),
 +		QMessageBox::Yes | QMessageBox::No, QMessageBox::No);
 +	if (btn != QMessageBox::Yes)
@@ -1584,17 +1584,17 @@ index 0000000..8822de1
 +	json cat = json::parse(raw, nullptr, false);
 +	if (cat.is_discarded() || !cat.contains("sources") || !cat["sources"].is_array()) {
 +		QMessageBox::warning(parent, QStringLiteral("OBS PC"),
-+				     QStringLiteral("No se pudo obtener el catálogo de fuentes del PC."));
++				     QStringLiteral("Could not retrieve the source catalog from the PC."));
 +		return;
 +	}
 +
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Añadir fuente a OBS Studio de PC"));
++	dlg.setWindowTitle(QStringLiteral("Add Source to OBS Studio on PC"));
 +	SizeDialogForAndroid(&dlg, 520, 440);
 +	auto *lay = new QVBoxLayout(&dlg);
 +
 +	auto *search = new QLineEdit(&dlg);
-+	search->setPlaceholderText(QStringLiteral("Buscar tipo de fuente de PC..."));
++	search->setPlaceholderText(QStringLiteral("Search by PC source type…"));
 +	lay->addWidget(search);
 +
 +	auto *list = new QListWidget(&dlg);
@@ -1626,13 +1626,13 @@ index 0000000..8822de1
 +	lay->addWidget(list, 1);
 +
 +	auto *nameEdit = new QLineEdit(&dlg);
-+	nameEdit->setPlaceholderText(QStringLiteral("Nombre de la nueva fuente (opcional)"));
++	nameEdit->setPlaceholderText(QStringLiteral("Name of the New Source (Optional)"));
 +	lay->addWidget(nameEdit);
 +
 +	auto *btns = new QHBoxLayout();
 +	btns->addStretch(1);
-+	auto *btnCancel = new QPushButton(QStringLiteral("Cancelar"), &dlg);
-+	auto *btnAdd = new QPushButton(QStringLiteral("Añadir a OBS PC"), &dlg);
++	auto *btnCancel = new QPushButton(QStringLiteral("Cancel"), &dlg);
++	auto *btnAdd = new QPushButton(QStringLiteral("Add a OBS PC"), &dlg);
 +	btnAdd->setDefault(true);
 +	QObject::connect(btnCancel, &QPushButton::clicked, &dlg, &QDialog::reject);
 +	QObject::connect(btnAdd, &QPushButton::clicked, &dlg, &QDialog::accept);
@@ -1658,16 +1658,16 @@ index 0000000..8822de1
 +	json saved = json::parse(savedRaw, nullptr, false);
 +
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Conectar a OBS Studio de PC (Wi-Fi / LAN)"));
++	dlg.setWindowTitle(QStringLiteral("Connect to OBS Studio on PC (Wi-Fi / LAN)"));
 +	SizeDialogForAndroid(&dlg, 500, 380);
 +	auto *lay = new QVBoxLayout(&dlg);
 +
 +	auto *desc = new QLabel(
 +		g_pc.active.load()
 +			? QStringLiteral(
-+				  "Conectado al OBS Studio de tu PC. Todas las escenas, fuentes, mezclador de audio, modo estudio, filtros y ajustes de esta ventana corresponden al PC.")
++				  "Connected to OBS Studio on your PC. All scenes, sources, the audio mixer, Studio Mode, filters, and settings in this window belong to the PC.")
 +			: QStringLiteral(
-+				  "Al conectarte, las escenas, fuentes, mezclador de audio, modo estudio, filtros (comunes y plugins de PC) y ajustes del OBS de tu PC aparecerán directamente aquí.\n\nEn el PC: OBS Studio → Herramientas → Ajustes del servidor WebSocket (puerto 4455)."),
++				  "When you connect, scenes, sources, the audio mixer, Studio Mode, common filters and PC plugins, and settings from the OBS on your PC appear directly here.\n\nOn the PC: OBS Studio → Tools → WebSocket Server Settings (port 4455)."),
 +		&dlg);
 +	desc->setWordWrap(true);
 +	lay->addWidget(desc);
@@ -1680,11 +1680,11 @@ index 0000000..8822de1
 +	portSpin->setValue(saved.value("port", 4455));
 +	auto *passEdit = new QLineEdit(QString::fromStdString(saved.value("password", "")), &dlg);
 +	passEdit->setEchoMode(QLineEdit::Password);
-+	passEdit->setPlaceholderText(QStringLiteral("Opcional si desactivaste autenticación"));
++	passEdit->setPlaceholderText(QStringLiteral("Optional if authentication is disabled"));
 +
-+	form->addRow(QStringLiteral("IP / Host del PC:"), hostEdit);
-+	form->addRow(QStringLiteral("Puerto WebSocket:"), portSpin);
-+	form->addRow(QStringLiteral("Contraseña:"), passEdit);
++	form->addRow(QStringLiteral("PC IP / Host:"), hostEdit);
++	form->addRow(QStringLiteral("Port WebSocket:"), portSpin);
++	form->addRow(QStringLiteral("Password:"), passEdit);
 +	lay->addLayout(form);
 +
 +	if (saved.contains("recent") && saved["recent"].is_array() && !saved["recent"].empty()) {
@@ -1718,7 +1718,7 @@ index 0000000..8822de1
 +
 +	auto *btns = new QHBoxLayout();
 +	if (g_pc.active.load()) {
-+		auto *btnDisc = new QPushButton(QStringLiteral("Desconectar y volver al celular"), &dlg);
++		auto *btnDisc = new QPushButton(QStringLiteral("Disconnect and Return to Mobile"), &dlg);
 +		btnDisc->setStyleSheet(QStringLiteral("background: #991B1B; color: #FFFFFF; font-weight: bold;"));
 +		QObject::connect(btnDisc, &QPushButton::clicked, &dlg, [&dlg]() {
 +			AndroidPcRemoteQtDisconnect(true);
@@ -1727,8 +1727,8 @@ index 0000000..8822de1
 +		btns->addWidget(btnDisc);
 +	}
 +	btns->addStretch(1);
-+	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
-+	auto *btnConn = new QPushButton(g_pc.active.load() ? QStringLiteral("Reconectar") : QStringLiteral("Conectar"),
++	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
++	auto *btnConn = new QPushButton(g_pc.active.load() ? QStringLiteral("Reconnect") : QStringLiteral("Connect"),
 +					&dlg);
 +	btnConn->setDefault(true);
 +	QObject::connect(btnClose, &QPushButton::clicked, &dlg, &QDialog::reject);
@@ -1737,7 +1737,7 @@ index 0000000..8822de1
 +		int p = portSpin->value();
 +		QString pw = passEdit->text();
 +		if (h.isEmpty()) {
-+			statusLbl->setText(QStringLiteral("Ingresá la dirección IP de tu PC."));
++			statusLbl->setText(QStringLiteral("Enter the IP address of your PC."));
 +			return;
 +		}
 +		btnConn->setEnabled(false);
@@ -1754,9 +1754,9 @@ index 0000000..8822de1
 +			dlg.accept();
 +		} else {
 +			btnConn->setEnabled(true);
-+			btnConn->setText(QStringLiteral("Conectar"));
++			btnConn->setText(QStringLiteral("Connect"));
 +			statusLbl->setText(QString::fromStdString(
-+				res.value("error", std::string("No se pudo conectar con OBS Studio de PC."))));
++				res.value("error", std::string("Could not connect to OBS Studio on the PC."))));
 +		}
 +	});
 +	btns->addWidget(btnClose);
@@ -1773,7 +1773,7 @@ index 0000000..8822de1
 +		return;
 +
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Filtros OBS PC — %1").arg(QString::fromStdString(pcName)));
++	dlg.setWindowTitle(QStringLiteral("OBS PC Filters — %1"").arg(QString::fromStdString(pcName)));
 +	SizeDialogForAndroid(&dlg, 760, 480);
 +
 +	auto *root = new QVBoxLayout(&dlg);
@@ -1782,14 +1782,14 @@ index 0000000..8822de1
 +
 +	// Left: Active PC filters list + actions
 +	auto *left = new QVBoxLayout();
-+	left->addWidget(new QLabel(QStringLiteral("Filtros aplicados (PC)"), &dlg));
++	left->addWidget(new QLabel(QStringLiteral("Applied Filters (PC)"), &dlg));
 +	auto *fltList = new QListWidget(&dlg);
 +	fltList->setMinimumWidth(210);
 +	left->addWidget(fltList, 1);
 +
 +	auto *bar1 = new QHBoxLayout();
-+	auto *btnAdd = new QPushButton(QStringLiteral("+ Añadir"), &dlg);
-+	auto *btnRem = new QPushButton(QStringLiteral("Eliminar"), &dlg);
++	auto *btnAdd = new QPushButton(QStringLiteral("+ Add"), &dlg);
++	auto *btnRem = new QPushButton(QStringLiteral("Delete"), &dlg);
 +	auto *btnUp = new QPushButton(QStringLiteral("↑"), &dlg);
 +	auto *btnDn = new QPushButton(QStringLiteral("↓"), &dlg);
 +	btnUp->setFixedWidth(34);
@@ -1801,9 +1801,9 @@ index 0000000..8822de1
 +	left->addLayout(bar1);
 +
 +	auto *bar2 = new QHBoxLayout();
-+	auto *btnCopy = new QPushButton(QStringLiteral("Copiar"), &dlg);
++	auto *btnCopy = new QPushButton(QStringLiteral("Copy"), &dlg);
 +	auto *btnPaste = new QPushButton(QStringLiteral("Pegar"), &dlg);
-+	auto *btnReset = new QPushButton(QStringLiteral("Restablecer"), &dlg);
++		auto *btnReset = new QPushButton(QStringLiteral("Reset"), &dlg);
 +	bar2->addWidget(btnCopy);
 +	bar2->addWidget(btnPaste);
 +	bar2->addWidget(btnReset);
@@ -1812,7 +1812,7 @@ index 0000000..8822de1
 +
 +	// Right: Dynamic property inspector for selected PC filter
 +	auto *rightBox = new QVBoxLayout();
-+	auto *propTitle = new QLabel(QStringLiteral("Propiedades del filtro"), &dlg);
++	auto *propTitle = new QLabel(QStringLiteral("Filter Properties"), &dlg);
 +	propTitle->setStyleSheet(QStringLiteral("font-weight: bold;"));
 +	rightBox->addWidget(propTitle);
 +
@@ -1828,10 +1828,10 @@ index 0000000..8822de1
 +		if (filterName.isEmpty()) {
 +			while (propForm->rowCount() > 0)
 +				propForm->removeRow(0);
-+			propTitle->setText(QStringLiteral("Seleccioná un filtro"));
++			propTitle->setText(QStringLiteral("Select a Filter"));
 +			return;
 +		}
-+		propTitle->setText(QStringLiteral("Ajustes de \"%1\"").arg(filterName));
++		propTitle->setText(QStringLiteral("Settings of \"%1\"").arg(filterName));
 +		PopulateDynamicPropertiesForm(propHost, propForm, pcName, filterName.toStdString());
 +	};
 +
@@ -1890,11 +1890,11 @@ index 0000000..8822de1
 +			return;
 +
 +		QDialog pick(&dlg);
-+		pick.setWindowTitle(QStringLiteral("Añadir filtro de OBS PC (Comunes + Plugins)"));
++		pick.setWindowTitle(QStringLiteral("Add OBS PC Filter (Common + Plugins)"));
 +		SizeDialogForAndroid(&pick, 500, 440);
 +		auto *pl = new QVBoxLayout(&pick);
 +		auto *qEdit = new QLineEdit(&pick);
-+		qEdit->setPlaceholderText(QStringLiteral("Buscar filtro común o plugin de PC..."));
++		qEdit->setPlaceholderText(QStringLiteral("Search for a common filter or PC plugin…"));
 +		pl->addWidget(qEdit);
 +
 +		auto *kList = new QListWidget(&pick);
@@ -1926,13 +1926,13 @@ index 0000000..8822de1
 +		pl->addWidget(kList, 1);
 +
 +		auto *customName = new QLineEdit(&pick);
-+		customName->setPlaceholderText(QStringLiteral("Nombre personalizado (opcional)"));
++		customName->setPlaceholderText(QStringLiteral("Custom name (optional)"));
 +		pl->addWidget(customName);
 +
 +		auto *pb = new QHBoxLayout();
 +		pb->addStretch(1);
-+		auto *cBtn = new QPushButton(QStringLiteral("Cancelar"), &pick);
-+		auto *okBtn = new QPushButton(QStringLiteral("Añadir filtro"), &pick);
++		auto *cBtn = new QPushButton(QStringLiteral("Cancel"), &pick);
++		auto *okBtn = new QPushButton(QStringLiteral("Add Filter"), &pick);
 +		okBtn->setDefault(true);
 +		QObject::connect(cBtn, &QPushButton::clicked, &pick, &QDialog::reject);
 +		QObject::connect(okBtn, &QPushButton::clicked, &pick, &QDialog::accept);
@@ -1978,7 +1978,7 @@ index 0000000..8822de1
 +
 +	auto *foot = new QHBoxLayout();
 +	foot->addStretch(1);
-+	auto *closeBtn = new QPushButton(QStringLiteral("Cerrar"), &dlg);
++	auto *closeBtn = new QPushButton(QStringLiteral("Close"), &dlg);
 +	QObject::connect(closeBtn, &QPushButton::clicked, &dlg, &QDialog::accept);
 +	foot->addWidget(closeBtn);
 +	root->addLayout(foot);
@@ -2008,10 +2008,10 @@ index 0000000..8822de1
 +	PopulateDynamicPropertiesForm(host, form, pcName, "");
 +
 +	auto *foot = new QHBoxLayout();
-+	auto *btnFilters = new QPushButton(QStringLiteral("Abrir Filtros (PC)..."), &dlg);
++	auto *btnFilters = new QPushButton(QStringLiteral("Open Filters (PC)…"), &dlg);
 +	QObject::connect(btnFilters, &QPushButton::clicked, &dlg,
 +			 [&dlg, source]() { AndroidPcRemoteQtOpenFiltersDialog(&dlg, source); });
-+	auto *btnClose = new QPushButton(QStringLiteral("Cerrar"), &dlg);
++	auto *btnClose = new QPushButton(QStringLiteral("Close"), &dlg);
 +	QObject::connect(btnClose, &QPushButton::clicked, &dlg, &QDialog::accept);
 +	foot->addWidget(btnFilters);
 +	foot->addStretch(1);
@@ -2026,20 +2026,20 @@ index 0000000..8822de1
 +	std::string raw = JniPcRemoteCall("settings");
 +	json cur = json::parse(raw, nullptr, false);
 +	if (cur.is_discarded() || !cur.value("ok", false)) {
-+		QMessageBox::warning(parent, QStringLiteral("Ajustes OBS PC"),
-+				     QStringLiteral("No se pudieron leer los ajustes del OBS Studio de PC."));
++		QMessageBox::warning(parent, QStringLiteral("Settings OBS PC"),
++				     QStringLiteral("Could not read the OBS Studio settings on the PC."));
 +		return;
 +	}
 +
 +	QDialog dlg(parent);
-+	dlg.setWindowTitle(QStringLiteral("Ajustes de OBS Studio de PC"));
++	dlg.setWindowTitle(QStringLiteral("OBS Studio Settings on PC"));
 +	SizeDialogForAndroid(&dlg, 620, 480);
 +	auto *lay = new QVBoxLayout(&dlg);
 +
 +	auto *tabs = new QTabWidget(&dlg);
 +	lay->addWidget(tabs, 1);
 +
-+	// Tab 1: Emisión
++	// Tab 1: Stream
 +	auto *streamTab = new QWidget(tabs);
 +	auto *sf = new QFormLayout(streamTab);
 +	auto *presetRow = new QHBoxLayout();
@@ -2060,17 +2060,17 @@ index 0000000..8822de1
 +		presetRow->addWidget(b);
 +	}
 +	sf->addRow(QStringLiteral("Presets:"), presetRow);
-+	sf->addRow(QStringLiteral("Servidor RTMP/RTMPS:"), serverEdit);
++	sf->addRow(QStringLiteral("RTMP/RTMPS Server:"), serverEdit);
 +	auto *keyRow = new QHBoxLayout();
 +	keyRow->addWidget(keyEdit, 1);
-+	auto *btnEye = new QPushButton(QStringLiteral("Mostrar"), streamTab);
++	auto *btnEye = new QPushButton(QStringLiteral("Show"), streamTab);
 +	btnEye->setCheckable(true);
 +	QObject::connect(btnEye, &QPushButton::toggled, streamTab, [keyEdit](bool show) {
 +		keyEdit->setEchoMode(show ? QLineEdit::Normal : QLineEdit::Password);
 +	});
 +	keyRow->addWidget(btnEye);
-+	sf->addRow(QStringLiteral("Clave de transmisión:"), keyRow);
-+	tabs->addTab(streamTab, QStringLiteral("Emisión (PC)"));
++	sf->addRow(QStringLiteral("Stream Key:"), keyRow);
++	tabs->addTab(streamTab, QStringLiteral("Stream (PC)"));
 +
 +	// Tab 2: Video
 +	auto *videoTab = new QWidget(tabs);
@@ -2097,12 +2097,12 @@ index 0000000..8822de1
 +	outRow->addWidget(outWSpin);
 +	outRow->addWidget(new QLabel(QStringLiteral("×"), videoTab));
 +	outRow->addWidget(outHSpin);
-+	vf->addRow(QStringLiteral("Lienzo Base (PC):"), baseRow);
-+	vf->addRow(QStringLiteral("Resolución Salida (PC):"), outRow);
++	vf->addRow(QStringLiteral("Base Canvas (PC):"), baseRow);
++	vf->addRow(QStringLiteral("Resolution Output (PC):"), outRow);
 +	vf->addRow(QStringLiteral("FPS (PC):"), fpsSpin);
 +	tabs->addTab(videoTab, QStringLiteral("Video (PC)"));
 +
-+	// Tab 3: Grabación, Perfil y Colección de escenas
++	// Tab 3: Recording, Profile, and Scene Collection
 +	auto *genTab = new QWidget(tabs);
 +	auto *gf = new QFormLayout(genTab);
 +	auto *recEdit = new QLineEdit(QString::fromStdString(cur.value("recPath", "")), genTab);
@@ -2118,7 +2118,7 @@ index 0000000..8822de1
 +	}
 +	if (!curProf.empty())
 +		profCb->setCurrentText(QString::fromStdString(curProf));
-+	gf->addRow(QStringLiteral("Perfil activo (PC):"), profCb);
++	gf->addRow(QStringLiteral("Profile active (PC):"), profCb);
 +
 +	auto *collCb = new QComboBox(genTab);
 +	std::string curColl = cur.value("sceneCollection", "");
@@ -2130,11 +2130,11 @@ index 0000000..8822de1
 +	}
 +	if (!curColl.empty())
 +		collCb->setCurrentText(QString::fromStdString(curColl));
-+	gf->addRow(QStringLiteral("Colección de escenas (PC):"), collCb);
-+	tabs->addTab(genTab, QStringLiteral("Grabación / Perfil (PC)"));
++	gf->addRow(QStringLiteral("Scene Collection (PC):"), collCb);
++	tabs->addTab(genTab, QStringLiteral("Recording / Profile (PC)"));
 +
 +	auto *btns = new QHBoxLayout();
-+	auto *btnLocal = new QPushButton(QStringLiteral("Ajustes locales Android..."), &dlg);
++	auto *btnLocal = new QPushButton(QStringLiteral("Android local settings..."), &dlg);
 +	QObject::connect(btnLocal, &QPushButton::clicked, &dlg, [&dlg]() {
 +		g_pc.localSettingsBypass.store(true, std::memory_order_release);
 +		dlg.reject();
@@ -2144,8 +2144,8 @@ index 0000000..8822de1
 +	});
 +	btns->addWidget(btnLocal);
 +	btns->addStretch(1);
-+	auto *btnCancel = new QPushButton(QStringLiteral("Cancelar"), &dlg);
-+	auto *btnSave = new QPushButton(QStringLiteral("Aplicar en OBS PC"), &dlg);
++	auto *btnCancel = new QPushButton(QStringLiteral("Cancel"), &dlg);
++	auto *btnSave = new QPushButton(QStringLiteral("Apply to OBS on PC"), &dlg);
 +	btnSave->setDefault(true);
 +	QObject::connect(btnCancel, &QPushButton::clicked, &dlg, &QDialog::reject);
 +	QObject::connect(btnSave, &QPushButton::clicked, &dlg, [&]() {
@@ -2167,8 +2167,8 @@ index 0000000..8822de1
 +			g_pc.forceImmediatePoll.store(true, std::memory_order_release);
 +			dlg.accept();
 +		} else {
-+			QMessageBox::warning(&dlg, QStringLiteral("Ajustes OBS PC"),
-+					     QString::fromStdString(resp.value("error", std::string("No se pudo guardar en OBS PC."))));
++			QMessageBox::warning(&dlg, QStringLiteral("Settings OBS PC"),
++					     QString::fromStdString(resp.value("error", std::string("Could not save on OBS PC."))));
 +		}
 +	});
 +	btns->addWidget(btnCancel);
@@ -2223,13 +2223,13 @@ index ecc3704..86c9e63 100644
  		ClampMainWindowToScreen(mw);
  	}
  
--	// 2) Add "Deshacer" button right below "Ajustes" in the Controls dock
-+	// 2) Add icon-only themed actions to sourcesToolbar + "Deshacer" below "Ajustes"
+-	// 2) Add "Undo" button right below "Settings" in the Controls dock
++	// 2) Add icon-only themed actions to sourcesToolbar + "Undo" below "Settings"
  	QTimer::singleShot(450, mainWindow, [mainWindow]() {
  		if (auto *sources = mainWindow->findChild<QToolBar *>(QStringLiteral("sourcesToolbar"))) {
--			auto *crop = new QPushButton(QStringLiteral("Recortar"), sources);
--            auto *capture = new QPushButton(QStringLiteral("Pantalla"), sources);
--            capture->setToolTip(QStringLiteral("Solicitar permiso de captura de pantalla"));
+-			auto *crop = new QPushButton(QStringLiteral("Crop"), sources);
+-            auto *capture = new QPushButton(QStringLiteral("Screen"), sources);
+-            capture->setToolTip(QStringLiteral("Request Screen Capture Permission"));
 -            sources->addWidget(capture);
 -            QObject::connect(capture, &QPushButton::clicked, mainWindow, [] {
 -                QJniObject::callStaticMethod<void>("org/obsandroid/port/QtObsActivity", "requestScreenCapture", "()V");
@@ -2289,9 +2289,9 @@ index ecc3704..86c9e63 100644
 +				sources->addSeparator();
 +				const QColor tint = sampleToolbarIconColor(sources);
 +
-+				auto *captureAct = new QAction(makeToolbarIcon(tint, false), QStringLiteral("Pantalla"), sources);
++				auto *captureAct = new QAction(makeToolbarIcon(tint, false), QStringLiteral("Screen"), sources);
 +				captureAct->setObjectName(QStringLiteral("actionAndroidScreenCapture"));
-+				captureAct->setToolTip(QStringLiteral("Solicitar permiso de captura de pantalla"));
++				captureAct->setToolTip(QStringLiteral("Request Screen Capture Permission"));
 +				sources->addAction(captureAct);
 +				QPointer<QToolButton> captureBtn = qobject_cast<QToolButton *>(sources->widgetForAction(captureAct));
 +				if (captureBtn) {
@@ -2303,9 +2303,9 @@ index ecc3704..86c9e63 100644
 +					QJniObject::callStaticMethod<void>("org/obsandroid/port/QtObsActivity", "requestScreenCapture", "()V");
 +				});
 +
-+				auto *cropAct = new QAction(makeToolbarIcon(tint, true), QStringLiteral("Recortar"), sources);
++				auto *cropAct = new QAction(makeToolbarIcon(tint, true), QStringLiteral("Crop"), sources);
 +				cropAct->setObjectName(QStringLiteral("actionAndroidTouchCrop"));
-+				cropAct->setToolTip(QStringLiteral("Recortar fuente seleccionada"));
++				cropAct->setToolTip(QStringLiteral("Crop Selected Source"));
 +				sources->addAction(cropAct);
 +				QPointer<QToolButton> cropBtn = qobject_cast<QToolButton *>(sources->widgetForAction(cropAct));
 +				if (cropBtn) {
@@ -2364,12 +2364,12 @@ index ecc3704..86c9e63 100644
  		});
  
 +		QAction *actPcRemote = menuOut->addAction(
-+			QStringLiteral("Conectar a OBS Studio de PC (Escenas, Audio, Filtros y Ajustes)..."));
++			QStringLiteral("Connect to OBS Studio on PC (Scenes, Audio, Filters, and Settings)..."));
 +		QObject::connect(actPcRemote, &QAction::triggered, mainWindow, [mainWindow]() {
 +			AndroidPcRemoteQtOpenConnectDialog(mainWindow);
 +		});
 +
- 		QAction *actRemote = menuOut->addAction(QStringLiteral("Control Remoto Web (QR)..."));
+ 		QAction *actRemote = menuOut->addAction(QStringLiteral("Remote Web Control (QR)…"));
  		QObject::connect(actRemote, &QAction::triggered, mainWindow, []() {
  			if (void *h = FindAndroidJni()) {
 @@ -10946,6 +11059,16 @@ void InstallAndroidToolsAndRemote(QWidget *mainWindow, QMenu *toolsMenu)
@@ -2377,7 +2377,7 @@ index ecc3704..86c9e63 100644
  			}
  		});
 +
-+		QAction *actPip = menuSys->addAction(QStringLiteral("Vista Flotante PiP (Programa / Cámara)"));
++		QAction *actPip = menuSys->addAction(QStringLiteral("Floating PiP View (Program / Camera)"));
 +		QObject::connect(actPip, &QAction::triggered, mainWindow, []() {
 +			if (void *h = FindAndroidJni()) {
 +				using OpenPipFn = void (*)(int);
@@ -2405,12 +2405,12 @@ index ecc3704..86c9e63 100644
  		g_mobileUi.btnStream = btnStream;
  
 +		auto *btnPc = makeTopBtn(QStringLiteral("OBS PC"), 64);
-+		btnPc->setToolTip(QStringLiteral("Conectar a OBS Studio de PC (Escenas, Audio, Filtros y Ajustes)"));
++		btnPc->setToolTip(QStringLiteral("Connect to OBS Studio on PC (Scenes, Audio, Filters, and Settings)"));
 +		QObject::connect(btnPc, &QPushButton::clicked, mw, [mw]() {
 +			AndroidPcRemoteQtOpenConnectDialog(mw);
 +		});
 +
- 		auto *btnSettings = makeTopBtn(QStringLiteral("Ajustes"), 66);
+ 		auto *btnSettings = makeTopBtn(QStringLiteral("Settings"), 66);
  		QObject::connect(btnSettings, &QPushButton::clicked, mw, [mw]() {
  			if (auto *act = mw->findChild<QAction *>(QStringLiteral("action_Settings"))) {
 @@ -12186,6 +12315,7 @@ void EnsureMobileChromeCreated(QMainWindow *mw)
@@ -2958,14 +2958,14 @@ index 3b585dd..156c99e 100644
 +{
 +	if (QPushButton *sb = findChild<QPushButton *>(QStringLiteral("streamButton"))) {
 +		setClasses(sb, streaming ? "state-active" : "");
-+		sb->setText(streaming ? QStringLiteral("Detener transmisión (PC)")
-+				      : QStringLiteral("Iniciar transmisión (PC)"));
++		sb->setText(streaming ? QStringLiteral("Stop stream (PC)")
++				      : QStringLiteral("Start stream (PC)"));
 +		sb->setChecked(streaming);
 +	}
 +	if (QPushButton *rb = findChild<QPushButton *>(QStringLiteral("recordButton"))) {
 +		setClasses(rb, recording ? "state-active" : "");
-+		rb->setText(recording ? QStringLiteral("Detener grabación (PC)")
-+				      : QStringLiteral("Iniciar grabación (PC)"));
++		rb->setText(recording ? QStringLiteral("Stop recording (PC)")
++				      : QStringLiteral("Start recording (PC)"));
 +		rb->setChecked(recording);
 +	}
 +	if (IsPreviewProgramMode() != studioMode) {
@@ -3190,7 +3190,7 @@ index 0000000..da66663
 +{
 +	if (!cb)
 +		return;
-+	cb(data, "Predeterminado (AAudio)", "default");
++	cb(data, "Default (AAudio)", "default");
 +}
 +
 +bool devices_match(const char *id1, const char *id2)

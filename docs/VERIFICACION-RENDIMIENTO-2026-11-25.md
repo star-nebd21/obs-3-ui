@@ -1,106 +1,106 @@
-# performance, recursos and ciclo of vida — 25/11/2026
+# Performance, resources, and lifecycle — November 25, 2026
 
-port experimental OBS Android ARM64. this informe describe this intervención; the informes by fase conservan su evidence historical. build, instalar, observar the Programa, decodificar to transmission and probar duration are comprobaciones distintas.
+This report describes the experimental OBS for Android ARM64 port. The phase reports preserve their historical evidence. Build, installation, Program observation, stream decoding, and duration testing are distinct checks.
 
-## changes implementados
+## Implemented changes
 
-### Cierre and entregas native
+### Shutdown and native delivery
 
-- `android-session-gate.h` rejects callbacks nuevos and waits the entregas en curso before of destruir sources. Cubre camera, screen, audio, browser, VTuber, charts and segmentación.
-- the frontend prepara the cierre before of `ClearSceneData`; the Activity also closes the input of callbacks before of finish. the outputs auxiliares se detienen while video/audio of OBS siguen available.
-- the consultas remote use respuestas with vida shared and waits acotada, evitando referencias to variables of pila pendientes of to llamada bloqueante to the thread Qt during the output.
-- to creación MediaCodec fallida libera su reserva of concurrencia before of permitir to reintento.
+- `android-session-gate.h` rejects new callbacks and waits for deliveries already in progress before destroying sources. It covers camera, screen, audio, browser, VTuber, graphics, and segmentation.
+- The frontend prepares for shutdown before `ClearSceneData`; the `Activity` also closes callback admission before exiting. Auxiliary outputs stop while OBS video and audio remain available.
+- Remote queries use responses with shared lifetimes and bounded waits, avoiding references to variables on the stack while a call blocks the Qt thread during output.
+- Failed `MediaCodec` creation releases its concurrency reservation before a retry is allowed.
 
-### Codificadores shared and lienzo vertical
+### Shared encoders and vertical canvas
 
-- Multistream and the outputs vertical reutilizan H.264 for the same `video_t`, resolution, FPS, formato, espacio/rango of color and bitrate. AAC shares the mezcla stereo of 48 kHz to 128 kbps.
-- the record conserva referencias débiles: no mantiene vivo to codificador after of liberar sus consumidores. to destino with bitrate distinct receives other instancia.
-- Se consultan códecs hardware Surface for the configuration solicitada and se checks the límite of instancias publicado by Android. is to límite orientativo: the creación real todavíto can fail by recursos available.
-- to output vertical that connects or reconecta conserva su lienzo. start other with tamañor, scene or encuadre incompatibles se rejects before of liberar or modify the lienzo shared.
+- Multistream and vertical outputs reuse H.264 for the same `video_t`, resolution, FPS, format, color space/range, and bitrate. AAC shares the 48 kHz stereo mix at 128 kbps.
+- Recording uses weak references: it does not keep an encoder alive after its consumers are released. An output with a different bitrate receives a separate encoder instance.
+- Hardware `Surface` codecs are queried for the requested configuration, and the instance limit published by Android is checked. This is an approximate limit; real creation can still fail due to available resources.
+- A vertical output that connects or reconnects preserves its canvas. A new size, scene, or incompatible framing is rejected before the shared canvas is released or modified.
 
-### browser and VTuber
+### Browser and VTuber
 
-- `AndroidRgbaFrame` limita the entrega to tres buffers. the CPU writes only buffers libres and the fences GPU evitan reutilizarlos while siguen en usage.
-- browser: `PixelCopy` conserva video and transparency; the Bitmap se copies to to AHardwareBuffer, that se imports as textura. Se eliminaron the ByteBuffer Java intermedio, the entrega asíncrona of video OBS and the recorrido CPU for divide alfa. exists respaldo of carga of textura when falla the importación.
-- the captures of ventana no incluyó correctamente the canvas WebGL of the VTuber en the test. Se sustituyó that path by lectura using PBO/fence en WebGL2 and messages binarios `ArrayBuffer` of AndroidX WebKit 1.14.0, limitados to the origen loopback and to the frame main.
-- VTuber mantiene to sola entrega pendiente until receive respuesta of Java. the volteo of rows se combines with the copies native; the corrección of alfa se realiza en shader. if WebMessage no is available se conserva the transporte HTTP local previous; WebGL1 conserva lectura síncrona.
-- PNGTuber entrega directamente su Bitmap to the same cola. to the hide the avatar se suspenden sus captures, seguimiento and page; to the volver se respeta the FPS solicitado and the límite thermal.
+- `AndroidRgbaFrame` limits delivery to three buffers. The CPU writes only to free buffers, and GPU fences prevent reuse while they are still in use.
+- Browser: `PixelCopy` preserves video and transparency. The bitmap is imported into an `AHardwareBuffer` and used as a texture. The intermediate Java `ByteBuffer`, asynchronous OBS video delivery, and CPU route used to split alpha were removed. Texture loading remains as a fallback if import fails.
+- Window capture did not originally include the VTuber WebGL canvas correctly. The route was replaced with PBO/fence reads in WebGL2 and binary `ArrayBuffer` messages from AndroidX WebKit 1.14.0, limited to the loopback origin and the main frame.
+- VTuber maintains one pending delivery until it receives a Java response. Row flipping is combined with the native copy, and alpha correction is performed in the shader. If `WebMessage` is unavailable, the previous local HTTP transport is retained; WebGL1 retains synchronous reading.
+- PNGTuber sends its `Bitmap` directly to the same queue. When the avatar is hidden, capture, tracking, and the page are suspended. When it returns, the requested FPS and thermal limit are respected.
 
-Esto **no converts the browser ni VTuber WebGL en to path totalmente without copias CPU**. WebGL todavíto needs lectura of pixels; PBO reduce the esperas and the puente binario evita the envíor HTTP en WebViews compatibles. the sources multimedia FFmpeg/VLC/NDI conservan sus paths respectivas; no se convierten automáticamente to the tipo of source of video hardware.
+This does not make browser or VTuber WebGL a route without CPU copies. WebGL still requires pixel reads. PBOs reduce waits, and the binary bridge avoids HTTP transfer in compatible WebViews. FFmpeg, VLC, and NDI multimedia sources retain their existing paths and are not automatically converted to hardware video sources.
 
-### audio of each page
+### Per-page audio
 
-option **capture audio of this page (Web audio)**, disabled by default for conservar the behavior of the sources existing. Mezcla the items HTML5/WebRTC accesibles of the document en to unique flujo PCM stereo by source, with volume, mute and filters OBS independent.
+The **Capture audio of this page (Web audio)** option is disabled by default to preserve the behavior of existing sources. It mixes accessible HTML5/WebRTC elements from the document into one PCM stereo stream per source, with independent OBS volume, mute, and filters.
 
-- no pide MediaProjection ni captures the audio of other applications.
-- the medios of other origen need permission CORS; the iframes of other origen and the grafos Web audio that the page controla by su cuenta no se capturan automáticamente.
-- to item that ya has dueñor Web audio se conserva. no se toma control of to recurso extranjero without CORS because eso silenciaríto su playback normal.
-- the inyección repetida no duplica the grafo and the changes of URL reutilizan the nodo of the item and retiran the listeners anteriores.
-- Evitar mezclar the same señto the also using audio internal for no duplicarla.
+- It does not request MediaProjection or capture audio from other applications.
+- Media on a cross-origin URL requires CORS permission. Cross-origin iframes and Web Audio graphs controlled by the page are not captured automatically.
+- An element that already has a Web Audio owner retains that ownership. It does not take control of a cross-origin resource without CORS, because doing so could silence normal playback.
+- Repeated injection does not duplicate the graph, and URL changes reuse the element's existing node and remove earlier listeners.
+- It avoids mixing the same signal again when internal audio is already being captured.
 
-### Bitrate AAC configurable en RTMP
+### Configurable AAC bitrate in RTMP
 
-the screen **transmit from libobs** allows elegir AAC LC stereo to 48 kHz between 128 and 320 kbps, en steps of 32, and recuerda the selection. before of start, Android consulta if algún codificador acepta the formato solicitado; if none lo anuncia, shows to error and allows escoger to tasa smaller. the configuration llega to the encoder MediaCodec AAC en kbps.
+The **Transmit from libobs** screen allows AAC-LC stereo at 48 kHz to be set from 128 to 320 kbps in 32-kbps steps and remembers the selection. Before starting, Android checks whether any encoder accepts the requested format. If none advertises it, the application shows an error and allows a lower bitrate to be selected. The setting is passed to the MediaCodec AAC encoder in kbps.
 
-this improves cubre the output RTMP main of that screen. no changes the outputs SRT, multistream ni vertical, that conservan sus propios encoders and values. the interface compila, but no se probó to streaming física with tasas superiores to 128 kbps en the Samsung; the soporte real depende of the codificador and of the service receptor.
+This improvement covers the main RTMP output on that screen. It does not change SRT, multistream, or vertical outputs, which retain their own encoders and values. The interface compiles, but live streaming above 128 kbps was not tested on the Samsung device. Real support depends on the encoder and receiving service.
 
-### captures of camera according to visibilidad
+### Camera capture according to visibility
 
-the sources Camera2 and UVC now solicitan open the device to the mostrarse en Programa/preview and solicitan detenerlo when dejan of estar visibles. if other scene enables sigue mostrando to of those sources, the camera se conserva. the microphones and the audio of screen mantienen captures independent.
+Camera2 and UVC sources now open the device when shown in the Program or Preview and are stopped when they cease to be visible. If another scene continues showing one of these sources, the camera remains active. Microphones and screen audio continue to capture independently.
 
-the APK ARM64 compiló with this change. Falta check en the device the changes of scene, sources shared between Programa/preview, permissions of camera and reapertura after of ocultarla; until that test, the saving of bateríto/temperature is to expectativa basada en apagar the productor, no to measurement.
+The ARM64 APK compiles with this change. Scene changes, sources shared between Program and Preview, camera permissions, and reopening after hiding were not tested on a device. Until those tests are complete, battery/temperature savings remain an expectation based on stopping the producer, not a measurement.
 
-### output NDI from tools
+### NDI output from Tools
 
-- **tools → output NDI en network…** transmite the Programa using to output native of OBS, with video RGBA and audio stereo flotante planar. the diálogo allows definir the name anunciado and stop the output.
-- requires import to library `libndi.so` for Android ARM64 that incluya the functions of envíor `NDIlib_send_*`; the runtime receptor by yes only no habilita the streaming. video/audio use the formatos and the stride planar documentados by the SDK of NDI ([tipos of frames](https://docs.ndi.video/all/developing-with-ndi/sdk/frame-types), [NDI Send](https://docs.ndi.video/all/developing-with-ndi/sdk/ndi-send)).
-- the menú and the diálogo quedaron visibles en the Samsung, and the APK compiló and se instaló. no se inició to streaming NDI en network: the runtime with functions sender no was available en the device, así that the detección by receptores and the recepción of audio/video siguen pendientes of validation real.
+- **Tools → NDI output in network…** transmits the Program through an OBS native output with RGBA video and planar floating-point stereo audio. The dialog defines the announced name and stops the output.
+- It requires the `libndi.so` library for 64-bit ARM Android to include the `NDIlib_send_*` sender functions; the receiving runtime alone does not enable streaming. Video and audio use the formats and planar strides documented by the NDI SDK ([frame types](https://docs.ndi.video/all/developing-with-ndi/sdk/frame-types), [NDI Send](https://docs.ndi.video/all/developing-with-ndi/sdk/ndi-send)).
+- The menu and dialog were visible on the Samsung, and the APK compiled and installed. NDI streaming on the network was not started because the sender-runtime functions were unavailable on the device, so receiver discovery and audio/video reception remain pending real validation.
 
-### temperature, calidad and diagnóstico
+### Thermal, quality, and diagnostics
 
-- Pronóstico thermal to 10 seconds consultado each 15 seconds, junto to the state Android and saving of bateríto. the recuperación waits 20 seconds for evitar oscilaciones.
-- Se limita first trabajo auxiliar: vistas, browser, render/tracking of the VTuber. the settings of FPS and resolution of transmission/recording se conservan.
-- the asistente test the Programa real during 2 seconds of calentamiento and 12 of medida by candidato. Exige fotogramas codificados and FPS of the engine to the less to the 95 % of the objective, until 1 % of retrasos and state thermal inferior to severo. to configuration that no starts or no sostiene the contenido ya no se acepta by be the latest alternativa. this test initial no sustituye to session long.
-- the capacidades ausentes no se rellenan suponiendo soporte H.264 1080p60/Surface.
-- **tools → Diagnóstico of performance** shows render, codificadores hardware/CPU, retrasos, temperature and memory, and allows copy to summary without keys of transmission.
-- the barra shows utilización GPU when the controlador the expone; the time of render se identifica as time, no as percentage GPU.
+- A 10-second thermal prognosis is queried every 15 seconds, together with the Android state and battery-saving setting. Recovery waits 20 seconds to avoid rapid oscillations.
+- Primary auxiliary work is limited: views, browser, rendering, and VTuber tracking. Transmission and recording FPS/resolution settings are preserved.
+- The assistant tests the real Program for 2 seconds of warm-up and 12 seconds per candidate. It requires encoded frames and engine FPS at least 95% of the target, delay under 1%, and a thermal state below severe. A configuration that cannot start or sustain the content is no longer accepted as the final alternative. This initial test does not replace a long session.
+- Missing capabilities do not assume support for H.264 1080p60/Surface.
+- **Tools → Performance diagnostics** shows rendering, hardware/CPU encoders, delays, temperature, and memory, and allows copying a summary without stream keys.
+- The bar shows GPU utilization when the controller exposes it; render time is reported as time, not as GPU percentage.
 
-## Comprobaciones local
+## Local checks
 
-| check | result/evidence |
+| Check | Result/evidence |
 |---|---|
-| engine/frontend C++ and APK JNI/Java | Compilaciones correctas; `out/performance-checks/native-build.log`, `final-apk-build.log` and `out/android/logs/assemble-debug.log` |
-| Política thermal and pacing of vistas | `THERMAL_POLICY_PASS`, `PREVIEW_PACING_PASS`; includes pronóstico desconocido, anticipación, state real more caliente and saving of bateríto |
-| audio of the browser | `BROWSER_AUDIO_PASS`: PCM16, channels stereo, límites of origen, reinyección and change of medio |
-| Sintaxis JavaScript and controlador Python | checked with Node and `compile()` |
-| playback of sources OBS | `prepare-source.ps1` verifies manifest; `0001` + `0002` aplican from to copies limpia of upstream en `out/performance-repro` |
-| package | ZIP íntegro, signature of depuración v2 valid, 29 libraries ARM64 with segmentos LOAD of to the less 16 KB; `apk-integrity.json`, `apk-signature.log`, `elf-alignment.json` |
+| Engine/frontend C++ and APK JNI/Java | Correct builds; `out/performance-checks/native-build.log`, `final-apk-build.log`, and `out/android/logs/assemble-debug.log` |
+| Thermal policy and preview pacing | `THERMAL_POLICY_PASS`, `PREVIEW_PACING_PASS`; includes unknown prognosis, anticipation, a hot real state, and battery saving |
+| Browser audio | `BROWSER_AUDIO_PASS`: PCM16, stereo channels, origin limits, reinjection, and source changes |
+| JavaScript syntax and Python controller | Checked with Node.js and `compile()` |
+| OBS source playback | `prepare-source.ps1` verifies the manifest; `0001` and `0002` apply to a clean upstream copy in `out/performance-repro` |
+| Package | Complete ZIP, valid debug-v2 signature, 29 ARM64 libraries with page-alignment segments of at least 16 KB; `apk-integrity.json`, `apk-signature.log`, `elf-alignment.json` |
 
-## tests breves en Samsung SM-S931B
+## Brief tests on Samsung SM-S931B
 
-Android API 37, Adreno 830, connection USB. the destinos were exclusivamente the receptor local using `adb reverse tcp:1935 tcp:1935`; no se inició to streaming public.
+Android API 37, Adreno 830, USB connection. Destination data was restricted to the local receiver using `adb reverse tcp:1935 tcp:1935`; no public stream was started.
 
-- **Patrón RGBA and audio:** rojo opaco, rojo semitransparente on azul and zona transparente llegaron to the Programa. pixels observados aproximados: `(250,1,0)`, `(182,1,182)` and `(0,0,249)`. the tono of the page alcanzó su medidor alrededor of −12,25 dB; the recepción H.264/AAC se decodificó without errors.
-- **usage shared:** dos RTMP and MP4 with to codificador H.264 Surface; to the stop the first, the second and the recording continuaron. to third destino to 2000 kbps usó to second instancia; to the detenerlo se volvió to to.
-- **Visibilidad and tamañor:** changes 640×360/1280×720 and hide/show conservaron the composición; during the ocultación the patrón desapareció and after regresó. no hubo respaldo of carga CPU ni descartes by buffers ocupados en those tests.
-- **VTuber:** avatar procedural 3D visible en the Programa using the puente binario; evidence `vtuber-bridge-program.jpg`. no is to new validation of files Live2D or VRM externos ni of the seguimiento físico of the cara.
-- **vertical:** dos RTMP horizontal, dos vertical 720×1280 and recording horizontal with dos codificadores H.264. Se rechazó to third lienzo vertical incompatible 1080×1920. Cinco files recibidos/recorded se decodificaron without errors; engine to 30 FPS during 18 seconds. evidence: `out/performance-checks/vertical-20261125-102544/`.
+- **RGBA pattern and audio:** Opaque red, red semitransparency over blue, and a transparent region reached the Program. Observed approximate pixels: `(250,1,0)`, `(182,1,182)`, and `(0,0,249)`. The page tone reached approximately −12.25 dB; H.264/AAC reception decoded without errors.
+- **Shared usage:** Two RTMP outputs and MP4 shared an H.264 `Surface` encoder. When the first destination was stopped, the second and recording continued. A third destination at 2000 kbps used a second instance; stopping it returned the system to one.
+- **Visibility and size:** Changes from 640×360 to 1280×720 and hide/show operations preserved the composition. The pattern disappeared during hiding and returned afterward. No CPU load fallback or occupied-buffer discards occurred in these tests.
+- **VTuber:** A procedural 3D avatar was visible in the Program through the binary bridge; evidence: `vtuber-bridge-program.jpg`. This is not a new validation of external Live2D or VRM files or of physical tracking.
+- **Vertical:** Two horizontal RTMP outputs, two vertical 720×1280 outputs, and horizontal recording used two H.264 encoders. A third incompatible vertical canvas at 1080×1920 was rejected. Five received/recorded files decoded without errors; the engine ran at 30 FPS for 18 seconds. Evidence: `out/performance-checks/vertical-20261125-102544/`.
 
-## duration, recuperación and cierre
+## Duration, recovery, and shutdown
 
-the test controlada of 1800 seconds se runs on the scene existing **Camara +biblia**. Su configuration current contains multimedia FFmpeg, camera Android and to source UVC; the device USB no was conectado. Se conservó the Programa/preview previous for restaurarlo to the finish. there is dos RTMP local and MP4 simultaneous; the receptor closes the connections to the second 60 for check reconexión and continuidad of the recording.
+The controlled 1800-second test ran in the existing **Camera + Bible** scene. It currently contains FFmpeg media, an Android camera, and a UVC source; no USB device was connected. The previous Program/Preview state was retained and restored at completion. There were two local RTMP destinations and simultaneous MP4 recording; the receiver closed connections at 60 seconds to test reconnection and recording continuity.
 
-the test completó 1800 seconds: 30.000 FPS mínimos, to codificador hardware, cero codificación of video by CPU and temperature of bateríto of 42,7 to 44,9 °C with the teléfono conectado to carga. the control local interrumpió ambos destinos to the 60 seconds; se observaron reconexión and recording continua. FFmpeg decodificó completamente the MP4 (54.188 cuadros, 1806,2 s) and the cuatro segmentos RTMP; audio and video estuvieron sincronizados, without errors of decodificación. state thermal maximum Android: 3. no atribuir the aumento of temperature exclusivamente to OBS ni inferir to improves frente to to line base inexistente. evidence: `out/performance-checks/real-20261125-102859/`.
+The test completed 1800 seconds: 30,000 frames, a minimum of 30 FPS, one hardware encoder, no CPU video encoding, and battery temperature from 42.7 to 44.9 °C with the phone charging. Local control interrupted both destinations at 60 seconds; reconnection and continuous recording were observed. FFmpeg fully decoded the MP4 (54,188 frames, 1806.2 s) and four RTMP segments; audio and video were synchronized, with no decode errors. The maximum Android thermal state was 3. The temperature increase is not attributed exclusively to OBS, and no improvement is inferred against a nonexistent baseline. Evidence: `out/performance-checks/real-20261125-102859/`.
 
-the tests of cierre using file → exit passed tres ciclos with captures remote concurrentes. for the cierre from Recientes se corrigieron dos carreras: the thread of `AudioRecord` ya no makes `join()` while retiene the bloqueo that needs su limpieza, and `CaptureService` stops microphone and captures of screen/audio before of that Qt cierre OBS. the service rejects nuevas órdenes of captures when empezó the cierre, for that to orden pendiente no arranque AudioRecord after destruirse the scenes.
+The shutdown tests using File → Exit passed three cycles with concurrent remote capture. Recent shutdown fixes addressed two races: the `AudioRecord` thread no longer calls `join()` while holding the lock it needs to clean up, and `CaptureService` stops microphone and screen/audio capture before Qt closes OBS. The service rejects new capture requests once shutdown begins, preventing a pending request from starting `AudioRecord` after scenes are destroyed.
 
-En the Samsung SM-S931B, tres cierres controlados from Recientes terminaron without the message `FORTIFY: pthread_mutex_lock called on a destroyed mutex`. En each cierre se detuvieron the productores before of that Qt terminara of vaciar the scenes; dos pasadas tenían microphone and audio of screen activos, and other teníto the microphone active. the process terminó en the tres casos. this check cubre those dos configurations en to device; conviene repetir with camera, USB and more devices before of considerar closed todo the ciclo of vida. the records historical of the regresión permanecen en `out/performance-checks/recents-runtime2.log` and `out/performance-checks/recents-runtime.log`.
+On Samsung SM-S931B, three controlled shutdowns from Recents ended without `FORTIFY: pthread_mutex_lock called on a destroyed mutex`. In each shutdown, capture stopped before Qt finished clearing the scenes; two prior runs had active microphone and screen audio, and another had an active microphone. The process ended in all three cases. This check covers those configurations on one device; it should be repeated with camera, USB, and different devices before the whole lifecycle is considered closed. Historical regression records remain in `out/performance-checks/recents-runtime2.log` and `out/performance-checks/recents-runtime.log`.
 
-## Artefactos and playback
+## Artifacts and playback
 
-- APK of the test of duration: `artifacts/performance/obs-android-performance-endurance-arm64-debug.apk`, SHA256 `0c05a26ec30452dc57cfaf36a7cb961b76ebe5fedb453a1fc4a53aa27cfca80c`.
-- APK updated with output NDI and cierre sorted of microphone/audio of screen: `artifacts/performance/obs-android-performance-arm64-debug.apk`; su SHA256 se logs en `out/performance-checks/apk-integrity.json`. Instalada en the Samsung. the streaming NDI real sigue without validarse because falta the runtime NDI sender ARM64 en the device.
-- are compilaciones of depuración; the tamañor and SHA of each to are registrados en `out/performance-checks/apk-integrity.json`. no se publicaron ni se cambió the almacén of signature.
+- Duration-test APK: `artifacts/performance/obs-android-performance-endurance-arm64-debug.apk`, SHA-256 `0c05a26ec30452dc57cfaf36a7cb961b76ebe5fedb453a1fc4a53aa27cfca80c`.
+- APK updated with NDI output and orderly microphone/screen-audio shutdown: `artifacts/performance/obs-android-performance-arm64-debug.apk`; its SHA-256 is recorded in `out/performance-checks/apk-integrity.json`. It was installed on the Samsung. Live NDI streaming remains unvalidated because the ARM64 NDI sender runtime was unavailable on the device.
+- These are debug builds; the size and SHA-256 for each are recorded in `out/performance-checks/apk-integrity.json`. They were not published, and the signing keystore was not changed.
 
 ```powershell
 & .\scripts\prepare-source.ps1
@@ -112,13 +112,13 @@ python scripts/test-performance-device.py --serial '<serial ADB>' --mode smoke -
 python scripts/test-performance-device.py --serial '<serial ADB>' --mode real --seconds 1800 --interrupt-at 60
 ```
 
-Instalar and open the APK debug before of run the controlador. the teléfono must estar unlocked; the tests no sortean the bloqueo ni permissions Android. the controlador no instala ni stops to streaming existing; the test rejects outputs ya activas. Su profile of validation current waits 1920×1080 to 30 FPS. `npm ci --prefix scripts/rtmp-receiver --ignore-scripts` prepara the receptor. the test local se stops if Android informa state thermal crítico.
+Install and open the debug APK before running the controller. The phone must be unlocked; the tests do not bypass the lock screen or Android permissions. The controller neither installs nor stops an existing stream; the test rejects already-active outputs. Its current validation profile expects 1920×1080 at 30 FPS. `npm ci --prefix scripts/rtmp-receiver --ignore-scripts` prepares the receiver. The local test stops if Android reports a critical thermal state.
 
-the condiciones of USB/carga and ambiente impiden atribuir to percentage of improves thermal to these changes. no se have repetido servers públicos RTMPS/SRT, changes Wi-Fi/data mobile, MediaProjection prolongada, USB físico ni other fabricantes.
+USB charging and ambient conditions prevent attribution of the thermal improvement percentage to these changes. Public RTMPS/SRT servers, Wi-Fi/mobile-data changes, prolonged MediaProjection, physical USB, and other manufacturers were not retested.
 
-## Referencias primarias
+## Primary references
 
-- [Concurrencia MediaCodec: límite orientativo](https://developer.android.com/reference/android/media/MediaCodecInfo.CodecCapabilities#getMaxSupportedInstances()).
-- [API thermal Android](https://developer.android.com/games/optimize/adpf/thermal).
-- [WebMessageCompat and ArrayBuffer](https://developer.android.com/reference/androidx/webkit/WebMessageCompat).
-- [Web audio and restricciones CORS](https://www.w3.org/TR/webaudio/).
+- [MediaCodec concurrency: approximate limit](https://developer.android.com/reference/android/media/MediaCodecInfo.CodecCapabilities#getMaxSupportedInstances())
+- [Android thermal API](https://developer.android.com/games/optimize/adpf/thermal)
+- [WebMessageCompat and ArrayBuffer](https://developer.android.com/reference/androidx/webkit/WebMessageCompat)
+- [Web audio and CORS restrictions](https://www.w3.org/TR/webaudio/)
