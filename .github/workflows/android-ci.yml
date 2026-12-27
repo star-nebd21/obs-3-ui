@@ -69,6 +69,7 @@ jobs:
           ./scripts/bootstrap-tools.ps1
           ./scripts/build-stream-dependencies.ps1
           ./scripts/build-dependencies.ps1
+          ./scripts/build-webrtc-dependencies.ps1
           ./scripts/build-frontend-dependencies.ps1
           ./scripts/build-srt.ps1
           ./scripts/build-vlc-dependencies.ps1
